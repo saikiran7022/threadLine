@@ -19,6 +19,7 @@ SITE = ROOT / "site"
 
 def run() -> None:
     payload = {
+        "meta": {"schema_version": 1},
         "fields": json.loads((DATA / "fields.json").read_text()),
         "cases": json.loads((DATA / "cases.json").read_text()),
         "signals": json.loads((DATA / "signals.json").read_text()),
