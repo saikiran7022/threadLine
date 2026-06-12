@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import argparse
 
-from . import ingest_arxiv, extract, correlate, build_site
+from . import ingest_arxiv, ingest_cases, extract, correlate, build_site
 
 
 def main() -> None:
@@ -18,6 +18,9 @@ def main() -> None:
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--judge", action="store_true")
     p.add_argument("--days", type=int, default=7)
+    p.add_argument("--cases", action="store_true",
+                   help="also mine stalled-case candidates from Wikipedia (live only)")
+    p.add_argument("--cases-max-pages", type=int, default=40, metavar="N")
     p.add_argument(
         "--extract-limit",
         type=int,
@@ -32,6 +35,8 @@ def main() -> None:
     extract.run(dry_run=a.dry_run, limit=a.extract_limit)
     correlate.run(use_judge=a.judge and not a.dry_run)
     build_site.run()
+    if a.cases and not a.dry_run:
+        ingest_cases.run(max_pages=a.cases_max_pages)
     print("=== done — open site/index.html ===")
 
 

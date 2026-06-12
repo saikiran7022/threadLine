@@ -1,0 +1,333 @@
+"""
+ingest_cases.py — Stage 0b: mine candidate stalled-project cases from Wikipedia.
+
+Feeds the *past* side of ThreadLine (cases.json is hand-curated and static;
+this pipeline scales it). Four stages:
+
+  1. discover — MediaWiki API: seed categories of cancelled/abandoned projects,
+     one level of subcategory crawl, skipping pages already in the ledger.
+  2. screen   — claude-haiku-4-5 one-word gate: real engineering/science effort
+     stalled by a TECHNICAL or REGULATORY blocker (not funding, war, or company
+     death alone). Bio/medical/cyber topics are excluded.
+  3. extract  — claude-sonnet-4-6 emits JSON matching the cases.json schema;
+     blockerType must equal a taxonomy label exactly or the page is rejected.
+  4. dedupe   — fuzzy-title match against existing cases and candidates.
+
+Output goes to data/case_candidates.json ONLY — never auto-published to
+cases.json. Review with `python -m pipeline.review_cases`.
+
+Crash-safe: ledger + candidates are flushed after every page; rerun resumes.
+
+Usage:
+    python -m pipeline.ingest_cases                  # default 40 pages
+    python -m pipeline.ingest_cases --max-pages 10
+    python -m pipeline.ingest_cases --discover-only  # no LLM calls, list pages
+"""
+from __future__ import annotations
+
+import argparse
+import difflib
+import json
+import re
+import time
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+from . import llm
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+CASES = DATA / "cases.json"
+CANDIDATES = DATA / "case_candidates.json"
+LEDGER = DATA / "seen_case_pages.json"
+
+API = "https://en.wikipedia.org/w/api.php"
+USER_AGENT = "ThreadLine/0.1 (stalled-project case mining; contact: lingadallysaikiran001@gmail.com)"
+
+GATE_MODEL = "claude-haiku-4-5"
+EXTRACT_MODEL = "claude-sonnet-4-6"
+
+SEED_CATEGORIES = [
+    "Category:Abandoned military projects",
+    "Category:Cancelled aircraft projects",
+    "Category:Abandoned civil aircraft projects",
+    "Category:Cancelled spacecraft",
+    "Category:Cancelled nuclear power stations",
+    "Category:Abandoned energy projects",
+    "Category:Proposed renewable energy power stations",
+    "Category:Abandoned civil engineering projects",
+]
+
+EXTRACT_CHAR_CAP = 6000
+API_DELAY = 0.3  # politeness between MediaWiki requests
+
+GATE_PROMPT = """You are a triage classifier for ThreadLine, which catalogs real science and
+engineering projects that stalled because of a specific technical or regulatory
+blocker — projects that could plausibly be REVIVED if that blocker dissolved.
+
+Blocker taxonomy (label: description):
+{taxonomy}
+
+Wikipedia page title: {title}
+Page text (truncated):
+{text}
+
+Answer YES only if ALL of these hold:
+- The page describes a concrete engineering/science project, vehicle, plant,
+  or technology effort that actually existed or was seriously developed.
+- It stalled, was cancelled, or never reached deployment PRIMARILY because of
+  a technical limitation or a regulatory/public-trust barrier matching the
+  taxonomy above — not merely funding cuts, war, politics, or a company dying.
+- It is NOT a biological/medical/pharmaceutical effort, a cyber/software
+  exploit, or a pure weapons-effects program.
+
+Reply with exactly one word: YES or NO."""
+
+EXTRACT_PROMPT = """You are the case-extraction stage of ThreadLine. From a Wikipedia page about
+a stalled engineering/science project, emit ONE JSON object matching our case
+schema exactly. Respond ONLY with JSON, no markdown fences.
+
+Blocker taxonomy labels (blockerType MUST be copied verbatim from this list):
+{labels}
+
+Fields (for "from" and "unlocks", use only these):
+{fields}
+
+Wikipedia page title: {title}
+Page text (truncated):
+{text}
+
+Schema:
+{{
+  "id": "<short-lowercase-slug, 2-12 chars, letters/digits only>",
+  "title": "<display title, plain language, not necessarily the page title>",
+  "era": "<active years, e.g. '1957–1972'>",
+  "status": "stalled",
+  "score": <integer 30-45: how close revival feels today; be conservative>,
+  "from": "<one field>",
+  "unlocks": ["<0-2 fields whose advances could most plausibly revive it>"],
+  "blurb": "<one punchy sentence ≤140 chars: what it was and the one thing that killed it>",
+  "then": "<2-3 sentences: what the project was and achieved at its peak>",
+  "blocker": "<2-3 sentences: the specific technical/regulatory wall, concrete numbers if available>",
+  "blockerType": "<exactly one taxonomy label>",
+  "unlock": "",
+  "now": "",
+  "impact": [["<short stat>", "<caption>"], ... 2-4 entries about why revival would matter],
+  "diff": [["<aspect>", "<state then>", "<state today or '—'>"], ... 2-4 rows],
+  "confidence": <0.0-1.0: how well this page fits ThreadLine's stalled-by-blocker pattern>
+}}"""
+
+
+# ---------- MediaWiki helpers ----------
+
+def _api(params: dict) -> dict:
+    qs = urllib.parse.urlencode({**params, "format": "json"})
+    req = urllib.request.Request(f"{API}?{qs}", headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        return json.loads(resp.read().decode())
+    # caller handles politeness delay
+
+
+def _category_members(cat: str) -> tuple[list[str], list[str]]:
+    """Return (page titles, subcategory titles) for one category."""
+    pages: list[str] = []
+    subcats: list[str] = []
+    cont: dict = {}
+    while True:
+        data = _api({
+            "action": "query", "list": "categorymembers", "cmtitle": cat,
+            "cmlimit": "500", "cmtype": "page|subcat", **cont,
+        })
+        for m in data.get("query", {}).get("categorymembers", []):
+            (subcats if m["ns"] == 14 else pages).append(m["title"])
+        cont = data.get("continue", {})
+        if not cont:
+            break
+        time.sleep(API_DELAY)
+    return pages, subcats
+
+
+def _page_text(title: str) -> str:
+    data = _api({
+        "action": "query", "prop": "extracts", "explaintext": "1",
+        "redirects": "1", "titles": title,
+    })
+    pages = data.get("query", {}).get("pages", {})
+    for p in pages.values():
+        return (p.get("extract") or "")[:EXTRACT_CHAR_CAP]
+    return ""
+
+
+def discover(max_pages: int, ledger: dict) -> list[str]:
+    """BFS seed categories + 1 level of subcats; return unseen page titles."""
+    titles: list[str] = []
+    seen_cats: set[str] = set()
+    queue = [(c, 0) for c in SEED_CATEGORIES]
+    while queue and len(titles) < max_pages * 3:  # over-collect; gate trims
+        cat, depth = queue.pop(0)
+        if cat in seen_cats:
+            continue
+        seen_cats.add(cat)
+        try:
+            pages, subcats = _category_members(cat)
+        except Exception as e:
+            print(f"[cases] WARN category {cat}: {e}")
+            continue
+        print(f"[cases] {cat}: {len(pages)} pages, {len(subcats)} subcats")
+        for t in pages:
+            if t not in ledger and t not in titles and not t.startswith("List of"):
+                titles.append(t)
+        if depth < 1:
+            queue.extend((s, depth + 1) for s in subcats)
+        time.sleep(API_DELAY)
+    return titles[:max_pages]
+
+
+# ---------- validation & dedupe ----------
+
+CASE_KEYS = ["id", "title", "era", "status", "score", "from", "unlocks", "blurb",
+             "then", "blocker", "blockerType", "unlock", "now", "impact", "diff"]
+
+
+def _norm(s: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", s.lower()).strip()
+
+
+def _is_dup(title: str, existing: list[str]) -> bool:
+    n = _norm(title)
+    return any(difflib.SequenceMatcher(None, n, _norm(e)).ratio() >= 0.82
+               for e in existing)
+
+
+def _validate(rec: dict, tax: dict, used_ids: set[str]) -> str | None:
+    """Coerce in place; return an error string to reject, else None."""
+    missing = [k for k in CASE_KEYS if k not in rec]
+    if missing:
+        return f"missing keys {missing}"
+    labels = {m["label"] for m in tax["blocker_classes"].values()}
+    if rec["blockerType"] not in labels:
+        return f"blockerType {rec['blockerType']!r} not a taxonomy label"
+    if rec["from"] not in tax["fields"]:
+        return f"from {rec['from']!r} not a known field"
+    rec["unlocks"] = [f for f in rec.get("unlocks", []) if f in tax["fields"]][:2]
+    rec["status"] = "stalled"
+    rec["unlock"] = ""
+    rec["now"] = ""
+    try:
+        rec["score"] = max(30, min(45, int(rec["score"])))
+    except (TypeError, ValueError):
+        rec["score"] = 30
+    rec["id"] = re.sub(r"[^a-z0-9]", "", str(rec["id"]).lower())[:12] or "case"
+    base = rec["id"]
+    n = 2
+    while rec["id"] in used_ids:
+        rec["id"] = f"{base}{n}"
+        n += 1
+    rec["impact"] = [list(map(str, row))[:2] for row in rec.get("impact", []) if len(row) >= 2][:4]
+    rec["diff"] = [list(map(str, row))[:3] for row in rec.get("diff", []) if len(row) >= 3][:4]
+    return None
+
+
+# ---------- main ----------
+
+def run(max_pages: int = 40, discover_only: bool = False) -> list[dict]:
+    tax = json.loads((ROOT / "taxonomy.json").read_text())
+    cases = json.loads(CASES.read_text()) if CASES.exists() else []
+    candidates = json.loads(CANDIDATES.read_text()) if CANDIDATES.exists() else []
+    ledger = json.loads(LEDGER.read_text()) if LEDGER.exists() else {}
+
+    pages = discover(max_pages, ledger)
+    print(f"[cases] discovered {len(pages)} unseen pages (cap {max_pages})")
+    if discover_only:
+        for t in pages:
+            print(f"  - {t}")
+        return candidates
+
+    print(f"[cases] LLM backend: {llm.backend()}")
+    tax_text = "\n".join(f"- {m['label']}: {m['description']}"
+                         for m in tax["blocker_classes"].values())
+    labels_text = "\n".join(f"- {m['label']}" for m in tax["blocker_classes"].values())
+    existing_titles = [c["title"] for c in cases] + [c["title"] for c in candidates]
+    used_ids = {c["id"] for c in cases} | {c["id"] for c in candidates}
+
+    def _flush() -> None:
+        CANDIDATES.write_text(json.dumps(candidates, indent=1))
+        LEDGER.write_text(json.dumps(ledger, indent=1))
+
+    kept = gated = rejected = 0
+    for i, title in enumerate(pages, 1):
+        try:
+            text = _page_text(title)
+            time.sleep(API_DELAY)
+            if len(text) < 400:
+                ledger[title] = "too_short"
+                _flush()
+                continue
+            gate = llm.ask(GATE_MODEL, GATE_PROMPT.format(
+                taxonomy=tax_text, title=title, text=text[:2500]), 5)
+            if not gate.upper().startswith("Y"):
+                gated += 1
+                ledger[title] = "gated_out"
+                _flush()
+                continue
+            raw = llm.ask(EXTRACT_MODEL, EXTRACT_PROMPT.format(
+                labels=labels_text, fields=", ".join(tax["fields"]),
+                title=title, text=text), 1500)
+        except KeyboardInterrupt:
+            raise
+        except Exception as e:
+            _flush()
+            print(f"[cases] ABORT after {i - 1}/{len(pages)} pages: {e}")
+            print(f"[cases] progress saved — {kept} candidates kept; rerun to resume")
+            raise SystemExit(1)
+
+        raw = re.sub(r"^```(json)?|```$", "", raw, flags=re.M).strip()
+        try:
+            rec = json.loads(raw)
+        except json.JSONDecodeError:
+            print(f"[cases] WARN unparsable JSON for {title!r}, skipping")
+            ledger[title] = "error"
+            _flush()
+            continue
+
+        err = _validate(rec, tax, used_ids)
+        if err:
+            rejected += 1
+            ledger[title] = f"rejected: {err}"
+            print(f"[cases] {i}/{len(pages)} reject {title!r}: {err}")
+            _flush()
+            continue
+        if _is_dup(rec["title"], existing_titles):
+            rejected += 1
+            ledger[title] = "duplicate"
+            print(f"[cases] {i}/{len(pages)} dup {rec['title']!r}")
+            _flush()
+            continue
+
+        rec["source_page"] = title
+        rec["source_url"] = "https://en.wikipedia.org/wiki/" + urllib.parse.quote(title.replace(" ", "_"))
+        candidates.append(rec)
+        existing_titles.append(rec["title"])
+        used_ids.add(rec["id"])
+        ledger[title] = "candidate"
+        kept += 1
+        print(f"[cases] {i}/{len(pages)} CANDIDATE {rec['title']} "
+              f"[{rec['blockerType']}] conf={rec.get('confidence', '?')}")
+        _flush()
+
+    _flush()
+    print(f"[cases] done: {kept} candidates, {gated} gated out, {rejected} rejected "
+          f"-> {CANDIDATES.name} ({len(candidates)} total). "
+          f"Review with: python -m pipeline.review_cases")
+    return candidates
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("--max-pages", type=int, default=40,
+                   help="max unseen Wikipedia pages to process this run")
+    p.add_argument("--discover-only", action="store_true",
+                   help="list discovered pages, no LLM calls")
+    a = p.parse_args()
+    run(a.max_pages, a.discover_only)
