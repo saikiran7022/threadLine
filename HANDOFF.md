@@ -54,11 +54,15 @@ Sonnet extract → validate/dedupe → `data/case_candidates.json`),
 `pipeline/review_cases.py` (accept/edit/reject TUI), `make cases` / `make
 review`, `--cases` flag on `pipeline.run`, round-robin category sampling.
 
+**arXiv harvest recovery (Phase B) is now USER-APPROVED and has its own
+runbook: `docs/superpowers/plans/2026-06-12-arxiv-recovery-runbook.md`.**
+Any agent may execute it start to finish (batched, resumable).
+
 Remaining (detail in the plan): A1 more seed categories · A2 Haiku dedupe
-tiebreak · A3 tests · A4 review edit-validation · B recover wiped arXiv harvest
-(B2 needs user OK, burns quota) · C source_url link in case detail UI ·
-D `make week` + README · E QA checklist. Human task: run `make review` to
-accept/reject mined candidates.
+tiebreak · A3 tests · A4 review edit-validation · B per recovery runbook
+above · C source_url link in case detail UI · D `make week` + README ·
+E QA checklist. Human task: run `make review` to accept/reject mined
+candidates.
 
 ## Session Log
 
@@ -69,3 +73,5 @@ accept/reject mined candidates.
   builder + tests, schema_version in site payload, provenance/taxonomy/score UI,
   Makefile demo-reset / live-small. Ran `make demo` (caused the wipe noted above).
 - 2026-06-12 (Claude Code): wrote this handoff doc.
+- 2026-06-12 (Claude Code): built ingest_cases/review_cases (2 candidates mined),
+  completion plan, and arXiv-recovery runbook (user-approved, ready to execute).
