@@ -46,24 +46,19 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
 
 ## Pending Tasks
 
-1. **Build `pipeline/ingest_cases.py`** (approved design, not started): mine new
-   stalled-project cases from Wikipedia.
-   - discover: MediaWiki API (stdlib urllib, custom User-Agent), seed categories
-     (`Category:Abandoned_military_projects`, `Cancelled_aircraft`,
-     `Cancelled_nuclear_reactors`, …), 1-level subcat crawl, ~300 pages/run cap,
-     `prop=extracts` plain text ≤6000 chars, ledger `data/seen_case_pages.json`.
-   - screen: Haiku one-word gate — real effort stalled by TECHNICAL/REGULATORY
-     blocker (not funding/war/company death); exclude bio/medical/cyber.
-   - extract: Sonnet JSON matching `cases.json` schema exactly; `unlock`/`now`
-     empty; initial score 30–45; `blockerType` must equal a taxonomy label or
-     reject; extra fields `confidence`, `source_url`.
-   - dedupe: slug + fuzzy title vs cases + candidates; Haiku tiebreak.
-   - output: `data/case_candidates.json` only.
-2. **Build `pipeline/review_cases.py`**: TUI — [a]ccept (→ cases.json + rebuild
-   site) / [e]dit / [r]eject (→ ledger).
-3. **Decide arXiv harvest recovery**: rerun lost 202 papers (one full extract pass
-   of LLM quota) or let next weekly ingest move on.
-4. Wire `--cases` flag into `pipeline/run.py` (default off).
+**Master plan: `docs/superpowers/plans/2026-06-12-threadline-completion.md`** —
+self-contained, ordered tasks with verification commands; work it top to bottom.
+
+Done already (don't redo): `pipeline/ingest_cases.py` (discover → Haiku gate →
+Sonnet extract → validate/dedupe → `data/case_candidates.json`),
+`pipeline/review_cases.py` (accept/edit/reject TUI), `make cases` / `make
+review`, `--cases` flag on `pipeline.run`, round-robin category sampling.
+
+Remaining (detail in the plan): A1 more seed categories · A2 Haiku dedupe
+tiebreak · A3 tests · A4 review edit-validation · B recover wiped arXiv harvest
+(B2 needs user OK, burns quota) · C source_url link in case detail UI ·
+D `make week` + README · E QA checklist. Human task: run `make review` to
+accept/reject mined candidates.
 
 ## Session Log
 

@@ -1,0 +1,114 @@
+[
+ {
+  "id": "zwentendorf",
+  "title": "Zwentendorf Nuclear Power Plant",
+  "era": "1972\u20131978",
+  "status": "stalled",
+  "score": 32,
+  "from": "Energy",
+  "unlocks": [
+   "Energy"
+  ],
+  "blurb": "Finished 692 MW boiling-water reactor never switched on after a 1978 referendum banned nuclear power in Austria.",
+  "then": "Built 1972\u20131978 by a joint venture of Austrian utilities as a 692 MWe boiling-water reactor, the first of three planned commercial nuclear plants. Construction was completed at a cost of roughly 5.2 billion Austrian schillings.",
+  "blocker": "A November 1978 referendum rejected startup by a narrow 50.47% margin, and Austria then passed a law banning construction and operation of fission reactors for electricity. The plant was never fueled and now sits as a non-operational shell used for training and events.",
+  "blockerType": "Regulation & public trust",
+  "unlock": "",
+  "now": "",
+  "impact": [
+   [
+    "692 MW",
+    "Generating capacity that was completed but never connected to the grid"
+   ],
+   [
+    "50.47%",
+    "Referendum margin that permanently shelved the plant"
+   ],
+   [
+    "1978",
+    "Year Austria legally banned nuclear electricity generation"
+   ]
+  ],
+  "diff": [
+   [
+    "Reactor status",
+    "Fully built, unfueled",
+    "Used as training centre / film site"
+   ],
+   [
+    "Public acceptance",
+    "Rejected by narrow referendum vote",
+    "\u2014"
+   ],
+   [
+    "Site use",
+    "Intended grid power plant",
+    "Security training + 190 kW PV research centre"
+   ]
+  ],
+  "confidence": 0.55,
+  "source_page": "Zwentendorf Nuclear Power Plant",
+  "source_url": "https://en.wikipedia.org/wiki/Zwentendorf_Nuclear_Power_Plant"
+ },
+ {
+  "id": "centreport",
+  "title": "The Wash Barrage (Centre Port)",
+  "era": "1960s\u20132023",
+  "status": "stalled",
+  "score": 30,
+  "from": "Energy",
+  "unlocks": [
+   "Earth & Resources",
+   "Transport"
+  ],
+  "blurb": "A tidal barrage across The Wash promising a port, rail link and power for 600,000 homes \u2014 blocked by wildlife objections.",
+  "then": "In 2022 developer Port Evo proposed an 11-mile barrage across The Wash combining a deep-water container port (23,000 TEU ships), a road and rail link to Lincolnshire, and a tidal scheme generating power for 600,000 homes. Energy firm Centrica funded a feasibility study, with completion targeted for 2028.",
+  "blocker": "The Wash carries SSSI, SPA, SAC, RAMSAR and EMS protections, and earlier 1970s barrage studies were judged 'beyond technology' by consultant engineers. The 2022 plan drew formal opposition from the National Trust, RSPB, Greenpeace and local wildlife trusts before any plans were even submitted.",
+  "blockerType": "Regulation & public trust",
+  "unlock": "",
+  "now": "",
+  "impact": [
+   [
+    "600,000 homes",
+    "potential tidal power output if built"
+   ],
+   [
+    "18 km",
+    "length of proposed barrage/road across The Wash"
+   ],
+   [
+    "23,000 TEU",
+    "container ship capacity the port aims to handle"
+   ],
+   [
+    "237 sq mi",
+    "protected estuary area at stake"
+   ]
+  ],
+  "diff": [
+   [
+    "Barrage feasibility",
+    "1970s: 'beyond technology' per engineers",
+    "\u2014"
+   ],
+   [
+    "Tidal power scale",
+    "Proposed 600,000-home capacity, unbuilt",
+    "\u2014"
+   ],
+   [
+    "Ecological assessment",
+    "Disputed claims, no formal data submitted",
+    "Higher-resolution sensing/monitoring tools available"
+   ],
+   [
+    "Site protection status",
+    "SSSI/SPA/RAMSAR designations since plan first mooted",
+    "UNESCO nomination pending (2023)"
+   ]
+  ],
+  "confidence": 0.55,
+  "source_page": "Centre Port",
+  "source_url": "https://en.wikipedia.org/wiki/Centre_Port"
+ }
+]
