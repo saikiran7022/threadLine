@@ -7,8 +7,9 @@ Tiered routing (same pattern as your claude-router):
   2. EXTRACT (claude-sonnet-4-6) — structured JSON: capability summary,
      originating field, matched blocker classes, maturity 1–5.
 
-Requires ANTHROPIC_API_KEY in env (or .env). --dry-run uses a keyword
-heuristic instead of the API so the pipeline is testable offline.
+Live mode uses ANTHROPIC_API_KEY (SDK) when set, otherwise falls back to the
+`claude` CLI (Pro/Max subscription) — see pipeline/llm.py. --dry-run uses a
+keyword heuristic instead so the pipeline is testable offline.
 
 Usage:
     python -m pipeline.extract
@@ -18,9 +19,10 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import re
 from pathlib import Path
+
+from . import llm
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -64,27 +66,8 @@ Respond ONLY with JSON, no markdown fences, matching exactly this schema:
 }}"""
 
 
-def _client():
-    try:
-        import anthropic
-    except ImportError as e:
-        raise SystemExit("pip install anthropic — or use --dry-run") from e
-    key = os.environ.get("ANTHROPIC_API_KEY")
-    if not key:
-        raise SystemExit("Set ANTHROPIC_API_KEY (see .env.example) — or use --dry-run")
-    return anthropic.Anthropic(api_key=key)
-
-
 def _taxonomy_text(tax: dict) -> str:
     return "\n".join(f"- {k}: {v['description']}" for k, v in tax["blocker_classes"].items())
-
-
-def _ask(client, model: str, prompt: str, max_tokens: int = 500) -> str:
-    msg = client.messages.create(
-        model=model, max_tokens=max_tokens,
-        messages=[{"role": "user", "content": prompt}],
-    )
-    return "".join(b.text for b in msg.content if getattr(b, "type", "") == "text").strip()
 
 
 # ---------- offline heuristic for --dry-run ----------
@@ -122,48 +105,77 @@ def _heuristic_extract(item: dict, tax: dict) -> dict | None:
 
 def run(dry_run: bool, limit: int | None = None) -> list[dict]:
     tax = json.loads((ROOT / "taxonomy.json").read_text())
-    inbox = json.loads(INBOX.read_text()) if INBOX.exists() else []
+    # Full snapshot so --dry-run never mutates the real harvest queue on disk.
+    inbox_full = json.loads(INBOX.read_text()) if INBOX.exists() else []
     out = json.loads(CAPS_OUT.read_text()) if CAPS_OUT.exists() else []
     if limit:
-        inbox, rest = inbox[:limit], inbox[limit:]
+        work_slice, rest_after_work = inbox_full[:limit], inbox_full[limit:]
     else:
-        rest = []
+        work_slice, rest_after_work = inbox_full, []
 
-    client = None if dry_run else _client()
+    if not dry_run:
+        print(f"[extract] LLM backend: {llm.backend()}")
     tax_text = _taxonomy_text(tax)
     kept = skipped = 0
+    pending = list(work_slice)
+    total = len(pending)
 
-    for item in inbox:
+    def _flush(pend: list[dict]) -> None:
+        CAPS_OUT.write_text(json.dumps(out, indent=1))
+        if dry_run:
+            INBOX.write_text(json.dumps(inbox_full, indent=1))
+        else:
+            INBOX.write_text(json.dumps(pend + rest_after_work, indent=1))
+
+    while pending:
+        item = pending[0]
         if dry_run:
             rec = _heuristic_extract(item, tax)
             if rec is None:
                 skipped += 1
+                pending.pop(0)
                 continue
         else:
-            gate = _ask(client, GATE_MODEL,
-                        GATE_PROMPT.format(taxonomy=tax_text, title=item["title"],
-                                           abstract=item["abstract"][:2000]), 5)
-            if not gate.upper().startswith("Y"):
-                skipped += 1
-                continue
-            raw = _ask(client, EXTRACT_MODEL,
-                       EXTRACT_PROMPT.format(taxonomy=tax_text, fields=", ".join(tax["fields"]),
-                                             title=item["title"], abstract=item["abstract"][:3000]))
+            try:
+                gate = llm.ask(GATE_MODEL,
+                               GATE_PROMPT.format(taxonomy=tax_text, title=item["title"],
+                                                  abstract=item["abstract"][:2000]), 5)
+                if not gate.upper().startswith("Y"):
+                    skipped += 1
+                    pending.pop(0)
+                    _flush(pending)
+                    continue
+                raw = llm.ask(EXTRACT_MODEL,
+                              EXTRACT_PROMPT.format(taxonomy=tax_text, fields=", ".join(tax["fields"]),
+                                                    title=item["title"], abstract=item["abstract"][:3000]))
+            except Exception as e:
+                # Persist queue; failed item stays at front for retry.
+                _flush(pending)
+                done = total - len(pending)
+                print(f"[extract] ABORT after {done}/{total} processed: {e}")
+                print(f"[extract] progress saved — kept {kept}, {len(pending)} items remain in inbox; rerun to resume")
+                raise SystemExit(1)
             raw = re.sub(r"^```(json)?|```$", "", raw, flags=re.M).strip()
             try:
                 rec = json.loads(raw)
             except json.JSONDecodeError:
                 print(f"[extract] WARN unparsable JSON for {item['id']}, skipping")
                 skipped += 1
+                pending.pop(0)
+                _flush(pending)
                 continue
 
         rec.update({"source_id": item["id"], "source_url": item.get("url", ""),
                     "source_title": item["title"], "published": item.get("published", "")})
         out.append(rec)
         kept += 1
+        pending.pop(0)
+        if not dry_run:
+            done = total - len(pending)
+            print(f"[extract] {done}/{total} kept: {rec.get('capability', '')[:80]}")
+            _flush(pending)
 
-    CAPS_OUT.write_text(json.dumps(out, indent=1))
-    INBOX.write_text(json.dumps(rest, indent=1))
+    _flush(pending)
     mode = "heuristic" if dry_run else "LLM"
     print(f"[extract] ({mode}) kept {kept}, gated out {skipped} -> {CAPS_OUT.name} ({len(out)} total)")
     return out

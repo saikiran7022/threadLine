@@ -9,7 +9,7 @@ Matching logic (v0):
     flagged (they're ThreadLine's signature insight).
   - delta = round(maturity * confidence), capped at +5 per signal.
   - Optional --judge re-scores each match 0-1 with claude-sonnet-4-6
-    before accepting (recommended once you have an API key set).
+    before accepting (uses ANTHROPIC_API_KEY SDK or `claude` CLI — see pipeline/llm.py).
 
 Usage:
     python -m pipeline.correlate            # heuristic accept
@@ -19,9 +19,10 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 from datetime import datetime, timezone
 from pathlib import Path
+
+from . import llm
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -49,15 +50,11 @@ def _label_to_ids(tax: dict) -> dict[str, list[str]]:
     return m
 
 
-def _judge(client, case: dict, cap: dict) -> float:
-    msg = client.messages.create(
-        model=JUDGE_MODEL, max_tokens=8,
-        messages=[{"role": "user", "content": JUDGE_PROMPT.format(
-            title=case["title"], blocker=case["blocker"],
-            field=cap["field"], capability=cap["capability"],
-            source_title=cap.get("source_title", ""))}],
-    )
-    txt = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text").strip()
+def _judge(case: dict, cap: dict) -> float:
+    txt = llm.ask(JUDGE_MODEL, JUDGE_PROMPT.format(
+        title=case["title"], blocker=case["blocker"],
+        field=cap["field"], capability=cap["capability"],
+        source_title=cap.get("source_title", "")), 8)
     try:
         return max(0.0, min(1.0, float(txt)))
     except ValueError:
@@ -72,13 +69,8 @@ def run(use_judge: bool, accept_threshold: float = 0.5) -> None:
     processed = json.loads(PROCESSED.read_text()) if PROCESSED.exists() else []
     label_map = _label_to_ids(tax)
 
-    client = None
     if use_judge:
-        import anthropic
-        key = os.environ.get("ANTHROPIC_API_KEY")
-        if not key:
-            raise SystemExit("--judge needs ANTHROPIC_API_KEY")
-        client = anthropic.Anthropic(api_key=key)
+        print(f"[correlate] judge backend: {llm.backend()}")
 
     now = datetime.now(timezone.utc).strftime("%b %d").upper()
     new_signals = 0
@@ -92,7 +84,7 @@ def run(use_judge: bool, accept_threshold: float = 0.5) -> None:
 
             relevance = cap.get("confidence", 0.5)
             if use_judge:
-                relevance = _judge(client, case, cap)
+                relevance = _judge(case, cap)
             if relevance < accept_threshold:
                 continue
 

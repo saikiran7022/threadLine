@@ -16,6 +16,7 @@ threadline/
 │   ├── ingest_arxiv.py    # stage 1: harvest fresh papers (stdlib, no key needed)
 │   ├── extract.py         # stage 2: Haiku gate -> Sonnet structured extraction
 │   ├── correlate.py       # stage 3+4: blocker∩capability matching, signals, scores
+│   ├── llm.py             # SDK vs `claude -p` CLI backend selection
 │   ├── build_site.py      # stage 5: publish data/*.json -> site/data.js
 │   └── run.py             # orchestrator
 └── taxonomy.json          # shared blocker/capability vocabulary (the correlation key)
@@ -25,25 +26,42 @@ threadline/
 
 ```bash
 python -m pipeline.run --dry-run
+# or: make demo
 # open site/index.html
 ```
 
 This ingests bundled fixtures, extracts via keyword heuristics, correlates them
 against the 9 seed cases, appends new signals, bumps revival scores, and rebuilds
-`site/data.js`.
+`site/data.js`. The heuristic pass does **not** shrink `data/inbox.json` (your
+arXiv harvest queue is left unchanged on disk).
 
 ## Live mode
 
 ```bash
 pip install -r requirements.txt
-cp .env.example .env   # add your ANTHROPIC_API_KEY
-python -m pipeline.run            # arXiv + LLM extraction
-python -m pipeline.run --judge    # + Sonnet relevance judging per match (recommended)
+# Either: Console API key (prepaid credits)
+cp .env.example .env   # set ANTHROPIC_API_KEY
+# Or: rely on Claude Code CLI on your PATH — `claude -p` uses Pro/Max subscription
+# (no key file needed; see pipeline/llm.py)
+
+python -m pipeline.run                 # arXiv + LLM extraction
+python -m pipeline.run --judge         # + Sonnet relevance judging per match (recommended)
+python -m pipeline.run --extract-limit 25   # only extract 25 papers this run; rerun to drain inbox
 ```
 
-Tiered routing keeps costs sane: **Haiku** gates every abstract (one token out),
+Tiered routing keeps costs sane: **Haiku** gates every abstract (short reply),
 **Sonnet** only sees papers that pass the gate, and judging only runs on actual
 taxonomy matches.
+
+Extract writes progress after each kept paper and keeps the inbox queue consistent
+(gated-out papers are removed so they are not re-billed every run). On failure,
+rerun the same command to resume from the front of the inbox.
+
+### If your inbox is empty but you still want those papers
+
+Ingest skips anything whose arXiv id is already in `data/seen_ids.json`. To pull
+overlapping submissions again, remove the relevant ids from that file (or trim it
+carefully), then run `python -m pipeline.run` without `--dry-run`.
 
 ## How correlation works
 
@@ -61,6 +79,16 @@ score and published to the Newly Unblocked feed.
 Physics, energy, materials, aerospace, transport, computing, manufacturing,
 earth & resources. **Bio/medical and cybersecurity are excluded by design**
 (no q-bio / cs.CR categories are polled).
+
+## Prototype (v0) — what ships today
+
+- **End-to-end pipeline**: arXiv ingest → LLM/heuristic extract → taxonomy match → optional judge → static `site/data.js`.
+- **Single-page UI** (`site/index.html`): cases, signal feed, filters, search, SVG field graph — works offline; open the file or serve `site/` with any static host.
+- **Ops**: `make demo` for a zero-cost local run; `make live` runs the full judged pipeline (quota-heavy).
+
+## Deploy the static site
+
+After `python -m pipeline.run --dry-run` or a live run, upload the **`site/`** directory (including generated `data.js`) to Netlify, Cloudflare Pages, GitHub Pages, or `python3 -m http.server --directory site` for a quick local preview.
 
 ## Roadmap
 
