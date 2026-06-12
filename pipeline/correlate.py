@@ -23,6 +23,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import llm
+from .signals import build_pipeline_signal
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -92,7 +93,17 @@ def run(use_judge: bool, accept_threshold: float = 0.5) -> None:
             cross = cap["field"] != case["from"]
             headline = (f"{cap['capability']}"
                         f"{' (cross-field: ' + cap['field'] + ')' if cross else ''}")
-            signals.append([now, "paper", headline, case["id"], delta])
+            judge_score = relevance if use_judge else None
+            signals.append(build_pipeline_signal(
+                date=now,
+                cap=cap,
+                case=case,
+                case_class_ids=list(case_ids),
+                tax=tax,
+                delta=delta,
+                headline=headline,
+                judge_score=judge_score,
+            ))
             case["score"] = min(100, case.get("score", 50) + delta)
             new_signals += 1
             tag = "CROSS" if cross else "same "
