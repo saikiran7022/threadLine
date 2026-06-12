@@ -1,5 +1,8 @@
 # ThreadLine — agent notes
 
+> **Multi-agent repo.** Read `HANDOFF.md` at session start; update its Current
+> State / Pending Tasks / Session Log and commit before ending a work session.
+
 ## What this repo is
 
 Python pipeline + single static `site/index.html` that maps **stalled “cases”** to **new paper capabilities** via shared `taxonomy.json` blocker classes. No database in v0.

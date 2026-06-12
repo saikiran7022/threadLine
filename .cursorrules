@@ -1,0 +1,16 @@
+# ThreadLine — Cursor rules
+
+This repo is worked on by multiple AI assistants (Cursor + Claude Code).
+
+1. At the start of every session, read `HANDOFF.md` for current state, pending
+   tasks, and conventions. Read `CLAUDE.md` for commands and pitfalls.
+2. Before ending a work session, update `HANDOFF.md` (Current State, Pending
+   Tasks, append one line to Session Log) and commit it with your changes.
+3. All LLM calls go through `pipeline/llm.py` `ask()`. Models: gate
+   `claude-haiku-4-5`, extract/judge `claude-sonnet-4-6`.
+4. Long LLM loops must flush progress to disk after every item and resume on
+   rerun (see `pipeline/extract.py`).
+5. Never run `make demo` / `demo_reset` while a live harvest is pending — it
+   wipes `data/inbox.json` and `data/extracted_capabilities.json`.
+6. Never auto-publish mined cases to `data/cases.json`; write candidates to
+   `data/case_candidates.json` for human review.
