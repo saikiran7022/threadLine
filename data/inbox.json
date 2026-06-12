@@ -1,1 +1,47 @@
-[]
+[
+ {
+  "id": "fix.0001",
+  "source": "arxiv",
+  "category": "cond-mat.mtrl-sci",
+  "title": "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density",
+  "abstract": "We demonstrate a roll-to-roll compatible nanofluidic membrane achieving substantially higher osmotic power density than cellulose-acetate baselines, with stable operation in simulated estuary conditions. The membrane material leverages 2D channel confinement effects first characterized in battery electrolyte research.",
+  "published": "2099-01-01T00:00:00Z",
+  "url": "https://example.org/fix.0001"
+ },
+ {
+  "id": "fix.0002",
+  "source": "arxiv",
+  "category": "physics.geo-ph",
+  "title": "Distributed fiber-optic sensing for real-time fracture mapping in hard-rock drilling",
+  "abstract": "Field results from a deep borehole show that distributed fiber-optic sensing combined with a learned surrogate model halves nonproductive drilling time and improves fracture network prediction in crystalline rock, transferring techniques from unconventional oil and gas operations.",
+  "published": "2099-01-01T00:00:00Z",
+  "url": "https://example.org/fix.0002"
+ },
+ {
+  "id": "fix.0003",
+  "source": "arxiv",
+  "category": "physics.optics",
+  "title": "Photonic spectral shaping pushes thermophotovoltaic junction efficiency beyond prior records",
+  "abstract": "Engineered emitter spectra paired with multi-junction cells derived from space photovoltaic architectures yield record thermophotovoltaic conversion efficiency at storage-relevant emitter temperatures.",
+  "published": "2099-01-01T00:00:00Z",
+  "url": "https://example.org/fix.0003"
+ },
+ {
+  "id": "fix.0004",
+  "source": "arxiv",
+  "category": "cs.LG",
+  "title": "A note on convergence rates of stochastic optimizers under heavy-tailed noise",
+  "abstract": "We provide tighter bounds for SGD variants under heavy-tailed gradient noise and discuss implications for hyperparameter selection.",
+  "published": "2099-01-01T00:00:00Z",
+  "url": "https://example.org/fix.0004"
+ },
+ {
+  "id": "fix.0005",
+  "source": "arxiv",
+  "category": "eess.SY",
+  "title": "Robust autonomous flight control for lighter-than-air vehicles under gust uncertainty",
+  "abstract": "We present a model predictive control framework with learned wind-field nowcasting that enables autonomous flight of large lighter-than-air vehicles through gusty conditions, reducing required ground crew intervention.",
+  "published": "2099-01-01T00:00:00Z",
+  "url": "https://example.org/fix.0005"
+ }
+]

@@ -56,5 +56,63 @@
   "source_url": "https://example.org/fix.0005",
   "source_title": "Robust autonomous flight control for lighter-than-air vehicles under gust uncertainty",
   "published": "2099-01-01T00:00:00Z"
+ },
+ {
+  "capability": "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "energy.density",
+   "material.limits",
+   "interface.efficiency",
+   "manufacturing.precision"
+  ],
+  "maturity": 2,
+  "confidence": 0.6,
+  "source_id": "fix.0001",
+  "source_url": "https://example.org/fix.0001",
+  "source_title": "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density",
+  "published": "2099-01-01T00:00:00Z"
+ },
+ {
+  "capability": "Distributed fiber-optic sensing for real-time fracture mapping in hard-rock drilling",
+  "field": "Earth & Resources",
+  "blocker_classes": [
+   "compute.cost",
+   "extraction.cost",
+   "sensing.observability"
+  ],
+  "maturity": 2,
+  "confidence": 0.6,
+  "source_id": "fix.0002",
+  "source_url": "https://example.org/fix.0002",
+  "source_title": "Distributed fiber-optic sensing for real-time fracture mapping in hard-rock drilling",
+  "published": "2099-01-01T00:00:00Z"
+ },
+ {
+  "capability": "Photonic spectral shaping pushes thermophotovoltaic junction efficiency beyond prior records",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "interface.efficiency"
+  ],
+  "maturity": 2,
+  "confidence": 0.6,
+  "source_id": "fix.0003",
+  "source_url": "https://example.org/fix.0003",
+  "source_title": "Photonic spectral shaping pushes thermophotovoltaic junction efficiency beyond prior records",
+  "published": "2099-01-01T00:00:00Z"
+ },
+ {
+  "capability": "Robust autonomous flight control for lighter-than-air vehicles under gust uncertainty",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "autonomy.control",
+   "forecasting.uncertainty"
+  ],
+  "maturity": 2,
+  "confidence": 0.6,
+  "source_id": "fix.0005",
+  "source_url": "https://example.org/fix.0005",
+  "source_title": "Robust autonomous flight control for lighter-than-air vehicles under gust uncertainty",
+  "published": "2099-01-01T00:00:00Z"
  }
 ]

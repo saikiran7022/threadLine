@@ -26,7 +26,7 @@ threadline/
 
 ```bash
 python -m pipeline.run --dry-run
-# or: make demo
+# or: make demo   (runs demo-reset first, then dry-run)
 # open site/index.html
 ```
 
@@ -89,6 +89,13 @@ earth & resources. **Bio/medical and cybersecurity are excluded by design**
 ## Deploy the static site
 
 After `python -m pipeline.run --dry-run` or a live run, upload the **`site/`** directory (including generated `data.js`) to Netlify, Cloudflare Pages, GitHub Pages, or `python3 -m http.server --directory site` for a quick local preview.
+
+## How to verify a signal
+
+1. Open the **Source** link on the signal row (or the case drawer).
+2. Read the abstract — does it plausibly advance the capability claimed in the headline?
+3. Expand **Why this matched** — do the taxonomy labels align with the case’s blocker type?
+4. If the signal looks wrong, edit or remove it in `data/signals.json` and open a PR; for systematic fixes, adjust `taxonomy.json` or pipeline prompts.
 
 ## Roadmap
 

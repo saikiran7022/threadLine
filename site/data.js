@@ -18,7 +18,7 @@ window.THREADLINE_DATA = {
    "title": "The Electric Car",
    "era": "1899 / GM EV1 \u00b7 1996",
    "status": "revived",
-   "score": 96,
+   "score": 97,
    "from": "Transport",
    "unlocks": [
     "Consumer Tech"
@@ -75,7 +75,7 @@ window.THREADLINE_DATA = {
    "title": "Neural Networks",
    "era": "Perceptron \u00b7 1958",
    "status": "revived",
-   "score": 99,
+   "score": 100,
    "from": "Computing & AI",
    "unlocks": [
     "Consumer Tech"
@@ -132,7 +132,7 @@ window.THREADLINE_DATA = {
    "title": "Enhanced Geothermal",
    "era": "Fenton Hill \u00b7 1974",
    "status": "motion",
-   "score": 79,
+   "score": 80,
    "from": "Energy",
    "unlocks": [
     "Earth & Resources",
@@ -190,7 +190,7 @@ window.THREADLINE_DATA = {
    "title": "Osmotic (Blue) Power",
    "era": "Loeb \u00b7 1973 / Statkraft \u00b7 2013",
    "status": "motion",
-   "score": 64,
+   "score": 66,
    "from": "Energy",
    "unlocks": [
     "Materials & Chem"
@@ -247,7 +247,7 @@ window.THREADLINE_DATA = {
    "title": "Solar Sails",
    "era": "Tsander concept \u00b7 1924",
    "status": "revived",
-   "score": 86,
+   "score": 87,
    "from": "Aerospace",
    "unlocks": [
     "Manufacturing",
@@ -305,7 +305,7 @@ window.THREADLINE_DATA = {
    "title": "Molten Salt Reactors",
    "era": "Oak Ridge MSRE \u00b7 1965\u201369",
    "status": "motion",
-   "score": 71,
+   "score": 72,
    "from": "Energy",
    "unlocks": [
     "Materials & Chem",
@@ -363,7 +363,7 @@ window.THREADLINE_DATA = {
    "title": "Quiet Supersonic Flight",
    "era": "Concorde \u00b7 1976\u20132003",
    "status": "motion",
-   "score": 67,
+   "score": 68,
    "from": "Aerospace",
    "unlocks": [
     "Computing & AI",
@@ -421,7 +421,7 @@ window.THREADLINE_DATA = {
    "title": "Cargo Airships",
    "era": "stalled \u00b7 1937",
    "status": "watch",
-   "score": 49,
+   "score": 50,
    "from": "Transport",
    "unlocks": [
     "Materials & Chem",
@@ -479,7 +479,7 @@ window.THREADLINE_DATA = {
    "title": "Thermophotovoltaics",
    "era": "first demos \u00b7 1960s",
    "status": "motion",
-   "score": 74,
+   "score": 76,
    "from": "Energy",
    "unlocks": [
     "Aerospace",
@@ -894,6 +894,404 @@ window.THREADLINE_DATA = {
     "extraction_confidence": null,
     "judge": null
    }
+  },
+  {
+   "date": "JUN 12",
+   "channel": "paper",
+   "headline": "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density (cross-field: Materials & Chem)",
+   "caseId": "ev",
+   "delta": 1,
+   "sources": [
+    {
+     "url": "https://example.org/fix.0001",
+     "title": "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density",
+     "arxiv_id": "fix.0001"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "energy.density"
+    ],
+    "intersection_labels": [
+     "Energy density"
+    ],
+    "capability_classes": [
+     "energy.density",
+     "interface.efficiency",
+     "manufacturing.precision",
+     "material.limits"
+    ],
+    "case_classes": [
+     "energy.density"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.6,
+    "judge": null
+   },
+   "rationale": "New work in Materials & Chem advances Energy density \u2014 overlapping the blocker for \u201cThe Electric Car\u201d."
+  },
+  {
+   "date": "JUN 12",
+   "channel": "paper",
+   "headline": "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density (cross-field: Materials & Chem)",
+   "caseId": "osmo",
+   "delta": 1,
+   "sources": [
+    {
+     "url": "https://example.org/fix.0001",
+     "title": "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density",
+     "arxiv_id": "fix.0001"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "interface.efficiency"
+    ],
+    "intersection_labels": [
+     "Membrane / interface efficiency"
+    ],
+    "capability_classes": [
+     "energy.density",
+     "interface.efficiency",
+     "manufacturing.precision",
+     "material.limits"
+    ],
+    "case_classes": [
+     "interface.efficiency"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.6,
+    "judge": null
+   },
+   "rationale": "New work in Materials & Chem advances Membrane / interface efficiency \u2014 overlapping the blocker for \u201cOsmotic (Blue) Power\u201d."
+  },
+  {
+   "date": "JUN 12",
+   "channel": "paper",
+   "headline": "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density (cross-field: Materials & Chem)",
+   "caseId": "sail",
+   "delta": 1,
+   "sources": [
+    {
+     "url": "https://example.org/fix.0001",
+     "title": "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density",
+     "arxiv_id": "fix.0001"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "material.limits"
+    ],
+    "intersection_labels": [
+     "Material limits"
+    ],
+    "capability_classes": [
+     "energy.density",
+     "interface.efficiency",
+     "manufacturing.precision",
+     "material.limits"
+    ],
+    "case_classes": [
+     "material.limits"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.6,
+    "judge": null
+   },
+   "rationale": "New work in Materials & Chem advances Material limits \u2014 overlapping the blocker for \u201cSolar Sails\u201d."
+  },
+  {
+   "date": "JUN 12",
+   "channel": "paper",
+   "headline": "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density (cross-field: Materials & Chem)",
+   "caseId": "msr",
+   "delta": 1,
+   "sources": [
+    {
+     "url": "https://example.org/fix.0001",
+     "title": "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density",
+     "arxiv_id": "fix.0001"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "material.limits"
+    ],
+    "intersection_labels": [
+     "Material limits"
+    ],
+    "capability_classes": [
+     "energy.density",
+     "interface.efficiency",
+     "manufacturing.precision",
+     "material.limits"
+    ],
+    "case_classes": [
+     "material.limits"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.6,
+    "judge": null
+   },
+   "rationale": "New work in Materials & Chem advances Material limits \u2014 overlapping the blocker for \u201cMolten Salt Reactors\u201d."
+  },
+  {
+   "date": "JUN 12",
+   "channel": "paper",
+   "headline": "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density (cross-field: Materials & Chem)",
+   "caseId": "air",
+   "delta": 1,
+   "sources": [
+    {
+     "url": "https://example.org/fix.0001",
+     "title": "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density",
+     "arxiv_id": "fix.0001"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "material.limits"
+    ],
+    "intersection_labels": [
+     "Material limits"
+    ],
+    "capability_classes": [
+     "energy.density",
+     "interface.efficiency",
+     "manufacturing.precision",
+     "material.limits"
+    ],
+    "case_classes": [
+     "material.limits"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.6,
+    "judge": null
+   },
+   "rationale": "New work in Materials & Chem advances Material limits \u2014 overlapping the blocker for \u201cCargo Airships\u201d."
+  },
+  {
+   "date": "JUN 12",
+   "channel": "paper",
+   "headline": "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density (cross-field: Materials & Chem)",
+   "caseId": "tpv",
+   "delta": 1,
+   "sources": [
+    {
+     "url": "https://example.org/fix.0001",
+     "title": "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density",
+     "arxiv_id": "fix.0001"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "interface.efficiency"
+    ],
+    "intersection_labels": [
+     "Membrane / interface efficiency"
+    ],
+    "capability_classes": [
+     "energy.density",
+     "interface.efficiency",
+     "manufacturing.precision",
+     "material.limits"
+    ],
+    "case_classes": [
+     "interface.efficiency"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.6,
+    "judge": null
+   },
+   "rationale": "New work in Materials & Chem advances Membrane / interface efficiency \u2014 overlapping the blocker for \u201cThermophotovoltaics\u201d."
+  },
+  {
+   "date": "JUN 12",
+   "channel": "paper",
+   "headline": "Distributed fiber-optic sensing for real-time fracture mapping in hard-rock drilling (cross-field: Earth & Resources)",
+   "caseId": "nn",
+   "delta": 1,
+   "sources": [
+    {
+     "url": "https://example.org/fix.0002",
+     "title": "Distributed fiber-optic sensing for real-time fracture mapping in hard-rock drilling",
+     "arxiv_id": "fix.0002"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "compute.cost"
+    ],
+    "intersection_labels": [
+     "Compute cost"
+    ],
+    "capability_classes": [
+     "compute.cost",
+     "extraction.cost",
+     "sensing.observability"
+    ],
+    "case_classes": [
+     "compute.cost"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.6,
+    "judge": null
+   },
+   "rationale": "New work in Earth & Resources advances Compute cost \u2014 overlapping the blocker for \u201cNeural Networks\u201d."
+  },
+  {
+   "date": "JUN 12",
+   "channel": "paper",
+   "headline": "Distributed fiber-optic sensing for real-time fracture mapping in hard-rock drilling (cross-field: Earth & Resources)",
+   "caseId": "geo",
+   "delta": 1,
+   "sources": [
+    {
+     "url": "https://example.org/fix.0002",
+     "title": "Distributed fiber-optic sensing for real-time fracture mapping in hard-rock drilling",
+     "arxiv_id": "fix.0002"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "extraction.cost"
+    ],
+    "intersection_labels": [
+     "Drilling & extraction cost"
+    ],
+    "capability_classes": [
+     "compute.cost",
+     "extraction.cost",
+     "sensing.observability"
+    ],
+    "case_classes": [
+     "extraction.cost"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.6,
+    "judge": null
+   },
+   "rationale": "New work in Earth & Resources advances Drilling & extraction cost \u2014 overlapping the blocker for \u201cEnhanced Geothermal\u201d."
+  },
+  {
+   "date": "JUN 12",
+   "channel": "paper",
+   "headline": "Distributed fiber-optic sensing for real-time fracture mapping in hard-rock drilling (cross-field: Earth & Resources)",
+   "caseId": "ss",
+   "delta": 1,
+   "sources": [
+    {
+     "url": "https://example.org/fix.0002",
+     "title": "Distributed fiber-optic sensing for real-time fracture mapping in hard-rock drilling",
+     "arxiv_id": "fix.0002"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "compute.cost"
+    ],
+    "intersection_labels": [
+     "Compute cost"
+    ],
+    "capability_classes": [
+     "compute.cost",
+     "extraction.cost",
+     "sensing.observability"
+    ],
+    "case_classes": [
+     "compute.cost"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.6,
+    "judge": null
+   },
+   "rationale": "New work in Earth & Resources advances Compute cost \u2014 overlapping the blocker for \u201cQuiet Supersonic Flight\u201d."
+  },
+  {
+   "date": "JUN 12",
+   "channel": "paper",
+   "headline": "Photonic spectral shaping pushes thermophotovoltaic junction efficiency beyond prior records (cross-field: Materials & Chem)",
+   "caseId": "osmo",
+   "delta": 1,
+   "sources": [
+    {
+     "url": "https://example.org/fix.0003",
+     "title": "Photonic spectral shaping pushes thermophotovoltaic junction efficiency beyond prior records",
+     "arxiv_id": "fix.0003"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "interface.efficiency"
+    ],
+    "intersection_labels": [
+     "Membrane / interface efficiency"
+    ],
+    "capability_classes": [
+     "interface.efficiency"
+    ],
+    "case_classes": [
+     "interface.efficiency"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.6,
+    "judge": null
+   },
+   "rationale": "New work in Materials & Chem advances Membrane / interface efficiency \u2014 overlapping the blocker for \u201cOsmotic (Blue) Power\u201d."
+  },
+  {
+   "date": "JUN 12",
+   "channel": "paper",
+   "headline": "Photonic spectral shaping pushes thermophotovoltaic junction efficiency beyond prior records (cross-field: Materials & Chem)",
+   "caseId": "tpv",
+   "delta": 1,
+   "sources": [
+    {
+     "url": "https://example.org/fix.0003",
+     "title": "Photonic spectral shaping pushes thermophotovoltaic junction efficiency beyond prior records",
+     "arxiv_id": "fix.0003"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "interface.efficiency"
+    ],
+    "intersection_labels": [
+     "Membrane / interface efficiency"
+    ],
+    "capability_classes": [
+     "interface.efficiency"
+    ],
+    "case_classes": [
+     "interface.efficiency"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.6,
+    "judge": null
+   },
+   "rationale": "New work in Materials & Chem advances Membrane / interface efficiency \u2014 overlapping the blocker for \u201cThermophotovoltaics\u201d."
   }
  ],
  "caps": {
@@ -1007,5 +1405,5 @@ window.THREADLINE_DATA = {
    ]
   ]
  },
- "generated": "2026-06-12T20:08:43.690910Z"
+ "generated": "2026-06-12T20:08:51.937648Z"
 };
