@@ -1,1 +1,353 @@
-[]
+[
+ {
+  "capability": "Roll-to-roll nanofluidic membranes enable economically viable osmotic (salinity-gradient) power generation at estuary scale.",
+  "field": "Energy",
+  "blocker_classes": [
+   "interface.efficiency",
+   "manufacturing.precision",
+   "energy.density"
+  ],
+  "maturity": 2,
+  "confidence": 0.75,
+  "source_id": "fix.0001",
+  "source_url": "https://example.org/fix.0001",
+  "source_title": "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density",
+  "published": "2099-01-01T00:00:00Z"
+ },
+ {
+  "capability": "Real-time fiber-optic sensing plus learned surrogate models lets drillers see fracture networks in hard rock as they drill, cutting nonproductive time in half",
+  "field": "Earth & Resources",
+  "blocker_classes": [
+   "sensing.observability",
+   "forecasting.uncertainty",
+   "extraction.cost"
+  ],
+  "maturity": 4,
+  "confidence": 0.85,
+  "source_id": "fix.0002",
+  "source_url": "https://example.org/fix.0002",
+  "source_title": "Distributed fiber-optic sensing for real-time fracture mapping in hard-rock drilling",
+  "published": "2099-01-01T00:00:00Z"
+ },
+ {
+  "capability": "Heat-to-electricity conversion at storage-relevant temperatures becomes efficient enough for practical thermal battery and waste-heat recovery systems",
+  "field": "Energy",
+  "blocker_classes": [
+   "interface.efficiency",
+   "energy.density"
+  ],
+  "maturity": 2,
+  "confidence": 0.8,
+  "source_id": "fix.0003",
+  "source_url": "https://example.org/fix.0003",
+  "source_title": "Photonic spectral shaping pushes thermophotovoltaic junction efficiency beyond prior records",
+  "published": "2099-01-01T00:00:00Z"
+ },
+ {
+  "capability": "Tighter convergence guarantees for SGD under heavy-tailed gradient noise let practitioners pick learning rates/batch sizes that train large models reliably without costly trial-and-error tuning.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "compute.cost"
+  ],
+  "maturity": 1,
+  "confidence": 0.6,
+  "source_id": "fix.0004",
+  "source_url": "https://example.org/fix.0004",
+  "source_title": "A note on convergence rates of stochastic optimizers under heavy-tailed noise",
+  "published": "2099-01-01T00:00:00Z"
+ },
+ {
+  "capability": "Lighter-than-air vehicles can fly autonomously through gusty winds without large ground crews",
+  "field": "Aerospace",
+  "blocker_classes": [
+   "autonomy.control",
+   "forecasting.uncertainty"
+  ],
+  "maturity": 2,
+  "confidence": 0.7,
+  "source_id": "fix.0005",
+  "source_url": "https://example.org/fix.0005",
+  "source_title": "Robust autonomous flight control for lighter-than-air vehicles under gust uncertainty",
+  "published": "2099-01-01T00:00:00Z"
+ },
+ {
+  "capability": "Thin-film morphology engineering enables lateral electrical devices from chiral 2D perovskites, unlocking in-plane magnetotransport measurements for spintronic device integration.",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "manufacturing.precision",
+   "material.limits"
+  ],
+  "maturity": 2,
+  "confidence": 0.75,
+  "source_id": "2606.13664v1",
+  "source_url": "http://arxiv.org/abs/2606.13664v1",
+  "source_title": "Morphology control and low-temperature magnetotransport in chiral 2D perovskite R-(MBA)$_2$PbI$_4$",
+  "published": "2026-06-11T17:56:45Z"
+ },
+ {
+  "capability": "Maps internal electric-field distortions in CdTe radiation detectors caused by space-charge buildup, enabling diagnosis and mitigation of polarization effects that degrade detector performance over time",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "sensing.observability",
+   "material.limits"
+  ],
+  "maturity": 2,
+  "confidence": 0.75,
+  "source_id": "2606.13622v1",
+  "source_url": "http://arxiv.org/abs/2606.13622v1",
+  "source_title": "Electric-Field Mapping of Optically Perturbed CdTe Radiation Detectors",
+  "published": "2026-06-11T17:36:26Z"
+ },
+ {
+  "capability": "Cepstral-analysis-enhanced Green-Kubo simulations with ML potentials let researchers predict thermal conductivity of MOFs and other low-conductivity materials reliably in 1-2ns, enabling automated screening for thermal management in porous material design.",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "compute.cost",
+   "material.limits"
+  ],
+  "maturity": 1,
+  "confidence": 0.85,
+  "source_id": "2606.13588v1",
+  "source_url": "http://arxiv.org/abs/2606.13588v1",
+  "source_title": "Cepstral Analysis to accelerate Green-Kubo thermal conductivity calculations of Metal-Organic Frameworks",
+  "published": "2026-06-11T17:11:34Z"
+ },
+ {
+  "capability": "Thin-film magnetic insulator material with ultra-low spin-wave energy loss, tunable perpendicular anisotropy, and low switching currents enables energy-efficient spin-wave logic and memory devices",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "material.limits",
+   "interface.efficiency",
+   "energy.density"
+  ],
+  "maturity": 2,
+  "confidence": 0.75,
+  "source_id": "2606.13573v1",
+  "source_url": "http://arxiv.org/abs/2606.13573v1",
+  "source_title": "Tuning perpendicular magnetic anisotropy in ultra-low damping Li$_{0.5}$Al$_{x}$Fe$_{(2.5-x)}$O$_4$ thin films for efficient spin-orbit torque switching",
+  "published": "2026-06-11T16:59:50Z"
+ },
+ {
+  "capability": "New hybrid perovskite material with ultralow thermal conductivity enables more efficient thermoelectric cooling/waste-heat harvesting devices",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "material.limits",
+   "energy.density"
+  ],
+  "maturity": 2,
+  "confidence": 0.75,
+  "source_id": "2606.13561v1",
+  "source_url": "http://arxiv.org/abs/2606.13561v1",
+  "source_title": "Lone-Pair-Induced Lattice Softness Enables Ultralow Thermal Conductivity in Hybrid Organic-Inorganic Perovskite GuaPbI$_3$",
+  "published": "2026-06-11T16:47:40Z"
+ },
+ {
+  "capability": "ML model predicts magnetic ground states, moments, and anisotropy of 2D materials from symmetry+electronic structure, flagging frustrated/competing-phase candidates for spintronic design",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "material.limits",
+   "compute.cost"
+  ],
+  "maturity": 1,
+  "confidence": 0.6,
+  "source_id": "2606.13548v1",
+  "source_url": "http://arxiv.org/abs/2606.13548v1",
+  "source_title": "Symmetry-electronic fingerprints reveal competing magnetic phases in two-dimensional materials",
+  "published": "2026-06-11T16:29:01Z"
+ },
+ {
+  "capability": "New momentum-space algorithm efficiently and accurately computes electronic structure (density of states, band behavior) of twisted trilayer graphene near magic angles, where prior methods converged poorly.",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "compute.cost"
+  ],
+  "maturity": 1,
+  "confidence": 0.9,
+  "source_id": "2606.13434v1",
+  "source_url": "http://arxiv.org/abs/2606.13434v1",
+  "source_title": "Momentum Space Algorithm for Electronic Structure of Double-Incommensurate Trilayer Graphene",
+  "published": "2026-06-11T14:59:34Z"
+ },
+ {
+  "capability": "Fe-doped GaSe crystals create stable, magnetically-tunable defect states usable as single-photon or spin-photon emitters for quantum photonic devices.",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "material.limits",
+   "manufacturing.precision"
+  ],
+  "maturity": 1,
+  "confidence": 0.6,
+  "source_id": "2606.13424v1",
+  "source_url": "http://arxiv.org/abs/2606.13424v1",
+  "source_title": "Dopant-induced modifications of the optical properties of GaSe",
+  "published": "2026-06-11T14:53:29Z"
+ },
+ {
+  "capability": "Melt-quenching produces a high-entropy FeCoNiB-Si-Be alloy with tunable hardness and magnetic coercivity via controlled phase composition",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "material.limits"
+  ],
+  "maturity": 2,
+  "confidence": 0.6,
+  "source_id": "2606.13420v1",
+  "source_url": "http://arxiv.org/abs/2606.13420v1",
+  "source_title": "The phase composition and physical properties of melt-quenched multicomponent alloy FeCoNiB0.7Si0.3Be",
+  "published": "2026-06-11T14:50:10Z"
+ },
+ {
+  "capability": "Predict long-term degradation of perovskite solar materials from short accelerated-aging tests using physics-informed ML, cutting stability-screening time",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "material.limits",
+   "sensing.observability",
+   "compute.cost"
+  ],
+  "maturity": 2,
+  "confidence": 0.85,
+  "source_id": "2606.13414v1",
+  "source_url": "http://arxiv.org/abs/2606.13414v1",
+  "source_title": "Physics-informed time-series forecasting of perovskite photoluminescence stability",
+  "published": "2026-06-11T14:44:26Z"
+ },
+ {
+  "capability": "Single-phase multiferroic thin film generates switchable, polarization-controlled photocurrent under visible light, enabling combined optoelectronic memory and photovoltaic functions in one material.",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "interface.efficiency",
+   "manufacturing.precision"
+  ],
+  "maturity": 2,
+  "confidence": 0.65,
+  "source_id": "2606.13399v1",
+  "source_url": "http://arxiv.org/abs/2606.13399v1",
+  "source_title": "Enhanced Photocurrent Response in Epitaxial 0.5PZT-0.5PFN Multiferroic Thin Films",
+  "published": "2026-06-11T14:30:22Z"
+ },
+ {
+  "capability": "Engineered charged-oxide buffer layers stabilize switchable ferroelectric polarization in BaTiO3 films down to a single unit cell, removing the prior critical-thickness limit.",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "manufacturing.precision",
+   "material.limits"
+  ],
+  "maturity": 2,
+  "confidence": 0.7,
+  "source_id": "2606.13396v1",
+  "source_url": "http://arxiv.org/abs/2606.13396v1",
+  "source_title": "Polarizing ultrathin ferroelectric BaTiO3 films through interfacial layer polarization",
+  "published": "2026-06-11T14:27:58Z"
+ },
+ {
+  "capability": "Multilayer 2D antiferroic materials can give thickness-independent Hall/nonlinear responses, removing need for precise layer-count control in spintronic/sensor devices",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "manufacturing.precision",
+   "material.limits"
+  ],
+  "maturity": 1,
+  "confidence": 0.7,
+  "source_id": "2606.13237v1",
+  "source_url": "http://arxiv.org/abs/2606.13237v1",
+  "source_title": "Thickness-Independent Quantum Geometric Responses Driven by Interlayer Antiferroic Coupling",
+  "published": "2026-06-11T11:51:52Z"
+ },
+ {
+  "capability": "Real-time imaging of fluid flow around bubbles during freezing enables prediction and control of bubble distribution in solidified materials, improving microstructure quality",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "material.limits",
+   "sensing.observability"
+  ],
+  "maturity": 2,
+  "confidence": 0.7,
+  "source_id": "2606.13228v1",
+  "source_url": "http://arxiv.org/abs/2606.13228v1",
+  "source_title": "Real-time quantification of fluid flows around bubbles during directional solidification",
+  "published": "2026-06-11T11:42:46Z"
+ },
+ {
+  "capability": "ML classification of chiral metal surface handedness from photoemission/Fermi-surface maps, enabling reliable enantiomer ID for spin-selective catalysis and spintronics surfaces.",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "sensing.observability",
+   "manufacturing.precision"
+  ],
+  "maturity": 2,
+  "confidence": 0.6,
+  "source_id": "2606.13144v1",
+  "source_url": "http://arxiv.org/abs/2606.13144v1",
+  "source_title": "Decoding Crystallographic Surface Chirality with Machine Learning: From Atomic Geometry to Fermi Surface Projections",
+  "published": "2026-06-11T10:08:43Z"
+ },
+ {
+  "capability": "Predicts infrared optical properties (refractive index, IR constants) of solid materials from first-principles, cheaply and accurately, without costly experiments",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "material.limits",
+   "compute.cost"
+  ],
+  "maturity": 1,
+  "confidence": 0.8,
+  "source_id": "2606.13143v1",
+  "source_url": "http://arxiv.org/abs/2606.13143v1",
+  "source_title": "A first-principles approach for predicting infrared optical properties of solids",
+  "published": "2026-06-11T10:05:59Z"
+ },
+ {
+  "capability": "Combines photoluminescence imaging with Bayesian-inferred drift-diffusion parameter maps to pinpoint where and why perovskite solar cells degrade, enabling targeted interface passivation fixes",
+  "field": "Energy",
+  "blocker_classes": [
+   "interface.efficiency",
+   "sensing.observability"
+  ],
+  "maturity": 2,
+  "confidence": 0.8,
+  "source_id": "2606.13114v1",
+  "source_url": "http://arxiv.org/abs/2606.13114v1",
+  "source_title": "Disentangling the origin of degradation in perovskite solar cells via optical imaging and Bayesian inference",
+  "published": "2026-06-11T09:41:28Z"
+ },
+ {
+  "capability": "Maps hidden strain-driven ferroelectric domain structure in stressed SrTiO3 by analyzing geometric 'holonomy' of optical birefringence vs temperature, without reconstructing strain/polarization fields directly",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "sensing.observability",
+   "material.limits"
+  ],
+  "maturity": 2,
+  "confidence": 0.55,
+  "source_id": "2606.13074v1",
+  "source_url": "http://arxiv.org/abs/2606.13074v1",
+  "source_title": "Holonomy Analysis of Optical-polarization Temperature Trajectories in Stress-induced Ferroelectric SrTiO$_3$",
+  "published": "2026-06-11T08:59:10Z"
+ },
+ {
+  "capability": "Twisted bilayer stacking creates electrically tunable topological quantum spin Hall phases in van der Waals materials, enabling switchable spin-polarized conduction channels",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "material.limits",
+   "manufacturing.precision"
+  ],
+  "maturity": 1,
+  "confidence": 0.6,
+  "source_id": "2606.13015v1",
+  "source_url": "http://arxiv.org/abs/2606.13015v1",
+  "source_title": "A Geometric Design Principle for $\\mathbb{Z}_2$ Topological Phases in Twisted Triangular-Lattice Bilayers",
+  "published": "2026-06-11T07:52:07Z"
+ },
+ {
+  "capability": "Orbital-angular-momentum currents can drive solid-state heat-pumping (Peltier-like cooling/heating) at interfaces, beyond what spin currents alone allow",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "interface.efficiency",
+   "energy.density"
+  ],
+  "maturity": 2,
+  "confidence": 0.6,
+  "source_id": "2606.12992v1",
+  "source_url": "http://arxiv.org/abs/2606.12992v1",
+  "source_title": "Observation of orbital-angular-momentum-driven temperature modulation via the spin Peltier effect",
+  "published": "2026-06-11T07:27:26Z"
+ }
+]

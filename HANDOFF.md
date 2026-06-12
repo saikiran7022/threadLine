@@ -32,15 +32,18 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
 - Never auto-publish mined cases into `data/cases.json`; candidates go to
   `data/case_candidates.json` for human review.
 
-## Current State (2026-06-12 evening)
+## Current State (2026-06-12 evening — mid-recovery checkpoint)
 
-- 202 arXiv papers ingested 2026-06-12. Run 1 extracted 26, run 2 reached 56/202
-  (50 kept) then hit Pro/Max session limit. Before correlate ran, `make demo` at
-  15:08 wiped inbox (146 pending) + extracted caps (50). **That harvest is lost.**
-  All 202 ids remain in `data/seen_ids.json`, so re-ingest skips them; recovery =
-  remove arXiv ids from seen_ids and rerun `make live` (full reprocess).
-- `data/` currently reflects demo-fixture state plus earlier correlated signals
-  (30 signals; case scores boosted: nn 100, ev 97, sail 87, geo 80, …).
+- arXiv recovery runbook executing. `pipeline/recover_seen.py` written and
+  committed. `data/seen_ids.json` trimmed to 5 fixture ids (202 arXiv ids removed).
+- Batch 1 ran: re-ingested 202 papers (inbox now 207 total), extracted 25
+  capabilities (all kept in `data/extracted_capabilities.json`), then correlate/judge
+  hit **Claude CLI session limit** (resets 10:40pm America/Chicago). Inbox: **182
+  arXiv papers remaining**.
+- **Next agent**: re-run `python3 -u -m pipeline.run --judge --extract-limit 25`
+  after 10:40pm CT. Repeat until inbox = 0. Nothing else needed before that.
+- `data/` checkpointed: extracted_capabilities.json has 25 pending items,
+  signals.json unchanged from pre-recovery (30 signals), site/data.js not yet rebuilt.
 - Repo has trust & explainability slice committed (signal schema v1, provenance UI,
   Makefile `demo-reset` / `live-small`).
 
@@ -75,3 +78,6 @@ candidates.
 - 2026-06-12 (Claude Code): wrote this handoff doc.
 - 2026-06-12 (Claude Code): built ingest_cases/review_cases (2 candidates mined),
   completion plan, and arXiv-recovery runbook (user-approved, ready to execute).
+- 2026-06-12 (Cursor): executed arXiv recovery runbook steps 1–4 (batch 1). Created
+  recover_seen.py, trimmed seen_ids.json, ingested 202 papers, extracted 25 caps.
+  Session limit hit during correlate (resets 10:40pm CT). 182 inbox papers remain.
