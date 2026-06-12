@@ -74,6 +74,20 @@ section{max-width:1080px;margin:0 auto;padding:3rem 1.4rem}
 .sig .delta{font-family:'Chakra Petch';font-size:.95rem;white-space:nowrap;text-align:right}
 .sig .delta.up{color:var(--modern)} .sig .delta.dn{color:var(--danger)}
 .sig .delta small{display:block;font-family:'IBM Plex Mono';font-size:.6rem;color:var(--muted);letter-spacing:.08em}
+.sig-trust{margin-top:.35rem;font-size:.78rem;color:var(--muted)}
+.sig-trust a{color:var(--signal)}
+.sig-scores{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.25rem}
+.sig-scores .chip-sc{
+  font-family:'IBM Plex Mono';font-size:.62rem;letter-spacing:.06em;
+  border:1px solid var(--line);border-radius:4px;padding:.12rem .4rem;color:var(--muted);
+}
+.sig-why summary{cursor:pointer;color:var(--modern);font-size:.78rem;list-style:none}
+.sig-why summary::-webkit-details-marker{display:none}
+.sig-why .ids{font-family:'IBM Plex Mono';font-size:.68rem;color:var(--muted);margin-top:.25rem}
+.feed-empty{color:var(--muted);font-size:.9rem;font-style:italic;padding:1rem 0}
+#methodology{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.2rem;margin-top:1rem}
+#methodology h3{font-size:1rem;margin-bottom:.5rem;color:var(--signal)}
+#methodology p{color:var(--muted);font-size:.88rem;margin-bottom:.5rem}
 @media(max-width:620px){.sig{grid-template-columns:1fr auto}.sig .date{display:none}}
 
 /* ---------- network ---------- */
@@ -327,6 +341,11 @@ footer .mono{color:var(--past)}
   <div class="sec-head"><span class="sec-tag">00 / live</span><h2>Newly Unblocked</h2></div>
   <p class="sec-desc">Fresh signals — papers, patents, pilots, rule changes — that just moved a revival score. In the full product this feed updates automatically from the ingestion pipeline; tap any signal to open the affected case.</p>
   <div class="feed" id="feed-list"></div>
+  <div id="methodology">
+    <h3>How signals are assigned</h3>
+    <p>ThreadLine matches new papers to stalled cases when their capability tags overlap the case’s blocker class in our taxonomy. A cheap LLM gate filters papers; an optional judge scores fit. Machine-assigned links can be wrong — verify against the primary source.</p>
+    <p>Corrections and new cases are edited in git (<code>data/cases.json</code>, <code>data/signals.json</code>). Pre-schema seed signals may lack taxonomy trace; pipeline signals include full overlap metadata.</p>
+  </div>
 </section>
 
 <!-- ============ BRIDGE MAP ============ -->
@@ -607,17 +626,37 @@ const CASES = TL.cases || [
 
 const STATUS = {revived:{c:"#54D6BE",l:"revived",b:"b-revived"},motion:{c:"#FFAE42",l:"in motion",b:"b-motion"},watch:{c:"#C9B79C",l:"watchlist",b:"b-watch"}};
 
-/* signals feed — date, source type, headline, caseId, delta */
-const SIGNALS = TL.signals || [
- ["JUN 09","paper","Nanofluidic membrane paper reports record salinity-gradient power density at pilot scale","osmo",+4],
- ["JUN 05","pilot","Next-gen geothermal site posts sustained output above contracted capacity","geo",+3],
- ["MAY 29","flight test","Low-boom demonstrator completes acoustic-validation flight series over land","ss",+5],
- ["MAY 22","patent","Roll-to-roll process patent for sub-micron reflective films cuts sail production cost","sail",+2],
- ["MAY 18","regulation","Advanced-reactor licensing framework accepts digital-twin evidence for materials qualification","msr",+4],
- ["MAY 11","industry","Thermal-battery startup announces grid-scale TPV storage deployment contract","tpv",+3],
- ["MAY 03","flight test","Heavy-lift airship completes extended autonomous endurance flight","air",+2],
- ["APR 27","paper","Drilling-optimization model trained on shale data halves nonproductive time in hard rock","geo",+2]
-];
+/* signals feed — object schema v1 (see meta.schema_version in data.js) */
+const SIGNALS = TL.signals || [];
+
+function signalCaseId(s){ return s.caseId; }
+function signalDelta(s){ return s.delta; }
+
+function renderSignalTrust(s){
+  const src = (s.sources && s.sources[0]) ? s.sources[0] : null;
+  const srcHtml = src
+    ? `<a href="${src.url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Source</a>`
+    : `<span class="mono" style="font-size:.66rem">No primary link on file</span>`;
+  const scores = [];
+  if (s.scores && s.scores.extraction_confidence != null)
+    scores.push(`<span class="chip-sc">conf ${Number(s.scores.extraction_confidence).toFixed(2)}</span>`);
+  if (s.scores && s.scores.judge != null)
+    scores.push(`<span class="chip-sc">judge ${Number(s.scores.judge).toFixed(2)}</span>`);
+  else if (s.provenance === "pipeline")
+    scores.push(`<span class="chip-sc">not judge-scored</span>`);
+  const tax = s.taxonomy || {};
+  const labels = (tax.intersection_labels || []).join(", ") || "(none on file — seed signal)";
+  const ids = (tax.intersection_ids || []).join(", ") || "—";
+  const rationale = s.rationale ? `<p style="margin-top:.25rem">${s.rationale}</p>` : "";
+  return `<div class="sig-trust">${srcHtml}
+    ${scores.length ? `<div class="sig-scores">${scores.join("")}</div>` : ""}
+    <details class="sig-why" onclick="event.stopPropagation()">
+      <summary>Why this matched</summary>
+      <p>${labels}</p>
+      <div class="ids">${ids}</div>
+      ${rationale}
+    </details></div>`;
+}
 
 /* ================= HERO COUNTS ================= */
 let bridgeCount = 0; CASES.forEach(c=>bridgeCount+=c.unlocks.length);
@@ -627,17 +666,26 @@ document.getElementById("st-signals").textContent = SIGNALS.length;
 
 /* ================= SIGNALS FEED ================= */
 const feedEl = document.getElementById("feed-list");
-SIGNALS.forEach(([date,src,what,cid,delta])=>{
-  const c = CASES.find(x=>x.id===cid);
-  const row = document.createElement("div");
-  row.className="sig"; row.onclick=()=>openCase(cid);
-  const [m,d] = date.split(" ");
-  row.innerHTML = `
-    <div class="date"><b>${d}</b>${m}</div>
-    <div class="what"><span class="src">${src}</span>${what} → <span class="case-ref">${c.title}</span></div>
-    <div class="delta ${delta>=0?"up":"dn"}">${delta>=0?"+":""}${delta}<small>revival score</small></div>`;
-  feedEl.appendChild(row);
-});
+if (!SIGNALS.length) {
+  feedEl.innerHTML = '<p class="feed-empty">No signals yet. Run the pipeline or reset the demo to populate this feed.</p>';
+} else {
+  SIGNALS.forEach(s=>{
+    const cid = signalCaseId(s);
+    const c = CASES.find(x=>x.id===cid) || {title: cid};
+    const row = document.createElement("div");
+    row.className="sig"; row.onclick=()=>openCase(cid);
+    const [m,d] = (s.date||"").split(" ");
+    const delta = signalDelta(s);
+    row.innerHTML = `
+      <div class="date"><b>${d||""}</b>${m||""}</div>
+      <div class="what">
+        <span class="src">${s.channel||"signal"}</span>${s.headline} → <span class="case-ref">${c.title}</span>
+        ${renderSignalTrust(s)}
+      </div>
+      <div class="delta ${delta>=0?"up":"dn"}">${delta>=0?"+":""}${delta}<small>revival score</small></div>`;
+    feedEl.appendChild(row);
+  });
+}
 
 /* ================= BRIDGE MAP ================= */
 const svg = document.getElementById("netsvg");
@@ -746,7 +794,7 @@ renderCards();
 const drawer=document.getElementById("drawer"), overlay=document.getElementById("overlay");
 function openCase(id){
   const c=CASES.find(x=>x.id===id); if(!c) return;
-  const sigRows = SIGNALS.filter(s=>s[3]===id);
+  const sigRows = SIGNALS.filter(s=>signalCaseId(s)===id);
   drawer.innerHTML=`
     <button class="close" onclick="closeDrawer()" aria-label="Close">&times;</button>
     <div class="d-era">${c.era} · <span style="color:${STATUS[c.status].c}">${STATUS[c.status].l}</span></div>
@@ -773,8 +821,9 @@ function openCase(id){
     </div>
     ${sigRows.length?`<div class="d-sub">recent signals</div>`+sigRows.map(s=>`
       <div style="font-size:.84rem;padding:.45rem 0;border-bottom:1px dashed var(--line)">
-        <span class="mono" style="font-size:.66rem;color:var(--muted)">${s[0]} · ${s[1]}</span><br>${s[2]}
-        <span style="color:var(--modern);font-family:'Chakra Petch'"> ${s[4]>=0?"+":""}${s[4]}</span>
+        <span class="mono" style="font-size:.66rem;color:var(--muted)">${s.date} · ${s.channel}</span><br>${s.headline}
+        ${renderSignalTrust(s)}
+        <span style="color:var(--modern);font-family:'Chakra Petch'"> ${signalDelta(s)>=0?"+":""}${signalDelta(s)}</span>
       </div>`).join(""):""}
     <div class="d-sub">revival score</div>
     <div class="scorebar"><div class="lab"><span>blocker coverage × maturity × impact</span><span>${c.score}/100</span></div>
@@ -836,7 +885,7 @@ Object.keys(CAPS).forEach(k=>{
 /* ================= LEDGER ================= */
 const ledStats = document.getElementById("ledger-stats");
 const avg = Math.round(CASES.reduce((s,c)=>s+c.score,0)/CASES.length);
-const sigSum = SIGNALS.reduce((s,x)=>s+x[4],0);
+const sigSum = SIGNALS.reduce((s,x)=>s+signalDelta(x),0);
 [
  [CASES.length+"","threads tracked"],
  [bridgeCount+"","bridges (same + cross field)"],
@@ -859,7 +908,7 @@ const sb=document.getElementById("status-bars");
 });
 const moversEl=document.getElementById("movers");
 const byCase={};
-SIGNALS.forEach(s=>{byCase[s[3]]=(byCase[s[3]]||0)+s[4];});
+SIGNALS.forEach(s=>{const id=signalCaseId(s);byCase[id]=(byCase[id]||0)+signalDelta(s);});
 Object.entries(byCase).sort((a,b)=>b[1]-a[1]).slice(0,5).forEach(([id,d])=>{
   const c=CASES.find(x=>x.id===id);
   const row=document.createElement("div"); row.className="mover"; row.onclick=()=>openCase(id);
