@@ -1,135 +1,363 @@
 [
- [
-  "JUN 09",
-  "paper",
-  "Nanofluidic membrane paper reports record salinity-gradient power density at pilot scale",
-  "osmo",
-  4
- ],
- [
-  "JUN 05",
-  "pilot",
-  "Next-gen geothermal site posts sustained output above contracted capacity",
-  "geo",
-  3
- ],
- [
-  "MAY 29",
-  "flight test",
-  "Low-boom demonstrator completes acoustic-validation flight series over land",
-  "ss",
-  5
- ],
- [
-  "MAY 22",
-  "patent",
-  "Roll-to-roll process patent for sub-micron reflective films cuts sail production cost",
-  "sail",
-  2
- ],
- [
-  "MAY 18",
-  "regulation",
-  "Advanced-reactor licensing framework accepts digital-twin evidence for materials qualification",
-  "msr",
-  4
- ],
- [
-  "MAY 11",
-  "industry",
-  "Thermal-battery startup announces grid-scale TPV storage deployment contract",
-  "tpv",
-  3
- ],
- [
-  "MAY 03",
-  "flight test",
-  "Heavy-lift airship completes extended autonomous endurance flight",
-  "air",
-  2
- ],
- [
-  "APR 27",
-  "paper",
-  "Drilling-optimization model trained on shale data halves nonproductive time in hard rock",
-  "geo",
-  2
- ],
- [
-  "JUN 12",
-  "paper",
-  "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density (cross-field: Materials & Chem)",
-  "ev",
-  1
- ],
- [
-  "JUN 12",
-  "paper",
-  "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density (cross-field: Materials & Chem)",
-  "osmo",
-  1
- ],
- [
-  "JUN 12",
-  "paper",
-  "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density (cross-field: Materials & Chem)",
-  "sail",
-  1
- ],
- [
-  "JUN 12",
-  "paper",
-  "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density (cross-field: Materials & Chem)",
-  "msr",
-  1
- ],
- [
-  "JUN 12",
-  "paper",
-  "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density (cross-field: Materials & Chem)",
-  "air",
-  1
- ],
- [
-  "JUN 12",
-  "paper",
-  "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density (cross-field: Materials & Chem)",
-  "tpv",
-  1
- ],
- [
-  "JUN 12",
-  "paper",
-  "Distributed fiber-optic sensing for real-time fracture mapping in hard-rock drilling (cross-field: Earth & Resources)",
-  "nn",
-  1
- ],
- [
-  "JUN 12",
-  "paper",
-  "Distributed fiber-optic sensing for real-time fracture mapping in hard-rock drilling (cross-field: Earth & Resources)",
-  "geo",
-  1
- ],
- [
-  "JUN 12",
-  "paper",
-  "Distributed fiber-optic sensing for real-time fracture mapping in hard-rock drilling (cross-field: Earth & Resources)",
-  "ss",
-  1
- ],
- [
-  "JUN 12",
-  "paper",
-  "Photonic spectral shaping pushes thermophotovoltaic junction efficiency beyond prior records (cross-field: Materials & Chem)",
-  "osmo",
-  1
- ],
- [
-  "JUN 12",
-  "paper",
-  "Photonic spectral shaping pushes thermophotovoltaic junction efficiency beyond prior records (cross-field: Materials & Chem)",
-  "tpv",
-  1
- ]
+ {
+  "date": "JUN 09",
+  "channel": "paper",
+  "headline": "Nanofluidic membrane paper reports record salinity-gradient power density at pilot scale",
+  "caseId": "osmo",
+  "delta": 4,
+  "sources": [],
+  "provenance": "seed",
+  "taxonomy": {
+   "intersection_ids": [],
+   "intersection_labels": [],
+   "capability_classes": [],
+   "case_classes": []
+  },
+  "scores": {
+   "extraction_confidence": null,
+   "judge": null
+  }
+ },
+ {
+  "date": "JUN 05",
+  "channel": "pilot",
+  "headline": "Next-gen geothermal site posts sustained output above contracted capacity",
+  "caseId": "geo",
+  "delta": 3,
+  "sources": [],
+  "provenance": "seed",
+  "taxonomy": {
+   "intersection_ids": [],
+   "intersection_labels": [],
+   "capability_classes": [],
+   "case_classes": []
+  },
+  "scores": {
+   "extraction_confidence": null,
+   "judge": null
+  }
+ },
+ {
+  "date": "MAY 29",
+  "channel": "flight test",
+  "headline": "Low-boom demonstrator completes acoustic-validation flight series over land",
+  "caseId": "ss",
+  "delta": 5,
+  "sources": [],
+  "provenance": "seed",
+  "taxonomy": {
+   "intersection_ids": [],
+   "intersection_labels": [],
+   "capability_classes": [],
+   "case_classes": []
+  },
+  "scores": {
+   "extraction_confidence": null,
+   "judge": null
+  }
+ },
+ {
+  "date": "MAY 22",
+  "channel": "patent",
+  "headline": "Roll-to-roll process patent for sub-micron reflective films cuts sail production cost",
+  "caseId": "sail",
+  "delta": 2,
+  "sources": [],
+  "provenance": "seed",
+  "taxonomy": {
+   "intersection_ids": [],
+   "intersection_labels": [],
+   "capability_classes": [],
+   "case_classes": []
+  },
+  "scores": {
+   "extraction_confidence": null,
+   "judge": null
+  }
+ },
+ {
+  "date": "MAY 18",
+  "channel": "regulation",
+  "headline": "Advanced-reactor licensing framework accepts digital-twin evidence for materials qualification",
+  "caseId": "msr",
+  "delta": 4,
+  "sources": [],
+  "provenance": "seed",
+  "taxonomy": {
+   "intersection_ids": [],
+   "intersection_labels": [],
+   "capability_classes": [],
+   "case_classes": []
+  },
+  "scores": {
+   "extraction_confidence": null,
+   "judge": null
+  }
+ },
+ {
+  "date": "MAY 11",
+  "channel": "industry",
+  "headline": "Thermal-battery startup announces grid-scale TPV storage deployment contract",
+  "caseId": "tpv",
+  "delta": 3,
+  "sources": [],
+  "provenance": "seed",
+  "taxonomy": {
+   "intersection_ids": [],
+   "intersection_labels": [],
+   "capability_classes": [],
+   "case_classes": []
+  },
+  "scores": {
+   "extraction_confidence": null,
+   "judge": null
+  }
+ },
+ {
+  "date": "MAY 03",
+  "channel": "flight test",
+  "headline": "Heavy-lift airship completes extended autonomous endurance flight",
+  "caseId": "air",
+  "delta": 2,
+  "sources": [],
+  "provenance": "seed",
+  "taxonomy": {
+   "intersection_ids": [],
+   "intersection_labels": [],
+   "capability_classes": [],
+   "case_classes": []
+  },
+  "scores": {
+   "extraction_confidence": null,
+   "judge": null
+  }
+ },
+ {
+  "date": "APR 27",
+  "channel": "paper",
+  "headline": "Drilling-optimization model trained on shale data halves nonproductive time in hard rock",
+  "caseId": "geo",
+  "delta": 2,
+  "sources": [],
+  "provenance": "seed",
+  "taxonomy": {
+   "intersection_ids": [],
+   "intersection_labels": [],
+   "capability_classes": [],
+   "case_classes": []
+  },
+  "scores": {
+   "extraction_confidence": null,
+   "judge": null
+  }
+ },
+ {
+  "date": "JUN 12",
+  "channel": "paper",
+  "headline": "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density (cross-field: Materials & Chem)",
+  "caseId": "ev",
+  "delta": 1,
+  "sources": [],
+  "provenance": "seed",
+  "taxonomy": {
+   "intersection_ids": [],
+   "intersection_labels": [],
+   "capability_classes": [],
+   "case_classes": []
+  },
+  "scores": {
+   "extraction_confidence": null,
+   "judge": null
+  }
+ },
+ {
+  "date": "JUN 12",
+  "channel": "paper",
+  "headline": "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density (cross-field: Materials & Chem)",
+  "caseId": "osmo",
+  "delta": 1,
+  "sources": [],
+  "provenance": "seed",
+  "taxonomy": {
+   "intersection_ids": [],
+   "intersection_labels": [],
+   "capability_classes": [],
+   "case_classes": []
+  },
+  "scores": {
+   "extraction_confidence": null,
+   "judge": null
+  }
+ },
+ {
+  "date": "JUN 12",
+  "channel": "paper",
+  "headline": "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density (cross-field: Materials & Chem)",
+  "caseId": "sail",
+  "delta": 1,
+  "sources": [],
+  "provenance": "seed",
+  "taxonomy": {
+   "intersection_ids": [],
+   "intersection_labels": [],
+   "capability_classes": [],
+   "case_classes": []
+  },
+  "scores": {
+   "extraction_confidence": null,
+   "judge": null
+  }
+ },
+ {
+  "date": "JUN 12",
+  "channel": "paper",
+  "headline": "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density (cross-field: Materials & Chem)",
+  "caseId": "msr",
+  "delta": 1,
+  "sources": [],
+  "provenance": "seed",
+  "taxonomy": {
+   "intersection_ids": [],
+   "intersection_labels": [],
+   "capability_classes": [],
+   "case_classes": []
+  },
+  "scores": {
+   "extraction_confidence": null,
+   "judge": null
+  }
+ },
+ {
+  "date": "JUN 12",
+  "channel": "paper",
+  "headline": "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density (cross-field: Materials & Chem)",
+  "caseId": "air",
+  "delta": 1,
+  "sources": [],
+  "provenance": "seed",
+  "taxonomy": {
+   "intersection_ids": [],
+   "intersection_labels": [],
+   "capability_classes": [],
+   "case_classes": []
+  },
+  "scores": {
+   "extraction_confidence": null,
+   "judge": null
+  }
+ },
+ {
+  "date": "JUN 12",
+  "channel": "paper",
+  "headline": "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density (cross-field: Materials & Chem)",
+  "caseId": "tpv",
+  "delta": 1,
+  "sources": [],
+  "provenance": "seed",
+  "taxonomy": {
+   "intersection_ids": [],
+   "intersection_labels": [],
+   "capability_classes": [],
+   "case_classes": []
+  },
+  "scores": {
+   "extraction_confidence": null,
+   "judge": null
+  }
+ },
+ {
+  "date": "JUN 12",
+  "channel": "paper",
+  "headline": "Distributed fiber-optic sensing for real-time fracture mapping in hard-rock drilling (cross-field: Earth & Resources)",
+  "caseId": "nn",
+  "delta": 1,
+  "sources": [],
+  "provenance": "seed",
+  "taxonomy": {
+   "intersection_ids": [],
+   "intersection_labels": [],
+   "capability_classes": [],
+   "case_classes": []
+  },
+  "scores": {
+   "extraction_confidence": null,
+   "judge": null
+  }
+ },
+ {
+  "date": "JUN 12",
+  "channel": "paper",
+  "headline": "Distributed fiber-optic sensing for real-time fracture mapping in hard-rock drilling (cross-field: Earth & Resources)",
+  "caseId": "geo",
+  "delta": 1,
+  "sources": [],
+  "provenance": "seed",
+  "taxonomy": {
+   "intersection_ids": [],
+   "intersection_labels": [],
+   "capability_classes": [],
+   "case_classes": []
+  },
+  "scores": {
+   "extraction_confidence": null,
+   "judge": null
+  }
+ },
+ {
+  "date": "JUN 12",
+  "channel": "paper",
+  "headline": "Distributed fiber-optic sensing for real-time fracture mapping in hard-rock drilling (cross-field: Earth & Resources)",
+  "caseId": "ss",
+  "delta": 1,
+  "sources": [],
+  "provenance": "seed",
+  "taxonomy": {
+   "intersection_ids": [],
+   "intersection_labels": [],
+   "capability_classes": [],
+   "case_classes": []
+  },
+  "scores": {
+   "extraction_confidence": null,
+   "judge": null
+  }
+ },
+ {
+  "date": "JUN 12",
+  "channel": "paper",
+  "headline": "Photonic spectral shaping pushes thermophotovoltaic junction efficiency beyond prior records (cross-field: Materials & Chem)",
+  "caseId": "osmo",
+  "delta": 1,
+  "sources": [],
+  "provenance": "seed",
+  "taxonomy": {
+   "intersection_ids": [],
+   "intersection_labels": [],
+   "capability_classes": [],
+   "case_classes": []
+  },
+  "scores": {
+   "extraction_confidence": null,
+   "judge": null
+  }
+ },
+ {
+  "date": "JUN 12",
+  "channel": "paper",
+  "headline": "Photonic spectral shaping pushes thermophotovoltaic junction efficiency beyond prior records (cross-field: Materials & Chem)",
+  "caseId": "tpv",
+  "delta": 1,
+  "sources": [],
+  "provenance": "seed",
+  "taxonomy": {
+   "intersection_ids": [],
+   "intersection_labels": [],
+   "capability_classes": [],
+   "case_classes": []
+  },
+  "scores": {
+   "extraction_confidence": null,
+   "judge": null
+  }
+ }
 ]
