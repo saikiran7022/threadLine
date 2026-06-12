@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ThreadLine — pick up where science left off</title>
+<meta name="description" content="ThreadLine traces stalled experiments and correlates them with breakthroughs — same field or cross-field — that can remove the blocker today.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0D1726; --panel:#14233A; --panel-2:#182B46; --line:#27405E;
+  --grid:rgba(80,120,170,.08);
+  --past:#C9B79C; --signal:#FFAE42; --modern:#54D6BE;
+  --text:#E8EDF4; --muted:#8FA3BC; --danger:#E2725B;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--ink);color:var(--text);
+  font-family:'IBM Plex Sans',sans-serif;line-height:1.6;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:48px 48px;
+}
+h1,h2,h3,.display{font-family:'Chakra Petch',sans-serif}
+.mono{font-family:'IBM Plex Mono',monospace}
+a{color:var(--signal)}
+
+/* ---------- nav ---------- */
+nav{
+  position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:1rem;
+  padding:.8rem 1.4rem;background:rgba(13,23,38,.92);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);overflow-x:auto;
+}
+.logo{font-family:'Chakra Petch';font-weight:700;font-size:1.05rem;letter-spacing:.02em;white-space:nowrap}
+.logo .lg-a{color:var(--past)} .logo .lg-b{color:var(--modern)}
+.logo .lg-c{color:var(--signal);animation:blink 1.2s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+nav .links{margin-left:auto;display:flex;gap:1rem;font-size:.82rem;white-space:nowrap}
+nav .links a{color:var(--muted);text-decoration:none;transition:color .2s}
+nav .links a:hover{color:var(--signal)}
+
+/* ---------- hero ---------- */
+header{padding:4rem 1.4rem 2.6rem;max-width:1080px;margin:0 auto;text-align:center}
+.eyebrow{font-family:'IBM Plex Mono';font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--signal);margin-bottom:1rem}
+h1{font-size:clamp(1.7rem,4.6vw,3rem);font-weight:700;line-height:1.15;margin-bottom:1.1rem}
+h1 .then{color:var(--past)} h1 .now{color:var(--modern)}
+.sub{color:var(--muted);max-width:640px;margin:0 auto 2rem;font-size:1.02rem}
+.hero-bridge{max-width:760px;margin:0 auto;display:block}
+.hero-stats{display:flex;justify-content:center;gap:2.2rem;flex-wrap:wrap;margin-top:1.6rem}
+.hstat .v{font-family:'Chakra Petch';font-size:1.5rem;color:var(--signal)}
+.hstat .l{font-family:'IBM Plex Mono';font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* ---------- sections ---------- */
+section{max-width:1080px;margin:0 auto;padding:3rem 1.4rem}
+.sec-head{display:flex;align-items:baseline;gap:.9rem;margin-bottom:.5rem;flex-wrap:wrap}
+.sec-head h2{font-size:1.45rem}
+.sec-tag{font-family:'IBM Plex Mono';font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--modern)}
+.sec-desc{color:var(--muted);max-width:660px;margin-bottom:1.8rem;font-size:.94rem}
+
+/* ---------- signals feed ---------- */
+.feed{display:flex;flex-direction:column;gap:.7rem}
+.sig{
+  display:grid;grid-template-columns:auto 1fr auto;gap:1rem;align-items:center;
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:.85rem 1.1rem;cursor:pointer;transition:border-color .18s,transform .18s;
+}
+.sig:hover{border-color:var(--signal);transform:translateX(4px)}
+.sig .date{font-family:'IBM Plex Mono';font-size:.66rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;text-align:center;min-width:64px}
+.sig .date b{display:block;color:var(--past);font-size:.82rem}
+.sig .what{font-size:.88rem}
+.sig .what .src{font-family:'IBM Plex Mono';font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;padding:.1rem .45rem;border:1px solid var(--line);border-radius:5px;color:var(--muted);margin-right:.5rem}
+.sig .what .case-ref{color:var(--modern)}
+.sig .delta{font-family:'Chakra Petch';font-size:.95rem;white-space:nowrap;text-align:right}
+.sig .delta.up{color:var(--modern)} .sig .delta.dn{color:var(--danger)}
+.sig .delta small{display:block;font-family:'IBM Plex Mono';font-size:.6rem;color:var(--muted);letter-spacing:.08em}
+@media(max-width:620px){.sig{grid-template-columns:1fr auto}.sig .date{display:none}}
+
+/* ---------- network ---------- */
+.net-wrap{display:grid;grid-template-columns:1.25fr .75fr;gap:1.4rem;align-items:start}
+@media(max-width:860px){.net-wrap{grid-template-columns:1fr}}
+.net-panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem}
+#netsvg{width:100%;height:auto;display:block}
+.net-side{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.2rem;min-height:300px}
+.net-side .hint{color:var(--muted);font-size:.88rem}
+.net-side h3{color:var(--signal);font-size:1.05rem;margin-bottom:.4rem}
+.legend{display:flex;gap:1.2rem;flex-wrap:wrap;margin-top:.8rem;font-family:'IBM Plex Mono';font-size:.68rem;color:var(--muted)}
+.legend span::before{content:'';display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:.4rem;vertical-align:middle}
+.legend .l-rev::before{background:var(--modern)}
+.legend .l-mot::before{background:var(--signal)}
+.legend .l-watch::before{background:var(--past)}
+.arc{fill:none;stroke-width:2;opacity:.45;cursor:pointer;transition:opacity .2s,stroke-width .2s}
+.arc:hover,.arc.active{opacity:1;stroke-width:3.5}
+.fnode circle{fill:var(--panel-2);stroke:var(--line);stroke-width:1.5;transition:stroke .2s}
+.fnode text{fill:var(--muted);font-family:'IBM Plex Mono',monospace;font-size:10.5px}
+.fnode.lit circle{stroke:var(--signal)}
+.fnode.lit text{fill:var(--text)}
+
+/* ---------- filters + cards ---------- */
+.filters{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.4rem}
+.chip{
+  font-family:'IBM Plex Mono';font-size:.72rem;letter-spacing:.06em;
+  border:1px solid var(--line);border-radius:999px;background:transparent;
+  color:var(--muted);padding:.38rem .85rem;cursor:pointer;transition:all .18s;
+}
+.chip:hover{border-color:var(--signal);color:var(--text)}
+.chip.on{background:var(--signal);border-color:var(--signal);color:#1a1206;font-weight:500}
+#search{
+  flex:1;min-width:180px;background:var(--panel);border:1px solid var(--line);
+  border-radius:999px;color:var(--text);padding:.38rem 1rem;font-size:.85rem;outline:none;
+  font-family:'IBM Plex Sans';
+}
+#search:focus{border-color:var(--modern)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1rem}
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:1.15rem 1.15rem 1rem;cursor:pointer;position:relative;overflow:hidden;
+  transition:transform .18s,border-color .18s;
+}
+.card:hover{transform:translateY(-3px);border-color:var(--signal)}
+.card::after{
+  content:'';position:absolute;left:0;right:0;top:0;height:3px;
+  background:linear-gradient(90deg,var(--past),var(--signal),var(--modern));
+  opacity:0;transition:opacity .18s;
+}
+.card:hover::after{opacity:1}
+.card .era{font-family:'IBM Plex Mono';font-size:.66rem;color:var(--past);letter-spacing:.1em;text-transform:uppercase}
+.card h3{font-size:1.02rem;margin:.3rem 0 .45rem;padding-right:4.5rem}
+.card .route{font-family:'IBM Plex Mono';font-size:.7rem;color:var(--muted);margin-bottom:.6rem}
+.card .route b{color:var(--modern);font-weight:500}
+.card p{font-size:.85rem;color:var(--muted)}
+.badge{
+  position:absolute;top:.9rem;right:.9rem;font-family:'IBM Plex Mono';
+  font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;
+  padding:.18rem .55rem;border-radius:999px;border:1px solid;
+}
+.b-revived{color:var(--modern);border-color:var(--modern)}
+.b-motion{color:var(--signal);border-color:var(--signal)}
+.b-watch{color:var(--past);border-color:var(--past)}
+.b-pending{color:var(--muted);border-color:var(--muted)}
+.scorebar{margin-top:.85rem}
+.scorebar .lab{display:flex;justify-content:space-between;font-family:'IBM Plex Mono';font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.scorebar .track{height:5px;background:var(--ink);border-radius:3px;margin-top:.3rem;overflow:hidden}
+.scorebar .fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--past),var(--signal),var(--modern))}
+
+/* ---------- drawer ---------- */
+#overlay{position:fixed;inset:0;background:rgba(6,11,20,.6);opacity:0;pointer-events:none;transition:opacity .25s;z-index:90}
+#overlay.show{opacity:1;pointer-events:auto}
+#drawer{
+  position:fixed;top:0;right:-600px;width:min(600px,100%);height:100%;
+  background:var(--panel);border-left:1px solid var(--line);z-index:100;
+  transition:right .3s cubic-bezier(.2,.8,.3,1);overflow-y:auto;padding:1.6rem 1.6rem 2.4rem;
+}
+#drawer.show{right:0}
+#drawer .close{
+  background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;
+  width:34px;height:34px;cursor:pointer;font-size:1rem;float:right;
+}
+#drawer .close:hover{border-color:var(--danger);color:var(--danger)}
+.d-era{font-family:'IBM Plex Mono';font-size:.7rem;color:var(--past);letter-spacing:.12em;text-transform:uppercase}
+#drawer h2{font-size:1.4rem;margin:.3rem 0 1.2rem}
+.tl{border-left:2px solid var(--line);margin:1.2rem 0;padding-left:1.2rem;display:flex;flex-direction:column;gap:1.2rem}
+.tl-item{position:relative}
+.tl-item::before{
+  content:'';position:absolute;left:-1.65rem;top:.35rem;width:11px;height:11px;border-radius:50%;
+  background:var(--ink);border:2px solid var(--muted);
+}
+.tl-item.t-then::before{border-color:var(--past)}
+.tl-item.t-block::before{border-color:var(--danger)}
+.tl-item.t-unlock::before{border-color:var(--signal);box-shadow:0 0 10px rgba(255,174,66,.5)}
+.tl-item.t-now::before{border-color:var(--modern)}
+.tl-item .k{font-family:'IBM Plex Mono';font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;margin-bottom:.2rem}
+.t-then .k{color:var(--past)} .t-block .k{color:var(--danger)} .t-unlock .k{color:var(--signal)} .t-now .k{color:var(--modern)}
+.tl-item p{font-size:.9rem;color:var(--text)}
+.imp-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:1rem}
+.imp{background:var(--ink);border:1px solid var(--line);border-radius:10px;padding:.7rem .8rem}
+.imp .v{font-family:'Chakra Petch';color:var(--modern);font-size:1.05rem}
+.imp .l{font-size:.72rem;color:var(--muted)}
+.d-sub{font-family:'IBM Plex Mono';font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:1.6rem;margin-bottom:.4rem}
+.fieldtags{display:flex;gap:.5rem;flex-wrap:wrap}
+.ftag{font-family:'IBM Plex Mono';font-size:.68rem;padding:.22rem .6rem;border-radius:6px;border:1px solid var(--line)}
+.ftag.past{color:var(--past)} .ftag.unlock{color:var(--modern);border-color:rgba(84,214,190,.4)}
+/* diff table */
+.diff{width:100%;border-collapse:collapse;margin-top:.6rem;font-size:.84rem}
+.diff th{
+  font-family:'IBM Plex Mono';font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;
+  text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--line);
+}
+.diff th.h-dim{color:var(--muted)} .diff th.h-then{color:var(--past)} .diff th.h-now{color:var(--modern)}
+.diff td{padding:.5rem .6rem;border-bottom:1px dashed var(--line);vertical-align:top}
+.diff td.dim{font-family:'IBM Plex Mono';font-size:.72rem;color:var(--muted)}
+.diff td.then{color:var(--past)} .diff td.now{color:var(--modern)}
+
+/* ---------- matcher ---------- */
+.matcher{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.6rem}
+.matcher .blockers{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0 1.4rem}
+.bk{
+  font-family:'IBM Plex Mono';font-size:.74rem;border:1px solid var(--danger);
+  color:var(--danger);background:transparent;border-radius:8px;padding:.45rem .8rem;
+  cursor:pointer;transition:all .18s;
+}
+.bk:hover{background:rgba(226,114,91,.12)}
+.bk.on{background:var(--danger);color:#1a0d09;font-weight:500}
+#match-out{min-height:120px}
+.match-row{
+  display:grid;grid-template-columns:auto 1fr;gap:.9rem;align-items:start;
+  padding:.9rem 0;border-top:1px dashed var(--line);
+}
+.match-row .from{font-family:'IBM Plex Mono';font-size:.68rem;color:var(--modern);white-space:nowrap;padding-top:.15rem}
+.match-row .what{font-size:.88rem}
+.match-row .what .links-to{color:var(--muted);font-size:.78rem;font-family:'IBM Plex Mono'}
+.match-empty{color:var(--muted);font-size:.9rem;font-style:italic}
+
+/* ---------- ledger ---------- */
+.ledger{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-bottom:1.4rem}
+.led{
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.2rem;
+}
+.led .v{font-family:'Chakra Petch';font-size:1.7rem;color:var(--signal)}
+.led .l{font-family:'IBM Plex Mono';font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:.2rem}
+.statusbars{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.4rem}
+.sbar{display:grid;grid-template-columns:110px 1fr 44px;gap:.8rem;align-items:center;margin:.55rem 0}
+.sbar .n{font-family:'IBM Plex Mono';font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.sbar .tr{height:9px;background:var(--ink);border-radius:5px;overflow:hidden}
+.sbar .fl{height:100%;border-radius:5px}
+.sbar .c{font-family:'Chakra Petch';font-size:.85rem;text-align:right}
+.movers{margin-top:1.4rem}
+.mover{display:flex;justify-content:space-between;gap:1rem;padding:.55rem 0;border-top:1px dashed var(--line);font-size:.86rem;cursor:pointer}
+.mover:hover .mt{color:var(--signal)}
+.mover .mt{transition:color .15s}
+.mover .md{font-family:'Chakra Petch';color:var(--modern);white-space:nowrap}
+
+/* ---------- submit ---------- */
+.submit-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;align-items:start}
+@media(max-width:860px){.submit-grid{grid-template-columns:1fr}}
+form.thread{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.5rem;display:flex;flex-direction:column;gap:.9rem}
+form.thread label{font-family:'IBM Plex Mono';font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+form.thread input,form.thread select,form.thread textarea{
+  width:100%;background:var(--ink);border:1px solid var(--line);border-radius:8px;
+  color:var(--text);padding:.55rem .8rem;font-size:.88rem;font-family:'IBM Plex Sans';outline:none;margin-top:.25rem;
+}
+form.thread input:focus,form.thread select:focus,form.thread textarea:focus{border-color:var(--modern)}
+form.thread textarea{resize:vertical;min-height:70px}
+form.thread button{
+  font-family:'Chakra Petch';font-weight:600;font-size:.92rem;
+  background:var(--signal);color:#1a1206;border:none;border-radius:9px;
+  padding:.7rem 1rem;cursor:pointer;transition:transform .15s,filter .15s;align-self:flex-start;
+}
+form.thread button:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.form-note{font-size:.74rem;color:var(--muted);font-style:italic}
+#community .empty{color:var(--muted);font-size:.88rem;font-style:italic;padding:1rem 0}
+.toast{
+  position:fixed;bottom:1.4rem;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--modern);color:#06231d;font-family:'IBM Plex Mono';font-size:.8rem;
+  padding:.6rem 1.2rem;border-radius:999px;z-index:200;transition:transform .3s;
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ---------- how ---------- */
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem}
+.how .step{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.2rem}
+.how .n{font-family:'Chakra Petch';color:var(--signal);font-size:.9rem;margin-bottom:.4rem}
+.how h3{font-size:.98rem;margin-bottom:.4rem}
+.how p{font-size:.84rem;color:var(--muted)}
+.method{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.4rem;margin-top:1.4rem;font-size:.88rem;color:var(--muted)}
+.method .mono{color:var(--signal)}
+
+footer{border-top:1px solid var(--line);padding:2rem 1.4rem;text-align:center;color:var(--muted);font-size:.8rem}
+footer .mono{color:var(--past)}
+
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo"><span class="lg-a">thread</span><span class="lg-b">Line</span><span class="lg-c">_</span></div>
+  <div class="links">
+    <a href="#feed">Feed</a>
+    <a href="#map">Map</a>
+    <a href="#cases">Cases</a>
+    <a href="#matcher">Matcher</a>
+    <a href="#ledger">Ledger</a>
+    <a href="#submit">Submit</a>
+  </div>
+</nav>
+
+<header>
+  <div class="eyebrow">threadline · revival &amp; correlation engine — v1.0</div>
+  <h1>The answer to a <span class="then">stalled experiment</span><br>is usually maturing <span class="now">somewhere else</span>.</h1>
+  <p class="sub">ThreadLine traces experiments and technologies that were stopped, shelved, or hit a wall — and correlates them with breakthroughs, from the <em>same field or a completely different one</em>, that can remove the blocker today.</p>
+
+  <svg class="hero-bridge" viewBox="0 0 760 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="bridgegrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#C9B79C"/><stop offset=".5" stop-color="#FFAE42"/><stop offset="1" stop-color="#54D6BE"/>
+      </linearGradient>
+    </defs>
+    <text x="95" y="34" fill="#C9B79C" font-family="IBM Plex Mono" font-size="11" text-anchor="middle">ELECTRIC CAR · 1996</text>
+    <text x="95" y="50" fill="#8FA3BC" font-family="IBM Plex Mono" font-size="9.5" text-anchor="middle">blocked: battery energy density</text>
+    <circle cx="95" cy="85" r="7" fill="none" stroke="#C9B79C" stroke-width="2"/>
+    <path d="M 105 85 C 280 20, 480 20, 655 85" fill="none" stroke="url(#bridgegrad)" stroke-width="2.5" stroke-dasharray="700" stroke-dashoffset="700">
+      <animate attributeName="stroke-dashoffset" from="700" to="0" dur="2.2s" fill="freeze" begin="0.4s"/>
+    </path>
+    <circle r="4.5" fill="#FFAE42">
+      <animateMotion dur="2.2s" begin="0.4s" fill="freeze" path="M 105 85 C 280 20, 480 20, 655 85"/>
+    </circle>
+    <circle cx="665" cy="85" r="7" fill="#54D6BE"/>
+    <text x="665" y="34" fill="#54D6BE" font-family="IBM Plex Mono" font-size="11" text-anchor="middle">CONSUMER ELECTRONICS</text>
+    <text x="665" y="50" fill="#8FA3BC" font-family="IBM Plex Mono" font-size="9.5" text-anchor="middle">unlock: lithium-ion cells (laptops)</text>
+    <text x="380" y="125" fill="#FFAE42" font-family="IBM Plex Mono" font-size="10" text-anchor="middle" opacity="0">
+      → today EVs are ~1 in 5 new cars sold worldwide
+      <animate attributeName="opacity" from="0" to="1" dur="0.8s" begin="2.6s" fill="freeze"/>
+    </text>
+  </svg>
+
+  <div class="hero-stats">
+    <div class="hstat"><div class="v" id="st-cases">—</div><div class="l">revival cases</div></div>
+    <div class="hstat"><div class="v" id="st-bridges">—</div><div class="l">bridges</div></div>
+    <div class="hstat"><div class="v">8</div><div class="l">fields connected</div></div>
+    <div class="hstat"><div class="v" id="st-signals">—</div><div class="l">signals this month</div></div>
+  </div>
+</header>
+
+<!-- ============ SIGNALS FEED ============ -->
+<section id="feed">
+  <div class="sec-head"><span class="sec-tag">00 / live</span><h2>Newly Unblocked</h2></div>
+  <p class="sec-desc">Fresh signals — papers, patents, pilots, rule changes — that just moved a revival score. In the full product this feed updates automatically from the ingestion pipeline; tap any signal to open the affected case.</p>
+  <div class="feed" id="feed-list"></div>
+</section>
+
+<!-- ============ BRIDGE MAP ============ -->
+<section id="map">
+  <div class="sec-head"><span class="sec-tag">01 / explore</span><h2>The Bridge Map</h2></div>
+  <p class="sec-desc">Each arc is a revival: it starts at the field where a project stalled and lands on the field that produced (or is producing) the unlock — sometimes the same field, often a surprising one. Tap an arc or a field.</p>
+  <div class="net-wrap">
+    <div class="net-panel">
+      <svg id="netsvg" viewBox="0 0 560 560" role="img" aria-label="Cross-field bridge network"></svg>
+      <div class="legend">
+        <span class="l-rev">revived</span><span class="l-mot">in motion</span><span class="l-watch">watchlist</span>
+      </div>
+    </div>
+    <div class="net-side" id="net-side">
+      <h3>Select a bridge</h3>
+      <p class="hint">Hover or tap any arc on the map. The story of the stalled project, its blocker, and the unlock will appear here. Tap again to open the full case file.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CASES ============ -->
+<section id="cases">
+  <div class="sec-head"><span class="sec-tag">02 / browse</span><h2>Revival Cases</h2></div>
+  <p class="sec-desc">Every case follows the same spine: <span class="mono" style="color:var(--past)">THEN</span> → <span class="mono" style="color:var(--danger)">BLOCKER</span> → <span class="mono" style="color:var(--signal)">UNLOCK</span> → <span class="mono" style="color:var(--modern)">NOW</span>, plus a then-vs-now world diff. The revival score estimates how fully the original blocker has been dissolved.</p>
+  <div class="filters" id="filters">
+    <button class="chip on" data-f="all">all</button>
+    <button class="chip" data-f="revived">revived</button>
+    <button class="chip" data-f="motion">in motion</button>
+    <button class="chip" data-f="watch">watchlist</button>
+    <input id="search" type="search" placeholder="search cases, fields, blockers…">
+  </div>
+  <div class="cards" id="cards"></div>
+</section>
+
+<!-- ============ MATCHER ============ -->
+<section id="matcher">
+  <div class="sec-head"><span class="sec-tag">03 / correlate</span><h2>Unlock Matcher</h2></div>
+  <p class="sec-desc">The heart of ThreadLine: blockers and capabilities are extracted from papers, patents, and project post-mortems into one shared taxonomy, then matched within and across fields. Pick a blocker class to run the correlation.</p>
+  <div class="matcher">
+    <div class="mono" style="font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--danger)">select a blocker class</div>
+    <div class="blockers" id="blockers"></div>
+    <div id="match-out"><p class="match-empty">No blocker selected yet. Choose one above to run the correlation.</p></div>
+  </div>
+</section>
+
+<!-- ============ LEDGER ============ -->
+<section id="ledger">
+  <div class="sec-head"><span class="sec-tag">04 / impact</span><h2>Impact Ledger</h2></div>
+  <p class="sec-desc">What reviving these threads is worth, in aggregate — and which cases are moving fastest right now.</p>
+  <div class="ledger" id="ledger-stats"></div>
+  <div class="statusbars">
+    <div class="mono" style="font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.6rem">pipeline by status</div>
+    <div id="status-bars"></div>
+    <div class="movers">
+      <div class="mono" style="font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)">top movers — last 30 days</div>
+      <div id="movers"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SUBMIT ============ -->
+<section id="submit">
+  <div class="sec-head"><span class="sec-tag">05 / contribute</span><h2>Submit a Thread</h2></div>
+  <p class="sec-desc">Know a project that stalled — or a fresh capability that could unblock one? Open a thread. Community threads enter the review queue and, once verified, join the Bridge Map.</p>
+  <div class="submit-grid">
+    <form class="thread" id="thread-form">
+      <div><label for="f-title">project / experiment name</label>
+        <input id="f-title" required placeholder="e.g. Wave energy converters"></div>
+      <div><label for="f-era">era / when it stalled</label>
+        <input id="f-era" placeholder="e.g. pilots wound down ~2014"></div>
+      <div><label for="f-field">field where it stalled</label>
+        <select id="f-field"></select></div>
+      <div><label for="f-blocker">what blocked it</label>
+        <textarea id="f-blocker" required placeholder="the specific technical / economic / regulatory wall it hit"></textarea></div>
+      <div><label for="f-unlock">suspected unlock (any field)</label>
+        <textarea id="f-unlock" placeholder="what recent capability might dissolve the blocker — and where it came from"></textarea></div>
+      <button type="submit">Open thread →</button>
+      <p class="form-note">Prototype note: threads are kept in this session only. The production build persists them to the review queue.</p>
+    </form>
+    <div>
+      <div class="d-sub" style="margin-top:0">community threads — review queue</div>
+      <div class="cards" id="community" style="grid-template-columns:1fr">
+        <p class="empty">No community threads yet this session. Yours could be first.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW ============ -->
+<section id="how">
+  <div class="sec-head"><span class="sec-tag">06 / under the hood</span><h2>How the engine works</h2></div>
+  <div class="how">
+    <div class="step"><div class="n">/01 ingest</div><h3>Harvest both ends</h3><p>Pull stalled projects (shutdown reports, retired patents, post-mortems, "future work" sections) and fresh capabilities (arXiv, patents, product launches) on a rolling basis.</p></div>
+    <div class="step"><div class="n">/02 extract</div><h3>Name the blocker</h3><p>An LLM pass tags each stalled project with structured blockers (e.g. <span class="mono">material.strength_to_weight</span>) and each new result with the capabilities it delivers.</p></div>
+    <div class="step"><div class="n">/03 correlate</div><h3>Match anywhere</h3><p>Blockers and capabilities share one taxonomy + embedding space, so a drilling advance in oil &amp; gas can hit a geothermal blocker it was never aimed at — and a same-field advance matches just as naturally.</p></div>
+    <div class="step"><div class="n">/04 score &amp; alert</div><h3>Surface what's ready</h3><p>Each pairing gets a revival score; meaningful changes publish to the Newly Unblocked feed and subscriber alerts. The leaderboard is the product.</p></div>
+  </div>
+  <div class="method">
+    <span class="mono">revival score</span> = blocker coverage × capability maturity × impact-if-revived, normalized to 100.
+    <span class="mono">Scope:</span> physics, energy, materials, aerospace, transport, computing, manufacturing, earth &amp; resources. Bio/medical and cybersecurity are excluded by design.
+    Case data in this build is illustrative, drawn from the public history of each project.
+  </div>
+</section>
+
+<div id="overlay"></div>
+<aside id="drawer" aria-label="Case detail"></aside>
+<div class="toast" id="toast">Thread opened — added to the review queue ✓</div>
+
+<footer>
+  <div class="mono">thread<span style="color:var(--modern)">Line</span><span style="color:var(--signal)">_</span></div>
+  v1.0 prototype · pick up where science left off
+</footer>
+
+<script src="data.js" onerror="void 0"></script>
+<script>
+/* ================= DATA (pipeline data.js overrides inline fallback) ================= */
+const TL = window.THREADLINE_DATA || {};
+const FIELDS = TL.fields || [
+  "Energy","Transport","Aerospace","Computing & AI",
+  "Materials & Chem","Manufacturing","Consumer Tech","Earth & Resources"
+];
+
+const CASES = TL.cases || [
+ {
+  id:"ev", title:"The Electric Car", era:"1899 / GM EV1 · 1996", status:"revived", score:95,
+  from:"Transport", unlocks:["Consumer Tech"],
+  blurb:"Killed twice by one number: battery energy density. The fix matured in laptops, not garages.",
+  then:"Electric cars outsold gasoline cars around 1900 and returned with GM's EV1 in 1996 — leased, loved, and crushed by 2003.",
+  blocker:"Lead-acid and NiMH batteries couldn't deliver range or cost parity. The auto industry alone had no economic path to better cells.",
+  blockerType:"Energy density",
+  unlock:"Lithium-ion chemistry was commercialized for camcorders and laptops in the 1990s. Consumer electronics volume drove a relentless cost/density learning curve that automotive R&D never could.",
+  now:"EVs are roughly one in five new cars sold globally; battery pack prices have fallen ~90% since 2010.",
+  impact:[["~20%","of global CO2 is transport"],["≈90%","battery cost drop since 2010"],["1 in 5","new cars sold are electric"],["2nd life","grid storage from old packs"]],
+  diff:[
+    ["battery cost","~$1,000+ / kWh class","~$100 / kWh class"],
+    ["energy density","NiMH, range ~100 mi","Li-ion / LFP, 300+ mi common"],
+    ["charging","essentially none","millions of public chargers"],
+    ["policy pull","none","ZEV mandates, phase-out dates"]
+  ]
+ },
+ {
+  id:"nn", title:"Neural Networks", era:"Perceptron · 1958", status:"revived", score:98,
+  from:"Computing & AI", unlocks:["Consumer Tech"],
+  blurb:"Two AI winters. The thaw came from an industry built to render video games faster.",
+  then:"Rosenblatt's perceptron (1958) promised machines that learn. Funding collapsed twice — 1970s and late 80s — as compute fell hopelessly short of the math.",
+  blocker:"Training deep networks needed massively parallel floating-point compute that simply didn't exist at accessible cost.",
+  blockerType:"Compute cost",
+  unlock:"Gaming GPUs — built to push pixels — turned out to be near-perfect matrix engines. CUDA (2007) made them programmable, and a 50-year-old idea suddenly worked.",
+  now:"Deep learning underpins modern AI; the same cross-field accident is now repeating as AI itself unlocks other stalled fields.",
+  impact:[["50 yrs","from idea to unlock"],["GPUs","came from gaming, not research"],["meta","AI now unblocks other fields"],["∞","downstream revival multiplier"]],
+  diff:[
+    ["parallel compute","supercomputer-only","commodity GPUs everywhere"],
+    ["training data","hand-curated, tiny","internet-scale corpora"],
+    ["algorithms","backprop known, untrainable","transformers + scaling laws"],
+    ["funding climate","two AI winters","largest R&D wave in history"]
+  ]
+ },
+ {
+  id:"geo", title:"Enhanced Geothermal", era:"Fenton Hill · 1974", status:"motion", score:78,
+  from:"Energy", unlocks:["Earth & Resources","Computing & AI"],
+  blurb:"Hot dry rock was proven in the 70s, then shelved. The shale industry accidentally built its missing toolkit.",
+  then:"Los Alamos drilled the first hot-dry-rock system at Fenton Hill in the 1970s: heat is everywhere underground, if you can reach it and fracture it.",
+  blocker:"Drilling deep into hard rock was too slow and too expensive; reservoir creation was unreliable.",
+  blockerType:"Drilling & extraction cost",
+  unlock:"Horizontal drilling, polycrystalline bits, and fiber-optic downhole sensing — perfected by the oil & gas shale boom — transferred almost directly. ML-driven drilling optimization stacked on top.",
+  now:"Next-gen geothermal pilots have demonstrated commercial output and signed utility-scale power agreements; 24/7 clean baseload anywhere is the prize.",
+  impact:[["24/7","clean baseload, no sun or wind needed"],["~70%","faster drilling vs early pilots"],["O&G","workforce transfers directly"],["TW-scale","heat resource under our feet"]],
+  diff:[
+    ["drilling","vertical, slow, bespoke","horizontal, shale-honed, fast"],
+    ["downhole sensing","nearly blind","fiber-optic distributed sensing"],
+    ["well economics","research budgets only","repeatable, cost curve forming"],
+    ["demand","cheap fossil baseload","24/7 clean power premium"]
+  ]
+ },
+ {
+  id:"osmo", title:"Osmotic (Blue) Power", era:"Loeb · 1973 / Statkraft · 2013", status:"motion", score:62,
+  from:"Energy", unlocks:["Materials & Chem"],
+  blurb:"River-meets-sea salinity energy. Shut down in 2013 over membranes; nanofluidics reopened the file.",
+  then:"Sidney Loeb proposed harvesting the chemical energy released where freshwater meets seawater. Norway's Statkraft ran the first plant in 2009.",
+  blocker:"Membrane power density was ~1 W/m² — far below the ~5 W/m² needed for economic viability. Statkraft shut the program in 2013.",
+  blockerType:"Membrane / interface efficiency",
+  unlock:"2D materials and nanofluidic membranes from battery and desalination research raised lab power densities by orders of magnitude.",
+  now:"New pilots are operating at river deltas in Europe; estuary power is back on the table as steady, weather-independent renewable generation.",
+  impact:[["always-on","no intermittency"],["deltas","co-located with cities"],["100×+","lab power-density gains"],["water+","co-benefit: purification R&D"]],
+  diff:[
+    ["membranes","cellulose acetate, ~1 W/m²","2D / nanofluidic, orders higher in lab"],
+    ["materials science","trial-and-error","computational membrane design"],
+    ["renewables market","niche","baseload-gap premium"],
+    ["pilots","one, cancelled","new delta pilots operating"]
+  ]
+ },
+ {
+  id:"sail", title:"Solar Sails", era:"Tsander concept · 1924", status:"revived", score:85,
+  from:"Aerospace", unlocks:["Manufacturing","Consumer Tech"],
+  blurb:"A century-old propulsion idea that waited for film manufacturing and phone-grade electronics.",
+  then:"Soviet engineers proposed sailing on sunlight in the 1920s. NASA studied it for a Halley's Comet mission in the 70s — and cancelled it.",
+  blocker:"No way to manufacture, package, and deploy huge, micron-thin reflective films; spacecraft avionics were too heavy for tiny sail craft.",
+  blockerType:"Material limits",
+  unlock:"Ultrathin polymer film production matured in industrial manufacturing, while smartphone-class miniaturized electronics enabled CubeSats light enough for sails to push.",
+  now:"LightSail 2 demonstrated controlled solar sailing in Earth orbit in 2019; NASA's ACS3 followed. Propellant-free deep-space travel is now a real mission option.",
+  impact:[["0 kg","propellant required"],["95 yrs","concept-to-flight"],["CubeSat","class missions enabled"],["interstellar","precursor tech (Breakthrough Starshot)"]],
+  diff:[
+    ["sail film","unmanufacturable at scale","micron-thin rolls, foldable booms"],
+    ["avionics mass","tens of kilograms","grams — phone-grade chips"],
+    ["launch cost","flagship-only","rideshare CubeSat slots"],
+    ["flight proof","paper studies","LightSail 2, ACS3 flown"]
+  ]
+ },
+ {
+  id:"msr", title:"Molten Salt Reactors", era:"Oak Ridge MSRE · 1965–69", status:"motion", score:70,
+  from:"Energy", unlocks:["Materials & Chem","Computing & AI"],
+  blurb:"Ran successfully for four years, then defunded. Modern alloys and simulation are restarting it.",
+  then:"Oak Ridge's Molten Salt Reactor Experiment ran 1965–69: low-pressure, meltdown-resistant, walk-away-safe nuclear. The program was cancelled for political and budget reasons.",
+  blocker:"Long-term salt corrosion of structural alloys was unsolved, and licensing a novel reactor without modern modeling was practically impossible.",
+  blockerType:"Material limits",
+  unlock:"Advanced nickel alloys and high-fidelity multiphysics simulation (digital twins) now address corrosion qualification and give regulators evidence decades of physical testing once required.",
+  now:"Multiple MSR programs are under construction or licensing worldwide, including thorium-fueled designs — a 55-year-old experiment resuming mid-sentence.",
+  impact:[["walk-away","safe by physics"],["low-pressure","no containment dome economics"],["thorium","abundant fuel option"],["heat","industrial process heat co-product"]],
+  diff:[
+    ["alloys","Hastelloy-N, corrosion open","advanced Ni alloys + additive mfg"],
+    ["modeling","slide rules, hand calcs","multiphysics digital twins"],
+    ["licensing","no pathway for novelty","advanced-reactor frameworks"],
+    ["politics","program defunded","energy-security tailwind"]
+  ]
+ },
+ {
+  id:"ss", title:"Quiet Supersonic Flight", era:"Concorde · 1976–2003", status:"motion", score:66,
+  from:"Aerospace", unlocks:["Computing & AI","Materials & Chem"],
+  blurb:"Concorde died of economics and a boom ban. CFD at modern compute scale reshaped the boom itself.",
+  then:"Concorde flew passengers at Mach 2 for 27 years, but overland supersonic flight was banned over sonic booms, strangling routes and economics. Retired 2003.",
+  blocker:"Sonic boom regulation locked out most routes; aluminum airframes and 1960s engines made fuel burn ruinous.",
+  blockerType:"Compute cost",
+  unlock:"Boom-shaping was always theoretically possible — but only modern CFD on cheap massive compute could optimize a full airframe to turn the boom into a 'thump'. Carbon composites fixed the weight side.",
+  now:"NASA's X-59 low-boom demonstrator rolled out to fly the data that could overturn the overland ban; startups are building composite supersonic airliners.",
+  impact:[["½","flight times on long-haul"],["75 dB","'thump' vs 105 dB boom target"],["regulation","data to rewrite a 50-yr ban"],["SAF","designed for sustainable fuels"]],
+  diff:[
+    ["aero design","wind tunnels + intuition","full-airframe CFD optimization"],
+    ["airframe","aluminum","carbon composite"],
+    ["boom","105 dB bang, banned","~75 dB 'thump' target, X-59 data"],
+    ["fuel","kerosene-only economics","SAF-compatible designs"]
+  ]
+ },
+ {
+  id:"air", title:"Cargo Airships", era:"stalled · 1937", status:"watch", score:48,
+  from:"Transport", unlocks:["Materials & Chem","Computing & AI"],
+  blurb:"Frozen since the Hindenburg. Composites, weather AI, and autonomy quietly removed most of the original blockers.",
+  then:"Airships moved people and freight across oceans in the 1930s until the Hindenburg disaster and WWII ended the era almost overnight.",
+  blocker:"Flammable hydrogen, weak weather forecasting, huge ground crews, and fragile envelope materials made operations dangerous and uneconomic.",
+  blockerType:"Material limits",
+  unlock:"Laminated composite envelopes, helium handling, AI weather routing, and drone-derived autonomous flight control address nearly every 1937 failure mode.",
+  now:"Several heavy-lift airship programs are in flight test, targeting low-carbon freight to roadless regions — mines, disaster zones, the Arctic.",
+  impact:[["~80–90%","less CO2 than air freight"],["no runway","serves roadless regions"],["heavy-lift","outsize cargo (turbine blades)"],["watchlist","economics still unproven"]],
+  diff:[
+    ["envelope","doped cotton / fragile","laminated composites"],
+    ["lifting gas","flammable hydrogen","helium / safe handling"],
+    ["weather","days-out guesswork","AI routing + nowcasting"],
+    ["crew","hundreds on the ground","autonomy-assisted ops"]
+  ]
+ },
+ {
+  id:"tpv", title:"Thermophotovoltaics", era:"first demos · 1960s", status:"motion", score:72,
+  from:"Energy", unlocks:["Aerospace","Materials & Chem"],
+  blurb:"Turning glowing heat directly into electricity idled at ~20% efficiency for decades — until space-solar cell tech crossed over.",
+  then:"TPV — photovoltaic cells tuned to capture the glow of extremely hot objects — was demonstrated in the 1960s but stayed a curiosity.",
+  blocker:"Conversion efficiency stalled around 20%, below any practical threshold for storage or generation.",
+  blockerType:"Membrane / interface efficiency",
+  unlock:"Multi-junction cell architectures developed for space solar arrays, plus photonic engineering of emitted spectra, pushed TPV past 40% efficiency in 2022.",
+  now:"TPV is the conversion layer for 'thermal battery' startups storing cheap renewable electricity as white-hot heat in carbon blocks — grid storage with no moving parts.",
+  impact:[["40%+","efficiency milestone (2022)"],["no moving","parts in the whole stack"],["$/kWh","potentially below lithium grid storage"],["industry","decarbonizes process heat"]],
+  diff:[
+    ["cell efficiency","~20% ceiling","40%+ demonstrated"],
+    ["cell architecture","single junction","multi-junction (space heritage)"],
+    ["emitter control","none","engineered photonic spectra"],
+    ["storage demand","no market","renewable-surplus gold rush"]
+  ]
+ }
+];
+
+const STATUS = {revived:{c:"#54D6BE",l:"revived",b:"b-revived"},motion:{c:"#FFAE42",l:"in motion",b:"b-motion"},watch:{c:"#C9B79C",l:"watchlist",b:"b-watch"}};
+
+/* signals feed — date, source type, headline, caseId, delta */
+const SIGNALS = TL.signals || [
+ ["JUN 09","paper","Nanofluidic membrane paper reports record salinity-gradient power density at pilot scale","osmo",+4],
+ ["JUN 05","pilot","Next-gen geothermal site posts sustained output above contracted capacity","geo",+3],
+ ["MAY 29","flight test","Low-boom demonstrator completes acoustic-validation flight series over land","ss",+5],
+ ["MAY 22","patent","Roll-to-roll process patent for sub-micron reflective films cuts sail production cost","sail",+2],
+ ["MAY 18","regulation","Advanced-reactor licensing framework accepts digital-twin evidence for materials qualification","msr",+4],
+ ["MAY 11","industry","Thermal-battery startup announces grid-scale TPV storage deployment contract","tpv",+3],
+ ["MAY 03","flight test","Heavy-lift airship completes extended autonomous endurance flight","air",+2],
+ ["APR 27","paper","Drilling-optimization model trained on shale data halves nonproductive time in hard rock","geo",+2]
+];
+
+/* ================= HERO COUNTS ================= */
+let bridgeCount = 0; CASES.forEach(c=>bridgeCount+=c.unlocks.length);
+document.getElementById("st-cases").textContent = CASES.length;
+document.getElementById("st-bridges").textContent = bridgeCount;
+document.getElementById("st-signals").textContent = SIGNALS.length;
+
+/* ================= SIGNALS FEED ================= */
+const feedEl = document.getElementById("feed-list");
+SIGNALS.forEach(([date,src,what,cid,delta])=>{
+  const c = CASES.find(x=>x.id===cid);
+  const row = document.createElement("div");
+  row.className="sig"; row.onclick=()=>openCase(cid);
+  const [m,d] = date.split(" ");
+  row.innerHTML = `
+    <div class="date"><b>${d}</b>${m}</div>
+    <div class="what"><span class="src">${src}</span>${what} → <span class="case-ref">${c.title}</span></div>
+    <div class="delta ${delta>=0?"up":"dn"}">${delta>=0?"+":""}${delta}<small>revival score</small></div>`;
+  feedEl.appendChild(row);
+});
+
+/* ================= BRIDGE MAP ================= */
+const svg = document.getElementById("netsvg");
+const NS = "http://www.w3.org/2000/svg";
+const CX=280, CY=280, R=205;
+const pos = {};
+FIELDS.forEach((f,i)=>{
+  const a = (Math.PI*2*i/FIELDS.length) - Math.PI/2;
+  pos[f] = {x: CX+R*Math.cos(a), y: CY+R*Math.sin(a), a};
+});
+const arcsLayer = document.createElementNS(NS,"g");
+svg.appendChild(arcsLayer);
+CASES.forEach(c=>{
+  c.unlocks.forEach(u=>{
+    const p1=pos[c.from], p2=pos[u];
+    const mx=(p1.x+p2.x)/2, my=(p1.y+p2.y)/2;
+    const cx2 = mx + (CX-mx)*0.75, cy2 = my + (CY-my)*0.75;
+    const path = document.createElementNS(NS,"path");
+    path.setAttribute("d",`M ${p1.x} ${p1.y} Q ${cx2} ${cy2} ${p2.x} ${p2.y}`);
+    path.setAttribute("class","arc");
+    path.setAttribute("stroke",STATUS[c.status].c);
+    path.dataset.case=c.id; path.dataset.from=c.from; path.dataset.to=u;
+    path.addEventListener("mouseenter",()=>previewCase(c,false));
+    path.addEventListener("click",()=>previewCase(c,true));
+    arcsLayer.appendChild(path);
+  });
+});
+FIELDS.forEach(f=>{
+  const g=document.createElementNS(NS,"g");
+  g.setAttribute("class","fnode"); g.dataset.field=f;
+  const c=document.createElementNS(NS,"circle");
+  c.setAttribute("cx",pos[f].x); c.setAttribute("cy",pos[f].y); c.setAttribute("r",9);
+  g.appendChild(c);
+  const t=document.createElementNS(NS,"text");
+  const outX = pos[f].x + 16*Math.cos(pos[f].a);
+  const outY = pos[f].y + 16*Math.sin(pos[f].a);
+  t.setAttribute("x",outX); t.setAttribute("y",outY+3);
+  t.setAttribute("text-anchor", Math.cos(pos[f].a) > .3 ? "start" : Math.cos(pos[f].a) < -.3 ? "end":"middle");
+  t.textContent=f.toUpperCase();
+  g.appendChild(t);
+  g.addEventListener("click",()=>highlightField(f));
+  svg.appendChild(g);
+});
+
+function highlightField(f){
+  document.querySelectorAll(".arc").forEach(a=>a.classList.toggle("active", a.dataset.from===f || a.dataset.to===f));
+  document.querySelectorAll(".fnode").forEach(n=>n.classList.toggle("lit",n.dataset.field===f));
+  const related = CASES.filter(c=>c.from===f||c.unlocks.includes(f));
+  const side=document.getElementById("net-side");
+  side.innerHTML = `<h3>${f}</h3>
+    <p class="hint">${related.length} bridge${related.length!==1?"s":""} touch this field:</p>
+    <div style="display:flex;flex-direction:column;gap:.5rem;margin-top:.7rem">` +
+    related.map(c=>`<button class="chip" style="text-align:left" onclick="openCase('${c.id}')">${c.title} — <span style="color:${STATUS[c.status].c}">${STATUS[c.status].l}</span></button>`).join("") +
+    `</div>`;
+}
+
+function previewCase(c,open){
+  document.querySelectorAll(".arc").forEach(a=>a.classList.toggle("active",a.dataset.case===c.id));
+  document.querySelectorAll(".fnode").forEach(n=>n.classList.toggle("lit",n.dataset.field===c.from||c.unlocks.includes(n.dataset.field)));
+  const side=document.getElementById("net-side");
+  side.innerHTML = `
+    <div class="mono" style="font-size:.66rem;color:var(--past);letter-spacing:.12em;text-transform:uppercase">${c.era}</div>
+    <h3>${c.title}</h3>
+    <div class="mono" style="font-size:.72rem;margin:.3rem 0 .7rem;color:var(--muted)">${c.from} <span style="color:var(--signal)">→</span> <span style="color:var(--modern)">${c.unlocks.join(" + ")}</span></div>
+    <p class="hint">${c.blurb}</p>
+    <button class="chip on" style="margin-top:.9rem" onclick="openCase('${c.id}')">open case file →</button>`;
+  if(open) openCase(c.id);
+}
+
+/* ================= CARDS ================= */
+const cardsEl=document.getElementById("cards");
+let activeFilter="all", q="";
+function renderCards(){
+  cardsEl.innerHTML="";
+  CASES.filter(c=>{
+    const okF = activeFilter==="all"||c.status===activeFilter;
+    const hay = (c.title+c.from+c.unlocks.join()+c.blocker+c.blockerType+c.blurb).toLowerCase();
+    return okF && hay.includes(q);
+  }).forEach(c=>{
+    const d=document.createElement("div");
+    d.className="card"; d.onclick=()=>openCase(c.id);
+    d.innerHTML=`
+      <span class="badge ${STATUS[c.status].b}">${STATUS[c.status].l}</span>
+      <div class="era">${c.era}</div>
+      <h3>${c.title}</h3>
+      <div class="route">${c.from} <span style="color:var(--signal)">→</span> <b>${c.unlocks.join(" + ")}</b></div>
+      <p>${c.blurb}</p>
+      <div class="scorebar">
+        <div class="lab"><span>revival score</span><span>${c.score}</span></div>
+        <div class="track"><div class="fill" style="width:${c.score}%"></div></div>
+      </div>`;
+    cardsEl.appendChild(d);
+  });
+  if(!cardsEl.children.length) cardsEl.innerHTML='<p class="match-empty">No cases match. Try a different filter or search term.</p>';
+}
+document.getElementById("filters").addEventListener("click",e=>{
+  if(!e.target.dataset.f) return;
+  document.querySelectorAll("#filters .chip").forEach(x=>x.classList.remove("on"));
+  e.target.classList.add("on");
+  activeFilter=e.target.dataset.f; renderCards();
+});
+document.getElementById("search").addEventListener("input",e=>{q=e.target.value.toLowerCase();renderCards();});
+renderCards();
+
+/* ================= DRAWER ================= */
+const drawer=document.getElementById("drawer"), overlay=document.getElementById("overlay");
+function openCase(id){
+  const c=CASES.find(x=>x.id===id); if(!c) return;
+  const sigRows = SIGNALS.filter(s=>s[3]===id);
+  drawer.innerHTML=`
+    <button class="close" onclick="closeDrawer()" aria-label="Close">&times;</button>
+    <div class="d-era">${c.era} · <span style="color:${STATUS[c.status].c}">${STATUS[c.status].l}</span></div>
+    <h2>${c.title}</h2>
+    <div class="d-sub" style="margin-top:.4rem">fields</div>
+    <div class="fieldtags">
+      <span class="ftag past">stalled in: ${c.from}</span>
+      ${c.unlocks.map(u=>`<span class="ftag unlock">unlocked by: ${u}</span>`).join("")}
+    </div>
+    <div class="tl">
+      <div class="tl-item t-then"><div class="k">Then</div><p>${c.then}</p></div>
+      <div class="tl-item t-block"><div class="k">Blocker · ${c.blockerType}</div><p>${c.blocker}</p></div>
+      <div class="tl-item t-unlock"><div class="k">Unlock</div><p>${c.unlock}</p></div>
+      <div class="tl-item t-now"><div class="k">Now</div><p>${c.now}</p></div>
+    </div>
+    <div class="d-sub">what changed since — world diff</div>
+    <table class="diff">
+      <tr><th class="h-dim">dimension</th><th class="h-then">then</th><th class="h-now">now</th></tr>
+      ${c.diff.map(([d,t,n])=>`<tr><td class="dim">${d}</td><td class="then">${t}</td><td class="now">${n}</td></tr>`).join("")}
+    </table>
+    <div class="d-sub">impact — if revived / as revived</div>
+    <div class="imp-grid">
+      ${c.impact.map(([v,l])=>`<div class="imp"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("")}
+    </div>
+    ${sigRows.length?`<div class="d-sub">recent signals</div>`+sigRows.map(s=>`
+      <div style="font-size:.84rem;padding:.45rem 0;border-bottom:1px dashed var(--line)">
+        <span class="mono" style="font-size:.66rem;color:var(--muted)">${s[0]} · ${s[1]}</span><br>${s[2]}
+        <span style="color:var(--modern);font-family:'Chakra Petch'"> ${s[4]>=0?"+":""}${s[4]}</span>
+      </div>`).join(""):""}
+    <div class="d-sub">revival score</div>
+    <div class="scorebar"><div class="lab"><span>blocker coverage × maturity × impact</span><span>${c.score}/100</span></div>
+    <div class="track"><div class="fill" style="width:${c.score}%"></div></div></div>`;
+  drawer.classList.add("show"); overlay.classList.add("show");
+}
+function closeDrawer(){drawer.classList.remove("show");overlay.classList.remove("show");}
+overlay.addEventListener("click",closeDrawer);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer();});
+
+/* ================= MATCHER ================= */
+const CAPS = TL.caps || {
+ "Energy density":[
+   ["Consumer Tech","Lithium-ion & solid-state cell roadmaps driven by phones/laptops/EV scale", ["ev","air"]],
+   ["Materials & Chem","Silicon-anode and sodium-ion chemistries from battery materials research", ["ev"]],
+ ],
+ "Compute cost":[
+   ["Consumer Tech","Gaming GPUs → general parallel compute (CUDA)", ["nn"]],
+   ["Computing & AI","Cloud-scale CFD & physics simulation on commodity accelerators", ["ss","msr"]],
+ ],
+ "Material limits":[
+   ["Materials & Chem","Carbon composites & advanced laminates (aerospace-grade, falling cost)", ["air","ss","sail"]],
+   ["Materials & Chem","Corrosion-resistant nickel superalloys + additive manufacturing", ["msr"]],
+   ["Manufacturing","Ultrathin film production & precision roll-to-roll processes", ["sail","tpv"]],
+ ],
+ "Drilling & extraction cost":[
+   ["Earth & Resources","Horizontal drilling, PDC bits, downhole fiber sensing from the shale industry", ["geo"]],
+   ["Computing & AI","ML-optimized drilling parameters & subsurface imaging", ["geo"]],
+ ],
+ "Membrane / interface efficiency":[
+   ["Materials & Chem","2D materials & nanofluidic membranes from desalination/battery R&D", ["osmo"]],
+   ["Aerospace","Multi-junction photovoltaic cells from space solar programs", ["tpv"]],
+ ],
+ "Regulation & public trust":[
+   ["Computing & AI","High-fidelity simulation evidence accepted in modern licensing (digital twins)", ["msr","ss"]],
+   ["Aerospace","Flight-test data programs purpose-built to rewrite rules (X-59 model)", ["ss"]],
+ ]
+};
+const bkWrap=document.getElementById("blockers");
+Object.keys(CAPS).forEach(k=>{
+  const b=document.createElement("button");
+  b.className="bk"; b.textContent=k;
+  b.onclick=()=>{
+    document.querySelectorAll(".bk").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on");
+    const out=document.getElementById("match-out");
+    out.innerHTML = `<div class="mono" style="font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;margin-bottom:.4rem">capabilities matched — same field and across fields</div>` +
+      CAPS[k].map(([field,what,ids])=>`
+        <div class="match-row">
+          <div class="from">${field} →</div>
+          <div class="what">${what}<br>
+            <span class="links-to">unblocks: ${ids.map(id=>{const c=CASES.find(x=>x.id===id);return `<a href="#" style="color:var(--signal)" onclick="openCase('${id}');return false;">${c.title}</a>`}).join(" · ")}</span>
+          </div>
+        </div>`).join("");
+  };
+  bkWrap.appendChild(b);
+});
+
+/* ================= LEDGER ================= */
+const ledStats = document.getElementById("ledger-stats");
+const avg = Math.round(CASES.reduce((s,c)=>s+c.score,0)/CASES.length);
+const sigSum = SIGNALS.reduce((s,x)=>s+x[4],0);
+[
+ [CASES.length+"","threads tracked"],
+ [bridgeCount+"","bridges (same + cross field)"],
+ [avg+"/100","avg revival score"],
+ ["+"+sigSum,"score points gained · 30 days"]
+].forEach(([v,l])=>{
+  const d=document.createElement("div"); d.className="led";
+  d.innerHTML=`<div class="v">${v}</div><div class="l">${l}</div>`;
+  ledStats.appendChild(d);
+});
+const sb=document.getElementById("status-bars");
+["revived","motion","watch"].forEach(st=>{
+  const n=CASES.filter(c=>c.status===st).length;
+  const pct=Math.round(100*n/CASES.length);
+  const row=document.createElement("div"); row.className="sbar";
+  row.innerHTML=`<div class="n">${STATUS[st].l}</div>
+    <div class="tr"><div class="fl" style="width:${pct}%;background:${STATUS[st].c}"></div></div>
+    <div class="c" style="color:${STATUS[st].c}">${n}</div>`;
+  sb.appendChild(row);
+});
+const moversEl=document.getElementById("movers");
+const byCase={};
+SIGNALS.forEach(s=>{byCase[s[3]]=(byCase[s[3]]||0)+s[4];});
+Object.entries(byCase).sort((a,b)=>b[1]-a[1]).slice(0,5).forEach(([id,d])=>{
+  const c=CASES.find(x=>x.id===id);
+  const row=document.createElement("div"); row.className="mover"; row.onclick=()=>openCase(id);
+  row.innerHTML=`<span class="mt">${c.title} <span class="mono" style="font-size:.66rem;color:var(--muted)">· ${c.from}</span></span><span class="md">+${d} pts</span>`;
+  moversEl.appendChild(row);
+});
+
+/* ================= SUBMIT ================= */
+const fieldSel=document.getElementById("f-field");
+FIELDS.forEach(f=>{const o=document.createElement("option");o.textContent=f;fieldSel.appendChild(o);});
+const community=document.getElementById("community");
+document.getElementById("thread-form").addEventListener("submit",e=>{
+  e.preventDefault();
+  const t=document.getElementById("f-title").value.trim();
+  const era=document.getElementById("f-era").value.trim()||"era unknown";
+  const fld=fieldSel.value;
+  const bl=document.getElementById("f-blocker").value.trim();
+  const un=document.getElementById("f-unlock").value.trim()||"unlock to be identified — open for correlation";
+  if(!t||!bl) return;
+  if(community.querySelector(".empty")) community.innerHTML="";
+  const d=document.createElement("div");
+  d.className="card"; d.style.cursor="default";
+  d.innerHTML=`
+    <span class="badge b-pending">pending review</span>
+    <div class="era">${era}</div>
+    <h3>${t}</h3>
+    <div class="route">${fld} <span style="color:var(--signal)">→</span> <b>?</b></div>
+    <p><span class="mono" style="color:var(--danger);font-size:.66rem;text-transform:uppercase;letter-spacing:.1em">blocker</span> ${bl}</p>
+    <p style="margin-top:.4rem"><span class="mono" style="color:var(--signal);font-size:.66rem;text-transform:uppercase;letter-spacing:.1em">suspected unlock</span> ${un}</p>`;
+  community.prepend(d);
+  e.target.reset();
+  const toast=document.getElementById("toast");
+  toast.classList.add("show");
+  setTimeout(()=>toast.classList.remove("show"),2600);
+});
+</script>
+</body>
+</html>

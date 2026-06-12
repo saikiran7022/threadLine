@@ -1,0 +1,111 @@
+{
+  "Energy density": [
+    [
+      "Consumer Tech",
+      "Lithium-ion & solid-state cell roadmaps driven by phones/laptops/EV scale",
+      [
+        "ev",
+        "air"
+      ]
+    ],
+    [
+      "Materials & Chem",
+      "Silicon-anode and sodium-ion chemistries from battery materials research",
+      [
+        "ev"
+      ]
+    ]
+  ],
+  "Compute cost": [
+    [
+      "Consumer Tech",
+      "Gaming GPUs → general parallel compute (CUDA)",
+      [
+        "nn"
+      ]
+    ],
+    [
+      "Computing & AI",
+      "Cloud-scale CFD & physics simulation on commodity accelerators",
+      [
+        "ss",
+        "msr"
+      ]
+    ]
+  ],
+  "Material limits": [
+    [
+      "Materials & Chem",
+      "Carbon composites & advanced laminates (aerospace-grade, falling cost)",
+      [
+        "air",
+        "ss",
+        "sail"
+      ]
+    ],
+    [
+      "Materials & Chem",
+      "Corrosion-resistant nickel superalloys + additive manufacturing",
+      [
+        "msr"
+      ]
+    ],
+    [
+      "Manufacturing",
+      "Ultrathin film production & precision roll-to-roll processes",
+      [
+        "sail",
+        "tpv"
+      ]
+    ]
+  ],
+  "Drilling & extraction cost": [
+    [
+      "Earth & Resources",
+      "Horizontal drilling, PDC bits, downhole fiber sensing from the shale industry",
+      [
+        "geo"
+      ]
+    ],
+    [
+      "Computing & AI",
+      "ML-optimized drilling parameters & subsurface imaging",
+      [
+        "geo"
+      ]
+    ]
+  ],
+  "Membrane / interface efficiency": [
+    [
+      "Materials & Chem",
+      "2D materials & nanofluidic membranes from desalination/battery R&D",
+      [
+        "osmo"
+      ]
+    ],
+    [
+      "Aerospace",
+      "Multi-junction photovoltaic cells from space solar programs",
+      [
+        "tpv"
+      ]
+    ]
+  ],
+  "Regulation & public trust": [
+    [
+      "Computing & AI",
+      "High-fidelity simulation evidence accepted in modern licensing (digital twins)",
+      [
+        "msr",
+        "ss"
+      ]
+    ],
+    [
+      "Aerospace",
+      "Flight-test data programs purpose-built to rewrite rules (X-59 model)",
+      [
+        "ss"
+      ]
+    ]
+  ]
+}

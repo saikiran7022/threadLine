@@ -1,0 +1,68 @@
+{
+  "version": "0.1",
+  "note": "Shared taxonomy. Stalled projects are tagged with blocker classes; incoming papers/patents are tagged with the capability classes they advance. Correlation = intersection (same field or cross-field).",
+  "blocker_classes": {
+    "energy.density": {
+      "label": "Energy density",
+      "description": "Insufficient stored energy per unit mass/volume (batteries, fuels, capacitors)."
+    },
+    "compute.cost": {
+      "label": "Compute cost",
+      "description": "Required computation infeasible or uneconomic (simulation, optimization, ML training)."
+    },
+    "material.limits": {
+      "label": "Material limits",
+      "description": "No material with required strength/weight/corrosion/thermal/film properties at acceptable cost."
+    },
+    "extraction.cost": {
+      "label": "Drilling & extraction cost",
+      "description": "Reaching or extracting a resource (depth, hardness, precision) too slow or expensive."
+    },
+    "interface.efficiency": {
+      "label": "Membrane / interface efficiency",
+      "description": "Energy/mass conversion at a membrane, junction, or surface below viability threshold."
+    },
+    "regulation.trust": {
+      "label": "Regulation & public trust",
+      "description": "Rules, licensing pathways, or public acceptance block deployment despite technical readiness."
+    },
+    "manufacturing.precision": {
+      "label": "Manufacturing precision & scale",
+      "description": "Cannot manufacture the component at required tolerance, thinness, or volume."
+    },
+    "sensing.observability": {
+      "label": "Sensing & observability",
+      "description": "Cannot measure or monitor the process well enough to control it (downhole, in-situ, remote)."
+    },
+    "autonomy.control": {
+      "label": "Autonomy & control",
+      "description": "Operation requires impractical human crew/skill; control systems inadequate."
+    },
+    "forecasting.uncertainty": {
+      "label": "Forecasting & uncertainty",
+      "description": "Environmental unpredictability (weather, subsurface, markets) makes operations unsafe/uneconomic."
+    }
+  },
+  "fields": [
+    "Energy",
+    "Transport",
+    "Aerospace",
+    "Computing & AI",
+    "Materials & Chem",
+    "Manufacturing",
+    "Consumer Tech",
+    "Earth & Resources"
+  ],
+  "arxiv_categories": {
+    "comment": "Categories polled by ingest_arxiv.py mapped to ThreadLine fields. Bio/medical (q-bio) and security (cs.CR) intentionally excluded.",
+    "cond-mat.mtrl-sci": "Materials & Chem",
+    "physics.app-ph": "Materials & Chem",
+    "physics.flu-dyn": "Aerospace",
+    "eess.SY": "Autonomy & control systems -> Computing & AI",
+    "cs.LG": "Computing & AI",
+    "cs.RO": "Computing & AI",
+    "physics.geo-ph": "Earth & Resources",
+    "physics.optics": "Materials & Chem",
+    "eess.SP": "Computing & AI"
+  }
+}
