@@ -45,6 +45,7 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
 - **Inbox drained to 0.** All 69 arXiv papers processed across 3 batches.
 - Branch: `cursor/llm-cursor-cli-backup`
 - **Site theme controls added:** `site/index.html` now supports `Theme: Auto/Dark/Light` from the top nav. Default follows system `prefers-color-scheme`; explicit mode is persisted in localStorage.
+- **Theme toggle UI polished:** top-nav theme control is now an icon button (auto/dark/light glyph states) with improved ARIA/title text while preserving the same persisted Auto→Dark→Light behavior.
 - **Extracted capabilities (total processed):** 179 archived to `data/processed_capabilities.json`
 - **Signals:** 48 in `data/signals.json` (14 `example.org` fixture signals purged; real-signal count now accurate)
 - **Site rebuilt:** `site/data.js` last written 2026-06-13 (53712 bytes, 9 cases, 48 signals)
@@ -119,3 +120,4 @@ is green and that Settings → Pages still points to "GitHub Actions".
 - 2026-06-13 (Cursor): README polish + Pages hardening pass — added env-var quick reference and troubleshooting section; workflow now includes `actions/configure-pages@v5` and explicit `touch site/.nojekyll` before artifact upload. Could not run shell-based verification in this Cursor session (terminal tool returned "no exit status"), so used file/lint validation and left a manual follow-up to confirm the next Actions run is green.
 - 2026-06-13 (Cursor): Added light mode support to `site/index.html` while preserving dark mode: new nav theme control cycles `Auto` (system), `Dark`, and `Light`; CSS tokens now include a light palette and theme-aware surfaces/overlays. Verified with `make site` and lint checks.
 - 2026-06-13 (Cursor): README — added prominent top-of-body **Live demo** markdown link to GitHub Pages URL (subagent).
+- 2026-06-13 (Cursor): Refined `site/index.html` theme switcher to an icon-based button (◐/☾/☀) with screen-reader text and dynamic ARIA/title descriptions; preserved localStorage + system-preference behavior. Lint clean; shell verification commands still returned "no exit status" in this session.
