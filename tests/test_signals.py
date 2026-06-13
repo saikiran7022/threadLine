@@ -65,3 +65,55 @@ def test_taxonomy_block_empty_intersection():
     block = taxonomy_block([], [], [], [])
     assert block["intersection_ids"] == []
     assert block["intersection_labels"] == []
+
+
+def _base_args():
+    tax = {
+        "blocker_classes": {
+            "interface.efficiency": {"label": "Membrane / interface efficiency"},
+            "material.limits": {"label": "Material limits"},
+        }
+    }
+    cap = {
+        "field": "Materials & Chem",
+        "capability": "Better membranes",
+        "blocker_classes": ["interface.efficiency", "material.limits"],
+        "confidence": 0.72,
+        "source_url": "http://arxiv.org/abs/2606.10001v1",
+        "source_title": "Membrane paper",
+        "source_id": "2606.10001v1",
+    }
+    case = {"id": "osmo", "title": "Osmotic Power", "blockerType": "Membrane / interface efficiency"}
+    return dict(
+        date="JUN 12",
+        cap=cap,
+        case=case,
+        case_class_ids=["interface.efficiency"],
+        tax=tax,
+        delta=3,
+        headline="Better membranes (cross-field: Materials & Chem)",
+        judge_score=0.81,
+    )
+
+
+def test_build_pipeline_signal_uses_judge_rationale_when_given():
+    sig = build_pipeline_signal(
+        **_base_args(),
+        rationale="This directly addresses the membrane efficiency blocker.",
+        mechanism="Improved membranes reduce fouling and raise flux.",
+    )
+    assert sig["rationale"] == "This directly addresses the membrane efficiency blocker."
+    assert sig["mechanism"] == "Improved membranes reduce fouling and raise flux."
+
+
+def test_build_pipeline_signal_falls_back_to_template_rationale():
+    sig = build_pipeline_signal(**_base_args())
+    assert "Osmotic Power" in sig["rationale"]
+    assert sig["rationale"].startswith("New work in Materials & Chem advances")
+
+
+def test_build_pipeline_signal_always_includes_mechanism_key():
+    sig_with = build_pipeline_signal(**_base_args(), mechanism="Some mechanism.")
+    sig_without = build_pipeline_signal(**_base_args())
+    assert sig_with["mechanism"] == "Some mechanism."
+    assert sig_without["mechanism"] == ""

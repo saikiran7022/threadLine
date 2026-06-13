@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -34,13 +35,20 @@ PROCESSED = DATA / "processed_capabilities.json"
 
 JUDGE_MODEL = "claude-sonnet-4-6"
 JUDGE_PROMPT = """Stalled project: {title}
+What happened: {then}
 Why it stalled: {blocker}
+Where it stands now: {now}
+Field: {from_field}
 
 New capability (from {field}): {capability}
 Source: {source_title}
 
-On a scale 0.0-1.0, how directly could this capability help dissolve that
-specific blocker? Consider technical fit, not hype. Reply with ONLY a number."""
+How directly could this new capability help dissolve that specific blocker?
+Consider technical fit, not hype.
+
+Reply with ONLY a JSON object, no prose, no markdown fences, in this exact
+shape:
+{{"score": <float 0.0-1.0>, "rationale": "<one short sentence on why or why not>", "mechanism": "<one sentence: how this capability dissolves the blocker>"}}"""
 
 
 def _label_to_ids(tax: dict) -> dict[str, list[str]]:
@@ -51,15 +59,95 @@ def _label_to_ids(tax: dict) -> dict[str, list[str]]:
     return m
 
 
-def _judge(case: dict, cap: dict) -> float:
-    txt = llm.ask_role("judge", JUDGE_PROMPT.format(
-        title=case["title"], blocker=case["blocker"],
-        field=cap["field"], capability=cap["capability"],
-        source_title=cap.get("source_title", "")), 8)
+def _clamp01(x: float) -> float:
+    return max(0.0, min(1.0, x))
+
+
+def _parse_judge_reply(txt: str) -> dict:
+    """Defensively parse the judge LLM reply into {score, rationale, mechanism}.
+
+    Tries, in order:
+      1. json.loads on the whole reply.
+      2. Brace-scan to extract the first balanced {...} object and json.loads it.
+      3. A bare float anywhere in the text -> score only.
+      4. Fallback: {"score": 0.0, "rationale": "", "mechanism": ""}.
+
+    Never raises.
+    """
+    fallback = {"score": 0.0, "rationale": "", "mechanism": ""}
+    txt = (txt or "").strip()
+    if not txt:
+        return fallback
+
+    def _normalize(obj: dict) -> dict:
+        score = obj.get("score", 0.0)
+        try:
+            score = _clamp01(float(score))
+        except (TypeError, ValueError):
+            score = 0.0
+        rationale = obj.get("rationale", "")
+        mechanism = obj.get("mechanism", "")
+        return {
+            "score": score,
+            "rationale": str(rationale) if rationale is not None else "",
+            "mechanism": str(mechanism) if mechanism is not None else "",
+        }
+
+    # 1. Clean JSON
     try:
-        return max(0.0, min(1.0, float(txt)))
-    except ValueError:
-        return 0.0
+        obj = json.loads(txt)
+        if isinstance(obj, dict):
+            return _normalize(obj)
+    except (json.JSONDecodeError, ValueError):
+        pass
+
+    # 2. Brace-scan: find first balanced {...} substring and try that
+    start = txt.find("{")
+    if start != -1:
+        depth = 0
+        for i in range(start, len(txt)):
+            if txt[i] == "{":
+                depth += 1
+            elif txt[i] == "}":
+                depth -= 1
+                if depth == 0:
+                    candidate = txt[start:i + 1]
+                    try:
+                        obj = json.loads(candidate)
+                        if isinstance(obj, dict):
+                            return _normalize(obj)
+                    except (json.JSONDecodeError, ValueError):
+                        pass
+                    break
+
+    # 3. Bare float anywhere in the text
+    m = re.search(r"-?\d+(?:\.\d+)?", txt)
+    if m:
+        try:
+            return {"score": _clamp01(float(m.group(0))), "rationale": "", "mechanism": ""}
+        except ValueError:
+            pass
+
+    # 4. Give up gracefully
+    return fallback
+
+
+def _judge(case: dict, cap: dict) -> dict:
+    """Ask the judge LLM to score relevance with rationale + mechanism.
+
+    Returns {"score": float in [0,1], "rationale": str, "mechanism": str}.
+    Never raises — defensive parsing handles malformed replies.
+    """
+    try:
+        txt = llm.ask_role("judge", JUDGE_PROMPT.format(
+            title=case["title"], then=case.get("then", ""),
+            blocker=case["blocker"], now=case.get("now", ""),
+            from_field=case.get("from", ""),
+            field=cap["field"], capability=cap["capability"],
+            source_title=cap.get("source_title", "")), 200)
+    except Exception:  # noqa: BLE001 — _judge must never raise
+        return {"score": 0.0, "rationale": "", "mechanism": ""}
+    return _parse_judge_reply(txt)
 
 
 def run(use_judge: bool, accept_threshold: float = 0.5) -> None:
@@ -84,8 +172,13 @@ def run(use_judge: bool, accept_threshold: float = 0.5) -> None:
                 continue
 
             relevance = cap.get("confidence", 0.5)
+            rationale = None
+            mechanism = ""
             if use_judge:
-                relevance = _judge(case, cap)
+                judge_result = _judge(case, cap)
+                relevance = judge_result["score"]
+                rationale = judge_result["rationale"]
+                mechanism = judge_result["mechanism"]
             if relevance < accept_threshold:
                 continue
 
@@ -103,6 +196,8 @@ def run(use_judge: bool, accept_threshold: float = 0.5) -> None:
                 delta=delta,
                 headline=headline,
                 judge_score=judge_score,
+                rationale=rationale,
+                mechanism=mechanism,
             ))
             case["score"] = min(100, case.get("score", 50) + delta)
             new_signals += 1

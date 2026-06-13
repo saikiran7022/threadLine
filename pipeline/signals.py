@@ -80,6 +80,8 @@ def build_pipeline_signal(
     delta: int,
     headline: str,
     judge_score: float | None,
+    mechanism: str = "",
+    rationale: str | None = None,
 ) -> dict[str, Any]:
     cap_ids = list(cap.get("blocker_classes") or [])
     case_ids = list(case_class_ids)
@@ -100,5 +102,6 @@ def build_pipeline_signal(
             "extraction_confidence": cap.get("confidence"),
             "judge": judge_score,
         },
-        "rationale": build_rationale(cap.get("field", ""), inter_labels, case["title"]),
+        "rationale": rationale if rationale else build_rationale(cap.get("field", ""), inter_labels, case["title"]),
+        "mechanism": mechanism or "",
     }

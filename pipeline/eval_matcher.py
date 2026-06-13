@@ -6,24 +6,33 @@ the CURRENT structural matcher (exact taxonomy blocker-class id intersection,
 same as correlate.run): predict match = bool(cap.blocker_classes & case_ids),
 where case_ids = taxonomy ids for the case's blockerType label.
 
-No LLM calls. stdlib only.
+No LLM calls by default. stdlib only.
+
+Optional --judge flag also calls the real judge (pipeline.correlate._judge)
+on structural candidates and uses score>=0.5 as the predicted match; this
+uses API quota and is not run by default.
 
 Usage:
     python3 -m pipeline.eval_matcher
+    python3 -m pipeline.eval_matcher --judge
 """
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 
 try:
-    from .correlate import _label_to_ids
+    from .correlate import _judge, _label_to_ids
 except ImportError:  # pragma: no cover - fallback if relative import unavailable
     def _label_to_ids(tax: dict) -> dict[str, list[str]]:
         m: dict[str, list[str]] = {}
         for bid, meta in tax["blocker_classes"].items():
             m.setdefault(meta["label"], []).append(bid)
         return m
+
+    def _judge(case: dict, cap: dict) -> dict:  # pragma: no cover - fallback
+        return {"score": 0.0, "rationale": "", "mechanism": ""}
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -38,12 +47,15 @@ def predict(cap: dict, case: dict, label_map: dict[str, list[str]]) -> bool:
     return bool(cap_classes & case_ids)
 
 
-def run() -> dict:
+def run(use_judge: bool = False) -> dict:
     tax = json.loads(TAXONOMY.read_text())
     cases = json.loads(CASES.read_text())
     pairs = json.loads(EVAL_PAIRS.read_text())
     label_map = _label_to_ids(tax)
     cases_by_id = {c["id"]: c for c in cases}
+
+    if use_judge:
+        print("[eval] --judge: calling the real judge per candidate pair (uses API quota)")
 
     tp = fp = fn = tn = 0
     missing = []
@@ -56,6 +68,9 @@ def run() -> dict:
             continue
 
         predicted = predict(row["cap"], case, label_map)
+        if use_judge and predicted:
+            judge_result = _judge(case, row["cap"])
+            predicted = judge_result["score"] >= 0.5
         actual = bool(row["label"])
 
         if predicted and actual:
@@ -76,7 +91,8 @@ def run() -> dict:
 
     total = tp + fp + fn + tn
 
-    print("[eval] structural taxonomy-intersection matcher (pipeline/correlate.py baseline)")
+    label = "structural + judge" if use_judge else "structural taxonomy-intersection matcher (pipeline/correlate.py baseline)"
+    print(f"[eval] {label}")
     print(f"[eval] pairs evaluated: {total}")
     print()
     print(f"  precision: {precision:.3f}")
@@ -100,4 +116,9 @@ def run() -> dict:
 
 
 if __name__ == "__main__":
-    run()
+    p = argparse.ArgumentParser()
+    p.add_argument("--judge", action="store_true",
+                    help="also call the real judge on structural candidates "
+                         "(score>=0.5 -> predicted match); uses API quota")
+    a = p.parse_args()
+    run(a.judge)
