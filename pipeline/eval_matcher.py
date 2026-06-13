@@ -70,21 +70,25 @@ def predict_semantic(cap: dict, case: dict, cap_vec: list[float], case_vec: list
     return embeddings.cosine(cap_vec, case_vec) >= SEMANTIC_TAU
 
 
-def run(use_judge: bool = False, use_semantic: bool = False) -> dict:
+def run(use_judge: bool = False, use_semantic: bool = False,
+        threshold: float = 0.5, tau: float | None = None,
+        verbose: bool = False) -> dict:
     tax = json.loads(TAXONOMY.read_text())
     cases = json.loads(CASES.read_text())
     pairs = json.loads(EVAL_PAIRS.read_text())
     label_map = _label_to_ids(tax)
     cases_by_id = {c["id"]: c for c in cases}
+    tau = SEMANTIC_TAU if tau is None else tau
 
     if use_judge:
-        print("[eval] --judge: calling the real judge per candidate pair (uses API quota)")
+        print(f"[eval] --judge: calling the real judge per candidate pair "
+              f"(uses API quota); accept threshold={threshold}")
 
     cap_vecs: dict = {}
     case_vecs: dict = {}
     if use_semantic:
         print("[eval] --semantic: embedding case blockers + capability texts "
-              f"(provider via THREADLINE_EMBED, tau={SEMANTIC_TAU})")
+              f"(provider via THREADLINE_EMBED, tau={tau})")
         case_texts = [_case_blocker_text(cases_by_id[r["case_id"]]) for r in pairs
                        if r["case_id"] in cases_by_id]
         cap_texts = [_cap_text(r["cap"]) for r in pairs if r["case_id"] in cases_by_id]
@@ -97,6 +101,7 @@ def run(use_judge: bool = False, use_semantic: bool = False) -> dict:
 
     tp = fp = fn = tn = 0
     missing = []
+    rows_dbg = []
 
     for row in pairs:
         case_id = row["case_id"]
@@ -105,15 +110,20 @@ def run(use_judge: bool = False, use_semantic: bool = False) -> dict:
             missing.append(case_id)
             continue
 
-        predicted = predict(row["cap"], case, label_map)
-        if use_semantic and not predicted:
+        tax_hit = predict(row["cap"], case, label_map)
+        cos = None
+        if use_semantic:
             cap_vec = cap_vecs.get(id(row))
             case_vec = case_vecs.get(id(row))
             if cap_vec is not None and case_vec is not None:
-                predicted = predict_semantic(row["cap"], case, cap_vec, case_vec)
-        if use_judge and predicted:
-            judge_result = _judge(case, row["cap"])
-            predicted = judge_result["score"] >= 0.5
+                cos = embeddings.cosine(cap_vec, case_vec)
+        sem_hit = use_semantic and cos is not None and cos >= tau
+        candidate = tax_hit or sem_hit
+
+        jscore = None
+        if use_judge and candidate:
+            jscore = _judge(case, row["cap"])["score"]
+        predicted = candidate and (jscore is None or jscore >= threshold)
         actual = bool(row["label"])
 
         if predicted and actual:
@@ -124,6 +134,26 @@ def run(use_judge: bool = False, use_semantic: bool = False) -> dict:
             fn += 1
         else:
             tn += 1
+
+        rows_dbg.append((case_id, actual, tax_hit, cos, jscore, predicted))
+
+    if verbose:
+        print("\n  per-pair (stage = where a true match is lost)")
+        print(f"  {'case_id':<10} {'act':<4} {'tax':<4} {'cos':<6} {'judge':<6} {'pred':<5} stage")
+        for cid, actual, tax_hit, cos, jscore, predicted in rows_dbg:
+            cos_s = f"{cos:.3f}" if cos is not None else "  -  "
+            j_s = f"{jscore:.2f}" if jscore is not None else "  -  "
+            stage = ""
+            if actual and not predicted:
+                if not (tax_hit or (cos is not None and cos >= tau)):
+                    stage = "MISS:candidate (tau too high)"
+                else:
+                    stage = "MISS:judge (gate too strict)"
+            elif not actual and predicted:
+                stage = "FALSE POSITIVE"
+            print(f"  {cid:<10} {str(actual):<4} {str(bool(tax_hit)):<4} "
+                  f"{cos_s:<6} {j_s:<6} {str(predicted):<5} {stage}")
+        print()
 
     if missing:
         print(f"[eval] WARNING: {len(missing)} rows reference unknown case_id(s): {missing}")
@@ -170,7 +200,13 @@ if __name__ == "__main__":
                          "(score>=0.5 -> predicted match); uses API quota")
     p.add_argument("--semantic", action="store_true",
                     help="widen candidates with embedding cosine similarity "
-                         "(predicted = taxonomy OR cosine>=THREADLINE_SEMANTIC_TAU); "
+                         "(predicted = taxonomy OR cosine>=tau); "
                          "requires a live embedding provider (e.g. ollama)")
+    p.add_argument("--threshold", type=float, default=0.5,
+                    help="judge accept threshold (default 0.5); lower to recover recall")
+    p.add_argument("--tau", type=float, default=None,
+                    help="override semantic cosine threshold (default THREADLINE_SEMANTIC_TAU)")
+    p.add_argument("--verbose", action="store_true",
+                    help="per-pair breakdown showing which stage drops each true match")
     a = p.parse_args()
-    run(a.judge, a.semantic)
+    run(a.judge, a.semantic, a.threshold, a.tau, a.verbose)
