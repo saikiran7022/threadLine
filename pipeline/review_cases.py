@@ -24,13 +24,14 @@ import tempfile
 from pathlib import Path
 
 from . import build_site
-from .ingest_cases import CASE_KEYS
+from .ingest_cases import CASE_KEYS, _validate
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 CASES = DATA / "cases.json"
 CANDIDATES = DATA / "case_candidates.json"
 LEDGER = DATA / "seen_case_pages.json"
+TAXONOMY = ROOT / "taxonomy.json"
 
 
 def _show(rec: dict, pos: int, total: int) -> None:
@@ -70,6 +71,7 @@ def run() -> None:
     cases = json.loads(CASES.read_text()) if CASES.exists() else []
     candidates = json.loads(CANDIDATES.read_text()) if CANDIDATES.exists() else []
     ledger = json.loads(LEDGER.read_text()) if LEDGER.exists() else {}
+    tax = json.loads(TAXONOMY.read_text())
     if not candidates:
         print("[review] no candidates — run: python -m pipeline.ingest_cases")
         return
@@ -100,8 +102,15 @@ def run() -> None:
             _flush()
             print(f"  -> accepted into cases.json ({len(cases)} cases)")
         elif choice == "e":
-            candidates[i] = _edit(rec)
-            _flush()
+            edited = _edit(rec)
+            used_ids = ({c["id"] for c in cases}
+                        | {c["id"] for j, c in enumerate(candidates) if j != i})
+            err = _validate(edited, tax, used_ids)
+            if err:
+                print(f"  !! invalid edit ({err}); keeping original")
+            else:
+                candidates[i] = edited
+                _flush()
             # re-show same item next loop iteration
         elif choice == "r":
             ledger[rec.get("source_page", rec["title"])] = "rejected_review"
