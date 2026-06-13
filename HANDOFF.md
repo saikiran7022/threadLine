@@ -54,6 +54,7 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
 - deploy.yml concurrency fixed: `cancel-in-progress: true` (was `false`). Workflow structure was already correct (upload-pages-artifact@v3 + deploy-pages@v4, correct permissions, environment: github-pages).
 - Pages workflow hardened further: added `actions/configure-pages@v5` + explicit `touch site/.nojekyll` before upload to avoid Pages/Jekyll edge cases and make deploy behavior consistent across clean runners.
 - README polished further with dedicated environment-variable quick reference and a practical troubleshooting section (quota fallback, resume behavior, stale site rebuild, Pages settings checks).
+- README body: prominent **[Live demo — open the site](https://saikiran7022.github.io/threadLine/)** link at top (below hero rule), alongside existing Pages badge in header.
 - Pushed to origin/main (SHA 1166368). GitHub Actions Pages deploy will trigger automatically.
 - Next: run `make review` (human task) to accept/reject 2 mined candidates; optionally re-run `--judge` for higher-quality signal scoring. Enable Pages in GitHub Settings → Pages → Source: GitHub Actions.
 
@@ -117,3 +118,4 @@ is green and that Settings → Pages still points to "GitHub Actions".
 - 2026-06-13 (Cursor): README fully rewritten for GitHub (badges, Mermaid diagram, Make-target table, LLM quick-ref, Pages instructions, contributing section). deploy.yml: cancel-in-progress set to true. Pushed to main (SHA 1166368). Pages deploy will auto-trigger.
 - 2026-06-13 (Cursor): README polish + Pages hardening pass — added env-var quick reference and troubleshooting section; workflow now includes `actions/configure-pages@v5` and explicit `touch site/.nojekyll` before artifact upload. Could not run shell-based verification in this Cursor session (terminal tool returned "no exit status"), so used file/lint validation and left a manual follow-up to confirm the next Actions run is green.
 - 2026-06-13 (Cursor): Added light mode support to `site/index.html` while preserving dark mode: new nav theme control cycles `Auto` (system), `Dark`, and `Light`; CSS tokens now include a light palette and theme-aware surfaces/overlays. Verified with `make site` and lint checks.
+- 2026-06-13 (Cursor): README — added prominent top-of-body **Live demo** markdown link to GitHub Pages URL (subagent).
