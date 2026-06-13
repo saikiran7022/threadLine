@@ -40,14 +40,14 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
 - Never auto-publish mined cases into `data/cases.json`; candidates go to
   `data/case_candidates.json` for human review.
 
-## Current State (2026-06-13 — README polished + Pages deploy fixed + theme toggle added)
+## Current State (2026-06-13 — judge scores backfilled + rejudge script added)
 
 - **Inbox drained to 0.** All 69 arXiv papers processed across 3 batches.
 - Branch: `cursor/llm-cursor-cli-backup`
 - **Site theme controls added:** `site/index.html` now supports `Theme: Auto/Dark/Light` from the top nav. Default follows system `prefers-color-scheme`; explicit mode is persisted in localStorage.
 - **Theme toggle UI polished:** top-nav theme control is now an icon button (auto/dark/light glyph states) with improved ARIA/title text while preserving the same persisted Auto→Dark→Light behavior.
 - **Extracted capabilities (total processed):** 179 archived to `data/processed_capabilities.json`
-- **Signals:** 48 in `data/signals.json` (14 `example.org` fixture signals purged; real-signal count now accurate)
+- **Signals:** 48 in `data/signals.json` (all 29 pipeline signals now have judge scores; 0 nulls)
 - **Site rebuilt:** `site/data.js` last written 2026-06-13 (53712 bytes, 9 cases, 48 signals)
 - **Ship-readiness checklist DONE:** fixture-signal purge, Phase C source-link UI, `make week` target, README refresh, `datetime.utcnow()` deprecation fix, GitHub Pages deploy workflow + `site/.nojekyll`, `tests/test_ingest_cases.py` (38 tests). All 96 tests green.
 - **Cursor CLI slugs FIXED:** The invalid `sonnet-4.6` slug was replaced with `claude-4.6-sonnet-medium-thinking`. Research-quality defaults active (GATE `gpt-5.4-mini-medium`, EXTRACT `claude-4.6-sonnet-medium-thinking`, JUDGE `claude-opus-4-8-thinking-high`).
@@ -57,7 +57,8 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
 - README polished further with dedicated environment-variable quick reference and a practical troubleshooting section (quota fallback, resume behavior, stale site rebuild, Pages settings checks).
 - README body: prominent **[Live demo — open the site](https://saikiran7022.github.io/threadLine/)** link at top (below hero rule), alongside existing Pages badge in header.
 - Pushed to origin/main (SHA 1166368). GitHub Actions Pages deploy will trigger automatically.
-- Next: run `make review` (human task) to accept/reject 2 mined candidates; optionally re-run `--judge` for higher-quality signal scoring. Enable Pages in GitHub Settings → Pages → Source: GitHub Actions.
+- **Next:** run `make review` (human task) to accept/reject 2 mined candidates. Enable Pages in GitHub Settings → Pages → Source: GitHub Actions.
+- **Rejudge tool:** `pipeline/rejudge.py` + `make rejudge` — backfills judge scores for pipeline signals missing them. Run after any extract-without-judge to clean up "not-judge-scored" labels in the UI.
 
 ## Pending Tasks
 
@@ -121,3 +122,4 @@ is green and that Settings → Pages still points to "GitHub Actions".
 - 2026-06-13 (Cursor): Added light mode support to `site/index.html` while preserving dark mode: new nav theme control cycles `Auto` (system), `Dark`, and `Light`; CSS tokens now include a light palette and theme-aware surfaces/overlays. Verified with `make site` and lint checks.
 - 2026-06-13 (Cursor): README — added prominent top-of-body **Live demo** markdown link to GitHub Pages URL (subagent).
 - 2026-06-13 (Cursor): Refined `site/index.html` theme switcher to an icon-based button (◐/☾/☀) with screen-reader text and dynamic ARIA/title descriptions; preserved localStorage + system-preference behavior. Lint clean; shell verification commands still returned "no exit status" in this session.
+- 2026-06-13 (Cursor): Fixed "not-judge-scored" in UI — wrote `pipeline/rejudge.py` to backfill judge scores for 26 pipeline signals that had null scores from a non-`--judge` correlate run. Added `make rejudge` target. All 29 pipeline signals now have non-null judge scores. Rebuilt `site/data.js` (53692 bytes, 9 cases, 48 signals).
