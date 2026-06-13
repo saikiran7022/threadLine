@@ -221,10 +221,32 @@ def _norm(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", s.lower()).strip()
 
 
+DEDUPE_PROMPT = """Are these two names the SAME stalled project/technology effort,
+or different ones?
+A: {a}
+B: {b}
+Reply with exactly one word: SAME or DIFFERENT."""
+
+
 def _is_dup(title: str, existing: list[str]) -> bool:
+    if not existing:
+        return False
     n = _norm(title)
-    return any(difflib.SequenceMatcher(None, n, _norm(e)).ratio() >= 0.82
-               for e in existing)
+    best = 0.0
+    best_match = ""
+    for e in existing:
+        ratio = difflib.SequenceMatcher(None, n, _norm(e)).ratio()
+        if ratio > best:
+            best, best_match = ratio, e
+    if best >= 0.82:
+        return True
+    if best < 0.60:
+        return False
+    try:
+        reply = llm.ask_role("gate", DEDUPE_PROMPT.format(a=title, b=best_match), 5)
+        return reply.strip().upper().startswith("S")
+    except Exception:
+        return best >= 0.82
 
 
 def _validate(rec: dict, tax: dict, used_ids: set[str]) -> str | None:

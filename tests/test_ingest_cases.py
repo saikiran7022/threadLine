@@ -225,6 +225,32 @@ class TestIsDup:
     def test_partial_word_match_below_threshold_is_not_dup(self):
         assert ic._is_dup("Mars Colony", ["Nuclear Fusion Reactor"]) is False
 
+    def test_high_ratio_skips_llm(self, monkeypatch):
+        def boom(*a, **k):
+            raise AssertionError("llm.ask_role should not be called above 0.82")
+        monkeypatch.setattr(ic.llm, "ask_role", boom)
+        assert ic._is_dup("Supersonic Transport", ["Supersonic Transport"]) is True
+
+    def test_low_ratio_skips_llm(self, monkeypatch):
+        def boom(*a, **k):
+            raise AssertionError("llm.ask_role should not be called below 0.60")
+        monkeypatch.setattr(ic.llm, "ask_role", boom)
+        assert ic._is_dup("Nuclear Fusion Reactor", ["Supersonic Transport"]) is False
+
+    def test_gray_zone_calls_llm_same(self, monkeypatch):
+        monkeypatch.setattr(ic.llm, "ask_role", lambda role, prompt, tokens: "SAME")
+        assert ic._is_dup("Hyperloop One", ["Hyperloop Transportation"]) is True
+
+    def test_gray_zone_calls_llm_different(self, monkeypatch):
+        monkeypatch.setattr(ic.llm, "ask_role", lambda role, prompt, tokens: "DIFFERENT")
+        assert ic._is_dup("Hyperloop One", ["Hyperloop Transportation"]) is False
+
+    def test_gray_zone_llm_error_falls_back_to_ratio(self, monkeypatch):
+        def boom(*a, **k):
+            raise RuntimeError("quota exceeded")
+        monkeypatch.setattr(ic.llm, "ask_role", boom)
+        assert ic._is_dup("Hyperloop One", ["Hyperloop Transportation"]) is False
+
 
 # --------------------------------------------------------------------------- #
 # discover — interleaving and ledger exclusion
