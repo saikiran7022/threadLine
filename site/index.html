@@ -73,8 +73,8 @@ header{padding:4rem 1.4rem 2.6rem;max-width:1080px;margin:0 auto;text-align:cent
 h1{font-size:clamp(1.7rem,4.6vw,3rem);font-weight:700;line-height:1.15;margin-bottom:1.1rem}
 h1 .then{color:var(--past)} h1 .now{color:var(--modern)}
 .sub{color:var(--muted);max-width:640px;margin:0 auto 2rem;font-size:1.02rem}
-.hero-bridge{max-width:760px;margin:0 auto 1.75rem;display:block}
-.hero-stats{display:flex;justify-content:center;gap:2.2rem;flex-wrap:wrap;margin:0 auto 1.5rem}
+.hero-bridge{max-width:760px;margin:0 auto;display:block}
+.hero-stats{display:flex;justify-content:center;gap:2.2rem;flex-wrap:wrap;margin-top:1.6rem}
 .hstat .v{font-family:'Chakra Petch';font-size:1.5rem;color:var(--signal)}
 .hstat .l{font-family:'IBM Plex Mono';font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 
@@ -350,31 +350,10 @@ footer .mono{color:var(--past)}
   </div>
 </nav>
 
-<!-- ============ BRIDGE MAP (first — main exploration surface) ============ -->
-<section id="map">
-  <div class="sec-head"><span class="sec-tag">00 / explore</span><h2>The Bridge Map</h2></div>
-  <p class="sec-desc">Each arc is a revival: it starts at the field where a project stalled and lands on the field that produced (or is producing) the unlock — sometimes the same field, often a surprising one. Tap an arc or a field node, then use <strong>open case file</strong> for the full dossier. Share a case with <span class="mono">#case=&lt;id&gt;</span> in the URL.</p>
-  <div class="net-wrap">
-    <div class="net-panel">
-      <svg id="netsvg" viewBox="0 0 560 560" role="img" aria-label="Cross-field bridge network"></svg>
-      <div class="legend">
-        <span class="l-rev">revived</span><span class="l-mot">in motion</span><span class="l-watch">watchlist</span><span class="l-stall">stalled</span>
-      </div>
-    </div>
-    <div class="net-side" id="net-side">
-      <h3>Select a bridge</h3>
-      <p class="hint">Hover or tap any arc on the map. The story of the stalled project, its blocker, and the unlock will appear here. Use <strong>open case file →</strong> to open the full case (or copy the page URL once the drawer is open).</p>
-    </div>
-  </div>
-</section>
-
 <header>
-  <div class="hero-stats">
-    <div class="hstat"><div class="v" id="st-cases">—</div><div class="l">revival cases</div></div>
-    <div class="hstat"><div class="v" id="st-bridges">—</div><div class="l">bridges</div></div>
-    <div class="hstat"><div class="v" id="st-fields">—</div><div class="l">fields connected</div></div>
-    <div class="hstat"><div class="v" id="st-signals">—</div><div class="l">signals tracked</div></div>
-  </div>
+  <div class="eyebrow">threadline · revival &amp; correlation engine — v1.0</div>
+  <h1>The answer to a <span class="then">stalled experiment</span><br>is usually maturing <span class="now">somewhere else</span>.</h1>
+  <p class="sub">ThreadLine traces experiments and technologies that were stopped, shelved, or hit a wall — and correlates them with breakthroughs, from the <em>same field or a completely different one</em>, that can remove the blocker today.</p>
 
   <svg class="hero-bridge" viewBox="0 0 760 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs>
@@ -400,10 +379,31 @@ footer .mono{color:var(--past)}
     </text>
   </svg>
 
-  <div class="eyebrow">threadline · revival &amp; correlation engine — v1.0</div>
-  <h1>The answer to a <span class="then">stalled experiment</span><br>is usually maturing <span class="now">somewhere else</span>.</h1>
-  <p class="sub">ThreadLine traces experiments and technologies that were stopped, shelved, or hit a wall — and correlates them with breakthroughs, from the <em>same field or a completely different one</em>, that can remove the blocker today.</p>
+  <div class="hero-stats">
+    <div class="hstat"><div class="v" id="st-cases">—</div><div class="l">revival cases</div></div>
+    <div class="hstat"><div class="v" id="st-bridges">—</div><div class="l">bridges</div></div>
+    <div class="hstat"><div class="v" id="st-fields">—</div><div class="l">fields connected</div></div>
+    <div class="hstat"><div class="v" id="st-signals">—</div><div class="l">signals tracked</div></div>
+  </div>
 </header>
+
+<!-- ============ BRIDGE MAP (network — after hero) ============ -->
+<section id="map">
+  <div class="sec-head"><span class="sec-tag">00 / explore</span><h2>The Bridge Map</h2></div>
+  <p class="sec-desc">Each arc is a revival: it starts at the field where a project stalled and lands on the field that produced (or is producing) the unlock — sometimes the same field, often a surprising one. Tap an arc or a field node, then use <strong>open case file</strong> for the full dossier. Share a case with <span class="mono">#case=&lt;id&gt;</span> in the URL.</p>
+  <div class="net-wrap">
+    <div class="net-panel">
+      <svg id="netsvg" viewBox="0 0 560 560" role="img" aria-label="Cross-field bridge network"></svg>
+      <div class="legend">
+        <span class="l-rev">revived</span><span class="l-mot">in motion</span><span class="l-watch">watchlist</span><span class="l-stall">stalled</span>
+      </div>
+    </div>
+    <div class="net-side" id="net-side">
+      <h3>Select a bridge</h3>
+      <p class="hint">Hover or tap any arc on the map. The story of the stalled project, its blocker, and the unlock will appear here. Use <strong>open case file →</strong> to open the full case (or copy the page URL once the drawer is open).</p>
+    </div>
+  </div>
+</section>
 
 <!-- ============ SIGNALS FEED ============ -->
 <section id="feed">
