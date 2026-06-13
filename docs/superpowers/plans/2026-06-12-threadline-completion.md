@@ -73,6 +73,24 @@ File: `pipeline/ingest_cases.py`, constant `SEED_CATEGORIES`.
 
 Commit: `feat(cases): expand and verify Wikipedia seed categories`
 
+### A1b. Parallel curated-seed extraction (tech / stalled-program JSON)
+
+Files: `pipeline/ingest_cases.py` (`run_from_seed`), `pipeline/run.py` (`--seed-workers`).
+
+Curated rows in `data/seed_cancelled_programs.json` are independent Sonnet JSON
+extractions — safe to run concurrently. Implementation: `ThreadPoolExecutor` for
+`ask_role("extract", ...)`, single lock for validate / fuzzy dedupe / ledger +
+`case_candidates.json` flush after each merged row (same crash-safety as the
+sequential path). Default worker count: env `THREADLINE_SEED_WORKERS` or `4`
+(clamp 1–32). CLI: `python -m pipeline.ingest_cases --seed-file … --seed-workers N`
+and `python -m pipeline.run --cases-github --seed-workers N`.
+
+Verify: `THREADLINE_SEED_WORKERS=1 python3 -m pytest tests/test_ingest_cases.py -q`
+(see `TestRunFromSeedParallel`); optional live smoke with `--seed-workers 2`
+on a small test seed file.
+
+Commit: `feat(cases): parallel LLM extract for curated seed programs`
+
 ### A2. Haiku dedupe tiebreak for the fuzzy zone
 
 File: `pipeline/ingest_cases.py`.

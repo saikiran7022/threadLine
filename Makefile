@@ -11,7 +11,7 @@ help:
 	@echo "make review      — interactive review of mined case candidates"
 	@echo "make ingest      — paper ingest + extract + judge (skip case mining)"
 	@echo "make cases-mine  — mine cases from Wikipedia only (skip paper ingest)"
-	@echo "make cases-github— mine cases from seed_cancelled_programs.json (skip paper ingest)"
+	@echo "make cases-github— mine cases from seed_cancelled_programs.json (parallel extract; THREADLINE_SEED_WORKERS)"
 	@echo "make sources     — list all discovered ingest sources"
 	@echo "make week        — weekly refresh: small arXiv pass + judge, then case mining"
 	@echo "make rejudge     — backfill judge scores for pipeline signals missing them"

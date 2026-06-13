@@ -1,6 +1,10 @@
 """Tests for pipeline/ingest_cases.py — no network, no LLM calls."""
 from __future__ import annotations
 
+import json
+import re
+import threading
+import time
 from unittest.mock import patch
 
 import pytest
@@ -317,3 +321,157 @@ class TestDiscoverInterleaving:
             result = ic.discover(max_pages=10, ledger={})
 
         assert result == []
+
+
+# --------------------------------------------------------------------------- #
+# run_from_seed — parallel extract (mocked LLM)
+# --------------------------------------------------------------------------- #
+
+
+class TestRunFromSeedParallel:
+    @staticmethod
+    def _write_seed_workspace(tmp_path):
+        data = tmp_path / "data"
+        data.mkdir()
+        cases_f = data / "cases.json"
+        candidates_f = data / "case_candidates.json"
+        ledger_f = data / "seen_case_pages.json"
+        cases_f.write_text("[]")
+        candidates_f.write_text("[]")
+        ledger_f.write_text("{}")
+
+        tax = {
+            "fields": ["Energy", "Transport", "Aerospace", "Materials & Chem"],
+            "blocker_classes": {
+                "material.limits": {"label": "Material limits", "description": "..."},
+            },
+        }
+        (tmp_path / "taxonomy.json").write_text(json.dumps(tax))
+
+        seeds = [
+            {
+                "name": f"Seed project {i}",
+                "era": "2000-2010",
+                "field": "Energy",
+                "blocker_reason": "Material limits",
+                "why_stalled": "Brittle materials under load.",
+                "wikipedia_url": f"https://example.invalid/wiki/{i}",
+                "notes": "",
+            }
+            for i in range(3)
+        ]
+        seed_path = data / "seeds.json"
+        seed_path.write_text(json.dumps(seeds))
+        return seed_path, cases_f, candidates_f, ledger_f
+
+    def test_parallel_workers_overlap_llm_calls(self, tmp_path, monkeypatch):
+        seed_path, cases_f, candidates_f, ledger_f = self._write_seed_workspace(tmp_path)
+        monkeypatch.setattr(ic, "ROOT", tmp_path)
+        monkeypatch.setattr(ic, "CASES", cases_f)
+        monkeypatch.setattr(ic, "CANDIDATES", candidates_f)
+        monkeypatch.setattr(ic, "LEDGER", ledger_f)
+
+        peak = [0]
+        cur = [0]
+        mlock = threading.Lock()
+
+        def rec_from_prompt(prompt: str) -> dict:
+            m = re.search(r"Name: (.+)", prompt)
+            name = (m.group(1) or "").strip() if m else "x"
+            m2 = re.search(r"Seed project (\d+)", name)
+            sid = m2.group(1) if m2 else "0"
+            titles = {
+                "0": "Helios fusion demonstrator unit one",
+                "1": "VentureStar composite cryogenic tank effort",
+                "2": "Prometheus JIMO nuclear electric propulsion",
+            }
+            return {
+                "id": f"seed{sid}",
+                "title": titles.get(sid, f"Other stalled program {sid}"),
+                "era": "2000–2010",
+                "status": "stalled",
+                "score": 35,
+                "from": "Energy",
+                "unlocks": [],
+                "blurb": "Short blurb for stalled project here ok.",
+                "then": "It was developed for a decade in testing phase.",
+                "blocker": "The material was too brittle under load conditions.",
+                "blockerType": "Material limits",
+                "unlock": "",
+                "now": "",
+                "impact": [["10 GW", "cap"], ["$2B", "mkt"]],
+                "diff": [["eff", "30%", "—"], ["cost", "$1", "$2"]],
+                "confidence": 0.9,
+            }
+
+        def fake_ask_role(role, prompt, max_tokens):
+            assert role == "extract"
+            with mlock:
+                cur[0] += 1
+                peak[0] = max(peak[0], cur[0])
+            time.sleep(0.08)
+            with mlock:
+                cur[0] -= 1
+            return json.dumps(rec_from_prompt(prompt))
+
+        monkeypatch.setattr(ic.llm, "ask_role", fake_ask_role)
+
+        ic.run_from_seed(str(seed_path), seed_workers=3)
+        assert peak[0] >= 3, f"expected overlapping LLM calls, peak concurrent={peak[0]}"
+
+        out = json.loads(candidates_f.read_text())
+        assert len(out) == 3
+
+    def test_serial_seed_workers_peak_one(self, tmp_path, monkeypatch):
+        seed_path, cases_f, candidates_f, ledger_f = self._write_seed_workspace(tmp_path)
+        monkeypatch.setattr(ic, "ROOT", tmp_path)
+        monkeypatch.setattr(ic, "CASES", cases_f)
+        monkeypatch.setattr(ic, "CANDIDATES", candidates_f)
+        monkeypatch.setattr(ic, "LEDGER", ledger_f)
+
+        peak = [0]
+        cur = [0]
+        mlock = threading.Lock()
+
+        def rec_from_prompt(prompt: str) -> dict:
+            m = re.search(r"Name: (.+)", prompt)
+            name = (m.group(1) or "").strip() if m else "x"
+            m2 = re.search(r"Seed project (\d+)", name)
+            sid = m2.group(1) if m2 else "0"
+            titles = {
+                "0": "Helios fusion demonstrator unit one",
+                "1": "VentureStar composite cryogenic tank effort",
+                "2": "Prometheus JIMO nuclear electric propulsion",
+            }
+            return {
+                "id": f"seed{sid}",
+                "title": titles.get(sid, f"Other stalled program {sid}"),
+                "era": "2000–2010",
+                "status": "stalled",
+                "score": 35,
+                "from": "Energy",
+                "unlocks": [],
+                "blurb": "Short blurb for stalled project here ok.",
+                "then": "It was developed for a decade in testing phase.",
+                "blocker": "The material was too brittle under load conditions.",
+                "blockerType": "Material limits",
+                "unlock": "",
+                "now": "",
+                "impact": [["10 GW", "cap"], ["$2B", "mkt"]],
+                "diff": [["eff", "30%", "—"], ["cost", "$1", "$2"]],
+                "confidence": 0.9,
+            }
+
+        def fake_ask_role(role, prompt, max_tokens):
+            with mlock:
+                cur[0] += 1
+                peak[0] = max(peak[0], cur[0])
+            time.sleep(0.01)
+            with mlock:
+                cur[0] -= 1
+            return json.dumps(rec_from_prompt(prompt))
+
+        monkeypatch.setattr(ic.llm, "ask_role", fake_ask_role)
+
+        ic.run_from_seed(str(seed_path), seed_workers=1)
+        assert peak[0] == 1

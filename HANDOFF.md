@@ -45,6 +45,7 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
 - **Expanded stalled-case mining.** Wikipedia seeds expanded from 8 to 11. New `data/seed_cancelled_programs.json` contains 30 curated cancelled/stalled programs mapped to taxonomy blocker classes.
 - **Source-aware quality filtering.** `pipeline/extract.py` now uses different gate prompts for academic vs non-academic sources and supports `--min-confidence`. Per-source gate-rate logging is printed after extraction.
 - **Inbox drained to 0.** All 69 arXiv papers processed across 3 batches.
+- **Curated seed mining:** `run_from_seed` runs Sonnet JSON extraction in parallel (default 4 workers, env `THREADLINE_SEED_WORKERS`, CLI `--seed-workers` on `pipeline.run` / `pipeline.ingest_cases`). Validate, dedupe, and disk flush stay serialized under a lock.
 - Branch: `cursor/llm-cursor-cli-backup`
 - **Site theme controls added:** `site/index.html` now supports `Theme: Auto/Dark/Light` from the top nav. Default follows system `prefers-color-scheme`; explicit mode is persisted in localStorage.
 - **Theme toggle UI polished:** top-nav theme control is now an icon button (auto/dark/light glyph states) with improved ARIA/title text while preserving the same persisted Auto→Dark→Light behavior.
@@ -154,4 +155,5 @@ is green and that Settings → Pages still points to "GitHub Actions".
 - 2026-06-13 (Cursor): Phase 2b — created `pipeline/sources/github_archived_source.py` (GitHub archived-repo discovery source). Searches 16 taxonomy-relevant topics. Supports optional GITHUB_TOKEN.
 - 2026-06-13 (Cursor): Phase 1e — created `pipeline/sources/rss_source.py` (RSS/Atom news feed source). Fetches applied-research signals from 8 technology news feeds. Parses RSS 2.0 and Atom XML.
 - 2026-06-13 (Cursor): Phase 3 full integration — `pipeline/run.py` added `--source`, `--sources-config`, `--no-ingest`, `--cases-github`, `--min-confidence` flags. `pipeline/ingest.py` added `list_sources()`, cross-source dedupe migration. `pipeline/ingest_cases.py` added `run_from_seed()` for curated programs. `Makefile` added `ingest`, `sources`, `cases-mine`, `cases-github` targets.
+- 2026-06-13 (Cursor): Parallel curated-seed case mining — `ingest_cases.run_from_seed` uses `ThreadPoolExecutor` for extract LLM calls (default `THREADLINE_SEED_WORKERS` or 4); `--seed-workers` on `pipeline.run` / `pipeline.ingest_cases`. Plan doc A1b added; tests `TestRunFromSeedParallel`.
 - 2026-06-13 (Cursor): Phase 4 source-aware gate tuning — `pipeline/extract.py`: split `GATE_PROMPT` into academic + non-academic variants, added `--min-confidence` flag, per-source gate-rate logging, fixed `source` field propagation to signal provenance.

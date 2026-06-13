@@ -22,16 +22,21 @@ Usage:
     python -m pipeline.ingest_cases                  # default 40 pages
     python -m pipeline.ingest_cases --max-pages 10
     python -m pipeline.ingest_cases --discover-only  # no LLM calls, list pages
+    python -m pipeline.ingest_cases --seed-file data/seed_cancelled_programs.json \\
+        --seed-workers 4   # parallel Sonnet extracts (env: THREADLINE_SEED_WORKERS)
 """
 from __future__ import annotations
 
 import argparse
 import difflib
 import json
+import os
 import re
+import threading
 import time
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 from . import llm
@@ -385,12 +390,40 @@ Schema:
 }}"""
 
 
-def run_from_seed(seed_file: str) -> list[dict]:
+def _seed_extract_prompt(seed: dict, tax: dict, labels_text: str) -> str:
+    """Build the Sonnet JSON prompt for one curated seed row."""
+    return EXTRACT_FROM_SEED_PROMPT.format(
+        labels=labels_text,
+        fields=", ".join(tax["fields"]),
+        name=seed.get("name", ""),
+        era=seed.get("era", ""),
+        field=seed.get("field", ""),
+        blocker_reason=seed.get("blocker_reason", ""),
+        why_stalled=seed.get("why_stalled", ""),
+        wikipedia_url=seed.get("wikipedia_url", ""),
+        notes=seed.get("notes", ""),
+    )
+
+
+def _resolve_seed_workers(seed_workers: int | None) -> int:
+    """Parallel LLM workers for curated seeds (I/O-bound; default 4, max 32)."""
+    if seed_workers is not None:
+        n = int(seed_workers)
+    else:
+        n = int(os.environ.get("THREADLINE_SEED_WORKERS", "4"))
+    return max(1, min(n, 32))
+
+
+def run_from_seed(seed_file: str, seed_workers: int | None = None) -> list[dict]:
     """Load cancelled-program seeds and convert them via LLM to case candidates.
 
     Reads a JSON file of seed entries (name, era, field, blocker_reason,
     why_stalled, wikipedia_url, notes), feeds each through the LLM extractor,
     validates, deduplicates, and writes candidates to data/case_candidates.json.
+
+    Up to ``seed_workers`` concurrent LLM extractions (default from env
+    ``THREADLINE_SEED_WORKERS``, else 4; clamped 1–32). Parse, dedupe, and disk
+    writes stay serialized under a lock so ``used_ids`` / ledger stay consistent.
 
     Crash-safe: ledger and candidates are flushed after every entry.
     """
@@ -400,7 +433,9 @@ def run_from_seed(seed_file: str) -> list[dict]:
         return []
 
     seeds = json.loads(seed_path.read_text())
-    print(f"[cases-github] loaded {len(seeds)} seed entries from {seed_path.name}")
+    n_workers = _resolve_seed_workers(seed_workers)
+    print(f"[cases-github] loaded {len(seeds)} seed entries from {seed_path.name} "
+          f"(extract workers={n_workers})")
 
     tax = json.loads((ROOT / "taxonomy.json").read_text())
     cases = json.loads(CASES.read_text()) if CASES.exists() else []
@@ -417,54 +452,58 @@ def run_from_seed(seed_file: str) -> list[dict]:
         LEDGER.write_text(json.dumps(ledger, indent=1))
 
     kept = rejected = 0
+    work: list[tuple[int, dict]] = []
     for i, seed in enumerate(seeds, 1):
         title = seed.get("name", "")
         if title in ledger:
             print(f"[cases-github] {i}/{len(seeds)} skip '{title}': already in ledger")
             continue
+        work.append((i, seed))
 
-        try:
-            raw = llm.ask_role("extract", EXTRACT_FROM_SEED_PROMPT.format(
-                labels=labels_text,
-                fields=", ".join(tax["fields"]),
-                name=seed.get("name", ""),
-                era=seed.get("era", ""),
-                field=seed.get("field", ""),
-                blocker_reason=seed.get("blocker_reason", ""),
-                why_stalled=seed.get("why_stalled", ""),
-                wikipedia_url=seed.get("wikipedia_url", ""),
-                notes=seed.get("notes", ""),
-            ), 1500)
-        except KeyboardInterrupt:
-            raise
-        except Exception as e:
-            _flush()
-            print(f"[cases-github] ABORT at entry {i}/{len(seeds)}: {e}")
-            print(f"[cases-github] progress saved — {kept} candidates kept; rerun to resume")
-            raise SystemExit(1)
+    if not work:
+        _flush()
+        print(f"[cases-github] done: {kept} candidates, {rejected} rejected "
+              f"-> {CANDIDATES.name} ({len(candidates)} total). "
+              f"Review with: python -m pipeline.review_cases")
+        return candidates
 
-        raw = re.sub(r"^```(json)?|```$", "", raw, flags=re.M).strip()
+    lock = threading.Lock()
+
+    def _llm_extract(idx: int, seed: dict) -> tuple[int, dict, str]:
+        """Runs in worker thread — LLM only."""
+        prompt = _seed_extract_prompt(seed, tax, labels_text)
+        raw = llm.ask_role("extract", prompt, 1500)
+        return idx, seed, raw
+
+    def _finalize(idx: int, seed: dict, raw: str, done_n: int, n_work: int) -> None:
+        """Parse, validate, dedupe, append — must hold ``lock``."""
+        nonlocal kept, rejected
+        title = seed.get("name", "")
+        raw_clean = re.sub(r"^```(json)?|```$", "", raw, flags=re.M).strip()
         try:
-            rec = json.loads(raw)
+            rec = json.loads(raw_clean)
         except json.JSONDecodeError:
-            print(f"[cases-github] WARN unparsable JSON for '{title}', skipping")
+            print(f"[cases-github] {done_n}/{n_work} (seed {idx}/{len(seeds)}) "
+                  f"WARN unparsable JSON for '{title}', skipping")
             ledger[title] = "error"
             _flush()
-            continue
+            return
 
         err = _validate(rec, tax, used_ids)
         if err:
             rejected += 1
             ledger[title] = f"rejected: {err}"
-            print(f"[cases-github] {i}/{len(seeds)} reject '{title}': {err}")
+            print(f"[cases-github] {done_n}/{n_work} (seed {idx}/{len(seeds)}) "
+                  f"reject '{title}': {err}")
             _flush()
-            continue
+            return
         if _is_dup(rec["title"], existing_titles):
             rejected += 1
             ledger[title] = "duplicate"
-            print(f"[cases-github] {i}/{len(seeds)} dup '{rec['title']}'")
+            print(f"[cases-github] {done_n}/{n_work} (seed {idx}/{len(seeds)}) "
+                  f"dup '{rec['title']}'")
             _flush()
-            continue
+            return
 
         rec["source_page"] = title
         rec["source_url"] = seed.get("wikipedia_url", "")
@@ -473,9 +512,56 @@ def run_from_seed(seed_file: str) -> list[dict]:
         used_ids.add(rec["id"])
         ledger[title] = "candidate"
         kept += 1
-        print(f"[cases-github] {i}/{len(seeds)} CANDIDATE {rec['title']} "
-              f"[{rec['blockerType']}] conf={rec.get('confidence', '?')}")
+        print(f"[cases-github] {done_n}/{n_work} (seed {idx}/{len(seeds)}) "
+              f"CANDIDATE {rec['title']} [{rec['blockerType']}] "
+              f"conf={rec.get('confidence', '?')}")
         _flush()
+
+    n_work = len(work)
+    if n_workers <= 1:
+        done_n = 0
+        for idx, seed in work:
+            done_n += 1
+            title = seed.get("name", "")
+            try:
+                _, _, raw = _llm_extract(idx, seed)
+            except KeyboardInterrupt:
+                raise
+            except Exception as e:
+                _flush()
+                print(f"[cases-github] ABORT at seed {idx}/{len(seeds)} '{title}': {e}")
+                print(f"[cases-github] progress saved — {kept} candidates kept; rerun to resume")
+                raise SystemExit(1) from e
+            with lock:
+                _finalize(idx, seed, raw, done_n, n_work)
+    else:
+        futures = {}
+        with ThreadPoolExecutor(max_workers=n_workers) as pool:
+            for idx, seed in work:
+                futures[pool.submit(_llm_extract, idx, seed)] = (idx, seed)
+            done_n = 0
+            try:
+                for fut in as_completed(futures):
+                    idx, seed = futures[fut]
+                    title = seed.get("name", "")
+                    try:
+                        _, _, raw = fut.result()
+                    except KeyboardInterrupt:
+                        pool.shutdown(wait=False, cancel_futures=True)
+                        raise
+                    except Exception as e:
+                        with lock:
+                            _flush()
+                        print(f"[cases-github] ABORT at seed {idx}/{len(seeds)} '{title}': {e}")
+                        print(f"[cases-github] progress saved — {kept} candidates kept; "
+                              "rerun to resume")
+                        raise SystemExit(1) from e
+                    with lock:
+                        done_n += 1
+                        _finalize(idx, seed, raw, done_n, n_work)
+            except KeyboardInterrupt:
+                pool.shutdown(wait=False, cancel_futures=True)
+                raise
 
     _flush()
     print(f"[cases-github] done: {kept} candidates, {rejected} rejected "
@@ -492,8 +578,15 @@ if __name__ == "__main__":
                    help="list discovered pages, no LLM calls")
     p.add_argument("--seed-file", type=str, default=None, metavar="PATH",
                    help="load seed cancelled programs from JSON instead of Wikipedia")
+    p.add_argument(
+        "--seed-workers",
+        type=int,
+        default=None,
+        metavar="N",
+        help="parallel LLM extracts for --seed-file (default: THREADLINE_SEED_WORKERS or 4)",
+    )
     a = p.parse_args()
     if a.seed_file:
-        run_from_seed(a.seed_file)
+        run_from_seed(a.seed_file, seed_workers=a.seed_workers)
     else:
         run(a.max_pages, a.discover_only)

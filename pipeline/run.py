@@ -9,6 +9,7 @@ run.py — orchestrate the full ThreadLine pipeline end to end.
     python -m pipeline.run --no-ingest    # skip ingest, re-run extract/correlate only
     python -m pipeline.run --source arxiv,semantic_scholar  # filter sources
     python -m pipeline.run --cases-github --no-ingest  # mine cases from seed data
+    python -m pipeline.run --cases-github --no-ingest --seed-workers 4
 """
 from __future__ import annotations
 
@@ -69,6 +70,14 @@ def main() -> None:
         help="mine cases from seed_cancelled_programs.json instead of Wikipedia",
     )
     p.add_argument(
+        "--seed-workers",
+        type=int,
+        default=None,
+        metavar="N",
+        help="with --cases-github: parallel curated-seed LLM workers "
+        "(default THREADLINE_SEED_WORKERS or 4)",
+    )
+    p.add_argument(
         "--verify-llm-clis",
         action="store_true",
         help=(
@@ -98,6 +107,7 @@ def main() -> None:
     elif a.cases_github and not a.dry_run:
         ingest_cases.run_from_seed(
             seed_file=str(DATA_DIR / "seed_cancelled_programs.json"),
+            seed_workers=a.seed_workers,
         )
     print("=== done — open site/index.html ===")
 
