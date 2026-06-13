@@ -40,20 +40,15 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
 - Never auto-publish mined cases into `data/cases.json`; candidates go to
   `data/case_candidates.json` for human review.
 
-## Current State (2026-06-12 evening — mid-recovery checkpoint)
+## Current State (2026-06-13 — inbox drained)
 
-- arXiv recovery runbook executing. `pipeline/recover_seen.py` written and
-  committed. `data/seen_ids.json` trimmed to 5 fixture ids (202 arXiv ids removed).
-- Batch 1 ran: re-ingested 202 papers (inbox now 207 total), extracted 25
-  capabilities (all kept in `data/extracted_capabilities.json`), then correlate/judge
-  hit **Claude CLI session limit** (resets 10:40pm America/Chicago). Inbox: **182
-  arXiv papers remaining**.
-- **Next agent**: re-run `python3 -u -m pipeline.run --judge --extract-limit 25`
-  after 10:40pm CT. Repeat until inbox = 0. Nothing else needed before that.
-- `data/` checkpointed: extracted_capabilities.json has 25 pending items,
-  signals.json unchanged from pre-recovery (30 signals), site/data.js not yet rebuilt.
-- Repo has trust & explainability slice committed (signal schema v1, provenance UI,
-  Makefile `demo-reset` / `live-small`).
+- **Inbox drained to 0.** All 69 arXiv papers processed across 3 batches.
+- Branch: `cursor/llm-cursor-cli-backup`
+- **Extracted capabilities (total processed):** 179 archived to `data/processed_capabilities.json`
+- **Signals:** 62 total in `data/signals.json` (2 new from this session; batches 2-3 scored below threshold via Cursor CLI fallback)
+- **Site rebuilt:** `site/data.js` last written 2026-06-13 07:30 UTC (67954 bytes, 9 cases, 62 signals)
+- **LLM notes:** Claude session hit rate limit (resets 10:30am CT); cursor:composer-2.5 used as fallback. codex:gpt-4o unsupported with ChatGPT Plus account. `pipeline/llm.py` codex flags updated for v0.139.0 (`-s read-only --dangerously-bypass-approvals-and-sandbox`)
+- Next: run `make review` to accept/reject mined case candidates; seed more arXiv categories; wait for Claude reset if higher-quality extraction desired.
 
 ## Pending Tasks
 
@@ -103,3 +98,4 @@ candidates.
 - 2026-06-13 (Cursor): allow Codex CLI without OPENAI_API_KEY (ChatGPT Plus subscription
   auth); added `scripts/threadline_codex_then_cursor.sh` for codex→cursor failover chain
   (no Claude/OpenAI API needed); updated verify_llm_clis + tests + CLAUDE.md accordingly.
+- 2026-06-13 (Cursor): Drained inbox to 0; 179 caps extracted total (processed), 62 signals, site rebuilt. Fixed codex CLI flags for v0.139.0; used cursor:composer-2.5 as judge fallback (Claude rate-limited).

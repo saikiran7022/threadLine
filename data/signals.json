@@ -757,5 +757,1108 @@
    "judge": null
   },
   "rationale": "New work in Materials & Chem advances Membrane / interface efficiency \u2014 overlapping the blocker for \u201cThermophotovoltaics\u201d."
+ },
+ {
+  "date": "JUN 13",
+  "channel": "paper",
+  "headline": "Roll-to-roll nanofluidic membranes enable economically viable osmotic (salinity-gradient) power generation at estuary scale.",
+  "caseId": "osmo",
+  "delta": 2,
+  "sources": [
+   {
+    "url": "https://example.org/fix.0001",
+    "title": "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density",
+    "arxiv_id": "fix.0001"
+   }
+  ],
+  "provenance": "pipeline",
+  "taxonomy": {
+   "intersection_ids": [
+    "interface.efficiency"
+   ],
+   "intersection_labels": [
+    "Membrane / interface efficiency"
+   ],
+   "capability_classes": [
+    "energy.density",
+    "interface.efficiency",
+    "manufacturing.precision"
+   ],
+   "case_classes": [
+    "interface.efficiency"
+   ]
+  },
+  "scores": {
+   "extraction_confidence": 0.75,
+   "judge": 0.92
+  },
+  "rationale": "New work in Energy advances Membrane / interface efficiency \u2014 overlapping the blocker for \u201cOsmotic (Blue) Power\u201d."
+ },
+ {
+  "date": "JUN 13",
+  "channel": "paper",
+  "headline": "Real-time fiber-optic sensing plus learned surrogate models lets drillers see fracture networks in hard rock as they drill, cutting nonproductive time in half (cross-field: Earth & Resources)",
+  "caseId": "geo",
+  "delta": 3,
+  "sources": [
+   {
+    "url": "https://example.org/fix.0002",
+    "title": "Distributed fiber-optic sensing for real-time fracture mapping in hard-rock drilling",
+    "arxiv_id": "fix.0002"
+   }
+  ],
+  "provenance": "pipeline",
+  "taxonomy": {
+   "intersection_ids": [
+    "extraction.cost"
+   ],
+   "intersection_labels": [
+    "Drilling & extraction cost"
+   ],
+   "capability_classes": [
+    "extraction.cost",
+    "forecasting.uncertainty",
+    "sensing.observability"
+   ],
+   "case_classes": [
+    "extraction.cost"
+   ]
+  },
+  "scores": {
+   "extraction_confidence": 0.85,
+   "judge": 0.72
+  },
+  "rationale": "New work in Earth & Resources advances Drilling & extraction cost \u2014 overlapping the blocker for \u201cEnhanced Geothermal\u201d."
+ },
+ {
+  "date": "JUN 13",
+  "channel": "paper",
+  "headline": "Heat-to-electricity conversion at storage-relevant temperatures becomes efficient enough for practical thermal battery and waste-heat recovery systems",
+  "caseId": "tpv",
+  "delta": 2,
+  "sources": [
+   {
+    "url": "https://example.org/fix.0003",
+    "title": "Photonic spectral shaping pushes thermophotovoltaic junction efficiency beyond prior records",
+    "arxiv_id": "fix.0003"
+   }
+  ],
+  "provenance": "pipeline",
+  "taxonomy": {
+   "intersection_ids": [
+    "interface.efficiency"
+   ],
+   "intersection_labels": [
+    "Membrane / interface efficiency"
+   ],
+   "capability_classes": [
+    "energy.density",
+    "interface.efficiency"
+   ],
+   "case_classes": [
+    "interface.efficiency"
+   ]
+  },
+  "scores": {
+   "extraction_confidence": 0.8,
+   "judge": 0.9
+  },
+  "rationale": "New work in Energy advances Membrane / interface efficiency \u2014 overlapping the blocker for \u201cThermophotovoltaics\u201d."
+ },
+ {
+  "date": "JUN 13",
+  "channel": "paper",
+  "headline": "Li-Mg alloy anodes with engineered spinodal microstructure enable dendrite-free, fast Li plating in lithium metal batteries using cheap, abundant Mg (cross-field: Energy)",
+  "caseId": "ev",
+  "delta": 1,
+  "sources": [
+   {
+    "url": "http://arxiv.org/abs/2606.12932v1",
+    "title": "Conditional spinodal decomposition in Li-Mg anodes for lithium metal batteries",
+    "arxiv_id": "2606.12932v1"
+   }
+  ],
+  "provenance": "pipeline",
+  "taxonomy": {
+   "intersection_ids": [
+    "energy.density"
+   ],
+   "intersection_labels": [
+    "Energy density"
+   ],
+   "capability_classes": [
+    "energy.density",
+    "material.limits"
+   ],
+   "case_classes": [
+    "energy.density"
+   ]
+  },
+  "scores": {
+   "extraction_confidence": 0.8,
+   "judge": 0.65
+  },
+  "rationale": "New work in Energy advances Energy density \u2014 overlapping the blocker for \u201cThe Electric Car\u201d."
+ },
+ {
+  "date": "JUN 13",
+  "channel": "paper",
+  "headline": "Thin-film drainage becomes singular at saddles",
+  "caseId": "sail",
+  "delta": 1,
+  "sources": [
+   {
+    "url": "http://arxiv.org/abs/2606.11881v1",
+    "title": "Thin-film drainage becomes singular at saddles",
+    "arxiv_id": "2606.11881v1"
+   }
+  ],
+  "provenance": "pipeline",
+  "taxonomy": {
+   "intersection_ids": [
+    "material.limits"
+   ],
+   "intersection_labels": [
+    "Material limits"
+   ],
+   "capability_classes": [
+    "material.limits"
+   ],
+   "case_classes": [
+    "material.limits"
+   ]
+  },
+  "scores": {
+   "extraction_confidence": 0.6,
+   "judge": null
+  },
+  "rationale": "New work in Aerospace advances Material limits \u2014 overlapping the blocker for \u201cSolar Sails\u201d."
+ },
+ {
+  "date": "JUN 13",
+  "channel": "paper",
+  "headline": "Thin-film drainage becomes singular at saddles (cross-field: Aerospace)",
+  "caseId": "msr",
+  "delta": 1,
+  "sources": [
+   {
+    "url": "http://arxiv.org/abs/2606.11881v1",
+    "title": "Thin-film drainage becomes singular at saddles",
+    "arxiv_id": "2606.11881v1"
+   }
+  ],
+  "provenance": "pipeline",
+  "taxonomy": {
+   "intersection_ids": [
+    "material.limits"
+   ],
+   "intersection_labels": [
+    "Material limits"
+   ],
+   "capability_classes": [
+    "material.limits"
+   ],
+   "case_classes": [
+    "material.limits"
+   ]
+  },
+  "scores": {
+   "extraction_confidence": 0.6,
+   "judge": null
+  },
+  "rationale": "New work in Aerospace advances Material limits \u2014 overlapping the blocker for \u201cMolten Salt Reactors\u201d."
+ },
+ {
+  "date": "JUN 13",
+  "channel": "paper",
+  "headline": "Thin-film drainage becomes singular at saddles (cross-field: Aerospace)",
+  "caseId": "air",
+  "delta": 1,
+  "sources": [
+   {
+    "url": "http://arxiv.org/abs/2606.11881v1",
+    "title": "Thin-film drainage becomes singular at saddles",
+    "arxiv_id": "2606.11881v1"
+   }
+  ],
+  "provenance": "pipeline",
+  "taxonomy": {
+   "intersection_ids": [
+    "material.limits"
+   ],
+   "intersection_labels": [
+    "Material limits"
+   ],
+   "capability_classes": [
+    "material.limits"
+   ],
+   "case_classes": [
+    "material.limits"
+   ]
+  },
+  "scores": {
+   "extraction_confidence": 0.6,
+   "judge": null
+  },
+  "rationale": "New work in Aerospace advances Material limits \u2014 overlapping the blocker for \u201cCargo Airships\u201d."
+ },
+ {
+  "date": "JUN 13",
+  "channel": "paper",
+  "headline": "Multi-Phase Optimization of Shared Charging Infrastructure for Freight Electrification (cross-field: Computing & AI)",
+  "caseId": "ev",
+  "delta": 1,
+  "sources": [
+   {
+    "url": "http://arxiv.org/abs/2606.13226v1",
+    "title": "Multi-Phase Optimization of Shared Charging Infrastructure for Freight Electrification",
+    "arxiv_id": "2606.13226v1"
+   }
+  ],
+  "provenance": "pipeline",
+  "taxonomy": {
+   "intersection_ids": [
+    "energy.density"
+   ],
+   "intersection_labels": [
+    "Energy density"
+   ],
+   "capability_classes": [
+    "energy.density"
+   ],
+   "case_classes": [
+    "energy.density"
+   ]
+  },
+  "scores": {
+   "extraction_confidence": 0.6,
+   "judge": null
+  },
+  "rationale": "New work in Computing & AI advances Energy density \u2014 overlapping the blocker for \u201cThe Electric Car\u201d."
+ },
+ {
+  "date": "JUN 13",
+  "channel": "paper",
+  "headline": "Pushing the Frontiers for Floating Solar Photovoltaics -- The Case for South America (cross-field: Computing & AI)",
+  "caseId": "osmo",
+  "delta": 1,
+  "sources": [
+   {
+    "url": "http://arxiv.org/abs/2606.12798v1",
+    "title": "Pushing the Frontiers for Floating Solar Photovoltaics -- The Case for South America",
+    "arxiv_id": "2606.12798v1"
+   }
+  ],
+  "provenance": "pipeline",
+  "taxonomy": {
+   "intersection_ids": [
+    "interface.efficiency"
+   ],
+   "intersection_labels": [
+    "Membrane / interface efficiency"
+   ],
+   "capability_classes": [
+    "interface.efficiency"
+   ],
+   "case_classes": [
+    "interface.efficiency"
+   ]
+  },
+  "scores": {
+   "extraction_confidence": 0.6,
+   "judge": null
+  },
+  "rationale": "New work in Computing & AI advances Membrane / interface efficiency \u2014 overlapping the blocker for \u201cOsmotic (Blue) Power\u201d."
+ },
+ {
+  "date": "JUN 13",
+  "channel": "paper",
+  "headline": "Pushing the Frontiers for Floating Solar Photovoltaics -- The Case for South America (cross-field: Computing & AI)",
+  "caseId": "tpv",
+  "delta": 1,
+  "sources": [
+   {
+    "url": "http://arxiv.org/abs/2606.12798v1",
+    "title": "Pushing the Frontiers for Floating Solar Photovoltaics -- The Case for South America",
+    "arxiv_id": "2606.12798v1"
+   }
+  ],
+  "provenance": "pipeline",
+  "taxonomy": {
+   "intersection_ids": [
+    "interface.efficiency"
+   ],
+   "intersection_labels": [
+    "Membrane / interface efficiency"
+   ],
+   "capability_classes": [
+    "interface.efficiency"
+   ],
+   "case_classes": [
+    "interface.efficiency"
+   ]
+  },
+  "scores": {
+   "extraction_confidence": 0.6,
+   "judge": null
+  },
+  "rationale": "New work in Computing & AI advances Membrane / interface efficiency \u2014 overlapping the blocker for \u201cThermophotovoltaics\u201d."
+ },
+ {
+  "date": "JUN 13",
+  "channel": "paper",
+  "headline": "Reward Modeling for Multi-Agent Orchestration",
+  "caseId": "nn",
+  "delta": 1,
+  "sources": [
+   {
+    "url": "http://arxiv.org/abs/2606.13598v1",
+    "title": "Reward Modeling for Multi-Agent Orchestration",
+    "arxiv_id": "2606.13598v1"
+   }
+  ],
+  "provenance": "pipeline",
+  "taxonomy": {
+   "intersection_ids": [
+    "compute.cost"
+   ],
+   "intersection_labels": [
+    "Compute cost"
+   ],
+   "capability_classes": [
+    "compute.cost"
+   ],
+   "case_classes": [
+    "compute.cost"
+   ]
+  },
+  "scores": {
+   "extraction_confidence": 0.6,
+   "judge": null
+  },
+  "rationale": "New work in Computing & AI advances Compute cost \u2014 overlapping the blocker for \u201cNeural Networks\u201d."
+ },
+ {
+  "date": "JUN 13",
+  "channel": "paper",
+  "headline": "Reward Modeling for Multi-Agent Orchestration (cross-field: Computing & AI)",
+  "caseId": "ss",
+  "delta": 1,
+  "sources": [
+   {
+    "url": "http://arxiv.org/abs/2606.13598v1",
+    "title": "Reward Modeling for Multi-Agent Orchestration",
+    "arxiv_id": "2606.13598v1"
+   }
+  ],
+  "provenance": "pipeline",
+  "taxonomy": {
+   "intersection_ids": [
+    "compute.cost"
+   ],
+   "intersection_labels": [
+    "Compute cost"
+   ],
+   "capability_classes": [
+    "compute.cost"
+   ],
+   "case_classes": [
+    "compute.cost"
+   ]
+  },
+  "scores": {
+   "extraction_confidence": 0.6,
+   "judge": null
+  },
+  "rationale": "New work in Computing & AI advances Compute cost \u2014 overlapping the blocker for \u201cQuiet Supersonic Flight\u201d."
+ },
+ {
+  "date": "JUN 13",
+  "channel": "paper",
+  "headline": "NetCause: Counterfactual Learning for Root Cause Analysis in Large-Scale Networks",
+  "caseId": "nn",
+  "delta": 1,
+  "sources": [
+   {
+    "url": "http://arxiv.org/abs/2606.13543v1",
+    "title": "NetCause: Counterfactual Learning for Root Cause Analysis in Large-Scale Networks",
+    "arxiv_id": "2606.13543v1"
+   }
+  ],
+  "provenance": "pipeline",
+  "taxonomy": {
+   "intersection_ids": [
+    "compute.cost"
+   ],
+   "intersection_labels": [
+    "Compute cost"
+   ],
+   "capability_classes": [
+    "compute.cost"
+   ],
+   "case_classes": [
+    "compute.cost"
+   ]
+  },
+  "scores": {
+   "extraction_confidence": 0.6,
+   "judge": null
+  },
+  "rationale": "New work in Computing & AI advances Compute cost \u2014 overlapping the blocker for \u201cNeural Networks\u201d."
+ },
+ {
+  "date": "JUN 13",
+  "channel": "paper",
+  "headline": "NetCause: Counterfactual Learning for Root Cause Analysis in Large-Scale Networks (cross-field: Computing & AI)",
+  "caseId": "ss",
+  "delta": 1,
+  "sources": [
+   {
+    "url": "http://arxiv.org/abs/2606.13543v1",
+    "title": "NetCause: Counterfactual Learning for Root Cause Analysis in Large-Scale Networks",
+    "arxiv_id": "2606.13543v1"
+   }
+  ],
+  "provenance": "pipeline",
+  "taxonomy": {
+   "intersection_ids": [
+    "compute.cost"
+   ],
+   "intersection_labels": [
+    "Compute cost"
+   ],
+   "capability_classes": [
+    "compute.cost"
+   ],
+   "case_classes": [
+    "compute.cost"
+   ]
+  },
+  "scores": {
+   "extraction_confidence": 0.6,
+   "judge": null
+  },
+  "rationale": "New work in Computing & AI advances Compute cost \u2014 overlapping the blocker for \u201cQuiet Supersonic Flight\u201d."
+ },
+ {
+  "date": "JUN 13",
+  "channel": "paper",
+  "headline": "Local Stress Redistribution Controls Interactions between Hydraulic Fractures and Pre-existing Fractures (cross-field: Earth & Resources)",
+  "caseId": "geo",
+  "delta": 1,
+  "sources": [
+   {
+    "url": "http://arxiv.org/abs/2606.12347v1",
+    "title": "Local Stress Redistribution Controls Interactions between Hydraulic Fractures and Pre-existing Fractures",
+    "arxiv_id": "2606.12347v1"
+   }
+  ],
+  "provenance": "pipeline",
+  "taxonomy": {
+   "intersection_ids": [
+    "extraction.cost"
+   ],
+   "intersection_labels": [
+    "Drilling & extraction cost"
+   ],
+   "capability_classes": [
+    "extraction.cost"
+   ],
+   "case_classes": [
+    "extraction.cost"
+   ]
+  },
+  "scores": {
+   "extraction_confidence": 0.6,
+   "judge": null
+  },
+  "rationale": "New work in Earth & Resources advances Drilling & extraction cost \u2014 overlapping the blocker for \u201cEnhanced Geothermal\u201d."
+ },
+ {
+  "date": "JUN 13",
+  "channel": "paper",
+  "headline": "Data assimilation for subsurface flow using latent diffusion model parameterization: performance of ensemble-Kalman and Monte Carlo techniques (cross-field: Earth & Resources)",
+  "caseId": "nn",
+  "delta": 1,
+  "sources": [
+   {
+    "url": "http://arxiv.org/abs/2606.11140v1",
+    "title": "Data assimilation for subsurface flow using latent diffusion model parameterization: performance of ensemble-Kalman and Monte Carlo techniques",
+    "arxiv_id": "2606.11140v1"
+   }
+  ],
+  "provenance": "pipeline",
+  "taxonomy": {
+   "intersection_ids": [
+    "compute.cost"
+   ],
+   "intersection_labels": [
+    "Compute cost"
+   ],
+   "capability_classes": [
+    "compute.cost",
+    "extraction.cost"
+   ],
+   "case_classes": [
+    "compute.cost"
+   ]
+  },
+  "scores": {
+   "extraction_confidence": 0.6,
+   "judge": null
+  },
+  "rationale": "New work in Earth & Resources advances Compute cost \u2014 overlapping the blocker for \u201cNeural Networks\u201d."
+ },
+ {
+  "date": "JUN 13",
+  "channel": "paper",
+  "headline": "Data assimilation for subsurface flow using latent diffusion model parameterization: performance of ensemble-Kalman and Monte Carlo techniques (cross-field: Earth & Resources)",
+  "caseId": "geo",
+  "delta": 1,
+  "sources": [
+   {
+    "url": "http://arxiv.org/abs/2606.11140v1",
+    "title": "Data assimilation for subsurface flow using latent diffusion model parameterization: performance of ensemble-Kalman and Monte Carlo techniques",
+    "arxiv_id": "2606.11140v1"
+   }
+  ],
+  "provenance": "pipeline",
+  "taxonomy": {
+   "intersection_ids": [
+    "extraction.cost"
+   ],
+   "intersection_labels": [
+    "Drilling & extraction cost"
+   ],
+   "capability_classes": [
+    "compute.cost",
+    "extraction.cost"
+   ],
+   "case_classes": [
+    "extraction.cost"
+   ]
+  },
+  "scores": {
+   "extraction_confidence": 0.6,
+   "judge": null
+  },
+  "rationale": "New work in Earth & Resources advances Drilling & extraction cost \u2014 overlapping the blocker for \u201cEnhanced Geothermal\u201d."
+ },
+ {
+  "date": "JUN 13",
+  "channel": "paper",
+  "headline": "Data assimilation for subsurface flow using latent diffusion model parameterization: performance of ensemble-Kalman and Monte Carlo techniques (cross-field: Earth & Resources)",
+  "caseId": "ss",
+  "delta": 1,
+  "sources": [
+   {
+    "url": "http://arxiv.org/abs/2606.11140v1",
+    "title": "Data assimilation for subsurface flow using latent diffusion model parameterization: performance of ensemble-Kalman and Monte Carlo techniques",
+    "arxiv_id": "2606.11140v1"
+   }
+  ],
+  "provenance": "pipeline",
+  "taxonomy": {
+   "intersection_ids": [
+    "compute.cost"
+   ],
+   "intersection_labels": [
+    "Compute cost"
+   ],
+   "capability_classes": [
+    "compute.cost",
+    "extraction.cost"
+   ],
+   "case_classes": [
+    "compute.cost"
+   ]
+  },
+  "scores": {
+   "extraction_confidence": 0.6,
+   "judge": null
+  },
+  "rationale": "New work in Earth & Resources advances Compute cost \u2014 overlapping the blocker for \u201cQuiet Supersonic Flight\u201d."
+ },
+ {
+  "date": "JUN 13",
+  "channel": "paper",
+  "headline": "Bounding the Null Space: Interval-Based Uncertainty Quantification for Non-Identifiable Groundwater Models (cross-field: Earth & Resources)",
+  "caseId": "geo",
+  "delta": 1,
+  "sources": [
+   {
+    "url": "http://arxiv.org/abs/2606.10836v1",
+    "title": "Bounding the Null Space: Interval-Based Uncertainty Quantification for Non-Identifiable Groundwater Models",
+    "arxiv_id": "2606.10836v1"
+   }
+  ],
+  "provenance": "pipeline",
+  "taxonomy": {
+   "intersection_ids": [
+    "extraction.cost"
+   ],
+   "intersection_labels": [
+    "Drilling & extraction cost"
+   ],
+   "capability_classes": [
+    "extraction.cost",
+    "forecasting.uncertainty"
+   ],
+   "case_classes": [
+    "extraction.cost"
+   ]
+  },
+  "scores": {
+   "extraction_confidence": 0.6,
+   "judge": null
+  },
+  "rationale": "New work in Earth & Resources advances Drilling & extraction cost \u2014 overlapping the blocker for \u201cEnhanced Geothermal\u201d."
+ },
+ {
+  "date": "JUN 13",
+  "channel": "paper",
+  "headline": "CIG-Bench: A Comprehensive Survey and Benchmark for AI-Driven Subsurface Imaging Understanding (cross-field: Earth & Resources)",
+  "caseId": "geo",
+  "delta": 1,
+  "sources": [
+   {
+    "url": "http://arxiv.org/abs/2606.09094v1",
+    "title": "CIG-Bench: A Comprehensive Survey and Benchmark for AI-Driven Subsurface Imaging Understanding",
+    "arxiv_id": "2606.09094v1"
+   }
+  ],
+  "provenance": "pipeline",
+  "taxonomy": {
+   "intersection_ids": [
+    "extraction.cost"
+   ],
+   "intersection_labels": [
+    "Drilling & extraction cost"
+   ],
+   "capability_classes": [
+    "extraction.cost",
+    "forecasting.uncertainty"
+   ],
+   "case_classes": [
+    "extraction.cost"
+   ]
+  },
+  "scores": {
+   "extraction_confidence": 0.6,
+   "judge": null
+  },
+  "rationale": "New work in Earth & Resources advances Drilling & extraction cost \u2014 overlapping the blocker for \u201cEnhanced Geothermal\u201d."
+ },
+ {
+  "date": "JUN 13",
+  "channel": "paper",
+  "headline": "Injection-rate effects on failure in a fluid-saturated granular fault gouge (cross-field: Earth & Resources)",
+  "caseId": "geo",
+  "delta": 1,
+  "sources": [
+   {
+    "url": "http://arxiv.org/abs/2606.08766v1",
+    "title": "Injection-rate effects on failure in a fluid-saturated granular fault gouge",
+    "arxiv_id": "2606.08766v1"
+   }
+  ],
+  "provenance": "pipeline",
+  "taxonomy": {
+   "intersection_ids": [
+    "extraction.cost"
+   ],
+   "intersection_labels": [
+    "Drilling & extraction cost"
+   ],
+   "capability_classes": [
+    "extraction.cost"
+   ],
+   "case_classes": [
+    "extraction.cost"
+   ]
+  },
+  "scores": {
+   "extraction_confidence": 0.6,
+   "judge": null
+  },
+  "rationale": "New work in Earth & Resources advances Drilling & extraction cost \u2014 overlapping the blocker for \u201cEnhanced Geothermal\u201d."
+ },
+ {
+  "date": "JUN 13",
+  "channel": "paper",
+  "headline": "Programmable Synthetic Motion at a Time-Varying Interface (cross-field: Materials & Chem)",
+  "caseId": "sail",
+  "delta": 1,
+  "sources": [
+   {
+    "url": "http://arxiv.org/abs/2606.13557v1",
+    "title": "Programmable Synthetic Motion at a Time-Varying Interface",
+    "arxiv_id": "2606.13557v1"
+   }
+  ],
+  "provenance": "pipeline",
+  "taxonomy": {
+   "intersection_ids": [
+    "material.limits"
+   ],
+   "intersection_labels": [
+    "Material limits"
+   ],
+   "capability_classes": [
+    "material.limits"
+   ],
+   "case_classes": [
+    "material.limits"
+   ]
+  },
+  "scores": {
+   "extraction_confidence": 0.6,
+   "judge": null
+  },
+  "rationale": "New work in Materials & Chem advances Material limits \u2014 overlapping the blocker for \u201cSolar Sails\u201d."
+ },
+ {
+  "date": "JUN 13",
+  "channel": "paper",
+  "headline": "Programmable Synthetic Motion at a Time-Varying Interface (cross-field: Materials & Chem)",
+  "caseId": "msr",
+  "delta": 1,
+  "sources": [
+   {
+    "url": "http://arxiv.org/abs/2606.13557v1",
+    "title": "Programmable Synthetic Motion at a Time-Varying Interface",
+    "arxiv_id": "2606.13557v1"
+   }
+  ],
+  "provenance": "pipeline",
+  "taxonomy": {
+   "intersection_ids": [
+    "material.limits"
+   ],
+   "intersection_labels": [
+    "Material limits"
+   ],
+   "capability_classes": [
+    "material.limits"
+   ],
+   "case_classes": [
+    "material.limits"
+   ]
+  },
+  "scores": {
+   "extraction_confidence": 0.6,
+   "judge": null
+  },
+  "rationale": "New work in Materials & Chem advances Material limits \u2014 overlapping the blocker for \u201cMolten Salt Reactors\u201d."
+ },
+ {
+  "date": "JUN 13",
+  "channel": "paper",
+  "headline": "Programmable Synthetic Motion at a Time-Varying Interface (cross-field: Materials & Chem)",
+  "caseId": "air",
+  "delta": 1,
+  "sources": [
+   {
+    "url": "http://arxiv.org/abs/2606.13557v1",
+    "title": "Programmable Synthetic Motion at a Time-Varying Interface",
+    "arxiv_id": "2606.13557v1"
+   }
+  ],
+  "provenance": "pipeline",
+  "taxonomy": {
+   "intersection_ids": [
+    "material.limits"
+   ],
+   "intersection_labels": [
+    "Material limits"
+   ],
+   "capability_classes": [
+    "material.limits"
+   ],
+   "case_classes": [
+    "material.limits"
+   ]
+  },
+  "scores": {
+   "extraction_confidence": 0.6,
+   "judge": null
+  },
+  "rationale": "New work in Materials & Chem advances Material limits \u2014 overlapping the blocker for \u201cCargo Airships\u201d."
+ },
+ {
+  "date": "JUN 13",
+  "channel": "paper",
+  "headline": "Learning light scattering from operator parameter spaces to Galerkin-consistent solution spaces (cross-field: Materials & Chem)",
+  "caseId": "nn",
+  "delta": 1,
+  "sources": [
+   {
+    "url": "http://arxiv.org/abs/2606.13320v1",
+    "title": "Learning light scattering from operator parameter spaces to Galerkin-consistent solution spaces",
+    "arxiv_id": "2606.13320v1"
+   }
+  ],
+  "provenance": "pipeline",
+  "taxonomy": {
+   "intersection_ids": [
+    "compute.cost"
+   ],
+   "intersection_labels": [
+    "Compute cost"
+   ],
+   "capability_classes": [
+    "compute.cost"
+   ],
+   "case_classes": [
+    "compute.cost"
+   ]
+  },
+  "scores": {
+   "extraction_confidence": 0.6,
+   "judge": null
+  },
+  "rationale": "New work in Materials & Chem advances Compute cost \u2014 overlapping the blocker for \u201cNeural Networks\u201d."
+ },
+ {
+  "date": "JUN 13",
+  "channel": "paper",
+  "headline": "Learning light scattering from operator parameter spaces to Galerkin-consistent solution spaces (cross-field: Materials & Chem)",
+  "caseId": "ss",
+  "delta": 1,
+  "sources": [
+   {
+    "url": "http://arxiv.org/abs/2606.13320v1",
+    "title": "Learning light scattering from operator parameter spaces to Galerkin-consistent solution spaces",
+    "arxiv_id": "2606.13320v1"
+   }
+  ],
+  "provenance": "pipeline",
+  "taxonomy": {
+   "intersection_ids": [
+    "compute.cost"
+   ],
+   "intersection_labels": [
+    "Compute cost"
+   ],
+   "capability_classes": [
+    "compute.cost"
+   ],
+   "case_classes": [
+    "compute.cost"
+   ]
+  },
+  "scores": {
+   "extraction_confidence": 0.6,
+   "judge": null
+  },
+  "rationale": "New work in Materials & Chem advances Compute cost \u2014 overlapping the blocker for \u201cQuiet Supersonic Flight\u201d."
+ },
+ {
+  "date": "JUN 13",
+  "channel": "paper",
+  "headline": "Sub-8-nm resolution AKB-mirror-based hard X-ray ptychography via generalized Wirtinger projections (cross-field: Materials & Chem)",
+  "caseId": "nn",
+  "delta": 1,
+  "sources": [
+   {
+    "url": "http://arxiv.org/abs/2606.13130v1",
+    "title": "Sub-8-nm resolution AKB-mirror-based hard X-ray ptychography via generalized Wirtinger projections",
+    "arxiv_id": "2606.13130v1"
+   }
+  ],
+  "provenance": "pipeline",
+  "taxonomy": {
+   "intersection_ids": [
+    "compute.cost"
+   ],
+   "intersection_labels": [
+    "Compute cost"
+   ],
+   "capability_classes": [
+    "compute.cost"
+   ],
+   "case_classes": [
+    "compute.cost"
+   ]
+  },
+  "scores": {
+   "extraction_confidence": 0.6,
+   "judge": null
+  },
+  "rationale": "New work in Materials & Chem advances Compute cost \u2014 overlapping the blocker for \u201cNeural Networks\u201d."
+ },
+ {
+  "date": "JUN 13",
+  "channel": "paper",
+  "headline": "Sub-8-nm resolution AKB-mirror-based hard X-ray ptychography via generalized Wirtinger projections (cross-field: Materials & Chem)",
+  "caseId": "ss",
+  "delta": 1,
+  "sources": [
+   {
+    "url": "http://arxiv.org/abs/2606.13130v1",
+    "title": "Sub-8-nm resolution AKB-mirror-based hard X-ray ptychography via generalized Wirtinger projections",
+    "arxiv_id": "2606.13130v1"
+   }
+  ],
+  "provenance": "pipeline",
+  "taxonomy": {
+   "intersection_ids": [
+    "compute.cost"
+   ],
+   "intersection_labels": [
+    "Compute cost"
+   ],
+   "capability_classes": [
+    "compute.cost"
+   ],
+   "case_classes": [
+    "compute.cost"
+   ]
+  },
+  "scores": {
+   "extraction_confidence": 0.6,
+   "judge": null
+  },
+  "rationale": "New work in Materials & Chem advances Compute cost \u2014 overlapping the blocker for \u201cQuiet Supersonic Flight\u201d."
+ },
+ {
+  "date": "JUN 13",
+  "channel": "paper",
+  "headline": "Omnidirectional photonic chiral flatband in nonlocal membrane metasurfaces (cross-field: Materials & Chem)",
+  "caseId": "osmo",
+  "delta": 1,
+  "sources": [
+   {
+    "url": "http://arxiv.org/abs/2606.12873v1",
+    "title": "Omnidirectional photonic chiral flatband in nonlocal membrane metasurfaces",
+    "arxiv_id": "2606.12873v1"
+   }
+  ],
+  "provenance": "pipeline",
+  "taxonomy": {
+   "intersection_ids": [
+    "interface.efficiency"
+   ],
+   "intersection_labels": [
+    "Membrane / interface efficiency"
+   ],
+   "capability_classes": [
+    "interface.efficiency"
+   ],
+   "case_classes": [
+    "interface.efficiency"
+   ]
+  },
+  "scores": {
+   "extraction_confidence": 0.6,
+   "judge": null
+  },
+  "rationale": "New work in Materials & Chem advances Membrane / interface efficiency \u2014 overlapping the blocker for \u201cOsmotic (Blue) Power\u201d."
+ },
+ {
+  "date": "JUN 13",
+  "channel": "paper",
+  "headline": "Omnidirectional photonic chiral flatband in nonlocal membrane metasurfaces (cross-field: Materials & Chem)",
+  "caseId": "tpv",
+  "delta": 1,
+  "sources": [
+   {
+    "url": "http://arxiv.org/abs/2606.12873v1",
+    "title": "Omnidirectional photonic chiral flatband in nonlocal membrane metasurfaces",
+    "arxiv_id": "2606.12873v1"
+   }
+  ],
+  "provenance": "pipeline",
+  "taxonomy": {
+   "intersection_ids": [
+    "interface.efficiency"
+   ],
+   "intersection_labels": [
+    "Membrane / interface efficiency"
+   ],
+   "capability_classes": [
+    "interface.efficiency"
+   ],
+   "case_classes": [
+    "interface.efficiency"
+   ]
+  },
+  "scores": {
+   "extraction_confidence": 0.6,
+   "judge": null
+  },
+  "rationale": "New work in Materials & Chem advances Membrane / interface efficiency \u2014 overlapping the blocker for \u201cThermophotovoltaics\u201d."
+ },
+ {
+  "date": "JUN 13",
+  "channel": "paper",
+  "headline": "Predicting and controlling hydraulic fracture trajectories near pre-existing fractures using local shear stress redistribution, enabling better-designed subsurface stimulation and storage operations (cross-field: Earth & Resources)",
+  "caseId": "geo",
+  "delta": 2,
+  "sources": [
+   {
+    "url": "http://arxiv.org/abs/2606.12347v1",
+    "title": "Local Stress Redistribution Controls Interactions between Hydraulic Fractures and Pre-existing Fractures",
+    "arxiv_id": "2606.12347v1"
+   }
+  ],
+  "provenance": "pipeline",
+  "taxonomy": {
+   "intersection_ids": [
+    "extraction.cost"
+   ],
+   "intersection_labels": [
+    "Drilling & extraction cost"
+   ],
+   "capability_classes": [
+    "extraction.cost",
+    "forecasting.uncertainty",
+    "sensing.observability"
+   ],
+   "case_classes": [
+    "extraction.cost"
+   ]
+  },
+  "scores": {
+   "extraction_confidence": 0.7,
+   "judge": 0.75
+  },
+  "rationale": "New work in Earth & Resources advances Drilling & extraction cost \u2014 overlapping the blocker for \u201cEnhanced Geothermal\u201d."
+ },
+ {
+  "date": "JUN 13",
+  "channel": "paper",
+  "headline": "Predicts how fluid injection rate controls fault-gouge weakening and failure timing, enabling injection protocols that avoid induced seismicity in subsurface operations (cross-field: Earth & Resources)",
+  "caseId": "geo",
+  "delta": 1,
+  "sources": [
+   {
+    "url": "http://arxiv.org/abs/2606.08766v1",
+    "title": "Injection-rate effects on failure in a fluid-saturated granular fault gouge",
+    "arxiv_id": "2606.08766v1"
+   }
+  ],
+  "provenance": "pipeline",
+  "taxonomy": {
+   "intersection_ids": [
+    "extraction.cost"
+   ],
+   "intersection_labels": [
+    "Drilling & extraction cost"
+   ],
+   "capability_classes": [
+    "extraction.cost",
+    "forecasting.uncertainty",
+    "sensing.observability"
+   ],
+   "case_classes": [
+    "extraction.cost"
+   ]
+  },
+  "scores": {
+   "extraction_confidence": 0.75,
+   "judge": 0.6
+  },
+  "rationale": "New work in Earth & Resources advances Drilling & extraction cost \u2014 overlapping the blocker for \u201cEnhanced Geothermal\u201d."
  }
 ]

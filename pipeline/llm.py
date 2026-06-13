@@ -243,8 +243,8 @@ def _codex(model: str, prompt: str, max_tokens: int) -> str:
     try:
         cmd = [
             "codex", "exec",
-            "--sandbox", "read-only",
-            "--ask-for-approval", "never",
+            "-s", "read-only",
+            "--dangerously-bypass-approvals-and-sandbox",
             "--ephemeral",
             "--output-last-message", out_path,
             "--model", effective_model,

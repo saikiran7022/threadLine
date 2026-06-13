@@ -4,7 +4,7 @@
   "title": "The Electric Car",
   "era": "1899 / GM EV1 \u00b7 1996",
   "status": "revived",
-  "score": 97,
+  "score": 99,
   "from": "Transport",
   "unlocks": [
    "Consumer Tech"
@@ -118,7 +118,7 @@
   "title": "Enhanced Geothermal",
   "era": "Fenton Hill \u00b7 1974",
   "status": "motion",
-  "score": 80,
+  "score": 91,
   "from": "Energy",
   "unlocks": [
    "Earth & Resources",
@@ -176,7 +176,7 @@
   "title": "Osmotic (Blue) Power",
   "era": "Loeb \u00b7 1973 / Statkraft \u00b7 2013",
   "status": "motion",
-  "score": 66,
+  "score": 70,
   "from": "Energy",
   "unlocks": [
    "Materials & Chem"
@@ -233,7 +233,7 @@
   "title": "Solar Sails",
   "era": "Tsander concept \u00b7 1924",
   "status": "revived",
-  "score": 87,
+  "score": 89,
   "from": "Aerospace",
   "unlocks": [
    "Manufacturing",
@@ -291,7 +291,7 @@
   "title": "Molten Salt Reactors",
   "era": "Oak Ridge MSRE \u00b7 1965\u201369",
   "status": "motion",
-  "score": 72,
+  "score": 74,
   "from": "Energy",
   "unlocks": [
    "Materials & Chem",
@@ -349,7 +349,7 @@
   "title": "Quiet Supersonic Flight",
   "era": "Concorde \u00b7 1976\u20132003",
   "status": "motion",
-  "score": 68,
+  "score": 73,
   "from": "Aerospace",
   "unlocks": [
    "Computing & AI",
@@ -407,7 +407,7 @@
   "title": "Cargo Airships",
   "era": "stalled \u00b7 1937",
   "status": "watch",
-  "score": 50,
+  "score": 52,
   "from": "Transport",
   "unlocks": [
    "Materials & Chem",
@@ -465,7 +465,7 @@
   "title": "Thermophotovoltaics",
   "era": "first demos \u00b7 1960s",
   "status": "motion",
-  "score": 76,
+  "score": 80,
   "from": "Energy",
   "unlocks": [
    "Aerospace",
