@@ -1,4 +1,4 @@
-.PHONY: install demo demo-reset site live live-small cases review week rejudge ingest cases-mine cases-github sources help
+.PHONY: install demo demo-reset site live live-small cases review week rejudge ingest cases-mine cases-github sources eval help
 
 help:
 	@echo "make install     — pip install -r requirements.txt"
@@ -15,6 +15,7 @@ help:
 	@echo "make sources     — list all discovered ingest sources"
 	@echo "make week        — weekly refresh: small arXiv pass + judge, then case mining"
 	@echo "make rejudge     — backfill judge scores for pipeline signals missing them"
+	@echo "make eval        — run golden-set matcher precision/recall"
 
 install:
 	python3 -m pip install -r requirements.txt
@@ -59,3 +60,6 @@ cases-mine:
 
 cases-github:
 	python3 -m pipeline.run --cases-github --no-ingest
+
+eval:
+	python3 -m pipeline.eval_matcher

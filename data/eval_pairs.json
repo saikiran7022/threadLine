@@ -1,0 +1,392 @@
+[
+ {
+  "case_id": "ev",
+  "cap": {
+   "capability": "Silicon-anode lithium-ion cells reaching 500 Wh/kg with stable cycling",
+   "field": "Materials & Chem",
+   "blocker_classes": ["energy.density"],
+   "maturity": 4,
+   "confidence": 0.85,
+   "source_title": "High-energy-density silicon-anode batteries for transport electrification",
+   "source_url": "https://example.org/eval/0001"
+  },
+  "label": true
+ },
+ {
+  "case_id": "haps",
+  "cap": {
+   "capability": "Low-temperature silicon-anode cells maintaining capacity at -55C for stratospheric flight",
+   "field": "Materials & Chem",
+   "blocker_classes": ["energy.density"],
+   "maturity": 4,
+   "confidence": 0.8,
+   "source_title": "Cold-tolerant silicon-anode cells for high-altitude platforms",
+   "source_url": "https://example.org/eval/0002"
+  },
+  "label": true
+ },
+ {
+  "case_id": "nn",
+  "cap": {
+   "capability": "Sparse-attention transformer kernels cutting training FLOPs by 4x on commodity GPUs",
+   "field": "Computing & AI",
+   "blocker_classes": ["compute.cost"],
+   "maturity": 3,
+   "confidence": 0.75,
+   "source_title": "Sparse attention for efficient large-scale model training",
+   "source_url": "https://example.org/eval/0003"
+  },
+  "label": true
+ },
+ {
+  "case_id": "sparc",
+  "cap": {
+   "capability": "Neural-network turbulence surrogates replacing months-long gyrokinetic plasma simulations",
+   "field": "Computing & AI",
+   "blocker_classes": ["compute.cost"],
+   "maturity": 3,
+   "confidence": 0.8,
+   "source_title": "ML surrogate models for tokamak edge turbulence prediction",
+   "source_url": "https://example.org/eval/0004"
+  },
+  "label": true
+ },
+ {
+  "case_id": "geo",
+  "cap": {
+   "capability": "Fiber-optic distributed acoustic sensing for real-time hard-rock fracture mapping during drilling",
+   "field": "Earth & Resources",
+   "blocker_classes": ["extraction.cost", "sensing.observability"],
+   "maturity": 3,
+   "confidence": 0.75,
+   "source_title": "Distributed fiber sensing improves geothermal drilling efficiency",
+   "source_url": "https://example.org/eval/0005"
+  },
+  "label": true
+ },
+ {
+  "case_id": "osmo",
+  "cap": {
+   "capability": "2D nanofluidic membranes achieving order-of-magnitude higher osmotic power density",
+   "field": "Materials & Chem",
+   "blocker_classes": ["interface.efficiency", "material.limits"],
+   "maturity": 2,
+   "confidence": 0.6,
+   "source_title": "Nanofluidic membranes for blue energy harvesting",
+   "source_url": "https://example.org/eval/0006"
+  },
+  "label": true
+ },
+ {
+  "case_id": "tpv",
+  "cap": {
+   "capability": "Multi-junction thermophotovoltaic cells exceeding 40% conversion efficiency",
+   "field": "Materials & Chem",
+   "blocker_classes": ["interface.efficiency"],
+   "maturity": 4,
+   "confidence": 0.85,
+   "source_title": "Multi-junction TPV cells for thermal battery storage",
+   "source_url": "https://example.org/eval/0007"
+  },
+  "label": true
+ },
+ {
+  "case_id": "ifr",
+  "cap": {
+   "capability": "Risk-informed technology-inclusive licensing framework for non-light-water reactors",
+   "field": "Energy",
+   "blocker_classes": ["regulation.trust"],
+   "maturity": 3,
+   "confidence": 0.7,
+   "source_title": "Part 53: a new licensing pathway for advanced reactors",
+   "source_url": "https://example.org/eval/0008"
+  },
+  "label": true
+ },
+ {
+  "case_id": "prt",
+  "cap": {
+   "capability": "LiDAR-based ML perception and planning stack enabling dense driverless fleet coordination",
+   "field": "Computing & AI",
+   "blocker_classes": ["autonomy.control"],
+   "maturity": 5,
+   "confidence": 0.9,
+   "source_title": "Autonomous fleet coordination for on-demand urban mobility",
+   "source_url": "https://example.org/eval/0009"
+  },
+  "label": true
+ },
+ {
+  "case_id": "stormfury",
+  "cap": {
+   "capability": "ML weather model improving tropical cyclone track prediction and producing global forecasts in under a minute",
+   "field": "Computing & AI",
+   "blocker_classes": ["forecasting.uncertainty"],
+   "maturity": 4,
+   "confidence": 0.85,
+   "source_title": "GraphCast: ML-based global weather forecasting",
+   "source_url": "https://example.org/eval/0010"
+  },
+  "label": true
+ },
+ {
+  "case_id": "nn",
+  "cap": {
+   "capability": "Solid-state electrolyte formulation extending EV battery cycle life by 30%",
+   "field": "Materials & Chem",
+   "blocker_classes": ["compute.cost"],
+   "maturity": 3,
+   "confidence": 0.6,
+   "source_title": "Solid-state electrolytes for long-life EV batteries",
+   "source_url": "https://example.org/eval/0011"
+  },
+  "label": false
+ },
+ {
+  "case_id": "ss",
+  "cap": {
+   "capability": "Cloud-based render farm pricing model cutting CFD simulation costs for animation studios",
+   "field": "Computing & AI",
+   "blocker_classes": ["compute.cost"],
+   "maturity": 2,
+   "confidence": 0.5,
+   "source_title": "Cost-efficient cloud rendering for visual effects pipelines",
+   "source_url": "https://example.org/eval/0012"
+  },
+  "label": false
+ },
+ {
+  "case_id": "sail",
+  "cap": {
+   "capability": "Corrosion-resistant nickel alloy for marine pipeline fittings rated to 1000C",
+   "field": "Materials & Chem",
+   "blocker_classes": ["material.limits"],
+   "maturity": 3,
+   "confidence": 0.65,
+   "source_title": "High-temperature nickel alloys for subsea pipeline infrastructure",
+   "source_url": "https://example.org/eval/0013"
+  },
+  "label": false
+ },
+ {
+  "case_id": "msr",
+  "cap": {
+   "capability": "Lightweight carbon-fiber composite hull panels for consumer drones",
+   "field": "Manufacturing",
+   "blocker_classes": ["material.limits"],
+   "maturity": 2,
+   "confidence": 0.5,
+   "source_title": "Carbon-fiber composites for lightweight drone airframes",
+   "source_url": "https://example.org/eval/0014"
+  },
+  "label": false
+ },
+ {
+  "case_id": "wave",
+  "cap": {
+   "capability": "Anti-fouling coating for aquaculture net pens reducing biofilm buildup",
+   "field": "Materials & Chem",
+   "blocker_classes": ["interface.efficiency"],
+   "maturity": 2,
+   "confidence": 0.45,
+   "source_title": "Biofouling-resistant coatings for marine aquaculture equipment",
+   "source_url": "https://example.org/eval/0015"
+  },
+  "label": false
+ },
+ {
+  "case_id": "desertec",
+  "cap": {
+   "capability": "Community engagement framework improving local acceptance of urban wind turbine siting",
+   "field": "Energy",
+   "blocker_classes": ["regulation.trust"],
+   "maturity": 2,
+   "confidence": 0.4,
+   "source_title": "Public acceptance strategies for onshore wind siting",
+   "source_url": "https://example.org/eval/0016"
+  },
+  "label": false
+ },
+ {
+  "case_id": "zwentendorf",
+  "cap": {
+   "capability": "Standardized small modular reactor licensing template for first-time-builder utilities",
+   "field": "Energy",
+   "blocker_classes": ["regulation.trust"],
+   "maturity": 3,
+   "confidence": 0.55,
+   "source_title": "SMR licensing templates for emerging nuclear markets",
+   "source_url": "https://example.org/eval/0017"
+  },
+  "label": false
+ },
+ {
+  "case_id": "turbine",
+  "cap": {
+   "capability": "Additively-manufactured titanium brackets for aerospace cabin interiors, reducing part count",
+   "field": "Manufacturing",
+   "blocker_classes": ["material.limits"],
+   "maturity": 3,
+   "confidence": 0.5,
+   "source_title": "3D-printed titanium brackets for cabin interior weight reduction",
+   "source_url": "https://example.org/eval/0018"
+  },
+  "label": false
+ },
+ {
+  "case_id": "ates",
+  "cap": {
+   "capability": "Low-cost vibration sensors for predictive maintenance on factory conveyor belts",
+   "field": "Manufacturing",
+   "blocker_classes": ["sensing.observability"],
+   "maturity": 2,
+   "confidence": 0.4,
+   "source_title": "Predictive maintenance sensing for industrial conveyor systems",
+   "source_url": "https://example.org/eval/0019"
+  },
+  "label": false
+ },
+ {
+  "case_id": "skylon",
+  "cap": {
+   "capability": "Self-healing polymer coating for consumer phone screens resisting scratches",
+   "field": "Consumer Tech",
+   "blocker_classes": ["material.limits"],
+   "maturity": 3,
+   "confidence": 0.5,
+   "source_title": "Self-healing polymer coatings for consumer electronics",
+   "source_url": "https://example.org/eval/0020"
+  },
+  "label": false
+ },
+ {
+  "case_id": "osmo",
+  "cap": {
+   "capability": "AI-driven materials discovery (GNoME-class) screening millions of candidate inorganic crystal structures, including new membrane and electrolyte material families",
+   "field": "Computing & AI",
+   "blocker_classes": ["compute.cost"],
+   "maturity": 3,
+   "confidence": 0.7,
+   "source_title": "GNoME: scaling deep learning for materials discovery",
+   "source_url": "https://example.org/eval/0021"
+  },
+  "label": true
+ },
+ {
+  "case_id": "artphoto",
+  "cap": {
+   "capability": "Self-driving laboratory robots synthesizing and testing thousands of catalyst candidates per week",
+   "field": "Manufacturing",
+   "blocker_classes": ["manufacturing.precision", "autonomy.control"],
+   "maturity": 3,
+   "confidence": 0.65,
+   "source_title": "Autonomous robotic labs accelerate catalyst discovery",
+   "source_url": "https://example.org/eval/0022"
+  },
+  "label": true
+ },
+ {
+  "case_id": "asteroid",
+  "cap": {
+   "capability": "Fully-reusable heavy-lift launch vehicle cutting cost-to-orbit by 10-40x",
+   "field": "Aerospace",
+   "blocker_classes": ["material.limits", "manufacturing.precision"],
+   "maturity": 4,
+   "confidence": 0.8,
+   "source_title": "Reusable heavy-lift launch economics and payload scaling",
+   "source_url": "https://example.org/eval/0023"
+  },
+  "label": true
+ },
+ {
+  "case_id": "air",
+  "cap": {
+   "capability": "AI weather-routing models providing high-resolution nowcasting for autonomous large vehicles",
+   "field": "Computing & AI",
+   "blocker_classes": ["forecasting.uncertainty", "autonomy.control"],
+   "maturity": 3,
+   "confidence": 0.7,
+   "source_title": "ML nowcasting for autonomous flight routing in variable weather",
+   "source_url": "https://example.org/eval/0024"
+  },
+  "label": true
+ },
+ {
+  "case_id": "nerva",
+  "cap": {
+   "capability": "Low-enriched HALEU fuel reactors that activate only after orbital insertion, paired with an interagency launch-safety review basis",
+   "field": "Aerospace",
+   "blocker_classes": ["material.limits"],
+   "maturity": 3,
+   "confidence": 0.65,
+   "source_title": "HALEU-fueled in-space reactors and the NSPM-20 launch-safety pathway",
+   "source_url": "https://example.org/eval/0025"
+  },
+  "label": true
+ },
+ {
+  "case_id": "ss",
+  "cap": {
+   "capability": "Lightweight carbon-fiber composite airframe panels replacing aluminum to cut structural weight and fuel burn",
+   "field": "Materials & Chem",
+   "blocker_classes": ["material.limits"],
+   "maturity": 4,
+   "confidence": 0.75,
+   "source_title": "Carbon-composite primary structures for next-gen aircraft",
+   "source_url": "https://example.org/eval/0026"
+  },
+  "label": true
+ },
+ {
+  "case_id": "arglass",
+  "cap": {
+   "capability": "On-device large language model assistant running locally on wearable-class compute, providing always-available contextual help",
+   "field": "Computing & AI",
+   "blocker_classes": ["compute.cost"],
+   "maturity": 4,
+   "confidence": 0.8,
+   "source_title": "On-device LLM inference for wearable assistants",
+   "source_url": "https://example.org/eval/0027"
+  },
+  "label": true
+ },
+ {
+  "case_id": "msr",
+  "cap": {
+   "capability": "High-fidelity multiphysics digital-twin simulation of reactor corrosion, providing regulators evidence in place of decades of physical testing",
+   "field": "Computing & AI",
+   "blocker_classes": ["compute.cost", "regulation.trust"],
+   "maturity": 3,
+   "confidence": 0.7,
+   "source_title": "Digital twins for advanced-reactor licensing evidence",
+   "source_url": "https://example.org/eval/0028"
+  },
+  "label": true
+ },
+ {
+  "case_id": "ev",
+  "cap": {
+   "capability": "Wireless inductive charging pad standard for consumer phones with improved alignment tolerance",
+   "field": "Consumer Tech",
+   "blocker_classes": ["manufacturing.precision"],
+   "maturity": 2,
+   "confidence": 0.4,
+   "source_title": "Inductive charging alignment improvements for handheld devices",
+   "source_url": "https://example.org/eval/0029"
+  },
+  "label": false
+ },
+ {
+  "case_id": "ates",
+  "cap": {
+   "capability": "Augmented-reality maintenance overlays for retail store fixture assembly",
+   "field": "Consumer Tech",
+   "blocker_classes": ["manufacturing.precision"],
+   "maturity": 1,
+   "confidence": 0.3,
+   "source_title": "AR-guided assembly instructions for retail fixtures",
+   "source_url": "https://example.org/eval/0030"
+  },
+  "label": false
+ }
+]
