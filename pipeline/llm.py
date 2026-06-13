@@ -9,8 +9,8 @@ call only fails when every step in the chain has failed.
 Chain resolution for a role, highest precedence first:
   1. env var  THREADLINE_<ROLE>   e.g. THREADLINE_GATE="ollama:llama3.1"
   2. pipeline/llm_config.json      {"gate": ["claude:claude-haiku-4-5", ...]}
-  3. baked-in default              (Claude primary; codex appended when binary
-                                   is found on PATH via shutil.which("codex"))
+  3. baked-in default              (Claude primary; codex/cursor appended when
+                                   binaries are found on PATH via shutil.which)
 
 A chain step is "provider:model". Providers:
   claude  — Anthropic. ANTHROPIC_API_KEY (SDK) else `claude -p` CLI (Pro/Max).
@@ -23,6 +23,10 @@ A chain step is "provider:model". Providers:
             `codex` binary on PATH and OPENAI_API_KEY. Model via
             THREADLINE_CODEX_MODEL env (default gpt-4o). Output is captured
             via --output-last-message for clean, JSON-parseable text.
+  cursor  — Cursor agent CLI. `cursor agent --print` headless mode. Requires
+            `cursor` binary on PATH (Cursor IDE ≥3.7) and authentication
+            (CURSOR_API_KEY env var or prior `cursor agent login`). Model via
+            THREADLINE_CURSOR_MODEL env (default composer-2.5-fast).
 
 Every provider takes (model, prompt, max_tokens) and returns stripped text, so
 extract.py / correlate.py / ingest_cases.py only ever call ask_role(role, ...).
@@ -41,8 +45,8 @@ from pathlib import Path
 _ROOT = Path(__file__).resolve().parent.parent
 _ENV_LOADED = False
 
-# Base baked-in defaults (Claude-only). _default_chain() appends a codex
-# fallback when the `codex` binary is available on PATH at call time.
+# Base baked-in defaults (Claude-only). _default_chain() appends codex and/or
+# cursor fallbacks when their binaries are available on PATH at call time.
 _BASE_CHAINS: dict[str, list[str]] = {
     "gate": ["claude:claude-haiku-4-5"],
     "extract": ["claude:claude-sonnet-4-6"],
@@ -50,16 +54,20 @@ _BASE_CHAINS: dict[str, list[str]] = {
 }
 
 _CODEX_DEFAULT_MODEL = "gpt-4o"
+_CURSOR_DEFAULT_MODEL = "composer-2.5-fast"
 
 
 def _default_chain(role: str) -> list[str]:
-    """Return the baked-in chain for *role*, appending a codex step when
-    the `codex` binary is present on PATH (checked at call time so tests can
+    """Return the baked-in chain for *role*, appending codex/cursor steps when
+    those binaries are present on PATH (checked at call time so tests can
     mock shutil.which without reloading the module)."""
     chain = list(_BASE_CHAINS[role])
     if shutil.which("codex"):
         codex_model = os.environ.get("THREADLINE_CODEX_MODEL", _CODEX_DEFAULT_MODEL)
         chain.append(f"codex:{codex_model}")
+    if shutil.which("cursor"):
+        cursor_model = os.environ.get("THREADLINE_CURSOR_MODEL", _CURSOR_DEFAULT_MODEL)
+        chain.append(f"cursor:{cursor_model}")
     return chain
 
 
@@ -263,12 +271,51 @@ def _codex(model: str, prompt: str, max_tokens: int) -> str:
             pass
 
 
+def _cursor(model: str, prompt: str, max_tokens: int) -> str:
+    """Cursor agent CLI: `cursor agent --print` headless mode.
+
+    Requires `cursor` binary on PATH (Cursor IDE ≥3.7, https://cursor.com)
+    and authentication via CURSOR_API_KEY env var or a prior interactive
+    `cursor agent login`.
+
+    Model resolution: argument -> THREADLINE_CURSOR_MODEL env ->
+    composer-2.5-fast.  The --trust flag suppresses workspace-trust prompts
+    so the command runs without user interaction.  Output is plain text
+    (--output-format text), keeping it safe for JSON downstream.
+    """
+    _load_env_file()
+    if shutil.which("cursor") is None:
+        raise RuntimeError("cursor: `cursor` binary not found on PATH")
+
+    effective_model = model or os.environ.get("THREADLINE_CURSOR_MODEL", _CURSOR_DEFAULT_MODEL)
+
+    cmd = [
+        "cursor", "agent",
+        "--print",
+        "--output-format", "text",
+        "--trust",
+        "--model", effective_model,
+        prompt,
+    ]
+    proc = subprocess.run(
+        cmd, capture_output=True, text=True, timeout=300,
+    )
+    if proc.returncode != 0:
+        err = proc.stderr.strip() or proc.stdout.strip() or "no error output"
+        raise RuntimeError(f"cursor agent failed ({proc.returncode}): {err[:300]}")
+    out = proc.stdout.strip()
+    if not out:
+        raise RuntimeError("cursor agent: no output received")
+    return out
+
+
 _PROVIDERS = {
     "claude": _claude,
     "openai": _openai,
     "gemini": _gemini,
     "ollama": _ollama,
     "codex": _codex,
+    "cursor": _cursor,
 }
 
 # Substrings marking "out of quota" — don't burn retries, fail over at once.
