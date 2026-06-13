@@ -1,0 +1,60 @@
+# Deploy ThreadLine to GitHub Pages.
+#
+# This is the DEFAULT hosting target — swappable alternatives:
+#   Netlify:     connect repo in Netlify UI; set publish dir to "site/"; no config file needed.
+#   Cloudflare:  use Cloudflare Pages; set build command to "python -m pipeline.build_site"
+#                and output dir to "site/".
+#
+# The build step regenerates site/data.js from data/*.json (no LLM calls needed).
+# To deploy live pipeline output, commit updated data/*.json before pushing.
+
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Rebuild site/data.js
+        run: python -m pipeline.build_site
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

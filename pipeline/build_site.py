@@ -10,6 +10,7 @@ Usage:
 from __future__ import annotations
 
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -24,7 +25,7 @@ def run() -> None:
         "cases": json.loads((DATA / "cases.json").read_text()),
         "signals": json.loads((DATA / "signals.json").read_text()),
         "caps": json.loads((DATA / "capabilities.json").read_text()),
-        "generated": __import__("datetime").datetime.utcnow().isoformat() + "Z",
+        "generated": datetime.now(timezone.utc).replace(tzinfo=None).isoformat() + "Z",
     }
     out = SITE / "data.js"
     out.write_text("window.THREADLINE_DATA = " + json.dumps(payload, indent=1) + ";\n")

@@ -1,4 +1,4 @@
-.PHONY: install demo demo-reset site live live-small cases review help
+.PHONY: install demo demo-reset site live live-small cases review week help
 
 help:
 	@echo "make install     — pip install -r requirements.txt"
@@ -9,6 +9,7 @@ help:
 	@echo "make live-small  — live pipeline, extract at most 25 papers + judge"
 	@echo "make cases       — mine stalled-case candidates from Wikipedia (LLM)"
 	@echo "make review      — interactive review of mined case candidates"
+	@echo "make week        — weekly refresh: small arXiv pass + judge, then case mining"
 
 install:
 	python3 -m pip install -r requirements.txt
@@ -33,3 +34,7 @@ cases:
 
 review:
 	python3 -m pipeline.review_cases
+
+week:
+	python3 -m pipeline.run --judge --extract-limit 25
+	python3 -m pipeline.ingest_cases --max-pages 15
