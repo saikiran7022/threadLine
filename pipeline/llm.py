@@ -21,9 +21,11 @@ A chain step is "provider:model". Providers:
             http://localhost:11434). Fully independent of any cloud quota.
   codex   — OpenAI Codex CLI. `codex exec` non-interactive mode. Requires
             `codex` binary on PATH. OPENAI_API_KEY is optional — Codex CLI
-            also supports ChatGPT Plus subscription login as auth. Model via
-            THREADLINE_CODEX_MODEL env (default gpt-4o). Output is captured
-            via --output-last-message for clean, JSON-parseable text.
+            also supports ChatGPT Plus subscription login as auth. Model
+            resolution per role: THREADLINE_CODEX_<ROLE>_MODEL >
+            THREADLINE_CODEX_MODEL > per-role defaults (gate=gpt-5.4-mini,
+            extract/judge=gpt-5.4). Output is captured via
+            --output-last-message for clean, JSON-parseable text.
   cursor  — Cursor agent CLI. `cursor agent --print` headless mode. Requires
             `cursor` binary on PATH (Cursor IDE ≥3.7) and authentication
             (CURSOR_API_KEY env var or prior `cursor agent login`). Model via
@@ -54,8 +56,33 @@ _BASE_CHAINS: dict[str, list[str]] = {
     "judge": ["claude:claude-sonnet-4-6"],
 }
 
-_CODEX_DEFAULT_MODEL = "gpt-4o"
+_CODEX_DEFAULT_MODEL = "gpt-5.4"
 _CURSOR_DEFAULT_MODEL = "composer-2.5-fast"
+
+# Per-role codex model defaults (ChatGPT Plus supported models).
+# gpt-5.4-mini is fast/cheap for binary gate triage; gpt-5.4 for heavier roles.
+_CODEX_ROLE_DEFAULTS: dict[str, str] = {
+    "gate": "gpt-5.4-mini",
+    "extract": "gpt-5.4",
+    "judge": "gpt-5.4",
+}
+
+
+def _codex_model_for_role(role: str) -> str:
+    """Resolve the codex model for a role.
+
+    Precedence:
+      1. THREADLINE_CODEX_<ROLE>_MODEL  (e.g. THREADLINE_CODEX_GATE_MODEL)
+      2. THREADLINE_CODEX_MODEL         (global override)
+      3. per-role baked-in default      (gpt-5.4-mini for gate, gpt-5.4 otherwise)
+    """
+    role_env = os.environ.get(f"THREADLINE_CODEX_{role.upper()}_MODEL")
+    if role_env:
+        return role_env
+    global_env = os.environ.get("THREADLINE_CODEX_MODEL")
+    if global_env:
+        return global_env
+    return _CODEX_ROLE_DEFAULTS.get(role, _CODEX_DEFAULT_MODEL)
 
 
 def _default_chain(role: str) -> list[str]:
@@ -64,8 +91,7 @@ def _default_chain(role: str) -> list[str]:
     mock shutil.which without reloading the module)."""
     chain = list(_BASE_CHAINS[role])
     if shutil.which("codex"):
-        codex_model = os.environ.get("THREADLINE_CODEX_MODEL", _CODEX_DEFAULT_MODEL)
-        chain.append(f"codex:{codex_model}")
+        chain.append(f"codex:{_codex_model_for_role(role)}")
     if shutil.which("cursor"):
         cursor_model = os.environ.get("THREADLINE_CURSOR_MODEL", _CURSOR_DEFAULT_MODEL)
         chain.append(f"cursor:{cursor_model}")
@@ -224,7 +250,7 @@ def _codex(model: str, prompt: str, max_tokens: int) -> str:
     OPENAI_API_KEY is optional — Codex CLI also supports ChatGPT Plus
     subscription login; if the key is absent, subscription auth is used.
 
-    Model resolution: argument -> THREADLINE_CODEX_MODEL env -> gpt-4o.
+    Model resolution: argument -> THREADLINE_CODEX_<ROLE>_MODEL -> THREADLINE_CODEX_MODEL -> gpt-5.4.
     The model is forwarded via both --model flag and OPENAI_MODEL env var so
     either mechanism supported by the installed binary version is used.
 

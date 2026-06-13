@@ -28,7 +28,10 @@ Each role resolves to an ordered failover chain of `provider:model` steps.
 | `THREADLINE_GATE` | `claude:claude-haiku-4-5` | Gate role (cheap triage) |
 | `THREADLINE_EXTRACT` | `claude:claude-sonnet-4-6` | Extract role (JSON output) |
 | `THREADLINE_JUDGE` | `claude:claude-sonnet-4-6` | Judge role (score relevance) |
-| `THREADLINE_CODEX_MODEL` | `gpt-4o` | Default model for the `codex` provider |
+| `THREADLINE_CODEX_MODEL` | `gpt-5.4` | Global default model for the `codex` provider |
+| `THREADLINE_CODEX_GATE_MODEL` | `gpt-5.4-mini` | Codex model for gate role (fast/cheap) |
+| `THREADLINE_CODEX_EXTRACT_MODEL` | `gpt-5.4` | Codex model for extract role |
+| `THREADLINE_CODEX_JUDGE_MODEL` | `gpt-5.4` | Codex model for judge role |
 | `THREADLINE_CURSOR_MODEL` | `composer-2.5-fast` | Default model for the `cursor` provider |
 
 Values are `provider:model` — or a comma-separated failover chain, e.g.
@@ -61,10 +64,20 @@ runtime (Cursor IDE ≥3.7), the built-in default chain is also extended with a
 done once via `cursor agent login` or by setting `CURSOR_API_KEY`. With
 `cursor` absent, behaviour is unchanged.
 
-**Explicit override example** (Claude → Codex CLI fallback, custom model):
+**Codex models available with ChatGPT Plus subscription (no API key needed):**
+
+| Codex model | Speed | Use for |
+|---|---|---|
+| `gpt-5.5` | Slowest | Frontier quality — overkill for pipeline |
+| `gpt-5.4` | Moderate | Extract + judge — strong everyday model |
+| `gpt-5.4-mini` | Fast | Gate triage — fast/cheap binary filter |
+
+Note: `gpt-4o`, `o4-mini`, `o3`, `gpt-4.1`, etc. are **not supported** with ChatGPT Plus auth — they require an `OPENAI_API_KEY`.
+
+**Explicit override example** (Claude → Codex CLI fallback):
 ```bash
-export THREADLINE_EXTRACT="claude:claude-sonnet-4-6,codex:gpt-4o"
-export THREADLINE_CODEX_MODEL="gpt-4o"   # or any model codex exec supports
+export THREADLINE_EXTRACT="claude:claude-sonnet-4-6,codex:gpt-5.4"
+export THREADLINE_CODEX_EXTRACT_MODEL="gpt-5.4"   # per-role override
 ```
 
 **Required PATH:** `codex` (https://github.com/openai/codex). `OPENAI_API_KEY` is
@@ -104,6 +117,23 @@ Codex CLI path (if `codex` binary is on PATH): uncomment PATH B inside
 `scripts/threadline_codex_env.sh`. `OPENAI_API_KEY` is optional if you are
 authenticated via ChatGPT Plus subscription (`codex` handles auth internally).
 
+## When Anthropic is rate-limited AND you have no OPENAI_API_KEY — Codex Plus
+
+Use the dedicated ChatGPT Plus script (no API key required):
+
+```bash
+# Source the script — uses codex CLI with ChatGPT Plus subscription auth
+source scripts/threadline_codex_plus_env.sh
+
+# Run as usual
+python -m pipeline.run --judge --extract-limit 25
+```
+
+The script sets:
+- `THREADLINE_GATE=codex:gpt-5.4-mini`   (fast cheap triage)
+- `THREADLINE_EXTRACT=codex:gpt-5.4`
+- `THREADLINE_JUDGE=codex:gpt-5.4`
+
 ## When Anthropic + OpenAI are both unavailable — Cursor CLI backup
 
 Cursor CLI (`cursor agent --print`) is a zero-extra-key backup if you have
@@ -137,7 +167,67 @@ just want it as a last-resort backup behind Claude (and Codex), do nothing —
 | `THREADLINE_CURSOR_MODEL` | `composer-2.5-fast` | Default model for the `cursor` provider |
 
 Available models: run `cursor agent --list-models` or see
-`scripts/threadline_cursor_env.sh` for examples (composer, claude-fable-5, gpt-5.3-codex, etc.).
+`scripts/threadline_cursor_env.sh` for the confirmed slug list.
+
+### Research-quality Cursor models (recommended)
+
+ThreadLine's value is in the **judge** step — connecting stalled cases to new
+paper capabilities is a reasoning task, so the judge role gets the strongest
+model. Recommended Cursor config (active PATH A in both Cursor scripts):
+
+| Role | Cursor slug | Why |
+|---|---|---|
+| `gate` | `gpt-5.4-mini-medium` | fast/cheap binary triage (high recall) |
+| `extract` | `claude-4.6-sonnet-medium-thinking` | structured JSON capability extraction with reasoning |
+| `judge` | `claude-opus-4-8-thinking-high` | strongest model — connects the dots between cases and capabilities |
+
+```bash
+export THREADLINE_GATE="cursor:gpt-5.4-mini-medium"
+export THREADLINE_EXTRACT="cursor:claude-4.6-sonnet-medium-thinking"
+export THREADLINE_JUDGE="cursor:claude-opus-4-8-thinking-high"
+```
+
+### Using Anthropic-tier Claude models via Cursor CLI
+
+To mirror the repo's Sonnet/Opus tiers through the Cursor backend, source the
+dedicated script:
+
+```bash
+source scripts/threadline_cursor_claude_models.sh
+python -m pipeline.run --judge --extract-limit 25
+```
+
+**Slug caveat — Cursor uses its own model IDs, not Anthropic API names.** These
+are confirmed against `cursor agent --list-models` on this machine:
+
+| Anthropic API name | Cursor CLI slug | Notes |
+|---|---|---|
+| `claude-sonnet-4-6` | `claude-4.6-sonnet-medium` / `claude-4.6-sonnet-medium-thinking` | Sonnet 4.6 (use `-thinking` for reasoning) |
+| *(top research tier)* | `claude-opus-4-8-thinking-high` | Opus 4.8 Thinking — best for the judge role |
+| `claude-haiku-4-5` | *(no equivalent)* | **Cursor CLI `--list-models` exposes no Haiku slug**; use `gpt-5.4-mini-medium` or `composer-2.5-fast` for gate |
+
+The old `sonnet-4.6` slug **DOES NOT EXIST** — `cursor:sonnet-4.6` will fail.
+Use `cursor:claude-4.6-sonnet-medium-thinking` instead. Verify current IDs with:
+
+```bash
+cursor agent --list-models | grep -iE 'sonnet|opus'
+```
+
+**Recommended exports (active in the script's PATH A):**
+
+```bash
+export THREADLINE_GATE="cursor:gpt-5.4-mini-medium"                 # fast triage, Haiku substitute
+export THREADLINE_EXTRACT="cursor:claude-4.6-sonnet-medium-thinking" # Sonnet 4.6 Thinking — extract
+export THREADLINE_JUDGE="cursor:claude-opus-4-8-thinking-high"       # Opus 4.8 Thinking — judge
+```
+
+Or with Claude-first failover (PATH C in the script):
+
+```bash
+export THREADLINE_GATE="claude:claude-haiku-4-5,cursor:gpt-5.4-mini-medium"
+export THREADLINE_EXTRACT="claude:claude-sonnet-4-6,cursor:claude-4.6-sonnet-medium-thinking"
+export THREADLINE_JUDGE="claude:claude-sonnet-4-6,cursor:claude-opus-4-8-thinking-high"
+```
 
 ## Pre-flight CLI verification
 

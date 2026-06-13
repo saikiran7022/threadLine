@@ -40,14 +40,15 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
 - Never auto-publish mined cases into `data/cases.json`; candidates go to
   `data/case_candidates.json` for human review.
 
-## Current State (2026-06-13 — inbox drained)
+## Current State (2026-06-13 — codex Plus auth fixed)
 
 - **Inbox drained to 0.** All 69 arXiv papers processed across 3 batches.
 - Branch: `cursor/llm-cursor-cli-backup`
 - **Extracted capabilities (total processed):** 179 archived to `data/processed_capabilities.json`
 - **Signals:** 62 total in `data/signals.json` (2 new from this session; batches 2-3 scored below threshold via Cursor CLI fallback)
 - **Site rebuilt:** `site/data.js` last written 2026-06-13 07:30 UTC (67954 bytes, 9 cases, 62 signals)
-- **LLM notes:** Claude session hit rate limit (resets 10:30am CT); cursor:composer-2.5 used as fallback. codex:gpt-4o unsupported with ChatGPT Plus account. `pipeline/llm.py` codex flags updated for v0.139.0 (`-s read-only --dangerously-bypass-approvals-and-sandbox`)
+- **LLM notes:** Codex provider now uses ChatGPT Plus–compatible models. Working models: `gpt-5.5` (frontier), `gpt-5.4` (extract/judge default), `gpt-5.4-mini` (gate default). `_CODEX_DEFAULT_MODEL` updated from `gpt-4o` → `gpt-5.4`. Per-role env vars added (`THREADLINE_CODEX_GATE_MODEL`, etc.). `scripts/threadline_codex_plus_env.sh` created for no-API-key codex runs.
+- **Cursor CLI slugs FIXED (2026-06-13):** The invalid `sonnet-4.6` slug (never existed in `cursor agent --list-models`) was replaced everywhere with `claude-4.6-sonnet-medium-thinking`. Both Cursor scripts now default to a research-quality PATH A: GATE `cursor:gpt-5.4-mini-medium`, EXTRACT `cursor:claude-4.6-sonnet-medium-thinking`, JUDGE `cursor:claude-opus-4-8-thinking-high` (Opus 4.8 Thinking — judge gets the strongest model since it connects cases↔capabilities). Cursor CLI exposes NO Haiku slug; gate uses `gpt-5.4-mini-medium`/`composer-2.5-fast`. All slugs verified against the live `--list-models` output.
 - Next: run `make review` to accept/reject mined case candidates; seed more arXiv categories; wait for Claude reset if higher-quality extraction desired.
 
 ## Pending Tasks
@@ -99,3 +100,6 @@ candidates.
   auth); added `scripts/threadline_codex_then_cursor.sh` for codex→cursor failover chain
   (no Claude/OpenAI API needed); updated verify_llm_clis + tests + CLAUDE.md accordingly.
 - 2026-06-13 (Cursor): Drained inbox to 0; 179 caps extracted total (processed), 62 signals, site rebuilt. Fixed codex CLI flags for v0.139.0; used cursor:composer-2.5 as judge fallback (Claude rate-limited).
+- 2026-06-13 (Cursor): Fixed codex provider for ChatGPT Plus auth — working models: gpt-5.5/gpt-5.4/gpt-5.4-mini. Updated _CODEX_DEFAULT_MODEL to gpt-5.4; added per-role THREADLINE_CODEX_*_MODEL env vars; created scripts/threadline_codex_plus_env.sh; updated CLAUDE.md docs.
+- 2026-06-13 (Cursor): Fixed Cursor CLI model slugs — replaced nonexistent `sonnet-4.6` with `claude-4.6-sonnet-medium-thinking` in both Cursor scripts + CLAUDE.md; set research-quality PATH A (GATE gpt-5.4-mini-medium, EXTRACT claude-4.6-sonnet-medium-thinking, JUDGE claude-opus-4-8-thinking-high); noted CLI has no Haiku slug. Every slug verified against live `cursor agent --list-models`.
+- 2026-06-13 (Cursor): Fixed codex provider for ChatGPT Plus auth — per-role model defaults (gate=gpt-5.4-mini, extract/judge=gpt-5.4), THREADLINE_CODEX_*_MODEL env vars, scripts/threadline_codex_plus_env.sh.
