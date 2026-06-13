@@ -52,12 +52,20 @@ nav .links{margin-left:auto;display:flex;gap:1rem;font-size:.82rem;white-space:n
 nav .links a{color:var(--muted);text-decoration:none;transition:color .2s}
 nav .links a:hover{color:var(--signal)}
 .theme-toggle{
-  font-family:'IBM Plex Mono';font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;
+  width:2rem;height:2rem;display:inline-flex;align-items:center;justify-content:center;
   background:var(--panel);border:1px solid var(--line);border-radius:999px;
-  color:var(--muted);padding:.28rem .68rem;cursor:pointer;transition:border-color .2s,color .2s;
+  color:var(--muted);padding:0;cursor:pointer;transition:border-color .2s,color .2s,background-color .2s,transform .15s;
 }
-.theme-toggle:hover{border-color:var(--signal);color:var(--signal)}
+.theme-toggle:hover{border-color:var(--signal);color:var(--signal);background:var(--surface-subtle);transform:translateY(-1px)}
 .theme-toggle:focus-visible{outline:2px solid var(--modern);outline-offset:2px}
+.theme-toggle .theme-icon{font-size:1.05rem;line-height:1}
+.theme-toggle[data-theme-pref="system"] .theme-icon::before{content:"◐"}
+.theme-toggle[data-theme-pref="dark"] .theme-icon::before{content:"☾"}
+.theme-toggle[data-theme-pref="light"] .theme-icon::before{content:"☀"}
+.sr-only{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
 
 /* ---------- hero ---------- */
 header{padding:4rem 1.4rem 2.6rem;max-width:1080px;margin:0 auto;text-align:center}
@@ -311,7 +319,10 @@ footer .mono{color:var(--past)}
 <nav>
   <div class="logo"><span class="lg-a">thread</span><span class="lg-b">Line</span><span class="lg-c">_</span></div>
   <div class="links">
-    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Change color theme">Theme: Auto</button>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Theme: auto (follows system)">
+      <span class="theme-icon" aria-hidden="true"></span>
+      <span class="sr-only">Theme: auto (follows system)</span>
+    </button>
     <a href="#feed">Feed</a>
     <a href="#map">Map</a>
     <a href="#cases">Cases</a>
@@ -652,9 +663,10 @@ const STATUS = {revived:{c:"#54D6BE",l:"revived",b:"b-revived"},motion:{c:"#FFAE
 const THEME_KEY = "threadline-theme";
 const THEME_STATES = ["system", "dark", "light"];
 const themeToggle = document.getElementById("theme-toggle");
+const themeToggleSr = themeToggle.querySelector(".sr-only");
 const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
 
-function titleCase(x){ return x.charAt(0).toUpperCase() + x.slice(1); }
+function prettyThemeLabel(x){ return x.charAt(0).toUpperCase() + x.slice(1); }
 function getSavedTheme(){
   const saved = localStorage.getItem(THEME_KEY);
   return THEME_STATES.includes(saved) ? saved : "system";
@@ -670,10 +682,15 @@ function nextTheme(pref){
 function applyTheme(pref){
   const resolved = resolveTheme(pref);
   document.documentElement.dataset.theme = resolved;
-  themeToggle.textContent = `Theme: ${pref === "system" ? "Auto" : titleCase(pref)}`;
+  const visible = pref === "system" ? `Auto (${prettyThemeLabel(resolved)} active)` : prettyThemeLabel(pref);
+  const next = nextTheme(pref);
+  const nextLabel = next === "system" ? "Auto" : prettyThemeLabel(next);
+  themeToggle.dataset.themePref = pref;
+  themeToggle.setAttribute("aria-label", `Theme: ${visible}. Activate to switch to ${nextLabel}.`);
   themeToggle.title = pref === "system"
-    ? `Using system theme (${titleCase(resolved)})`
-    : `Pinned to ${titleCase(pref)} mode`;
+    ? `Theme follows system (${prettyThemeLabel(resolved)} active). Click for Dark mode.`
+    : `Theme pinned to ${prettyThemeLabel(pref)} mode. Click for ${nextLabel} mode.`;
+  themeToggleSr.textContent = `Theme: ${visible}`;
 }
 
 let themePref = getSavedTheme();
