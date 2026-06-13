@@ -100,3 +100,6 @@ candidates.
 - 2026-06-13 (Cursor): optional pre-flight CLI checks — `pipeline/verify_llm_clis.py`,
   `python -m pipeline.run --verify-llm-clis` or `THREADLINE_VERIFY_CLIS=1`; docs in
   CLAUDE.md; tests in `tests/test_verify_llm_clis.py`.
+- 2026-06-13 (Cursor): allow Codex CLI without OPENAI_API_KEY (ChatGPT Plus subscription
+  auth); added `scripts/threadline_codex_then_cursor.sh` for codex→cursor failover chain
+  (no Claude/OpenAI API needed); updated verify_llm_clis + tests + CLAUDE.md accordingly.

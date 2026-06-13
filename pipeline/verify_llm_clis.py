@@ -12,8 +12,12 @@ Auth checks per provider:
             `claude --version`. Note: --version does not prove CLI auth;
             the first real API call will surface auth errors. Set
             ANTHROPIC_API_KEY to get SDK-level auth proof at verify time.
-  codex   — checks binary on PATH and OPENAI_API_KEY presence.
-            Runs `codex --version` to confirm the binary is executable.
+  codex   — checks binary on PATH and runs `codex --version` to confirm
+            the binary is executable. OPENAI_API_KEY is *optional*: Codex
+            CLI supports ChatGPT Plus subscription login as an alternative
+            auth method; no API key is needed in that case. If the key is
+            absent, subscription auth is assumed and any auth errors will
+            surface on the first real codex exec call.
   cursor  — checks binary on PATH and runs `cursor agent status` which
             is the canonical auth check (returns non-zero when not logged in).
 """
@@ -76,17 +80,19 @@ def _check_claude() -> None:
 
 
 def _check_codex() -> None:
-    """Verify codex provider: binary on PATH, OPENAI_API_KEY set, and binary runnable."""
+    """Verify codex provider: binary on PATH and binary runnable.
+
+    OPENAI_API_KEY is *optional*. Codex CLI supports ChatGPT Plus subscription
+    login as an alternative auth method — no API key is required in that case.
+    If the key is set, API key auth is used; if absent, subscription-based auth
+    (ChatGPT Plus) is assumed and codex exec will authenticate internally.
+    Any auth errors will surface on the first real codex exec call.
+    """
     if not shutil.which("codex"):
         raise SystemExit(
             "[verify] codex: 'codex' binary not found on PATH.\n"
             "  Fix: install Codex CLI — https://github.com/openai/codex\n"
             "       then ensure the binary is on PATH."
-        )
-    if not os.environ.get("OPENAI_API_KEY"):
-        raise SystemExit(
-            "[verify] codex: OPENAI_API_KEY not set (required by 'codex exec').\n"
-            "  Fix: export OPENAI_API_KEY=sk-..."
         )
     try:
         proc = subprocess.run(
@@ -100,8 +106,9 @@ def _check_codex() -> None:
             )
     except subprocess.TimeoutExpired:
         raise SystemExit("[verify] codex --version timed out after 10s")
-    # Note: OPENAI_API_KEY presence is the auth check. Actual network auth is
-    # verified on the first real codex exec call.
+    # Note: OPENAI_API_KEY is optional. Codex CLI can authenticate via ChatGPT
+    # Plus subscription (no API key needed). Auth errors surface on first real
+    # codex exec call, not here.
 
 
 def _check_cursor() -> None:

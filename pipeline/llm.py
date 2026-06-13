@@ -20,7 +20,8 @@ A chain step is "provider:model". Providers:
   ollama  — local, no key, no pip dep (HTTP to OLLAMA_HOST, default
             http://localhost:11434). Fully independent of any cloud quota.
   codex   — OpenAI Codex CLI. `codex exec` non-interactive mode. Requires
-            `codex` binary on PATH and OPENAI_API_KEY. Model via
+            `codex` binary on PATH. OPENAI_API_KEY is optional — Codex CLI
+            also supports ChatGPT Plus subscription login as auth. Model via
             THREADLINE_CODEX_MODEL env (default gpt-4o). Output is captured
             via --output-last-message for clean, JSON-parseable text.
   cursor  — Cursor agent CLI. `cursor agent --print` headless mode. Requires
@@ -219,8 +220,9 @@ def _ollama(model: str, prompt: str, max_tokens: int) -> str:
 def _codex(model: str, prompt: str, max_tokens: int) -> str:
     """OpenAI Codex CLI: `codex exec` non-interactive mode.
 
-    Requires `codex` binary on PATH (https://github.com/openai/codex) and
-    OPENAI_API_KEY in the environment.
+    Requires `codex` binary on PATH (https://github.com/openai/codex).
+    OPENAI_API_KEY is optional — Codex CLI also supports ChatGPT Plus
+    subscription login; if the key is absent, subscription auth is used.
 
     Model resolution: argument -> THREADLINE_CODEX_MODEL env -> gpt-4o.
     The model is forwarded via both --model flag and OPENAI_MODEL env var so

@@ -37,7 +37,8 @@ Values are `provider:model` — or a comma-separated failover chain, e.g.
 Supported providers: `claude` (`ANTHROPIC_API_KEY` → SDK, else `claude -p` CLI),
 `openai` (`OPENAI_API_KEY`, optional `OPENAI_BASE_URL` for OpenRouter/local),
 `gemini` (`GOOGLE_API_KEY`), `ollama` (no key, `OLLAMA_HOST` default `localhost:11434`),
-`codex` (Codex CLI — see below), `cursor` (Cursor agent CLI — see below).
+`codex` (Codex CLI — see below; `OPENAI_API_KEY` *optional* if using ChatGPT Plus),
+`cursor` (Cursor agent CLI — see below).
 
 Persistent config alternative: `pipeline/llm_config.json` (copy from `.example.json`,
 gitignored). Precedence: env var > `llm_config.json` > baked-in defaults above.
@@ -66,7 +67,9 @@ export THREADLINE_EXTRACT="claude:claude-sonnet-4-6,codex:gpt-4o"
 export THREADLINE_CODEX_MODEL="gpt-4o"   # or any model codex exec supports
 ```
 
-**Required PATH:** `codex` (https://github.com/openai/codex) and `OPENAI_API_KEY`.
+**Required PATH:** `codex` (https://github.com/openai/codex). `OPENAI_API_KEY` is
+optional — Codex CLI can authenticate via **ChatGPT Plus subscription login**
+instead of an API key. If neither is set, auth errors surface on the first exec call.
 
 **Output cleanliness:** the provider invokes `codex exec --sandbox read-only
 --ask-for-approval never --ephemeral --output-last-message <tmpfile>`, capturing
@@ -98,7 +101,8 @@ To re-enable Claude: `unset THREADLINE_GATE THREADLINE_EXTRACT THREADLINE_JUDGE`
 (or start a fresh shell — env vars are not persisted to disk by the script).
 
 Codex CLI path (if `codex` binary is on PATH): uncomment PATH B inside
-`scripts/threadline_codex_env.sh`. Requires `OPENAI_API_KEY` regardless.
+`scripts/threadline_codex_env.sh`. `OPENAI_API_KEY` is optional if you are
+authenticated via ChatGPT Plus subscription (`codex` handles auth internally).
 
 ## When Anthropic + OpenAI are both unavailable — Cursor CLI backup
 
@@ -153,7 +157,7 @@ THREADLINE_VERIFY_CLIS=1 python -m pipeline.run --judge --extract-limit 25
 | Provider | Check |
 |----------|-------|
 | `claude` | `ANTHROPIC_API_KEY` present (SDK path) **or** `claude --version` succeeds (CLI path) |
-| `codex`  | binary on PATH + `OPENAI_API_KEY` set + `codex --version` succeeds |
+| `codex`  | binary on PATH + `codex --version` succeeds (`OPENAI_API_KEY` optional — ChatGPT Plus subscription auth is accepted) |
 | `cursor` | binary on PATH + `cursor agent status` exits 0 (true auth check) |
 
 Pure-SDK/HTTP providers (`openai`, `gemini`, `ollama`) are not checked — their

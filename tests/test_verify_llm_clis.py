@@ -129,13 +129,15 @@ class TestCheckCodex:
             with pytest.raises(SystemExit, match="'codex' binary not found"):
                 vcli._check_codex()
 
-    def test_no_api_key_raises(self, monkeypatch):
+    def test_no_api_key_subscription_auth_passes(self, monkeypatch):
+        """Binary present + no OPENAI_API_KEY → subscription auth assumed, should pass."""
         monkeypatch.delenv("OPENAI_API_KEY", raising=False)
         with patch("shutil.which", return_value="/usr/bin/codex"):
-            with pytest.raises(SystemExit, match="OPENAI_API_KEY not set"):
-                vcli._check_codex()
+            with patch("subprocess.run", return_value=_proc(stdout="codex 0.1.0")):
+                vcli._check_codex()  # no raise — ChatGPT Plus subscription auth OK
 
     def test_binary_and_key_and_version_ok_passes(self, monkeypatch):
+        """Binary present + OPENAI_API_KEY set → API key auth, should pass."""
         monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
         with patch("shutil.which", return_value="/usr/bin/codex"):
             with patch("subprocess.run", return_value=_proc(stdout="codex 0.1.0")):
@@ -148,6 +150,14 @@ class TestCheckCodex:
                 with pytest.raises(SystemExit, match="exited 2"):
                     vcli._check_codex()
 
+    def test_version_nonzero_raises_without_api_key(self, monkeypatch):
+        """Even with subscription auth (no key), a broken binary still fails."""
+        monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+        with patch("shutil.which", return_value="/usr/bin/codex"):
+            with patch("subprocess.run", return_value=_proc(returncode=1, stderr="bad binary")):
+                with pytest.raises(SystemExit, match="exited 1"):
+                    vcli._check_codex()
+
     def test_version_timeout_raises(self, monkeypatch):
         monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
         with patch("shutil.which", return_value="/usr/bin/codex"):
@@ -155,8 +165,25 @@ class TestCheckCodex:
                 with pytest.raises(SystemExit, match="timed out"):
                     vcli._check_codex()
 
+    def test_version_timeout_raises_without_api_key(self, monkeypatch):
+        """Timeout is still an error regardless of auth method."""
+        monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+        with patch("shutil.which", return_value="/usr/bin/codex"):
+            with patch("subprocess.run", side_effect=subprocess.TimeoutExpired("codex", 10)):
+                with pytest.raises(SystemExit, match="timed out"):
+                    vcli._check_codex()
+
     def test_version_uses_correct_args(self, monkeypatch):
         monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
+        with patch("shutil.which", return_value="/usr/bin/codex"):
+            with patch("subprocess.run", return_value=_proc(stdout="v0.1")) as mock_run:
+                vcli._check_codex()
+        cmd = mock_run.call_args[0][0]
+        assert cmd == ["codex", "--version"]
+
+    def test_version_uses_correct_args_without_api_key(self, monkeypatch):
+        """codex --version is always called regardless of whether API key is set."""
+        monkeypatch.delenv("OPENAI_API_KEY", raising=False)
         with patch("shutil.which", return_value="/usr/bin/codex"):
             with patch("subprocess.run", return_value=_proc(stdout="v0.1")) as mock_run:
                 vcli._check_codex()
@@ -234,6 +261,17 @@ class TestVerifyLlmClis:
                 vcli.verify_llm_clis()
         out = capsys.readouterr().out
         assert "2 CLI provider(s) verified" in out
+
+    def test_codex_passes_without_api_key_subscription_auth(self, monkeypatch, capsys):
+        """Codex should be verified OK with subscription auth (no OPENAI_API_KEY)."""
+        monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+        with patch("pipeline.verify_llm_clis._providers_in_use", return_value={"codex"}):
+            with patch("shutil.which", return_value="/usr/bin/codex"):
+                with patch("subprocess.run", return_value=_proc(stdout="codex 0.1.0")):
+                    vcli.verify_llm_clis()
+        out = capsys.readouterr().out
+        assert "codex" in out
+        assert "ok" in out
 
     def test_exits_on_first_failure(self, monkeypatch):
         monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
