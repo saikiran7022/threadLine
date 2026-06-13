@@ -117,3 +117,14 @@ def test_build_pipeline_signal_always_includes_mechanism_key():
     sig_without = build_pipeline_signal(**_base_args())
     assert sig_with["mechanism"] == "Some mechanism."
     assert sig_without["mechanism"] == ""
+
+
+def test_build_pipeline_signal_match_source_defaults_to_taxonomy():
+    sig = build_pipeline_signal(**_base_args())
+    assert sig["match_source"] == "taxonomy"
+
+
+def test_build_pipeline_signal_match_source_flows_through():
+    for source in ("taxonomy", "semantic", "both"):
+        sig = build_pipeline_signal(**_base_args(), match_source=source)
+        assert sig["match_source"] == source

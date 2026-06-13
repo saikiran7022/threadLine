@@ -1,0 +1,219 @@
+"""
+embeddings.py — stdlib-only text embedding with disk cache, mirroring the
+provider/env-chain ethos of pipeline/llm.py.
+
+`embed(texts)` returns one vector per input text. The provider is resolved
+from THREADLINE_EMBED = "provider:model" (default "ollama:nomic-embed-text").
+
+Providers:
+  ollama — local, no key. POST {OLLAMA_HOST or http://localhost:11434}/api/embeddings
+           with {"model": model, "prompt": text}, one call per text (the
+           per-text /api/embeddings endpoint is the safest match for
+           nomic-embed-text across ollama versions).
+  openai — POST https://api.openai.com/v1/embeddings (or OPENAI_BASE_URL) with
+           OPENAI_API_KEY, model default "text-embedding-3-small", batched
+           input in a single request.
+
+Disk cache `data/embeddings_cache.json` is keyed by
+sha1(f"{provider}:{model}:{text}") so reruns/eval are cheap. The cache is
+loaded lazily and flushed after each embed() call that produced new entries
+(crash-safe — partial progress is never lost).
+
+If the provider call fails (network down, no key, etc.) embed() raises
+EmbeddingError with a clear message. Callers are responsible for catching
+this and falling back to non-semantic behavior — embed() itself never
+silently returns zero vectors.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import os
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+CACHE_FILE = DATA / "embeddings_cache.json"
+
+_DEFAULT_EMBED = "ollama:nomic-embed-text"
+_DEFAULT_OPENAI_MODEL = "text-embedding-3-small"
+
+_cache: dict[str, list[float]] | None = None
+
+
+class EmbeddingError(RuntimeError):
+    """Raised when the embedding provider cannot be reached or fails."""
+
+
+# --------------------------------------------------------------------------- #
+# Cache
+# --------------------------------------------------------------------------- #
+
+
+def _load_cache() -> dict[str, list[float]]:
+    global _cache
+    if _cache is not None:
+        return _cache
+    if CACHE_FILE.is_file():
+        try:
+            _cache = json.loads(CACHE_FILE.read_text())
+        except (ValueError, OSError):
+            _cache = {}
+    else:
+        _cache = {}
+    return _cache
+
+
+def _flush_cache() -> None:
+    if _cache is None:
+        return
+    DATA.mkdir(parents=True, exist_ok=True)
+    CACHE_FILE.write_text(json.dumps(_cache, indent=1))
+
+
+def _cache_key(provider: str, model: str, text: str) -> str:
+    return hashlib.sha1(f"{provider}:{model}:{text}".encode("utf-8")).hexdigest()
+
+
+# --------------------------------------------------------------------------- #
+# Chain resolution (mirrors llm.py's "provider:model" parsing)
+# --------------------------------------------------------------------------- #
+
+
+def _resolve_provider_model() -> tuple[str, str]:
+    spec = os.environ.get("THREADLINE_EMBED", _DEFAULT_EMBED)
+    provider, _, model = spec.partition(":")
+    provider = provider.strip() or "ollama"
+    model = model.strip()
+    if not model:
+        model = "nomic-embed-text" if provider == "ollama" else _DEFAULT_OPENAI_MODEL
+    return provider, model
+
+
+# --------------------------------------------------------------------------- #
+# Provider adapters — each: (model, texts) -> list[list[float]]
+# --------------------------------------------------------------------------- #
+
+
+def _embed_ollama(model: str, texts: list[str]) -> list[list[float]]:
+    """Local Ollama via HTTP — no key, no pip dep. One /api/embeddings call per text."""
+    host = os.environ.get("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
+    out: list[list[float]] = []
+    for text in texts:
+        body = json.dumps({"model": model, "prompt": text}).encode()
+        req = urllib.request.Request(
+            f"{host}/api/embeddings", data=body,
+            headers={"Content-Type": "application/json"},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                data = json.loads(r.read())
+        except Exception as e:  # noqa: BLE001 — surface as EmbeddingError
+            raise EmbeddingError(f"ollama embeddings request failed: {e}") from e
+        vec = data.get("embedding")
+        if not isinstance(vec, list):
+            raise EmbeddingError(f"ollama embeddings: unexpected response {data!r}")
+        out.append([float(x) for x in vec])
+    return out
+
+
+def _embed_openai(model: str, texts: list[str]) -> list[list[float]]:
+    """OpenAI-compatible embeddings endpoint. OPENAI_API_KEY (+ OPENAI_BASE_URL)."""
+    api_key = os.environ.get("OPENAI_API_KEY")
+    if not api_key:
+        raise EmbeddingError("openai: OPENAI_API_KEY not set")
+    base_url = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+    body = json.dumps({"model": model, "input": texts}).encode()
+    req = urllib.request.Request(
+        f"{base_url}/embeddings", data=body,
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {api_key}",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            data = json.loads(r.read())
+    except Exception as e:  # noqa: BLE001 — surface as EmbeddingError
+        raise EmbeddingError(f"openai embeddings request failed: {e}") from e
+    items = data.get("data")
+    if not isinstance(items, list) or len(items) != len(texts):
+        raise EmbeddingError(f"openai embeddings: unexpected response shape {data!r}")
+    # Preserve input order via the "index" field if present.
+    items = sorted(items, key=lambda it: it.get("index", 0))
+    out = []
+    for it in items:
+        vec = it.get("embedding")
+        if not isinstance(vec, list):
+            raise EmbeddingError(f"openai embeddings: missing embedding in {it!r}")
+        out.append([float(x) for x in vec])
+    return out
+
+
+_PROVIDERS = {
+    "ollama": _embed_ollama,
+    "openai": _embed_openai,
+}
+
+
+# --------------------------------------------------------------------------- #
+# Public API
+# --------------------------------------------------------------------------- #
+
+
+def embed(texts: list[str]) -> list[list[float]]:
+    """Return one embedding vector per input text, using the disk cache.
+
+    Cache hits avoid any provider call. Misses are batched through a single
+    call to the resolved provider, then the cache is flushed.
+
+    Raises EmbeddingError if the provider call fails for any uncached text.
+    Never returns zero vectors as a silent fallback — callers must catch
+    EmbeddingError and degrade explicitly.
+    """
+    if not texts:
+        return []
+
+    provider, model = _resolve_provider_model()
+    fn = _PROVIDERS.get(provider)
+    if fn is None:
+        raise EmbeddingError(f"embeddings: unknown provider {provider!r}")
+
+    cache = _load_cache()
+    keys = [_cache_key(provider, model, t) for t in texts]
+
+    results: list[list[float] | None] = [cache.get(k) for k in keys]
+    missing_idx = [i for i, v in enumerate(results) if v is None]
+
+    if missing_idx:
+        missing_texts = [texts[i] for i in missing_idx]
+        vectors = fn(model, missing_texts)
+        if len(vectors) != len(missing_texts):
+            raise EmbeddingError(
+                f"embeddings: provider {provider!r} returned "
+                f"{len(vectors)} vectors for {len(missing_texts)} texts"
+            )
+        for i, vec in zip(missing_idx, vectors):
+            results[i] = vec
+            cache[keys[i]] = vec
+        _flush_cache()
+
+    return [r for r in results if r is not None]
+
+
+def cosine(a: list[float], b: list[float]) -> float:
+    """Cosine similarity between two vectors, pure python.
+
+    Returns 0.0 if either vector has zero norm (instead of dividing by zero).
+    """
+    if not a or not b:
+        return 0.0
+    n = min(len(a), len(b))
+    dot = sum(a[i] * b[i] for i in range(n))
+    norm_a = math.sqrt(sum(x * x for x in a))
+    norm_b = math.sqrt(sum(x * x for x in b))
+    if norm_a == 0.0 or norm_b == 0.0:
+        return 0.0
+    return dot / (norm_a * norm_b)

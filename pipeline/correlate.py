@@ -19,11 +19,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import llm
+from . import embeddings, llm
 from .signals import build_pipeline_signal
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -32,6 +33,10 @@ CAPS_IN = DATA / "extracted_capabilities.json"
 CASES = DATA / "cases.json"
 SIGNALS = DATA / "signals.json"
 PROCESSED = DATA / "processed_capabilities.json"
+
+# Cosine-similarity threshold for the semantic recall path (Phase 3).
+# Tunable via THREADLINE_SEMANTIC_TAU; tune against pipeline/eval_matcher.py F1.
+SEMANTIC_TAU = float(os.environ.get("THREADLINE_SEMANTIC_TAU", "0.72"))
 
 JUDGE_MODEL = "claude-sonnet-4-6"
 JUDGE_PROMPT = """Stalled project: {title}
@@ -150,7 +155,42 @@ def _judge(case: dict, cap: dict) -> dict:
     return _parse_judge_reply(txt)
 
 
-def run(use_judge: bool, accept_threshold: float = 0.5) -> None:
+def _case_blocker_text(case: dict) -> str:
+    """Text representation of a case's blocker, for embedding."""
+    title = case.get("title", "")
+    blocker = case.get("blocker", "")
+    return f"{title} {blocker}".strip()
+
+
+def _cap_text(cap: dict) -> str:
+    """Text representation of a capability, for embedding."""
+    capability = cap.get("capability", "")
+    source_title = cap.get("source_title", "")
+    return f"{capability} {source_title}".strip()
+
+
+def _build_semantic_vectors(caps: list[dict], cases: list[dict]) -> tuple[dict, dict] | None:
+    """Embed all case blocker texts and all capability texts.
+
+    Returns (case_vecs, cap_vecs) keyed by case["id"] / id(cap), or None if
+    embedding setup fails for any reason (embeddings.EmbeddingError or other
+    exception) — callers should degrade to taxonomy-only on None.
+    """
+    try:
+        case_texts = [_case_blocker_text(c) for c in cases]
+        case_vectors = embeddings.embed(case_texts)
+        cap_texts = [_cap_text(c) for c in caps]
+        cap_vectors = embeddings.embed(cap_texts)
+    except Exception as e:  # noqa: BLE001 — degrade gracefully, never crash the run
+        print(f"[correlate] semantic recall disabled (embedding setup failed): {e}")
+        return None
+
+    case_vecs = {case["id"]: vec for case, vec in zip(cases, case_vectors)}
+    cap_vecs = {id(cap): vec for cap, vec in zip(caps, cap_vectors)}
+    return case_vecs, cap_vecs
+
+
+def run(use_judge: bool, accept_threshold: float = 0.5, use_semantic: bool = False) -> None:
     tax = json.loads((ROOT / "taxonomy.json").read_text())
     caps = json.loads(CAPS_IN.read_text()) if CAPS_IN.exists() else []
     cases = json.loads(CASES.read_text())
@@ -161,17 +201,63 @@ def run(use_judge: bool, accept_threshold: float = 0.5) -> None:
     if use_judge:
         print(f"[correlate] judge backend: {llm.backend()}")
 
+    # Semantic recall (Phase 3): embed case blockers + capability texts up
+    # front. Any failure (ollama down, no key, etc.) prints one warning and
+    # falls back to taxonomy-only — never crashes the run.
+    case_vecs: dict = {}
+    cap_vecs: dict = {}
+    if use_semantic and caps:
+        vectors = _build_semantic_vectors(caps, cases)
+        if vectors is None:
+            use_semantic = False
+        else:
+            case_vecs, cap_vecs = vectors
+
     now = datetime.now(timezone.utc).strftime("%b %d").upper()
     new_signals = 0
 
     for cap in caps:
         cap_classes = set(cap.get("blocker_classes", []))
+        cap_vec = cap_vecs.get(id(cap))
         for case in cases:
             case_ids = set(label_map.get(case["blockerType"], []))
-            if not (cap_classes & case_ids):
+            taxonomy_match = bool(cap_classes & case_ids)
+
+            semantic_match = False
+            similarity = 0.0
+            if use_semantic:
+                case_vec = case_vecs.get(case["id"])
+                if cap_vec is not None and case_vec is not None:
+                    similarity = embeddings.cosine(cap_vec, case_vec)
+                    semantic_match = similarity >= SEMANTIC_TAU
+
+            if not (taxonomy_match or semantic_match):
                 continue
 
-            relevance = cap.get("confidence", 0.5)
+            if taxonomy_match and semantic_match:
+                match_source = "both"
+            elif taxonomy_match:
+                match_source = "taxonomy"
+            else:
+                match_source = "semantic"
+
+            # Relevance scoring:
+            #  - judge mode: judge_score is the only relevance number for ALL
+            #    candidates (taxonomy, semantic, or both) — embeddings widen
+            #    recall, the judge guards precision.
+            #  - non-judge taxonomy/both candidates: keep the existing
+            #    heuristic, extraction confidence as relevance.
+            #  - non-judge semantic-only candidates: there is no taxonomy
+            #    agreement and no judge to vouch for them, so use the cosine
+            #    similarity itself as relevance rather than handing out a
+            #    free `confidence` (~0.5) pass.
+            if use_judge:
+                relevance = None  # computed below via _judge
+            elif match_source == "semantic":
+                relevance = similarity
+            else:
+                relevance = cap.get("confidence", 0.5)
+
             rationale = None
             mechanism = ""
             if use_judge:
@@ -198,11 +284,12 @@ def run(use_judge: bool, accept_threshold: float = 0.5) -> None:
                 judge_score=judge_score,
                 rationale=rationale,
                 mechanism=mechanism,
+                match_source=match_source,
             ))
             case["score"] = min(100, case.get("score", 50) + delta)
             new_signals += 1
             tag = "CROSS" if cross else "same "
-            print(f"[correlate] [{tag}] {cap['field']:>17} -> {case['title']}: +{delta}")
+            print(f"[correlate] [{tag}] {cap['field']:>17} -> {case['title']}: +{delta} ({match_source})")
 
         processed.append(cap)
 
@@ -218,5 +305,8 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--judge", action="store_true", help="LLM relevance judging before accept")
     p.add_argument("--threshold", type=float, default=0.5)
+    p.add_argument("--semantic", action="store_true",
+                    help="enable embedding-based semantic recall (Phase 3); "
+                         "degrades to taxonomy-only if the embedding provider fails")
     a = p.parse_args()
-    run(a.judge, a.threshold)
+    run(a.judge, a.threshold, a.semantic)

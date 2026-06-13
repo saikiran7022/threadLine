@@ -12,9 +12,17 @@ Optional --judge flag also calls the real judge (pipeline.correlate._judge)
 on structural candidates and uses score>=0.5 as the predicted match; this
 uses API quota and is not run by default.
 
+Optional --semantic flag widens the candidate set: predicted match = taxonomy
+intersection OR cosine(cap, case) >= THREADLINE_SEMANTIC_TAU (via
+pipeline.embeddings). This calls the embedding provider (ollama by default)
+for every case + cap text and is NOT run by default — it needs a live
+embedding backend.
+
 Usage:
     python3 -m pipeline.eval_matcher
     python3 -m pipeline.eval_matcher --judge
+    python3 -m pipeline.eval_matcher --semantic
+    python3 -m pipeline.eval_matcher --semantic --judge
 """
 from __future__ import annotations
 
@@ -23,8 +31,12 @@ import json
 from pathlib import Path
 
 try:
-    from .correlate import _judge, _label_to_ids
+    from . import embeddings
+    from .correlate import SEMANTIC_TAU, _cap_text, _case_blocker_text, _judge, _label_to_ids
 except ImportError:  # pragma: no cover - fallback if relative import unavailable
+    embeddings = None  # type: ignore[assignment]
+    SEMANTIC_TAU = 0.72
+
     def _label_to_ids(tax: dict) -> dict[str, list[str]]:
         m: dict[str, list[str]] = {}
         for bid, meta in tax["blocker_classes"].items():
@@ -33,6 +45,12 @@ except ImportError:  # pragma: no cover - fallback if relative import unavailabl
 
     def _judge(case: dict, cap: dict) -> dict:  # pragma: no cover - fallback
         return {"score": 0.0, "rationale": "", "mechanism": ""}
+
+    def _case_blocker_text(case: dict) -> str:  # pragma: no cover - fallback
+        return f"{case.get('title', '')} {case.get('blocker', '')}".strip()
+
+    def _cap_text(cap: dict) -> str:  # pragma: no cover - fallback
+        return f"{cap.get('capability', '')} {cap.get('source_title', '')}".strip()
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -47,7 +65,12 @@ def predict(cap: dict, case: dict, label_map: dict[str, list[str]]) -> bool:
     return bool(cap_classes & case_ids)
 
 
-def run(use_judge: bool = False) -> dict:
+def predict_semantic(cap: dict, case: dict, cap_vec: list[float], case_vec: list[float]) -> bool:
+    """True if cosine(cap_vec, case_vec) >= SEMANTIC_TAU (pure-python, no network)."""
+    return embeddings.cosine(cap_vec, case_vec) >= SEMANTIC_TAU
+
+
+def run(use_judge: bool = False, use_semantic: bool = False) -> dict:
     tax = json.loads(TAXONOMY.read_text())
     cases = json.loads(CASES.read_text())
     pairs = json.loads(EVAL_PAIRS.read_text())
@@ -56,6 +79,21 @@ def run(use_judge: bool = False) -> dict:
 
     if use_judge:
         print("[eval] --judge: calling the real judge per candidate pair (uses API quota)")
+
+    cap_vecs: dict = {}
+    case_vecs: dict = {}
+    if use_semantic:
+        print("[eval] --semantic: embedding case blockers + capability texts "
+              f"(provider via THREADLINE_EMBED, tau={SEMANTIC_TAU})")
+        case_texts = [_case_blocker_text(cases_by_id[r["case_id"]]) for r in pairs
+                       if r["case_id"] in cases_by_id]
+        cap_texts = [_cap_text(r["cap"]) for r in pairs if r["case_id"] in cases_by_id]
+        case_vectors = embeddings.embed(case_texts)
+        cap_vectors = embeddings.embed(cap_texts)
+        valid_rows = [r for r in pairs if r["case_id"] in cases_by_id]
+        for row, cv, kv in zip(valid_rows, case_vectors, cap_vectors):
+            case_vecs[id(row)] = cv
+            cap_vecs[id(row)] = kv
 
     tp = fp = fn = tn = 0
     missing = []
@@ -68,6 +106,11 @@ def run(use_judge: bool = False) -> dict:
             continue
 
         predicted = predict(row["cap"], case, label_map)
+        if use_semantic and not predicted:
+            cap_vec = cap_vecs.get(id(row))
+            case_vec = case_vecs.get(id(row))
+            if cap_vec is not None and case_vec is not None:
+                predicted = predict_semantic(row["cap"], case, cap_vec, case_vec)
         if use_judge and predicted:
             judge_result = _judge(case, row["cap"])
             predicted = judge_result["score"] >= 0.5
@@ -91,7 +134,12 @@ def run(use_judge: bool = False) -> dict:
 
     total = tp + fp + fn + tn
 
-    label = "structural + judge" if use_judge else "structural taxonomy-intersection matcher (pipeline/correlate.py baseline)"
+    parts = ["structural"]
+    if use_semantic:
+        parts.append("semantic")
+    if use_judge:
+        parts.append("judge")
+    label = " + ".join(parts) if len(parts) > 1 else "structural taxonomy-intersection matcher (pipeline/correlate.py baseline)"
     print(f"[eval] {label}")
     print(f"[eval] pairs evaluated: {total}")
     print()
@@ -120,5 +168,9 @@ if __name__ == "__main__":
     p.add_argument("--judge", action="store_true",
                     help="also call the real judge on structural candidates "
                          "(score>=0.5 -> predicted match); uses API quota")
+    p.add_argument("--semantic", action="store_true",
+                    help="widen candidates with embedding cosine similarity "
+                         "(predicted = taxonomy OR cosine>=THREADLINE_SEMANTIC_TAU); "
+                         "requires a live embedding provider (e.g. ollama)")
     a = p.parse_args()
-    run(a.judge)
+    run(a.judge, a.semantic)
