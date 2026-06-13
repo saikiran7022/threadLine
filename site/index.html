@@ -111,6 +111,14 @@ section{max-width:1080px;margin:0 auto;padding:3rem 1.4rem}
 .sig-why summary{cursor:pointer;color:var(--modern);font-size:.78rem;list-style:none}
 .sig-why summary::-webkit-details-marker{display:none}
 .sig-why .ids{font-family:'IBM Plex Mono';font-size:.68rem;color:var(--muted);margin-top:.25rem}
+.sig-why .mechanism{margin-top:.25rem;color:var(--muted)}
+.sig-source{
+  font-family:'IBM Plex Mono';font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;
+  padding:.12rem .45rem;border-radius:999px;border:1px solid;margin-left:.4rem;cursor:help;
+}
+.ms-semantic{color:var(--modern);border-color:var(--modern)}
+.ms-taxonomy{color:var(--muted);border-color:var(--muted)}
+.ms-both{color:var(--signal);border-color:var(--signal)}
 .feed-empty{color:var(--muted);font-size:.9rem;font-style:italic;padding:1rem 0}
 .feed-toggle-wrap{margin-top:.85rem;text-align:center}
 .feed-toggle-wrap button{cursor:pointer}
@@ -751,13 +759,22 @@ function renderSignalTrust(s){
   const labels = (tax.intersection_labels || []).join(", ") || "(none on file — seed signal)";
   const ids = (tax.intersection_ids || []).join(", ") || "—";
   const rationale = s.rationale ? `<p style="margin-top:.25rem">${s.rationale}</p>` : "";
-  return `<div class="sig-trust">${srcHtml}
+  const mechanism = s.mechanism ? `<p class="mechanism">Mechanism: ${s.mechanism}</p>` : "";
+  const msMap = {
+    semantic: {cls:"ms-semantic", label:"semantic", title:"matched by embedding similarity"},
+    taxonomy: {cls:"ms-taxonomy", label:"taxonomy", title:"matched by shared taxonomy blocker class"},
+    both: {cls:"ms-both", label:"both", title:"matched by both embedding similarity and shared taxonomy blocker class"},
+  };
+  const ms = s.match_source && msMap[s.match_source] ? msMap[s.match_source] : null;
+  const msBadge = ms ? `<span class="sig-source ${ms.cls}" title="${ms.title}">${ms.label}</span>` : "";
+  return `<div class="sig-trust">${srcHtml}${msBadge}
     ${scores.length ? `<div class="sig-scores">${scores.join("")}</div>` : ""}
     <details class="sig-why" onclick="event.stopPropagation()">
       <summary>Why this matched</summary>
       <p>${labels}</p>
       <div class="ids">${ids}</div>
       ${rationale}
+      ${mechanism}
     </details></div>`;
 }
 
