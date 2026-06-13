@@ -40,20 +40,16 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
 - Never auto-publish mined cases into `data/cases.json`; candidates go to
   `data/case_candidates.json` for human review.
 
-## Current State (2026-06-12 evening — mid-recovery checkpoint)
+## Current State (2026-06-13 — ship-readiness complete)
 
-- arXiv recovery runbook executing. `pipeline/recover_seen.py` written and
-  committed. `data/seen_ids.json` trimmed to 5 fixture ids (202 arXiv ids removed).
-- Batch 1 ran: re-ingested 202 papers (inbox now 207 total), extracted 25
-  capabilities (all kept in `data/extracted_capabilities.json`), then correlate/judge
-  hit **Claude CLI session limit** (resets 10:40pm America/Chicago). Inbox: **182
-  arXiv papers remaining**.
-- **Next agent**: re-run `python3 -u -m pipeline.run --judge --extract-limit 25`
-  after 10:40pm CT. Repeat until inbox = 0. Nothing else needed before that.
-- `data/` checkpointed: extracted_capabilities.json has 25 pending items,
-  signals.json unchanged from pre-recovery (30 signals), site/data.js not yet rebuilt.
-- Repo has trust & explainability slice committed (signal schema v1, provenance UI,
-  Makefile `demo-reset` / `live-small`).
+- **Inbox drained to 0.** All 69 arXiv papers processed across 3 batches.
+- Branch: `cursor/llm-cursor-cli-backup`
+- **Extracted capabilities (total processed):** 179 archived to `data/processed_capabilities.json`
+- **Signals:** 48 in `data/signals.json` (14 `example.org` fixture signals purged; real-signal count now accurate)
+- **Site rebuilt:** `site/data.js` last written 2026-06-13 (53712 bytes, 9 cases, 48 signals)
+- **Ship-readiness checklist DONE:** fixture-signal purge, Phase C source-link UI, `make week` target, README refresh, `datetime.utcnow()` deprecation fix, GitHub Pages deploy workflow + `site/.nojekyll`, `tests/test_ingest_cases.py` (38 tests). All 96 tests green.
+- **Cursor CLI slugs FIXED:** The invalid `sonnet-4.6` slug was replaced with `claude-4.6-sonnet-medium-thinking`. Research-quality defaults active (GATE `gpt-5.4-mini-medium`, EXTRACT `claude-4.6-sonnet-medium-thinking`, JUDGE `claude-opus-4-8-thinking-high`).
+- Next: run `make review` (human task) to accept/reject 2 mined candidates; optionally re-run `--judge` for higher-quality signal scoring; pick final hosting (GitHub Pages default is wired).
 
 ## Pending Tasks
 
@@ -100,3 +96,12 @@ candidates.
 - 2026-06-13 (Cursor): optional pre-flight CLI checks — `pipeline/verify_llm_clis.py`,
   `python -m pipeline.run --verify-llm-clis` or `THREADLINE_VERIFY_CLIS=1`; docs in
   CLAUDE.md; tests in `tests/test_verify_llm_clis.py`.
+- 2026-06-13 (Cursor): allow Codex CLI without OPENAI_API_KEY (ChatGPT Plus subscription
+  auth); added `scripts/threadline_codex_then_cursor.sh` for codex→cursor failover chain
+  (no Claude/OpenAI API needed); updated verify_llm_clis + tests + CLAUDE.md accordingly.
+- 2026-06-13 (Cursor): Drained inbox to 0; 179 caps extracted total (processed), 62 signals, site rebuilt. Fixed codex CLI flags for v0.139.0; used cursor:composer-2.5 as judge fallback (Claude rate-limited).
+- 2026-06-13 (Cursor): Fixed codex provider for ChatGPT Plus auth — working models: gpt-5.5/gpt-5.4/gpt-5.4-mini. Updated _CODEX_DEFAULT_MODEL to gpt-5.4; added per-role THREADLINE_CODEX_*_MODEL env vars; created scripts/threadline_codex_plus_env.sh; updated CLAUDE.md docs.
+- 2026-06-13 (Cursor): Re-extracted last 44 cursor:composer-2.5 papers via codex:gpt-5.4-mini (ChatGPT Plus auth). 39/44 caps extracted (5 gated out), 0 new signals (domain mismatch). processed_capabilities now 164 total. Confirmed gpt-5.4-mini works for Plus auth.
+- 2026-06-13 (Cursor): Fixed Cursor CLI model slugs — replaced nonexistent `sonnet-4.6` with `claude-4.6-sonnet-medium-thinking` in both Cursor scripts + CLAUDE.md; set research-quality PATH A (GATE gpt-5.4-mini-medium, EXTRACT claude-4.6-sonnet-medium-thinking, JUDGE claude-opus-4-8-thinking-high); noted CLI has no Haiku slug. Every slug verified against live `cursor agent --list-models`.
+- 2026-06-13 (Cursor): Fixed codex provider for ChatGPT Plus auth — per-role model defaults (gate=gpt-5.4-mini, extract/judge=gpt-5.4), THREADLINE_CODEX_*_MODEL env vars, scripts/threadline_codex_plus_env.sh.
+- 2026-06-13 (Cursor): Ship-readiness pass — purged 14 example.org fixture signals (62→48), Phase C case source-link UI (.case-src CSS + srcHost() + source_url render), make week target, README two-sided-ingest docs, datetime.utcnow() deprecation fix, GitHub Pages deploy workflow (.github/workflows/deploy.yml + site/.nojekyll), tests/test_ingest_cases.py (38 tests, validation/dedupe/discovery). All 96 tests green. Remaining human tasks: `make review` for 2 mined candidates, signal quality curation, final hosting choice.

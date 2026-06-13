@@ -114,5 +114,2158 @@
   "source_url": "https://example.org/fix.0005",
   "source_title": "Robust autonomous flight control for lighter-than-air vehicles under gust uncertainty",
   "published": "2099-01-01T00:00:00Z"
+ },
+ {
+  "capability": "Roll-to-roll nanofluidic membranes enable economically viable osmotic (salinity-gradient) power generation at estuary scale.",
+  "field": "Energy",
+  "blocker_classes": [
+   "interface.efficiency",
+   "manufacturing.precision",
+   "energy.density"
+  ],
+  "maturity": 2,
+  "confidence": 0.75,
+  "source_id": "fix.0001",
+  "source_url": "https://example.org/fix.0001",
+  "source_title": "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density",
+  "published": "2099-01-01T00:00:00Z"
+ },
+ {
+  "capability": "Real-time fiber-optic sensing plus learned surrogate models lets drillers see fracture networks in hard rock as they drill, cutting nonproductive time in half",
+  "field": "Earth & Resources",
+  "blocker_classes": [
+   "sensing.observability",
+   "forecasting.uncertainty",
+   "extraction.cost"
+  ],
+  "maturity": 4,
+  "confidence": 0.85,
+  "source_id": "fix.0002",
+  "source_url": "https://example.org/fix.0002",
+  "source_title": "Distributed fiber-optic sensing for real-time fracture mapping in hard-rock drilling",
+  "published": "2099-01-01T00:00:00Z"
+ },
+ {
+  "capability": "Heat-to-electricity conversion at storage-relevant temperatures becomes efficient enough for practical thermal battery and waste-heat recovery systems",
+  "field": "Energy",
+  "blocker_classes": [
+   "interface.efficiency",
+   "energy.density"
+  ],
+  "maturity": 2,
+  "confidence": 0.8,
+  "source_id": "fix.0003",
+  "source_url": "https://example.org/fix.0003",
+  "source_title": "Photonic spectral shaping pushes thermophotovoltaic junction efficiency beyond prior records",
+  "published": "2099-01-01T00:00:00Z"
+ },
+ {
+  "capability": "Tighter convergence guarantees for SGD under heavy-tailed gradient noise let practitioners pick learning rates/batch sizes that train large models reliably without costly trial-and-error tuning.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "compute.cost"
+  ],
+  "maturity": 1,
+  "confidence": 0.6,
+  "source_id": "fix.0004",
+  "source_url": "https://example.org/fix.0004",
+  "source_title": "A note on convergence rates of stochastic optimizers under heavy-tailed noise",
+  "published": "2099-01-01T00:00:00Z"
+ },
+ {
+  "capability": "Lighter-than-air vehicles can fly autonomously through gusty winds without large ground crews",
+  "field": "Aerospace",
+  "blocker_classes": [
+   "autonomy.control",
+   "forecasting.uncertainty"
+  ],
+  "maturity": 2,
+  "confidence": 0.7,
+  "source_id": "fix.0005",
+  "source_url": "https://example.org/fix.0005",
+  "source_title": "Robust autonomous flight control for lighter-than-air vehicles under gust uncertainty",
+  "published": "2099-01-01T00:00:00Z"
+ },
+ {
+  "capability": "Thin-film morphology engineering enables lateral electrical devices from chiral 2D perovskites, unlocking in-plane magnetotransport measurements for spintronic device integration.",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "manufacturing.precision",
+   "material.limits"
+  ],
+  "maturity": 2,
+  "confidence": 0.75,
+  "source_id": "2606.13664v1",
+  "source_url": "http://arxiv.org/abs/2606.13664v1",
+  "source_title": "Morphology control and low-temperature magnetotransport in chiral 2D perovskite R-(MBA)$_2$PbI$_4$",
+  "published": "2026-06-11T17:56:45Z"
+ },
+ {
+  "capability": "Maps internal electric-field distortions in CdTe radiation detectors caused by space-charge buildup, enabling diagnosis and mitigation of polarization effects that degrade detector performance over time",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "sensing.observability",
+   "material.limits"
+  ],
+  "maturity": 2,
+  "confidence": 0.75,
+  "source_id": "2606.13622v1",
+  "source_url": "http://arxiv.org/abs/2606.13622v1",
+  "source_title": "Electric-Field Mapping of Optically Perturbed CdTe Radiation Detectors",
+  "published": "2026-06-11T17:36:26Z"
+ },
+ {
+  "capability": "Cepstral-analysis-enhanced Green-Kubo simulations with ML potentials let researchers predict thermal conductivity of MOFs and other low-conductivity materials reliably in 1-2ns, enabling automated screening for thermal management in porous material design.",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "compute.cost",
+   "material.limits"
+  ],
+  "maturity": 1,
+  "confidence": 0.85,
+  "source_id": "2606.13588v1",
+  "source_url": "http://arxiv.org/abs/2606.13588v1",
+  "source_title": "Cepstral Analysis to accelerate Green-Kubo thermal conductivity calculations of Metal-Organic Frameworks",
+  "published": "2026-06-11T17:11:34Z"
+ },
+ {
+  "capability": "Thin-film magnetic insulator material with ultra-low spin-wave energy loss, tunable perpendicular anisotropy, and low switching currents enables energy-efficient spin-wave logic and memory devices",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "material.limits",
+   "interface.efficiency",
+   "energy.density"
+  ],
+  "maturity": 2,
+  "confidence": 0.75,
+  "source_id": "2606.13573v1",
+  "source_url": "http://arxiv.org/abs/2606.13573v1",
+  "source_title": "Tuning perpendicular magnetic anisotropy in ultra-low damping Li$_{0.5}$Al$_{x}$Fe$_{(2.5-x)}$O$_4$ thin films for efficient spin-orbit torque switching",
+  "published": "2026-06-11T16:59:50Z"
+ },
+ {
+  "capability": "New hybrid perovskite material with ultralow thermal conductivity enables more efficient thermoelectric cooling/waste-heat harvesting devices",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "material.limits",
+   "energy.density"
+  ],
+  "maturity": 2,
+  "confidence": 0.75,
+  "source_id": "2606.13561v1",
+  "source_url": "http://arxiv.org/abs/2606.13561v1",
+  "source_title": "Lone-Pair-Induced Lattice Softness Enables Ultralow Thermal Conductivity in Hybrid Organic-Inorganic Perovskite GuaPbI$_3$",
+  "published": "2026-06-11T16:47:40Z"
+ },
+ {
+  "capability": "ML model predicts magnetic ground states, moments, and anisotropy of 2D materials from symmetry+electronic structure, flagging frustrated/competing-phase candidates for spintronic design",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "material.limits",
+   "compute.cost"
+  ],
+  "maturity": 1,
+  "confidence": 0.6,
+  "source_id": "2606.13548v1",
+  "source_url": "http://arxiv.org/abs/2606.13548v1",
+  "source_title": "Symmetry-electronic fingerprints reveal competing magnetic phases in two-dimensional materials",
+  "published": "2026-06-11T16:29:01Z"
+ },
+ {
+  "capability": "New momentum-space algorithm efficiently and accurately computes electronic structure (density of states, band behavior) of twisted trilayer graphene near magic angles, where prior methods converged poorly.",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "compute.cost"
+  ],
+  "maturity": 1,
+  "confidence": 0.9,
+  "source_id": "2606.13434v1",
+  "source_url": "http://arxiv.org/abs/2606.13434v1",
+  "source_title": "Momentum Space Algorithm for Electronic Structure of Double-Incommensurate Trilayer Graphene",
+  "published": "2026-06-11T14:59:34Z"
+ },
+ {
+  "capability": "Fe-doped GaSe crystals create stable, magnetically-tunable defect states usable as single-photon or spin-photon emitters for quantum photonic devices.",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "material.limits",
+   "manufacturing.precision"
+  ],
+  "maturity": 1,
+  "confidence": 0.6,
+  "source_id": "2606.13424v1",
+  "source_url": "http://arxiv.org/abs/2606.13424v1",
+  "source_title": "Dopant-induced modifications of the optical properties of GaSe",
+  "published": "2026-06-11T14:53:29Z"
+ },
+ {
+  "capability": "Melt-quenching produces a high-entropy FeCoNiB-Si-Be alloy with tunable hardness and magnetic coercivity via controlled phase composition",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "material.limits"
+  ],
+  "maturity": 2,
+  "confidence": 0.6,
+  "source_id": "2606.13420v1",
+  "source_url": "http://arxiv.org/abs/2606.13420v1",
+  "source_title": "The phase composition and physical properties of melt-quenched multicomponent alloy FeCoNiB0.7Si0.3Be",
+  "published": "2026-06-11T14:50:10Z"
+ },
+ {
+  "capability": "Predict long-term degradation of perovskite solar materials from short accelerated-aging tests using physics-informed ML, cutting stability-screening time",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "material.limits",
+   "sensing.observability",
+   "compute.cost"
+  ],
+  "maturity": 2,
+  "confidence": 0.85,
+  "source_id": "2606.13414v1",
+  "source_url": "http://arxiv.org/abs/2606.13414v1",
+  "source_title": "Physics-informed time-series forecasting of perovskite photoluminescence stability",
+  "published": "2026-06-11T14:44:26Z"
+ },
+ {
+  "capability": "Single-phase multiferroic thin film generates switchable, polarization-controlled photocurrent under visible light, enabling combined optoelectronic memory and photovoltaic functions in one material.",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "interface.efficiency",
+   "manufacturing.precision"
+  ],
+  "maturity": 2,
+  "confidence": 0.65,
+  "source_id": "2606.13399v1",
+  "source_url": "http://arxiv.org/abs/2606.13399v1",
+  "source_title": "Enhanced Photocurrent Response in Epitaxial 0.5PZT-0.5PFN Multiferroic Thin Films",
+  "published": "2026-06-11T14:30:22Z"
+ },
+ {
+  "capability": "Engineered charged-oxide buffer layers stabilize switchable ferroelectric polarization in BaTiO3 films down to a single unit cell, removing the prior critical-thickness limit.",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "manufacturing.precision",
+   "material.limits"
+  ],
+  "maturity": 2,
+  "confidence": 0.7,
+  "source_id": "2606.13396v1",
+  "source_url": "http://arxiv.org/abs/2606.13396v1",
+  "source_title": "Polarizing ultrathin ferroelectric BaTiO3 films through interfacial layer polarization",
+  "published": "2026-06-11T14:27:58Z"
+ },
+ {
+  "capability": "Multilayer 2D antiferroic materials can give thickness-independent Hall/nonlinear responses, removing need for precise layer-count control in spintronic/sensor devices",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "manufacturing.precision",
+   "material.limits"
+  ],
+  "maturity": 1,
+  "confidence": 0.7,
+  "source_id": "2606.13237v1",
+  "source_url": "http://arxiv.org/abs/2606.13237v1",
+  "source_title": "Thickness-Independent Quantum Geometric Responses Driven by Interlayer Antiferroic Coupling",
+  "published": "2026-06-11T11:51:52Z"
+ },
+ {
+  "capability": "Real-time imaging of fluid flow around bubbles during freezing enables prediction and control of bubble distribution in solidified materials, improving microstructure quality",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "material.limits",
+   "sensing.observability"
+  ],
+  "maturity": 2,
+  "confidence": 0.7,
+  "source_id": "2606.13228v1",
+  "source_url": "http://arxiv.org/abs/2606.13228v1",
+  "source_title": "Real-time quantification of fluid flows around bubbles during directional solidification",
+  "published": "2026-06-11T11:42:46Z"
+ },
+ {
+  "capability": "ML classification of chiral metal surface handedness from photoemission/Fermi-surface maps, enabling reliable enantiomer ID for spin-selective catalysis and spintronics surfaces.",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "sensing.observability",
+   "manufacturing.precision"
+  ],
+  "maturity": 2,
+  "confidence": 0.6,
+  "source_id": "2606.13144v1",
+  "source_url": "http://arxiv.org/abs/2606.13144v1",
+  "source_title": "Decoding Crystallographic Surface Chirality with Machine Learning: From Atomic Geometry to Fermi Surface Projections",
+  "published": "2026-06-11T10:08:43Z"
+ },
+ {
+  "capability": "Predicts infrared optical properties (refractive index, IR constants) of solid materials from first-principles, cheaply and accurately, without costly experiments",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "material.limits",
+   "compute.cost"
+  ],
+  "maturity": 1,
+  "confidence": 0.8,
+  "source_id": "2606.13143v1",
+  "source_url": "http://arxiv.org/abs/2606.13143v1",
+  "source_title": "A first-principles approach for predicting infrared optical properties of solids",
+  "published": "2026-06-11T10:05:59Z"
+ },
+ {
+  "capability": "Combines photoluminescence imaging with Bayesian-inferred drift-diffusion parameter maps to pinpoint where and why perovskite solar cells degrade, enabling targeted interface passivation fixes",
+  "field": "Energy",
+  "blocker_classes": [
+   "interface.efficiency",
+   "sensing.observability"
+  ],
+  "maturity": 2,
+  "confidence": 0.8,
+  "source_id": "2606.13114v1",
+  "source_url": "http://arxiv.org/abs/2606.13114v1",
+  "source_title": "Disentangling the origin of degradation in perovskite solar cells via optical imaging and Bayesian inference",
+  "published": "2026-06-11T09:41:28Z"
+ },
+ {
+  "capability": "Maps hidden strain-driven ferroelectric domain structure in stressed SrTiO3 by analyzing geometric 'holonomy' of optical birefringence vs temperature, without reconstructing strain/polarization fields directly",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "sensing.observability",
+   "material.limits"
+  ],
+  "maturity": 2,
+  "confidence": 0.55,
+  "source_id": "2606.13074v1",
+  "source_url": "http://arxiv.org/abs/2606.13074v1",
+  "source_title": "Holonomy Analysis of Optical-polarization Temperature Trajectories in Stress-induced Ferroelectric SrTiO$_3$",
+  "published": "2026-06-11T08:59:10Z"
+ },
+ {
+  "capability": "Twisted bilayer stacking creates electrically tunable topological quantum spin Hall phases in van der Waals materials, enabling switchable spin-polarized conduction channels",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "material.limits",
+   "manufacturing.precision"
+  ],
+  "maturity": 1,
+  "confidence": 0.6,
+  "source_id": "2606.13015v1",
+  "source_url": "http://arxiv.org/abs/2606.13015v1",
+  "source_title": "A Geometric Design Principle for $\\mathbb{Z}_2$ Topological Phases in Twisted Triangular-Lattice Bilayers",
+  "published": "2026-06-11T07:52:07Z"
+ },
+ {
+  "capability": "Orbital-angular-momentum currents can drive solid-state heat-pumping (Peltier-like cooling/heating) at interfaces, beyond what spin currents alone allow",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "interface.efficiency",
+   "energy.density"
+  ],
+  "maturity": 2,
+  "confidence": 0.6,
+  "source_id": "2606.12992v1",
+  "source_url": "http://arxiv.org/abs/2606.12992v1",
+  "source_title": "Observation of orbital-angular-momentum-driven temperature modulation via the spin Peltier effect",
+  "published": "2026-06-11T07:27:26Z"
+ },
+ {
+  "capability": "Li-Mg alloy anodes with engineered spinodal microstructure enable dendrite-free, fast Li plating in lithium metal batteries using cheap, abundant Mg",
+  "field": "Energy",
+  "blocker_classes": [
+   "energy.density",
+   "material.limits"
+  ],
+  "maturity": 2,
+  "confidence": 0.8,
+  "source_id": "2606.12932v1",
+  "source_url": "http://arxiv.org/abs/2606.12932v1",
+  "source_title": "Conditional spinodal decomposition in Li-Mg anodes for lithium metal batteries",
+  "published": "2026-06-11T05:52:01Z"
+ },
+ {
+  "capability": "Ultrafast Joule-heating sintering retains metastable zirconia phases in copper-zirconia cermets while keeping grain size fine, enabling tougher self-healing/crack-detecting copper composites",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "material.limits",
+   "manufacturing.precision"
+  ],
+  "maturity": 2,
+  "confidence": 0.8,
+  "source_id": "2606.12860v1",
+  "source_url": "http://arxiv.org/abs/2606.12860v1",
+  "source_title": "Leveraging rapid sintering to retain metastable zirconia in copper",
+  "published": "2026-06-11T03:42:44Z"
+ },
+ {
+  "capability": "Quantum Monte Carlo can now predict catalyst surface reaction energies with corrected accuracy by fixing errors in molecular reference states, enabling more reliable computational screening of catalyst materials.",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "compute.cost",
+   "material.limits"
+  ],
+  "maturity": 1,
+  "confidence": 0.7,
+  "source_id": "2606.12779v1",
+  "source_url": "http://arxiv.org/abs/2606.12779v1",
+  "source_title": "Molecular reference corrections for quantum Monte Carlo adsorption energies",
+  "published": "2026-06-11T00:46:42Z"
+ },
+ {
+  "capability": "Predicts ductility and ductile-to-brittle transition of alloys from electronic structure, speeding design of strong yet tough multi-element alloys",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "material.limits"
+  ],
+  "maturity": 1,
+  "confidence": 0.7,
+  "source_id": "2606.12750v1",
+  "source_url": "http://arxiv.org/abs/2606.12750v1",
+  "source_title": "Intrinsic Ductility from Shear Amorphization: From Pure Metals to Multi-Principal-Element Alloys",
+  "published": "2026-06-10T23:34:22Z"
+ },
+ {
+  "capability": "Time-modulated waveguides with temporal glide symmetry let engineers route electromagnetic energy into specific frequency sidebands with predictable mode parity, suppressing unwanted conversion channels.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "interface.efficiency"
+  ],
+  "maturity": 1,
+  "confidence": 0.5,
+  "source_id": "2606.13609v1",
+  "source_url": "http://arxiv.org/abs/2606.13609v1",
+  "source_title": "Temporal glide symmetry enforces a parity sideband selection rule in scalar bulk media",
+  "published": "2026-06-11T17:24:05Z"
+ },
+ {
+  "capability": "Magnon circulators enable chip-scale non-reciprocal microwave routing without bulky ferrite components, shrinking RF signal-processing hardware for integrated circuits.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "manufacturing.precision",
+   "material.limits"
+  ],
+  "maturity": 2,
+  "confidence": 0.75,
+  "source_id": "2606.13540v1",
+  "source_url": "http://arxiv.org/abs/2606.13540v1",
+  "source_title": "Micron-sized magnonic 3-port rectilinear circulator",
+  "published": "2026-06-11T16:24:59Z"
+ },
+ {
+  "capability": "Ultrafast vector-beam setup detects molecular handedness via UV harmonic emission, enabling fast spatial chirality discrimination without bulky polarization optics.",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "sensing.observability",
+   "manufacturing.precision"
+  ],
+  "maturity": 2,
+  "confidence": 0.6,
+  "source_id": "2606.13402v1",
+  "source_url": "http://arxiv.org/abs/2606.13402v1",
+  "source_title": "Ultrafast chiral sensing with an ultraviolet vector beam",
+  "published": "2026-06-11T14:32:11Z"
+ },
+ {
+  "capability": "Room-temperature, solution-processable single-photon emitters with near-blinking-free, polarization-controlled output at scale",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "manufacturing.precision",
+   "material.limits"
+  ],
+  "maturity": 2,
+  "confidence": 0.8,
+  "source_id": "2606.13365v1",
+  "source_url": "http://arxiv.org/abs/2606.13365v1",
+  "source_title": "Bandedge-state-limited single-photon emission from volumetric quantum design of 2D colloidal quantum wells",
+  "published": "2026-06-11T13:50:18Z"
+ },
+ {
+  "capability": "Thin-film lithium niobate SH0 SAW resonators enable efficient, high-power intermodal acousto-optic modulators for integrated photonics",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "interface.efficiency",
+   "manufacturing.precision"
+  ],
+  "maturity": 2,
+  "confidence": 0.75,
+  "source_id": "2606.12853v1",
+  "source_url": "http://arxiv.org/abs/2606.12853v1",
+  "source_title": "Candidate overtone shear horizontal SAW resonators in thin-film lithium niobate for intermodal acousto-optic modulation",
+  "published": "2026-06-11T03:38:31Z"
+ },
+ {
+  "capability": "Wafer-scale microwave-to-optical quantum transducers with stable bias enable practical quantum networking links between superconducting processors",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "interface.efficiency",
+   "manufacturing.precision"
+  ],
+  "maturity": 2,
+  "confidence": 0.8,
+  "source_id": "2606.12726v1",
+  "source_url": "http://arxiv.org/abs/2606.12726v1",
+  "source_title": "Stable, bidirectional electro-optic transduction in thin film lithium tantalate",
+  "published": "2026-06-10T22:24:27Z"
+ },
+ {
+  "capability": "Lets engineers compute precise diffusion/reaction rates near small surface targets on arbitrary 3D shapes, improving models of localized transport and capture processes",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "compute.cost",
+   "sensing.observability"
+  ],
+  "maturity": 1,
+  "confidence": 0.5,
+  "source_id": "2606.12714v1",
+  "source_url": "http://arxiv.org/abs/2606.12714v1",
+  "source_title": "The three dimensional Neumann Green's function for general surfaces: singular asymptotics and boundary integral methods",
+  "published": "2026-06-10T22:05:55Z"
+ },
+ {
+  "capability": "Non-contact infrared technique measures thermal conductivity of bulk materials and thin layered structures across a huge range (1 to 2000+ W/m/K) without needing smooth surfaces or transducer coatings.",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "sensing.observability",
+   "manufacturing.precision",
+   "material.limits"
+  ],
+  "maturity": 2,
+  "confidence": 0.8,
+  "source_id": "2606.12625v1",
+  "source_url": "http://arxiv.org/abs/2606.12625v1",
+  "source_title": "Lock-In Infrared Thermography: Phase Analysis for Rapid, Wide-Range Thermal Conductivity Measurements",
+  "published": "2026-06-10T19:31:21Z"
+ },
+ {
+  "capability": "Bubble-aware modeling of laser-liquid interaction enables predictive design of LIFT printing for precise deposition of hard-to-nozzle functional materials",
+  "field": "Manufacturing",
+  "blocker_classes": [
+   "manufacturing.precision",
+   "sensing.observability"
+  ],
+  "maturity": 2,
+  "confidence": 0.7,
+  "source_id": "2606.12308v1",
+  "source_url": "http://arxiv.org/abs/2606.12308v1",
+  "source_title": "Laser-Liquid Interaction in Laser-Induced Forward Transfer (LIFT) Printing: A Multiscale Perspective on Bubble Dynamics and Material Ejection",
+  "published": "2026-06-10T16:42:57Z"
+ },
+ {
+  "capability": "ML-guided screening of perovskite solar cell layer combinations identifies lead-free double-perovskite architectures reaching ~28.85% simulated efficiency, cutting the search space for high-efficiency, non-toxic device stacks.",
+  "field": "Energy",
+  "blocker_classes": [
+   "material.limits",
+   "compute.cost"
+  ],
+  "maturity": 1,
+  "confidence": 0.6,
+  "source_id": "2606.12083v1",
+  "source_url": "http://arxiv.org/abs/2606.12083v1",
+  "source_title": "Multilayer Screening of Double and Conventional Perovskite Solar Cells Using SCAPS-1D and Machine Learning: Optimization of ETL, HTL, and Absorber for High-Efficiency Architectures",
+  "published": "2026-06-10T13:47:21Z"
+ },
+ {
+  "capability": "Boron co-alloying enables ferroelectric AlScBN films with lower coercive field and better cycling endurance for non-volatile memory, using less scarce scandium.",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "material.limits",
+   "manufacturing.precision"
+  ],
+  "maturity": 2,
+  "confidence": 0.85,
+  "source_id": "2606.11954v1",
+  "source_url": "http://arxiv.org/abs/2606.11954v1",
+  "source_title": "Boron Co-Alloying in AlScN Wurtzite Ferroelectrics: Insights from an 850-Sample Combinatorial Study",
+  "published": "2026-06-10T11:29:12Z"
+ },
+ {
+  "capability": "Graphene transparent contacts boost power conversion efficiency of AlInN/Si nitride solar cells without hurting voltage",
+  "field": "Energy",
+  "blocker_classes": [
+   "interface.efficiency",
+   "material.limits"
+  ],
+  "maturity": 2,
+  "confidence": 0.8,
+  "source_id": "2606.11941v1",
+  "source_url": "http://arxiv.org/abs/2606.11941v1",
+  "source_title": "Enhancement of nitride-based solar cells using graphene as transparent contact layer",
+  "published": "2026-06-10T11:12:07Z"
+ },
+ {
+  "capability": "Photonic microring networks can pre-process fast optical sensor signals, cutting required digitizer sampling rates by 10x or more.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "sensing.observability",
+   "compute.cost"
+  ],
+  "maturity": 2,
+  "confidence": 0.75,
+  "source_id": "2606.11940v1",
+  "source_url": "http://arxiv.org/abs/2606.11940v1",
+  "source_title": "Self-Pulsing Microring Resonator Networks for Bandwidth-Efficient Event Detection in an Optical Fiber Sensor",
+  "published": "2026-06-10T11:11:16Z"
+ },
+ {
+  "capability": "Coupled acoustic-streaming and thermal model lets acoustical tweezers precisely trap and control single cells with focused high-frequency beams without unwanted heating damage.",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "sensing.observability",
+   "manufacturing.precision"
+  ],
+  "maturity": 1,
+  "confidence": 0.6,
+  "source_id": "2606.11756v1",
+  "source_url": "http://arxiv.org/abs/2606.11756v1",
+  "source_title": "Intercoupling of bulk acoustic streaming and acoustothermal effect: A high-frequency focused beam example",
+  "published": "2026-06-10T07:29:35Z"
+ },
+ {
+  "capability": "Tuning microcavity size to match cavity and molecular linewidths maximizes robustness of strong light-matter coupling in soft optical cavities",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "interface.efficiency",
+   "manufacturing.precision"
+  ],
+  "maturity": 2,
+  "confidence": 0.6,
+  "source_id": "2606.11730v1",
+  "source_url": "http://arxiv.org/abs/2606.11730v1",
+  "source_title": "Tailoring soft cavities for robust molecular strong coupling",
+  "published": "2026-06-10T07:08:13Z"
+ },
+ {
+  "capability": "Magnonic spin-wave circuits can perform neural network computation with cascadable nonlinear neurons, enabling energy-efficient analog pattern recognition on chip.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "compute.cost"
+  ],
+  "maturity": 2,
+  "confidence": 0.85,
+  "source_id": "2606.11703v1",
+  "source_url": "http://arxiv.org/abs/2606.11703v1",
+  "source_title": "Integrated magnonic neural circuits based on nonlinear wave neurons",
+  "published": "2026-06-10T06:27:41Z"
+ },
+ {
+  "capability": "Direct observation of coherent phonon band engineering in superlattices at room/high temperature enables tailored thermal transport and phonon scattering control via nanostructuring.",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "material.limits",
+   "interface.efficiency"
+  ],
+  "maturity": 2,
+  "confidence": 0.7,
+  "source_id": "2606.11696v1",
+  "source_url": "http://arxiv.org/abs/2606.11696v1",
+  "source_title": "Observation of coherently modulated phonon band and lifetime in superlattice",
+  "published": "2026-06-10T06:17:59Z"
+ },
+ {
+  "capability": "Single mass-spring honeycomb lattice design that supports topological wave channeling and robust interface states for elastic/mechanical waves, enabling precise vibration/wave routing in mechanical structures",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "material.limits"
+  ],
+  "maturity": 1,
+  "confidence": 0.55,
+  "source_id": "2606.11427v1",
+  "source_url": "http://arxiv.org/abs/2606.11427v1",
+  "source_title": "Topological Phase Transition in Mechanical Honeycomb Lattice",
+  "published": "2026-06-09T20:23:34Z"
+ },
+ {
+  "capability": "Validated FDTD modeling that predicts how pulse duration, material bandgap, and field distribution set laser-induced damage thresholds in hybrid dielectric gratings, enabling rational design of higher-damage-threshold optics for ultrahigh-intensity lasers.",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "material.limits",
+   "interface.efficiency"
+  ],
+  "maturity": 2,
+  "confidence": 0.86,
+  "source_id": "2606.11395v1",
+  "source_url": "http://arxiv.org/abs/2606.11395v1",
+  "source_title": "Pulse-Duration Scaling of Ultrafast Laser-Induced Damage Threshold in Hybrid Gratings",
+  "published": "2026-06-09T19:23:58Z"
+ },
+ {
+  "capability": "Enables practical generation of high-fidelity optical GKP states using experimentally accessible single-photon-added squeezed vacuum, advancing a viable path to fault-tolerant photonic quantum computing.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "compute.cost",
+   "interface.efficiency"
+  ],
+  "maturity": 1,
+  "confidence": 0.88,
+  "source_id": "2606.12467v1",
+  "source_url": "http://arxiv.org/abs/2606.12467v1",
+  "source_title": "Theoretical Study for Generating Optical GKP State via a Single-Photon-Added Squeezed Vacuum",
+  "published": "2026-06-09T15:20:58Z"
+ },
+ {
+  "capability": "Time-resolved tracking of hydrogel stiffness and viscosity during laser-induced bubble cavitation can flag when single-set constitutive models fail, enabling more reliable high-strain-rate mechanical characterization of soft materials.",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "sensing.observability",
+   "material.limits"
+  ],
+  "maturity": 2,
+  "confidence": 0.82,
+  "source_id": "2606.13584v1",
+  "source_url": "http://arxiv.org/abs/2606.13584v1",
+  "source_title": "Limits of constant-parameter constitutive models for hydrogels under inertial cavitation",
+  "published": "2026-06-11T17:08:49Z"
+ },
+ {
+  "capability": "Enables large-scale parametric simulation of vocal fold posturing and glottal closure using a beam-membrane biomechanical model that reproduces high-fidelity finite-element phonatory behavior at substantially lower computational cost.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "compute.cost"
+  ],
+  "maturity": 2,
+  "confidence": 0.84,
+  "source_id": "2606.13480v1",
+  "source_url": "http://arxiv.org/abs/2606.13480v1",
+  "source_title": "A beam--membrane biomechanical vocal fold model incorporating posturing and glottal conformation",
+  "published": "2026-06-11T15:31:13Z"
+ },
+ {
+  "capability": "Quantum-informed machine learning that compactly encodes non-factorisable correlations of chaotic invariant measures and extracts their statistics with copy-measurement cost independent of system size\u2014exponentially fewer than classical protocols\u2014enabling improved medium-range weather and turbulent-flow forecasting on near-term quantum hardware.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "forecasting.uncertainty",
+   "compute.cost",
+   "sensing.observability"
+  ],
+  "maturity": 2,
+  "confidence": 0.82,
+  "source_id": "2606.13422v1",
+  "source_url": "http://arxiv.org/abs/2606.13422v1",
+  "source_title": "Foundations of Practical Quantum Advantage in Quantum-Informed Machine Learning for Predicting Chaos",
+  "published": "2026-06-11T14:52:38Z"
+ },
+ {
+  "capability": "Discover governing partial differential equations for nonlinear liquid film flows from curated experimental or simulation data when first-principles derivation is intractable, while exposing identifiability limits from basis collinearity and early transients.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "compute.cost",
+   "interface.efficiency",
+   "sensing.observability"
+  ],
+  "maturity": 2,
+  "confidence": 0.78,
+  "source_id": "2606.13336v1",
+  "source_url": "http://arxiv.org/abs/2606.13336v1",
+  "source_title": "Data-Driven Equation Discovery for Nonlinear Liquid Film Flows",
+  "published": "2026-06-11T13:27:22Z"
+ },
+ {
+  "capability": "Duty-cycle-modulated spanwise wall oscillation can selectively suppress turbulent streak regeneration and improve channel-flow drag reduction by roughly 2.5 percentage points over optimal sinusoidal actuation by phase-switching control of the turbulence self-sustaining process.",
+  "field": "Transport",
+  "blocker_classes": [
+   "interface.efficiency"
+  ],
+  "maturity": 1,
+  "confidence": 0.82,
+  "source_id": "2606.13207v1",
+  "source_url": "http://arxiv.org/abs/2606.13207v1",
+  "source_title": "Duty-cycle modulation of the self-sustaining process by spanwise wall oscillation",
+  "published": "2026-06-11T11:17:26Z"
+ },
+ {
+  "capability": "Elliptically wound microfluidic ducts that exploit periodic SNIPER bifurcations can separate particles by size along the flow direction, adding a longitudinal sorting mode beyond conventional cross-sectional inertial focusing for biomedical and industrial use.",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "interface.efficiency",
+   "manufacturing.precision"
+  ],
+  "maturity": 2,
+  "confidence": 0.76,
+  "source_id": "2606.12894v1",
+  "source_url": "http://arxiv.org/abs/2606.12894v1",
+  "source_title": "Longitudinal particle separation",
+  "published": "2026-06-11T04:50:32Z"
+ },
+ {
+  "capability": "Explicit gate-level quantum circuits can simulate nonlinear one-dimensional fluid flow via Carleman-linearized Boltzmann methods, with gate and qubit cost scaling logarithmically in grid size as a path toward practical quantum CFD.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "compute.cost"
+  ],
+  "maturity": 2,
+  "confidence": 0.88,
+  "source_id": "2606.12770v1",
+  "source_url": "http://arxiv.org/abs/2606.12770v1",
+  "source_title": "Explicit Quantum Circuit Simulation of Nonlinear 1-Dimensional Fluid with Carleman-linearized Boltzmann Method",
+  "published": "2026-06-11T00:25:13Z"
+ },
+ {
+  "capability": "Identifies two mechanistic pathways by which horizontal shear instability inevitably produces small-scale vertical mixing in strongly stratified flows, enabling more accurate diapycnal mixing parameterizations for oceans, lakes, and atmospheres.",
+  "field": "Earth & Resources",
+  "blocker_classes": [
+   "forecasting.uncertainty",
+   "interface.efficiency"
+  ],
+  "maturity": 1,
+  "confidence": 0.82,
+  "source_id": "2606.12627v1",
+  "source_url": "http://arxiv.org/abs/2606.12627v1",
+  "source_title": "Two pathways to diapycnal mixing in strongly stratified flows with no initial vertical shear",
+  "published": "2026-06-10T19:33:10Z"
+ },
+ {
+  "capability": "Enables reliable ensemble Kalman filtering for compressible flows with shocks by updating states in a learned latent space that preserves discontinuities and recovers shock features from sparse, noisy observations without spurious oscillations.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "forecasting.uncertainty",
+   "compute.cost",
+   "sensing.observability"
+  ],
+  "maturity": 2,
+  "confidence": 0.87,
+  "source_id": "2606.12559v1",
+  "source_url": "http://arxiv.org/abs/2606.12559v1",
+  "source_title": "Feature-preserving Latent-EnKF for Data Assimilation of Flows with Shocks",
+  "published": "2026-06-10T18:09:16Z"
+ },
+ {
+  "capability": "Additively manufactured porous lattice combustor walls can passively cool flame-adjacent surfaces via unburnt hydrogen flow, substantially raising flashback limits and enabling more stable hydrogen jet combustion without major flow-field disruption.",
+  "field": "Energy",
+  "blocker_classes": [
+   "manufacturing.precision",
+   "interface.efficiency",
+   "material.limits"
+  ],
+  "maturity": 2,
+  "confidence": 0.88,
+  "source_id": "2606.12302v1",
+  "source_url": "http://arxiv.org/abs/2606.12302v1",
+  "source_title": "Effect of Additively Manufactured Wall Lattice Structures on Flashback Limits in a Hydrogen Jet Flame Combustor",
+  "published": "2026-06-10T16:37:53Z"
+ },
+ {
+  "capability": "Enables stable, structure-preserving numerical simulation of incompressible N-phase fluid mixtures with arbitrary density ratios while exactly conserving mass, volume, and energy dissipation at each time step.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "compute.cost"
+  ],
+  "maturity": 2,
+  "confidence": 0.88,
+  "source_id": "2606.12256v1",
+  "source_url": "http://arxiv.org/abs/2606.12256v1",
+  "source_title": "Symmetric structure-preserving discretization of N-phase incompressible fluid mixtures with arbitrary density ratios",
+  "published": "2026-06-10T15:58:50Z"
+ },
+ {
+  "capability": "Large-scale tsunami and coastal water-wave simulation that accurately captures deep-ocean dispersion and near-shore breaking while running about twice as fast as prior dispersive solvers in GeoClaw.",
+  "field": "Earth & Resources",
+  "blocker_classes": [
+   "compute.cost",
+   "forecasting.uncertainty"
+  ],
+  "maturity": 3,
+  "confidence": 0.88,
+  "source_id": "2606.12162v1",
+  "source_url": "http://arxiv.org/abs/2606.12162v1",
+  "source_title": "Adaptive, efficient, and scalable water wave modeling with dispersive hyperbolic systems",
+  "published": "2026-06-10T14:48:36Z"
+ },
+ {
+  "capability": "Thin-film drainage becomes singular at saddles",
+  "field": "Aerospace",
+  "blocker_classes": [
+   "material.limits"
+  ],
+  "maturity": 2,
+  "confidence": 0.6,
+  "source_id": "2606.11881v1",
+  "source_url": "http://arxiv.org/abs/2606.11881v1",
+  "source_title": "Thin-film drainage becomes singular at saddles",
+  "published": "2026-06-10T10:03:34Z"
+ },
+ {
+  "capability": "Impedance MPC with Patient-Torque Estimation for Knee Rehabilitation Exoskeletons",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "autonomy.control"
+  ],
+  "maturity": 2,
+  "confidence": 0.6,
+  "source_id": "2606.13485v1",
+  "source_url": "http://arxiv.org/abs/2606.13485v1",
+  "source_title": "Impedance MPC with Patient-Torque Estimation for Knee Rehabilitation Exoskeletons",
+  "published": "2026-06-11T15:35:03Z"
+ },
+ {
+  "capability": "When expectation fails: stochastic MPC of linear systems with random input losses",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "autonomy.control"
+  ],
+  "maturity": 2,
+  "confidence": 0.6,
+  "source_id": "2606.13421v1",
+  "source_url": "http://arxiv.org/abs/2606.13421v1",
+  "source_title": "When expectation fails: stochastic MPC of linear systems with random input losses",
+  "published": "2026-06-11T14:51:01Z"
+ },
+ {
+  "capability": "Multi-Phase Optimization of Shared Charging Infrastructure for Freight Electrification",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "energy.density"
+  ],
+  "maturity": 2,
+  "confidence": 0.6,
+  "source_id": "2606.13226v1",
+  "source_url": "http://arxiv.org/abs/2606.13226v1",
+  "source_title": "Multi-Phase Optimization of Shared Charging Infrastructure for Freight Electrification",
+  "published": "2026-06-11T11:39:02Z"
+ },
+ {
+  "capability": "MPC for underactuated spacecraft control with a Lyapunov supervised physics-informed neural network correction layer",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "autonomy.control"
+  ],
+  "maturity": 2,
+  "confidence": 0.6,
+  "source_id": "2606.13113v1",
+  "source_url": "http://arxiv.org/abs/2606.13113v1",
+  "source_title": "MPC for underactuated spacecraft control with a Lyapunov supervised physics-informed neural network correction layer",
+  "published": "2026-06-11T09:39:14Z"
+ },
+ {
+  "capability": "Pushing the Frontiers for Floating Solar Photovoltaics -- The Case for South America",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "interface.efficiency"
+  ],
+  "maturity": 2,
+  "confidence": 0.6,
+  "source_id": "2606.12798v1",
+  "source_url": "http://arxiv.org/abs/2606.12798v1",
+  "source_title": "Pushing the Frontiers for Floating Solar Photovoltaics -- The Case for South America",
+  "published": "2026-06-11T01:46:35Z"
+ },
+ {
+  "capability": "Reward Modeling for Multi-Agent Orchestration",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "compute.cost"
+  ],
+  "maturity": 2,
+  "confidence": 0.6,
+  "source_id": "2606.13598v1",
+  "source_url": "http://arxiv.org/abs/2606.13598v1",
+  "source_title": "Reward Modeling for Multi-Agent Orchestration",
+  "published": "2026-06-11T17:16:24Z"
+ },
+ {
+  "capability": "NetCause: Counterfactual Learning for Root Cause Analysis in Large-Scale Networks",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "compute.cost"
+  ],
+  "maturity": 2,
+  "confidence": 0.6,
+  "source_id": "2606.13543v1",
+  "source_url": "http://arxiv.org/abs/2606.13543v1",
+  "source_title": "NetCause: Counterfactual Learning for Root Cause Analysis in Large-Scale Networks",
+  "published": "2026-06-11T16:26:33Z"
+ },
+ {
+  "capability": "Predict when liquid drops will remove surface particles and quantify cleaning outcomes using a dimensionless capillary capture parameter, enabling design of easy-to-clean surfaces that cut water and chemical use.",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "interface.efficiency",
+   "material.limits"
+  ],
+  "maturity": 2,
+  "confidence": 0.88,
+  "source_id": "2606.12062v1",
+  "source_url": "http://arxiv.org/abs/2606.12062v1",
+  "source_title": "When and how particles are removed by drops",
+  "published": "2026-06-10T13:29:15Z"
+ },
+ {
+  "capability": "Predicting thin-film drainage and thickness singularities at saddle points on curved surfaces, enabling accurate modeling of coating accumulation and thinning on complex topographies.",
+  "field": "Manufacturing",
+  "blocker_classes": [
+   "manufacturing.precision"
+  ],
+  "maturity": 1,
+  "confidence": 0.82,
+  "source_id": "2606.11881v1",
+  "source_url": "http://arxiv.org/abs/2606.11881v1",
+  "source_title": "Thin-film drainage becomes singular at saddles",
+  "published": "2026-06-10T10:03:34Z"
+ },
+ {
+  "capability": "Enables fast, spectrally faithful synthetic generation of turbulent flow fields by spectrally regularizing latent flow-matching models so dissipation-range structure is preserved at much lower sampling cost than standard MSE-trained approaches.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "compute.cost"
+  ],
+  "maturity": 2,
+  "confidence": 0.86,
+  "source_id": "2606.11691v1",
+  "source_url": "http://arxiv.org/abs/2606.11691v1",
+  "source_title": "Spectrally Regularized Latent Flow Matching for Turbulence Generation",
+  "published": "2026-06-10T06:09:51Z"
+ },
+ {
+  "capability": "Enables gradient-optimized, uncertainty-aware scheduling of aerial water and retardant drops by coupling a hybrid CNN\u2013cellular automata wildfire spread model with targeted intervention design on real terrain and fuel data.",
+  "field": "Earth & Resources",
+  "blocker_classes": [
+   "forecasting.uncertainty",
+   "autonomy.control",
+   "compute.cost"
+  ],
+  "maturity": 3,
+  "confidence": 0.82,
+  "source_id": "2606.13633v1",
+  "source_url": "http://arxiv.org/abs/2606.13633v1",
+  "source_title": "Aerial Wildfire Suppression Planning with a Hybrid CNN-Cellular Automata Fire Model",
+  "published": "2026-06-11T17:42:34Z"
+ },
+ {
+  "capability": "Enables robust spacecraft trajectory planning that preserves probabilistic feasibility under unknown uncertainty distributions by learning affine closed-loop corrections atop a nominal trajectory, without requiring explicit noise models.",
+  "field": "Aerospace",
+  "blocker_classes": [
+   "forecasting.uncertainty",
+   "autonomy.control"
+  ],
+  "maturity": 2,
+  "confidence": 0.88,
+  "source_id": "2606.13605v1",
+  "source_url": "http://arxiv.org/abs/2606.13605v1",
+  "source_title": "Distribution-Agnostic Robust Trajectory Optimization via Chance-Constrained Reinforcement Learning",
+  "published": "2026-06-11T17:22:05Z"
+ },
+ {
+  "capability": "Dexterous robotic grasping and in-hand manipulation with far fewer active control dimensions by embedding human hand tendon, ligament, and extensor-hood anatomy as mechanical structural priors that pre-shape grasps and modulate fingertip forces after contact.",
+  "field": "Manufacturing",
+  "blocker_classes": [
+   "autonomy.control",
+   "compute.cost"
+  ],
+  "maturity": 3,
+  "confidence": 0.86,
+  "source_id": "2606.13601v1",
+  "source_url": "http://arxiv.org/abs/2606.13601v1",
+  "source_title": "MCR-Bionic Hand: Anatomical Structural Priors for Dexterous Manipulation",
+  "published": "2026-06-11T17:20:15Z"
+ },
+ {
+  "capability": "Large-scale 3D ray-tracing models can predict terrestrial 6G base-station interference toward satellite incumbents in FR3 bands, guiding deployment layouts that enable spectrum sharing without unacceptable RFI.",
+  "field": "Consumer Tech",
+  "blocker_classes": [
+   "regulation.trust",
+   "sensing.observability"
+  ],
+  "maturity": 3,
+  "confidence": 0.82,
+  "source_id": "2606.13511v1",
+  "source_url": "http://arxiv.org/abs/2606.13511v1",
+  "source_title": "Spectrum Sharing Across Terrestrial and Non-Terrestrial Services in the FR3 Upper Midband",
+  "published": "2026-06-11T15:57:51Z"
+ },
+ {
+  "capability": "Rehabilitation knee exoskeletons can run 500 Hz impedance model predictive control that tracks prescribed motion within clinical accuracy while staying compliant with spasms and voluntary patient effort, using series-elastic spring sensing for EMG-free patient-torque estimation and hard safety limits without classical impedance offset error.",
+  "field": "Consumer Tech",
+  "blocker_classes": [
+   "autonomy.control",
+   "sensing.observability",
+   "compute.cost"
+  ],
+  "maturity": 2,
+  "confidence": 0.88,
+  "source_id": "2606.13485v1",
+  "source_url": "http://arxiv.org/abs/2606.13485v1",
+  "source_title": "Impedance MPC with Patient-Torque Estimation for Knee Rehabilitation Exoskeletons",
+  "published": "2026-06-11T15:35:03Z"
+ },
+ {
+  "capability": "Enables decentralized robot or drone swarms to keep satisfying complex timed coordination goals by automatically shifting tasks to agents that stay connected as the communication network changes.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "autonomy.control"
+  ],
+  "maturity": 3,
+  "confidence": 0.86,
+  "source_id": "2606.13479v1",
+  "source_url": "http://arxiv.org/abs/2606.13479v1",
+  "source_title": "A Reactive Redistribution Mechanism for STL Tasks in Multi-Agent Systems Under Time-Varying Communication",
+  "published": "2026-06-11T15:30:50Z"
+ },
+ {
+  "capability": "Enables autonomous vehicles to merge and adapt motion decisions in real time when neighboring agents' intentions are unknown, using formally safety-guaranteed control that embeds opinion dynamics in the sensorimotor loop.",
+  "field": "Transport",
+  "blocker_classes": [
+   "autonomy.control",
+   "forecasting.uncertainty"
+  ],
+  "maturity": 2,
+  "confidence": 0.82,
+  "source_id": "2606.13465v1",
+  "source_url": "http://arxiv.org/abs/2606.13465v1",
+  "source_title": "Embodied Opinion Dynamics for Safety-Critical Motion Control in Dynamic Environments",
+  "published": "2026-06-11T15:18:59Z"
+ },
+ {
+  "capability": "More reliable constrained predictive control for networked and intermittently-actuated systems by revealing when expectation-based stochastic MPC falsely certifies feasibility and mischaracterizes closed-loop behavior under multiplicative input uncertainty.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "autonomy.control",
+   "forecasting.uncertainty"
+  ],
+  "maturity": 1,
+  "confidence": 0.84,
+  "source_id": "2606.13421v1",
+  "source_url": "http://arxiv.org/abs/2606.13421v1",
+  "source_title": "When expectation fails: stochastic MPC of linear systems with random input losses",
+  "published": "2026-06-11T14:51:01Z"
+ },
+ {
+  "capability": "Enables reliable long-distance LCC-HVDC bulk power transmission on weak AC grids by showing that a modestly sized grid-forming converter can restore small-signal stability through proper sizing and control.",
+  "field": "Energy",
+  "blocker_classes": [
+   "autonomy.control"
+  ],
+  "maturity": 1,
+  "confidence": 0.88,
+  "source_id": "2606.13358v1",
+  "source_url": "http://arxiv.org/abs/2606.13358v1",
+  "source_title": "Sizing of a grid-forming power converter to improve the small-signal stability of an LCC-HVDC system connected to a weak grid",
+  "published": "2026-06-11T13:45:17Z"
+ },
+ {
+  "capability": "Enables underactuated spacecraft to perform stable, constraint-aware attitude maneuvers under actuator limits, model mismatch, and disturbances by augmenting nonlinear MPC with a physics-informed disturbance estimator and a Lyapunov supervisor that preserves stability when learning is unreliable.",
+  "field": "Aerospace",
+  "blocker_classes": [
+   "autonomy.control",
+   "forecasting.uncertainty"
+  ],
+  "maturity": 2,
+  "confidence": 0.88,
+  "source_id": "2606.13113v1",
+  "source_url": "http://arxiv.org/abs/2606.13113v1",
+  "source_title": "MPC for underactuated spacecraft control with a Lyapunov supervised physics-informed neural network correction layer",
+  "published": "2026-06-11T09:39:14Z"
+ },
+ {
+  "capability": "Makes it possible to compute and characterize all feedback Nash equilibria in discounted multi-player linear-quadratic control games, and to distinguish equilibria that stabilize the system from those that do not.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "compute.cost",
+   "autonomy.control"
+  ],
+  "maturity": 1,
+  "confidence": 0.82,
+  "source_id": "2606.13087v1",
+  "source_url": "http://arxiv.org/abs/2606.13087v1",
+  "source_title": "Characterization and Computation of Feedback Nash Equilibria in Scalar Discounted N-Player Linear Quadratic Games",
+  "published": "2026-06-11T09:13:26Z"
+ },
+ {
+  "capability": "Enables wind farms to track grid frequency-regulation targets while fairly sharing unused power reserves across turbines despite wake effects, using iterative proportional dispatch that converges toward max-min fairness at much lower computational cost than black-box optimization.",
+  "field": "Energy",
+  "blocker_classes": [
+   "autonomy.control",
+   "forecasting.uncertainty",
+   "compute.cost"
+  ],
+  "maturity": 2,
+  "confidence": 0.88,
+  "source_id": "2606.12989v1",
+  "source_url": "http://arxiv.org/abs/2606.12989v1",
+  "source_title": "Proportional power dispatch and fairness in wind farm power tracking",
+  "published": "2026-06-11T07:24:43Z"
+ },
+ {
+  "capability": "Enables data-driven controllers that selectively cancel prescribed disturbance frequencies in unknown nonlinear systems without building or identifying a plant model or measuring exosignal amplitudes and phases.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "autonomy.control",
+   "compute.cost",
+   "sensing.observability"
+  ],
+  "maturity": 2,
+  "confidence": 0.86,
+  "source_id": "2606.12955v1",
+  "source_url": "http://arxiv.org/abs/2606.12955v1",
+  "source_title": "Data-Driven Frequency-Selective Output Regulation of Nonlinear Systems under Almost Periodic Exosignals",
+  "published": "2026-06-11T06:29:33Z"
+ },
+ {
+  "capability": "Lets engineers tune controllers for unknown nonlinear systems with periodic disturbances using only measured data, no model identification needed, with guaranteed rejection of disturbance frequencies.",
+  "field": "Aerospace",
+  "blocker_classes": [
+   "autonomy.control",
+   "sensing.observability"
+  ],
+  "maturity": 2,
+  "confidence": 0.6,
+  "source_id": "2606.12955v1",
+  "source_url": "http://arxiv.org/abs/2606.12955v1",
+  "source_title": "Data-Driven Frequency-Selective Output Regulation of Nonlinear Systems under Almost Periodic Exosignals",
+  "published": "2026-06-11T06:29:33Z"
+ },
+ {
+  "capability": "Robots can follow natural-language pick-and-place commands using a lightweight VLM-to-symbolic-planner pipeline, without task-specific training",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "autonomy.control",
+   "compute.cost"
+  ],
+  "maturity": 2,
+  "confidence": 0.7,
+  "source_id": "2606.12910v1",
+  "source_url": "http://arxiv.org/abs/2606.12910v1",
+  "source_title": "Bounding Boxes as Goals: Language-Conditioned Grasping via Neuro-Symbolic Planning",
+  "published": "2026-06-11T05:09:34Z"
+ },
+ {
+  "capability": "Lets transient simulators automatically recover convergence after switching events in power grid models, reducing simulation failures",
+  "field": "Energy",
+  "blocker_classes": [
+   "compute.cost"
+  ],
+  "maturity": 2,
+  "confidence": 0.6,
+  "source_id": "2606.12803v1",
+  "source_url": "http://arxiv.org/abs/2606.12803v1",
+  "source_title": "Homotopy-Based Re-Initialization for Switched DAEs in Power System Transient Simulation",
+  "published": "2026-06-11T01:55:51Z"
+ },
+ {
+  "capability": "Provides a publicly available, geographically realistic synthetic model of the Korean power grid for power flow, planning, and decarbonization research without needing access to restricted real grid data.",
+  "field": "Energy",
+  "blocker_classes": [
+   "sensing.observability",
+   "forecasting.uncertainty"
+  ],
+  "maturity": 2,
+  "confidence": 0.75,
+  "source_id": "2606.12791v1",
+  "source_url": "http://arxiv.org/abs/2606.12791v1",
+  "source_title": "The GIST 2064-Bus Test System: A Public-Data Synthetic Model of the Korean Power Grid",
+  "published": "2026-06-11T01:15:14Z"
+ },
+ {
+  "capability": "Sovereign data-sharing architecture lets semiconductor supply chains exchange verified emissions/compliance data across borders without losing data control, enabling automated CBAM/SBTi reporting and digital product passports.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "regulation.trust",
+   "sensing.observability"
+  ],
+  "maturity": 2,
+  "confidence": 0.55,
+  "source_id": "2606.12788v1",
+  "source_url": "http://arxiv.org/abs/2606.12788v1",
+  "source_title": "To Share or Not to Share: Orchestrating Trustworthy Data in Global Value Chains",
+  "published": "2026-06-11T01:12:10Z"
+ },
+ {
+  "capability": "Lets autonomous vehicles re-derive their control rules on the fly from natural-language instructions and social context, like yielding to an emergency vehicle.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "autonomy.control",
+   "regulation.trust"
+  ],
+  "maturity": 2,
+  "confidence": 0.7,
+  "source_id": "2606.12774v1",
+  "source_url": "http://arxiv.org/abs/2606.12774v1",
+  "source_title": "Agentic MPC for Semantic Control System Resynthesis",
+  "published": "2026-06-11T00:31:40Z"
+ },
+ {
+  "capability": "Robots can learn to operate articulated tools (scissors, pliers, etc.) via sim-to-real RL trained on auto-generated grasp animations, needing under a minute of human setup per tool",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "autonomy.control",
+   "manufacturing.precision"
+  ],
+  "maturity": 2,
+  "confidence": 0.75,
+  "source_id": "2606.13677v1",
+  "source_url": "http://arxiv.org/abs/2606.13677v1",
+  "source_title": "Mana: Dexterous Manipulation of Articulated Tools",
+  "published": "2026-06-11T17:59:49Z"
+ },
+ {
+  "capability": "Distillation from larger models can be made cheap and targeted by updating only a small, sparse subnetwork rather than all parameters, cutting fine-tuning compute and memory.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "compute.cost"
+  ],
+  "maturity": 1,
+  "confidence": 0.55,
+  "source_id": "2606.13657v1",
+  "source_url": "http://arxiv.org/abs/2606.13657v1",
+  "source_title": "Dense Supervision, Sparse Updates: On the Sparsity and Geometry of On-Policy Distillation",
+  "published": "2026-06-11T17:54:09Z"
+ },
+ {
+  "capability": "Provides statistical validity guarantees for using synthetic/LLM-generated data in place of costly real-data collection for research and evaluation",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "compute.cost",
+   "sensing.observability"
+  ],
+  "maturity": 1,
+  "confidence": 0.6,
+  "source_id": "2606.13629v1",
+  "source_url": "http://arxiv.org/abs/2606.13629v1",
+  "source_title": "Valid Inference with Synthetic Data via Task Exchangeability",
+  "published": "2026-06-11T17:41:09Z"
+ },
+ {
+  "capability": "RL policy adapts dispatch tradeoffs from delayed real-world marketplace feedback without retraining the core optimizer, enabling safe online policy adaptation in live logistics systems",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "autonomy.control",
+   "forecasting.uncertainty"
+  ],
+  "maturity": 5,
+  "confidence": 0.7,
+  "source_id": "2606.13604v1",
+  "source_url": "http://arxiv.org/abs/2606.13604v1",
+  "source_title": "Multi-Agent Reinforcement Learning from Delayed Marketplace Feedback for Objective-Weight Adaptation in Three-Sided Dispatch",
+  "published": "2026-06-11T17:21:20Z"
+ },
+ {
+  "capability": "Detect when a model's chain-of-thought has effectively finished and early-exit, cutting reasoning compute up to 55% with no accuracy loss",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "compute.cost"
+  ],
+  "maturity": 2,
+  "confidence": 0.8,
+  "source_id": "2606.13603v1",
+  "source_url": "http://arxiv.org/abs/2606.13603v1",
+  "source_title": "Beyond the Commitment Boundary: Probing Epiphenomenal Chain-of-Thought in Large Reasoning Models",
+  "published": "2026-06-11T17:21:16Z"
+ },
+ {
+  "capability": "Lets multi-agent LLM systems train an orchestrator with self-supervised reward signals, cutting training cost while improving task-solving accuracy",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "compute.cost",
+   "autonomy.control"
+  ],
+  "maturity": 2,
+  "confidence": 0.8,
+  "source_id": "2606.13598v1",
+  "source_url": "http://arxiv.org/abs/2606.13598v1",
+  "source_title": "Reward Modeling for Multi-Agent Orchestration",
+  "published": "2026-06-11T17:16:24Z"
+ },
+ {
+  "capability": "Multiagent LLM systems can output a single calibrated confidence score for their final answer, enabling reliable triage of when to trust automated outputs.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "autonomy.control",
+   "sensing.observability"
+  ],
+  "maturity": 2,
+  "confidence": 0.6,
+  "source_id": "2606.13591v1",
+  "source_url": "http://arxiv.org/abs/2606.13591v1",
+  "source_title": "Multiagent Protocols with Aggregated Confidence Signals",
+  "published": "2026-06-11T17:12:11Z"
+ },
+ {
+  "capability": "Compresses bagging ensembles up to 96% via simplex-constrained sparse weighting, cutting inference cost while improving calibration",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "compute.cost"
+  ],
+  "maturity": 2,
+  "confidence": 0.6,
+  "source_id": "2606.13589v1",
+  "source_url": "http://arxiv.org/abs/2606.13589v1",
+  "source_title": "Simplex-Constrained Sparse Bagging: Transitioning from Uniform Priors to Sparse Posteriors in Ensemble Learning",
+  "published": "2026-06-11T17:11:51Z"
+ },
+ {
+  "capability": "Vision-language-action models can read laboratory protocols and physically execute them on diverse lab robots, automating bench work that today depends on human operators.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "autonomy.control"
+  ],
+  "maturity": 2,
+  "confidence": 0.88,
+  "source_id": "2606.13578v1",
+  "source_url": "http://arxiv.org/abs/2606.13578v1",
+  "source_title": "LabVLA: Grounding Vision-Language-Action Models in Scientific Laboratories",
+  "published": "2026-06-11T17:03:53Z"
+ },
+ {
+  "capability": "Provides provable no-regret learning guarantees for arbitrarily dependent data when a polynomial-time simulator of the generating process is available, recovering classical PAC/VC bounds without independence assumptions.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "compute.cost",
+   "forecasting.uncertainty",
+   "autonomy.control"
+  ],
+  "maturity": 1,
+  "confidence": 0.82,
+  "source_id": "2606.13576v1",
+  "source_url": "http://arxiv.org/abs/2606.13576v1",
+  "source_title": "Learning with Simulators: No Regret in a Computationally Bounded World",
+  "published": "2026-06-11T17:02:24Z"
+ },
+ {
+  "capability": "Forecasts both whether a future sensor reading will occur and what its value will be in irregular, missing time series\u2014without assuming known future observation times.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "sensing.observability",
+   "forecasting.uncertainty"
+  ],
+  "maturity": 3,
+  "confidence": 0.88,
+  "source_id": "2606.13571v1",
+  "source_url": "http://arxiv.org/abs/2606.13571v1",
+  "source_title": "Existence Precedes Value: Joint Modeling of Observational Existence and Evolving States in Time Series Forecasting",
+  "published": "2026-06-11T16:59:42Z"
+ },
+ {
+  "capability": "Self-supervised counterfactual graph-temporal models can rank likely root causes of customer-impacting network faults in large production clouds, improving operator incident triage beyond static rules and correlation heuristics.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "autonomy.control",
+   "sensing.observability"
+  ],
+  "maturity": 4,
+  "confidence": 0.88,
+  "source_id": "2606.13543v1",
+  "source_url": "http://arxiv.org/abs/2606.13543v1",
+  "source_title": "NetCause: Counterfactual Learning for Root Cause Analysis in Large-Scale Networks",
+  "published": "2026-06-11T16:26:33Z"
+ },
+ {
+  "capability": "Steering pretrained generalist robot manipulation policies from coarse human or vision-language guidance by inverting flow-matching action generation, enabling zero-shot control and rapid policy improvement without full retraining or precise teleoperation.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "autonomy.control",
+   "compute.cost"
+  ],
+  "maturity": 3,
+  "confidence": 0.88,
+  "source_id": "2606.13675v1",
+  "source_url": "http://arxiv.org/abs/2606.13675v1",
+  "source_title": "Improving Robotic Generalist Policies via Flow Reversal Steering",
+  "published": "2026-06-11T17:59:45Z"
+ },
+ {
+  "capability": "Fast, faithful long-horizon learned simulators for robotic manipulation that enable policy evaluation, improvement, and test-time planning with far less real-world interaction.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "compute.cost",
+   "autonomy.control",
+   "forecasting.uncertainty"
+  ],
+  "maturity": 3,
+  "confidence": 0.88,
+  "source_id": "2606.13672v1",
+  "source_url": "http://arxiv.org/abs/2606.13672v1",
+  "source_title": "$\\texttt{WEAVER}$, Better, Faster, Longer: An Effective World Model for Robotic Manipulation",
+  "published": "2026-06-11T17:59:15Z"
+ },
+ {
+  "capability": "Enables robots to manipulate specific objects in cluttered scenes by anchoring world-action video prediction to mask prompts, reducing language ambiguity and improving generalization to unseen objects.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "autonomy.control",
+   "forecasting.uncertainty",
+   "sensing.observability"
+  ],
+  "maturity": 3,
+  "confidence": 0.82,
+  "source_id": "2606.13515v1",
+  "source_url": "http://arxiv.org/abs/2606.13515v1",
+  "source_title": "MaskWAM: Unifying Mask Prompting and Prediction for World-Action Models",
+  "published": "2026-06-11T16:02:42Z"
+ },
+ {
+  "capability": "Enables autonomous systems to reliably recognize and re-localize their position over long periods in unstructured, repetitive outdoor environments by fusing heterogeneous LiDAR sensors and re-ranking place matches at inference time.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "autonomy.control",
+   "sensing.observability",
+   "forecasting.uncertainty"
+  ],
+  "maturity": 3,
+  "confidence": 0.88,
+  "source_id": "2606.13503v1",
+  "source_url": "http://arxiv.org/abs/2606.13503v1",
+  "source_title": "Heterogeneous LiDAR Early Fusion and Learned Re-Ranking Strategy for Robust Long-Term Place Recognition in Unstructured Environments",
+  "published": "2026-06-11T15:52:16Z"
+ },
+ {
+  "capability": "Automatically labels large volumes of robot demonstration videos with spatial annotations and calibrated reliability scores, so embodied policies and foundation models can be trained on more data without accepting noisy labels or discarding useful samples.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "autonomy.control",
+   "compute.cost",
+   "sensing.observability"
+  ],
+  "maturity": 3,
+  "confidence": 0.88,
+  "source_id": "2606.13497v1",
+  "source_url": "http://arxiv.org/abs/2606.13497v1",
+  "source_title": "SPARC: Reliable Spatial Annotations from Robot Demonstrations at Scale",
+  "published": "2026-06-11T15:46:28Z"
+ },
+ {
+  "capability": "Enables robots to reach image-specified goals by unifying visual world-model foresight and closed-loop control in one policy, so navigation no longer depends on a separate planner or costly action search.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "autonomy.control",
+   "compute.cost",
+   "sensing.observability"
+  ],
+  "maturity": 3,
+  "confidence": 0.88,
+  "source_id": "2606.13494v1",
+  "source_url": "http://arxiv.org/abs/2606.13494v1",
+  "source_title": "NavWAM: A Navigation World Action Model for Goal-Conditioned Visual Navigation",
+  "published": "2026-06-11T15:44:36Z"
+ },
+ {
+  "capability": "Vision-language-action robots can ground manipulation intent from human hand gestures as well as speech, so ambiguous or underspecified verbal instructions still yield reliable object targeting and task execution in human-robot interaction.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "autonomy.control",
+   "sensing.observability"
+  ],
+  "maturity": 3,
+  "confidence": 0.86,
+  "source_id": "2606.13435v1",
+  "source_url": "http://arxiv.org/abs/2606.13435v1",
+  "source_title": "GIVE: Grounding Human Gestures in Vision-Language-Action Models",
+  "published": "2026-06-11T14:59:38Z"
+ },
+ {
+  "capability": "Enables flow-based generative models to produce planning and control outputs that strictly satisfy arbitrary polyhedral safety constraints at inference time, without expensive iterative projection solvers or post-hoc correction overhead.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "compute.cost",
+   "autonomy.control"
+  ],
+  "maturity": 3,
+  "confidence": 0.88,
+  "source_id": "2606.13400v1",
+  "source_url": "http://arxiv.org/abs/2606.13400v1",
+  "source_title": "PolyFlow: Safe and Efficient Polytope-Constrained Flow Matching with Constraint Embedding and Projection-free Update",
+  "published": "2026-06-11T14:30:50Z"
+ },
+ {
+  "capability": "Lightweight end-to-end robot policies that fuse reliable dense 3D geometry with vision foundation models to coordinate mobile bases and manipulators for whole-body manipulation under shifting viewpoints.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "autonomy.control",
+   "compute.cost",
+   "sensing.observability"
+  ],
+  "maturity": 3,
+  "confidence": 0.88,
+  "source_id": "2606.13394v1",
+  "source_url": "http://arxiv.org/abs/2606.13394v1",
+  "source_title": "GeoHAT: Geometry-Adaptive Hybrid Action Transformer for Mobile Manipulation",
+  "published": "2026-06-11T14:25:09Z"
+ },
+ {
+  "capability": "Autoregressive vision-language-action policies can run in real time on robots by tuning tokenization horizon and constrained decoding, giving strict latency bounds and faster task completion than synchronous or flow-matching alternatives.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "autonomy.control",
+   "compute.cost"
+  ],
+  "maturity": 3,
+  "confidence": 0.88,
+  "source_id": "2606.13355v1",
+  "source_url": "http://arxiv.org/abs/2606.13355v1",
+  "source_title": "Real-Time Execution with Autoregressive Policies",
+  "published": "2026-06-11T13:43:01Z"
+ },
+ {
+  "capability": "Enables inexpensive, quickly fabricated flexible fiber sensors for robotic strain, touch, and pose feedback using only off-the-shelf materials and simple tools.",
+  "field": "Manufacturing",
+  "blocker_classes": [
+   "manufacturing.precision",
+   "sensing.observability",
+   "autonomy.control"
+  ],
+  "maturity": 3,
+  "confidence": 0.88,
+  "source_id": "2606.13352v1",
+  "source_url": "http://arxiv.org/abs/2606.13352v1",
+  "source_title": "Low cost, easily manufactured, highly flexible strain and touch sensitive fiber for robotics applications",
+  "published": "2026-06-11T13:40:30Z"
+ },
+ {
+  "capability": "Surgeons can modulate robot-assisted laparoscopic tool constraints in real time via forearm EMG, smoothly switching between guided precision motion and free repositioning during resection and dissection.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "autonomy.control",
+   "sensing.observability"
+  ],
+  "maturity": 4,
+  "confidence": 0.88,
+  "source_id": "2606.13340v1",
+  "source_url": "http://arxiv.org/abs/2606.13340v1",
+  "source_title": "EMG-Based Adaptation of Anisotropic Virtual Fixtures for Robot-Assisted Surgical Resection and Dissection",
+  "published": "2026-06-11T13:29:55Z"
+ },
+ {
+  "capability": "Enables bimanual robots to reliably perform long-horizon manipulation by dynamically routing visual attention to task-relevant views and switching between coordinated and independent arm-control modes within a single learned vision-language-action policy.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "autonomy.control",
+   "compute.cost"
+  ],
+  "maturity": 3,
+  "confidence": 0.82,
+  "source_id": "2606.13279v1",
+  "source_url": "http://arxiv.org/abs/2606.13279v1",
+  "source_title": "See Selectively, Act Adaptively: Dual-Level Structural Decomposition for Bimanual Robot Manipulation",
+  "published": "2026-06-11T12:33:55Z"
+ },
+ {
+  "capability": "Lets humanoid robots sense and regulate contact forces during whole-body manipulation of bulky/deformable/shared-load objects by training on combined human-demonstration and teleoperation tactile data.",
+  "field": "Manufacturing",
+  "blocker_classes": [
+   "autonomy.control",
+   "sensing.observability"
+  ],
+  "maturity": 2,
+  "confidence": 0.8,
+  "source_id": "2606.13232v1",
+  "source_url": "http://arxiv.org/abs/2606.13232v1",
+  "source_title": "WT-UMI: Tactile-based Whole-Body Manipulation via Force-Supervised Contact-Aware Planning",
+  "published": "2026-06-11T11:45:58Z"
+ },
+ {
+  "capability": "It enables accurate vehicle localization from distributed CSI measurements while only a subset of antenna arrays report each time, reducing uplink traffic without giving up much accuracy.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "sensing.observability"
+  ],
+  "maturity": 3,
+  "confidence": 0.75,
+  "source_id": "2606.11914v1",
+  "source_url": "https://arxiv.org/abs/2606.11914v1",
+  "source_title": "NARRAS: Edge-Triggered Distributed Inference for CSI-Based Localization in Vehicular IoT Networks",
+  "published": ""
+ },
+ {
+  "capability": "Field-deployable seismic monitoring systems can now track induced seismicity and reservoir evolution across geothermal sites, enabling better risk management and reservoir control.",
+  "field": "Earth & Resources",
+  "blocker_classes": [
+   "sensing.observability",
+   "forecasting.uncertainty"
+  ],
+  "maturity": 4,
+  "confidence": 0.96,
+  "source_id": "2606.13231v1",
+  "source_url": "https://arxiv.org/abs/2606.13231v1",
+  "source_title": "Historical Seismic Monitoring of EGS and Conventional Geothermal Fields: LBNL Efforts and Lessons Learned",
+  "published": ""
+ },
+ {
+  "capability": "It makes it easier to train reinforcement-learning policies that produce smooth, robust robot motions and transfer better from simulation to real hardware.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "autonomy.control"
+  ],
+  "maturity": 3,
+  "confidence": 0.88,
+  "source_id": "2606.13169v1",
+  "source_url": "https://arxiv.org/abs/2606.13169v1",
+  "source_title": "Redesigning Regularization for Effective Policy Smoothing",
+  "published": ""
+ },
+ {
+  "capability": "Enables real-time, simultaneous spatiotemporal tracking of evolving 3D optical solitons, making ultrafast multimode laser dynamics directly observable during operation.",
+  "field": "Manufacturing",
+  "blocker_classes": [
+   "sensing.observability"
+  ],
+  "maturity": 2,
+  "confidence": 0.78,
+  "source_id": "2606.13456v1",
+  "source_url": "https://arxiv.org/abs/2606.13456v1",
+  "source_title": "Real-Time Visualization of the Spatiotemporal Dynamics of 3D Solitons",
+  "published": ""
+ },
+ {
+  "capability": "It makes it possible to quickly predict how per-element gain, phase, and delay errors will change phased-array sidelobe performance, so designers can explore tolerances and yield without running large Monte Carlo sweeps.",
+  "field": "Aerospace",
+  "blocker_classes": [
+   "compute.cost",
+   "manufacturing.precision"
+  ],
+  "maturity": 1,
+  "confidence": 0.92,
+  "source_id": "2606.13378v1",
+  "source_url": "https://arxiv.org/abs/2606.13378v1",
+  "source_title": "The Influence of Gain and Phase Mismatches on Beam Patterns in Phased Arrays",
+  "published": ""
+ },
+ {
+  "capability": "Enables ultrathin spacecraft thermal-control surfaces that reflect most sunlight while radiating heat efficiently in the infrared.",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "material.limits",
+   "manufacturing.precision"
+  ],
+  "maturity": 1,
+  "confidence": 0.92,
+  "source_id": "2606.12957v1",
+  "source_url": "https://arxiv.org/abs/2606.12957v1",
+  "source_title": "Design and optimization of an AZO-based plasmonic metasurface-driven optical solar reflector for thermal management",
+  "published": ""
+ },
+ {
+  "capability": "It makes near-field wireless systems able to steer antenna orientation as an extra control knob, improving sensing accuracy and communication performance with fewer RF chains.",
+  "field": "Consumer Tech",
+  "blocker_classes": [
+   "sensing.observability"
+  ],
+  "maturity": 1,
+  "confidence": 0.88,
+  "source_id": "2606.12870v1",
+  "source_url": "https://arxiv.org/abs/2606.12870v1",
+  "source_title": "Rotatable Antenna-Enabled Near-Field Integrated Sensing and Communication",
+  "published": ""
+ },
+ {
+  "capability": "This makes it possible to predict how fluid-injection rate changes fault-gouge failure, so operators can choose injection protocols that reduce induced seismicity in subsurface projects.",
+  "field": "Earth & Resources",
+  "blocker_classes": [
+   "forecasting.uncertainty"
+  ],
+  "maturity": 1,
+  "confidence": 0.91,
+  "source_id": "2606.08766v1",
+  "source_url": "https://arxiv.org/abs/2606.08766v1",
+  "source_title": "Injection-rate effects on failure in a fluid-saturated granular fault gouge",
+  "published": ""
+ },
+ {
+  "capability": "Near-fault seismic recordings can be used to rapidly infer whether an earthquake rupture is subshear, supershear, or transitioning between modes by analyzing displacement particle motion.",
+  "field": "Earth & Resources",
+  "blocker_classes": [
+   "sensing.observability"
+  ],
+  "maturity": 4,
+  "confidence": 0.92,
+  "source_id": "2606.10843v1",
+  "source_url": "https://arxiv.org/abs/2606.10843v1",
+  "source_title": "Supershear Rupture Indicator in Near-fault Particle Motion",
+  "published": ""
+ },
+ {
+  "capability": "Enables practical low-power, high-efficiency laser sources integrated directly onto silicon for on-chip photonic systems.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "interface.efficiency"
+  ],
+  "maturity": 2,
+  "confidence": 0.93,
+  "source_id": "2606.13371v1",
+  "source_url": "https://arxiv.org/abs/2606.13371v1",
+  "source_title": "Experimental Design Space Exploration of Ultra-Low Threshold Hybrid III-V/Si Quantum Dot Microring Lasers",
+  "published": ""
+ },
+ {
+  "capability": "Accurately and efficiently predict complex nanophotonic light scattering across varied structures by learning a finite-element-consistent surrogate for full-wave simulation.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "compute.cost"
+  ],
+  "maturity": 2,
+  "confidence": 0.92,
+  "source_id": "2606.13320v1",
+  "source_url": "https://arxiv.org/abs/2606.13320v1",
+  "source_title": "Learning light scattering from operator parameter spaces to Galerkin-consistent solution spaces",
+  "published": ""
+ },
+ {
+  "capability": "It becomes possible to use directional geoneutrino measurements from an ocean-bottom detector to map large-scale structures in Earth\u2019s mantle, including LLSVPs and their heat-producing element distribution.",
+  "field": "Earth & Resources",
+  "blocker_classes": [
+   "sensing.observability"
+  ],
+  "maturity": 2,
+  "confidence": 0.92,
+  "source_id": "2606.13273v1",
+  "source_url": "https://arxiv.org/abs/2606.13273v1",
+  "source_title": "Towards imaging Earth's large-scale structures by directional geoneutrino detection with Ocean Bottom Detector",
+  "published": ""
+ },
+ {
+  "capability": "Detect unknown or drifted RF transmitters in open-world fingerprinting without needing separate out-of-distribution tuning data.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "sensing.observability"
+  ],
+  "maturity": 2,
+  "confidence": 0.91,
+  "source_id": "2606.12718v1",
+  "source_url": "https://arxiv.org/abs/2606.12718v1",
+  "source_title": "Out-of-Distribution (OOD) Detectors for Open-Set RF Fingerprinting",
+  "published": ""
+ },
+ {
+  "capability": "This makes it possible for humanoid robots to distinguish their own body from nearby humans or other robots without labels or kinematic models, then use that self-model for safer reaching, collision avoidance, and motion retargeting.",
+  "field": "Manufacturing",
+  "blocker_classes": [
+   "autonomy.control",
+   "sensing.observability"
+  ],
+  "maturity": 2,
+  "confidence": 0.93,
+  "source_id": "2606.13222v1",
+  "source_url": "https://arxiv.org/abs/2606.13222v1",
+  "source_title": "Proprioceptive-visual correspondence enables self-other distinction in humanoid robots",
+  "published": ""
+ },
+ {
+  "capability": "A robot can use one tactile foundation policy to perform contact-rich manipulation across different tactile sensor types and robot embodiments, including previously unseen sensor setups.",
+  "field": "Manufacturing",
+  "blocker_classes": [
+   "autonomy.control",
+   "sensing.observability"
+  ],
+  "maturity": 3,
+  "confidence": 0.92,
+  "source_id": "2606.13102v1",
+  "source_url": "https://arxiv.org/abs/2606.13102v1",
+  "source_title": "FTP-1: A Generalist Foundation Tactile Policy Across Tactile Sensors for Contact-Rich Manipulation",
+  "published": ""
+ },
+ {
+  "capability": "This enables UAVs to actively explore an uncharted 3D area and build accurate radio coverage maps from sparse measurements while accounting for uncertainty and limited battery budget.",
+  "field": "Aerospace",
+  "blocker_classes": [
+   "sensing.observability",
+   "autonomy.control"
+  ],
+  "maturity": 4,
+  "confidence": 0.91,
+  "source_id": "2606.12844v1",
+  "source_url": "https://arxiv.org/abs/2606.12844v1",
+  "source_title": "Active Perception for Radio Map Reconstruction in Uncharted 3D Air-Ground Environments",
+  "published": ""
+ },
+ {
+  "capability": "It makes it possible to train and compare AI models on a shared benchmark for subsurface imaging tasks, improving automated interpretation of seismic data and uncertainty-aware geological modeling.",
+  "field": "Earth & Resources",
+  "blocker_classes": [
+   "sensing.observability"
+  ],
+  "maturity": 3,
+  "confidence": 0.91,
+  "source_id": "2606.09094v1",
+  "source_url": "https://arxiv.org/abs/2606.09094v1",
+  "source_title": "CIG-Bench: A Comprehensive Survey and Benchmark for AI-Driven Subsurface Imaging Understanding",
+  "published": ""
+ },
+ {
+  "capability": "It makes it possible to infer geologically realistic subsurface flow models from sparse well data using latent-space Monte Carlo data assimilation with reliable uncertainty estimates.",
+  "field": "Earth & Resources",
+  "blocker_classes": [
+   "compute.cost",
+   "forecasting.uncertainty"
+  ],
+  "maturity": 2,
+  "confidence": 0.88,
+  "source_id": "2606.11140v1",
+  "source_url": "https://arxiv.org/abs/2606.11140v1",
+  "source_title": "Data assimilation for subsurface flow using latent diffusion model parameterization: performance of ensemble-Kalman and Monte Carlo techniques",
+  "published": ""
+ },
+ {
+  "capability": "Enables more accurate near-field localization of angle and distance from multi-band SIMO signals at lower SNR by providing CRB bounds, efficient estimators, and threshold-SNR guidance.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "sensing.observability"
+  ],
+  "maturity": 1,
+  "confidence": 0.94,
+  "source_id": "2606.12314v1",
+  "source_url": "https://arxiv.org/abs/2606.12314v1",
+  "source_title": "Near Field Multi-Band Localization: CRB, Efficient Estimator, and Threshold SNR",
+  "published": ""
+ },
+ {
+  "capability": "This makes it possible to predict and steer hydraulic fracture paths in naturally fractured rock by accounting for local stress redistribution around pre-existing fractures.",
+  "field": "Earth & Resources",
+  "blocker_classes": [
+   "forecasting.uncertainty"
+  ],
+  "maturity": 2,
+  "confidence": 0.91,
+  "source_id": "2606.12347v1",
+  "source_url": "https://arxiv.org/abs/2606.12347v1",
+  "source_title": "Local Stress Redistribution Controls Interactions between Hydraulic Fractures and Pre-existing Fractures",
+  "published": ""
+ },
+ {
+  "capability": "Continuously measure the absolute length of a long optical cavity with sub-micron precision, turning it into a sensitive strainmeter for detecting seismic and tidal motion.",
+  "field": "Earth & Resources",
+  "blocker_classes": [
+   "sensing.observability"
+  ],
+  "maturity": 3,
+  "confidence": 0.91,
+  "source_id": "2606.09222v1",
+  "source_url": "https://arxiv.org/abs/2606.09222v1",
+  "source_title": "Absolute Length Sensing in a Long-Baseline, High-Finesse Optical Cavity",
+  "published": ""
+ },
+ {
+  "capability": "Deterministically fabricate spatially controlled arrays of room-temperature single-photon emitters in hexagonal boron nitride for on-chip quantum photonics.",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "manufacturing.precision"
+  ],
+  "maturity": 2,
+  "confidence": 0.95,
+  "source_id": "2606.12304v1",
+  "source_url": "https://arxiv.org/abs/2606.12304v1",
+  "source_title": "Deterministic Single-Photon Emitter Arrays in Hexagonal Boron Nitride by Carbon-Assisted Focused Ion Beam Engineering",
+  "published": ""
+ },
+ {
+  "capability": "This enables sub-8-nm hard X-ray ptychographic imaging with achromatic mirror optics, making broadband, energy-scan nanoscale 3D spectroscopic imaging practical in complex environments.",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "sensing.observability",
+   "compute.cost"
+  ],
+  "maturity": 2,
+  "confidence": 0.93,
+  "source_id": "2606.13130v1",
+  "source_url": "https://arxiv.org/abs/2606.13130v1",
+  "source_title": "Sub-8-nm resolution AKB-mirror-based hard X-ray ptychography via generalized Wirtinger projections",
+  "published": ""
+ },
+ {
+  "capability": "It becomes possible to perform fast, non-destructive thermal characterization with scanning photothermal radiometry using far fewer measurements, making high-resolution inspection of sparse materials more practical.",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "sensing.observability"
+  ],
+  "maturity": 2,
+  "confidence": 0.9,
+  "source_id": "2606.13046v1",
+  "source_url": "https://arxiv.org/abs/2606.13046v1",
+  "source_title": "Thermal characterisation by Scanning Photothermal Radiometry using a random undersampled measurement scheme",
+  "published": ""
+ },
+ {
+  "capability": "This makes it possible to separate and measure weak high-order nonlinear spectroscopic signals that overlap with dominant lower-order responses, enabling direct study of higher-order quantum-coherence dynamics.",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "sensing.observability"
+  ],
+  "maturity": 2,
+  "confidence": 0.93,
+  "source_id": "2606.12794v1",
+  "source_url": "https://arxiv.org/abs/2606.12794v1",
+  "source_title": "Beyond-Third-Order Quantum Coherence in Two-Dimensional Spectroscopy via Order-Selective Isolation",
+  "published": ""
+ },
+ {
+  "capability": "This enables high-throughput measurement of biexciton emission efficiency across large ensembles of colloidal quantum shells, making particle-to-particle heterogeneity in multi-photon emission observable at scale.",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "sensing.observability"
+  ],
+  "maturity": 2,
+  "confidence": 0.95,
+  "source_id": "2606.12398v1",
+  "source_url": "https://arxiv.org/abs/2606.12398v1",
+  "source_title": "Quantifying the Distribution of Biexciton Emission Efficiencies in Colloidal Quantum Shells",
+  "published": ""
+ },
+ {
+  "capability": "Improves short-horizon, location-specific earthquake likelihood prediction by combining seismic catalog statistics with learned spatial map features.",
+  "field": "Earth & Resources",
+  "blocker_classes": [
+   "forecasting.uncertainty",
+   "sensing.observability"
+  ],
+  "maturity": 2,
+  "confidence": 0.91,
+  "source_id": "2606.10069v2",
+  "source_url": "https://arxiv.org/abs/2606.10069v2",
+  "source_title": "Using Seismic Statistical Features and VQ-VAE to Improve Spatiotemporal Seismicity Predictability",
+  "published": ""
+ },
+ {
+  "capability": "This makes it possible to generate realistic torsional vibration signals for healthy and faulty bevel gears with arbitrary fault geometry, reducing dependence on scarce experimental failure data for condition monitoring and predictive maintenance models.",
+  "field": "Manufacturing",
+  "blocker_classes": [
+   "sensing.observability"
+  ],
+  "maturity": 3,
+  "confidence": 0.89,
+  "source_id": "2606.12967v1",
+  "source_url": "https://arxiv.org/abs/2606.12967v1",
+  "source_title": "Simulating Torsional Vibrations of Faulty Bevel Gears Using the Polygonal Contact Method",
+  "published": ""
+ },
+ {
+  "capability": "This enables video to be transmitted at extremely low bandwidth by sending compact semantic representations instead of full-frame data while preserving task-relevant meaning.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "interface.efficiency"
+  ],
+  "maturity": 2,
+  "confidence": 0.87,
+  "source_id": "2606.12899v1",
+  "source_url": "https://arxiv.org/abs/2606.12899v1",
+  "source_title": "LGVSC: A Large-Model-Driven Generative Video Semantic Communication Framework",
+  "published": ""
+ },
+ {
+  "capability": "This enables silicon metasurfaces to sustain angularly robust chiral resonances that boost nonlinear frequency conversion and chirality-controlled imaging.",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "interface.efficiency",
+   "manufacturing.precision"
+  ],
+  "maturity": 2,
+  "confidence": 0.94,
+  "source_id": "2606.12873v1",
+  "source_url": "https://arxiv.org/abs/2606.12873v1",
+  "source_title": "Omnidirectional photonic chiral flatband in nonlocal membrane metasurfaces",
+  "published": ""
+ },
+ {
+  "capability": "Train energy-based neural networks with an optical-digital equilibrium-propagation system that performs inference and learning more energy-efficiently than conventional digital computation.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "compute.cost"
+  ],
+  "maturity": 2,
+  "confidence": 0.89,
+  "source_id": "2606.13454v1",
+  "source_url": "https://arxiv.org/abs/2606.13454v1",
+  "source_title": "Optical Implementation of Equilibrium Propagation Using Spatial Photonic Ising Machines",
+  "published": ""
+ },
+ {
+  "capability": "Enables industrial robots to work safely alongside people while dynamically adjusting speed to maintain ISO 10218-compliant separation without unnecessary stoppages.",
+  "field": "Manufacturing",
+  "blocker_classes": [
+   "regulation.trust",
+   "autonomy.control"
+  ],
+  "maturity": 3,
+  "confidence": 0.95,
+  "source_id": "2606.13203v1",
+  "source_url": "https://arxiv.org/abs/2606.13203v1",
+  "source_title": "Embedding ISO 10218 Safety Compliance in Robots via Control Barrier Functions for Human-Robot Collaboration",
+  "published": ""
+ },
+ {
+  "capability": "It enables a robot or multi-agent assistant to monitor a user\u2019s real-time cognitive load with a consumer EEG headset and defer interruptions until the user is less mentally engaged.",
+  "field": "Computing & AI",
+  "blocker_classes": [
+   "sensing.observability",
+   "autonomy.control"
+  ],
+  "maturity": 2,
+  "confidence": 0.86,
+  "source_id": "2606.13190v1",
+  "source_url": "https://arxiv.org/abs/2606.13190v1",
+  "source_title": "Multi-Modal Multi-Agent Robotic Cognitive Alignment enabled by Non-Invasive Consumer Brain Computer Interfaces: A Proof of Concept Exploration",
+  "published": ""
+ },
+ {
+  "capability": "It enables real-time, programming-free control of femtosecond laser beams for writing nanoscale structures and manipulating multiple cells or particles directly with hand gestures.",
+  "field": "Manufacturing",
+  "blocker_classes": [
+   "manufacturing.precision",
+   "autonomy.control"
+  ],
+  "maturity": 2,
+  "confidence": 0.9,
+  "source_id": "2606.13080v1",
+  "source_url": "https://arxiv.org/abs/2606.13080v1",
+  "source_title": "Intelligent Perception Assisted Light Modulation for real-time and program-free nanofabrication and particle manipulation",
+  "published": ""
+ },
+ {
+  "capability": "This makes it possible to compute guaranteed upper and lower bounds on groundwater model parameters and states even when sparse observations make the model non-identifiable, without relying on sampling-based ensembles.",
+  "field": "Earth & Resources",
+  "blocker_classes": [
+   "sensing.observability",
+   "forecasting.uncertainty"
+  ],
+  "maturity": 2,
+  "confidence": 0.91,
+  "source_id": "2606.10836v1",
+  "source_url": "https://arxiv.org/abs/2606.10836v1",
+  "source_title": "Bounding the Null Space: Interval-Based Uncertainty Quantification for Non-Identifiable Groundwater Models",
+  "published": ""
+ },
+ {
+  "capability": "Enables seizure detection from low-density behind-the-ear EEG, making wearable, patient-independent monitoring more practical despite reduced electrode coverage.",
+  "field": "Consumer Tech",
+  "blocker_classes": [
+   "sensing.observability"
+  ],
+  "maturity": 3,
+  "confidence": 0.93,
+  "source_id": "2606.11970v1",
+  "source_url": "https://arxiv.org/abs/2606.11970v1",
+  "source_title": "Low-Density EEG for Seizure Detection: Evaluating CNN-RNN Architectures on a Behind-the-Ear Montage Setup",
+  "published": ""
+ },
+ {
+  "capability": "Enables more reliable visual place recognition in forests by using depth cues to distinguish repetitive vegetation and survive appearance changes across traversals.",
+  "field": "Earth & Resources",
+  "blocker_classes": [
+   "sensing.observability"
+  ],
+  "maturity": 2,
+  "confidence": 0.91,
+  "source_id": "2606.13206v1",
+  "source_url": "https://arxiv.org/abs/2606.13206v1",
+  "source_title": "Visual Place Recognition in Forests with Depth-Aware Distillation",
+  "published": ""
+ },
+ {
+  "capability": "Design fiber lasers whose topological lasing mode stays robust even when fabrication disorder and nonlinear gain fluctuations would normally destabilize the device.",
+  "field": "Materials & Chem",
+  "blocker_classes": [
+   "manufacturing.precision"
+  ],
+  "maturity": 1,
+  "confidence": 0.91,
+  "source_id": "2606.13186v1",
+  "source_url": "https://arxiv.org/abs/2606.13186v1",
+  "source_title": "Robustness against disorder in topological fibre lasers with explicitly broken PT symmetry",
+  "published": ""
+ },
+ {
+  "capability": "It makes it practical to read very high-impedance sensor signals, such as dry-electrode ECG, without the amplifier loading and weakening the source.",
+  "field": "Consumer Tech",
+  "blocker_classes": [
+   "interface.efficiency",
+   "sensing.observability"
+  ],
+  "maturity": 3,
+  "confidence": 0.93,
+  "source_id": "2606.13129v1",
+  "source_url": "https://arxiv.org/abs/2606.13129v1",
+  "source_title": "A High Input Impedance Chopper Stabilized Amplifier Based On Charge Conservation",
+  "published": ""
  }
 ]

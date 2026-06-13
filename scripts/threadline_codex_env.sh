@@ -33,19 +33,20 @@ export THREADLINE_GATE="openai:gpt-4o-mini"
 export THREADLINE_EXTRACT="openai:gpt-4o"
 export THREADLINE_JUDGE="openai:gpt-4o"
 
-# ── PATH B: Codex CLI provider ────────────────────────────────────────────
-# Uncomment the block below (and comment out PATH A above) if `codex` is on PATH.
+# ── PATH B: Codex CLI provider (ChatGPT Plus, no OPENAI_API_KEY needed) ──
+# Uncomment the block below (and comment out PATH A above) if `codex` is on
+# PATH and authenticated via ChatGPT Plus subscription login.
+# Supported models: gpt-5.5 (frontier), gpt-5.4 (strong), gpt-5.4-mini (fast)
 #
-# export THREADLINE_CODEX_MODEL="gpt-4o"
-# export THREADLINE_GATE="codex:gpt-4o-mini"
-# export THREADLINE_EXTRACT="codex:gpt-4o"
-# export THREADLINE_JUDGE="codex:gpt-4o"
+# export THREADLINE_GATE="codex:gpt-5.4-mini"
+# export THREADLINE_EXTRACT="codex:gpt-5.4"
+# export THREADLINE_JUDGE="codex:gpt-5.4"
 
 # ── Optional: openai + codex fallback chain ───────────────────────────────
 # If you want openai first with codex CLI as backup:
 #
-# export THREADLINE_EXTRACT="openai:gpt-4o,codex:gpt-4o"
-# export THREADLINE_JUDGE="openai:gpt-4o,codex:gpt-4o"
+# export THREADLINE_EXTRACT="openai:gpt-4o,codex:gpt-5.4"
+# export THREADLINE_JUDGE="openai:gpt-4o,codex:gpt-5.4"
 
 echo "[threadline] LLM chains set to OpenAI (Claude bypassed):"
 echo "  GATE    = $THREADLINE_GATE"

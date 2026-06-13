@@ -172,6 +172,8 @@ section{max-width:1080px;margin:0 auto;padding:3rem 1.4rem}
 }
 #drawer .close:hover{border-color:var(--danger);color:var(--danger)}
 .d-era{font-family:'IBM Plex Mono';font-size:.7rem;color:var(--past);letter-spacing:.12em;text-transform:uppercase}
+.case-src{display:inline-block;margin-top:.4rem;font-family:'IBM Plex Mono';font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--muted)}
+.case-src:hover{color:var(--text)}
 #drawer h2{font-size:1.4rem;margin:.3rem 0 1.2rem}
 .tl{border-left:2px solid var(--line);margin:1.2rem 0;padding-left:1.2rem;display:flex;flex-direction:column;gap:1.2rem}
 .tl-item{position:relative}
@@ -331,8 +333,8 @@ footer .mono{color:var(--past)}
   <div class="hero-stats">
     <div class="hstat"><div class="v" id="st-cases">—</div><div class="l">revival cases</div></div>
     <div class="hstat"><div class="v" id="st-bridges">—</div><div class="l">bridges</div></div>
-    <div class="hstat"><div class="v">8</div><div class="l">fields connected</div></div>
-    <div class="hstat"><div class="v" id="st-signals">—</div><div class="l">signals this month</div></div>
+    <div class="hstat"><div class="v" id="st-fields">—</div><div class="l">fields connected</div></div>
+    <div class="hstat"><div class="v" id="st-signals">—</div><div class="l">signals tracked</div></div>
   </div>
 </header>
 
@@ -662,6 +664,7 @@ function renderSignalTrust(s){
 let bridgeCount = 0; CASES.forEach(c=>bridgeCount+=c.unlocks.length);
 document.getElementById("st-cases").textContent = CASES.length;
 document.getElementById("st-bridges").textContent = bridgeCount;
+document.getElementById("st-fields").textContent = FIELDS.length;
 document.getElementById("st-signals").textContent = SIGNALS.length;
 
 /* ================= SIGNALS FEED ================= */
@@ -792,6 +795,10 @@ renderCards();
 
 /* ================= DRAWER ================= */
 const drawer=document.getElementById("drawer"), overlay=document.getElementById("overlay");
+function srcHost(url){
+  try{ return new URL(url).hostname.replace(/^www\./,""); }
+  catch(e){ return "source"; }
+}
 function openCase(id){
   const c=CASES.find(x=>x.id===id); if(!c) return;
   const sigRows = SIGNALS.filter(s=>signalCaseId(s)===id);
@@ -799,6 +806,7 @@ function openCase(id){
     <button class="close" onclick="closeDrawer()" aria-label="Close">&times;</button>
     <div class="d-era">${c.era} · <span style="color:${STATUS[c.status].c}">${STATUS[c.status].l}</span></div>
     <h2>${c.title}</h2>
+    ${c.source_url?`<a class="case-src" href="${c.source_url}" target="_blank" rel="noopener">source: ${srcHost(c.source_url)} ↗</a>`:""}
     <div class="d-sub" style="margin-top:.4rem">fields</div>
     <div class="fieldtags">
       <span class="ftag past">stalled in: ${c.from}</span>

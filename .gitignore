@@ -5,3 +5,6 @@ __pycache__/
 
 # Local per-role LLM provider config (copy from llm_config.example.json)
 pipeline/llm_config.json
+
+# Loop driver logs
+scripts/_run_loop.log
