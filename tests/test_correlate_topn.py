@@ -1,0 +1,189 @@
+"""Tests for Phase 4 (top-N per case + dedupe + judge-only score calibration)
+in pipeline/correlate.py.
+
+All LLM judge calls and embedding calls are monkeypatched — no network.
+"""
+from __future__ import annotations
+
+import json
+
+import pipeline.correlate as correlate
+
+
+TAX = {
+    "blocker_classes": {
+        "energy.density": {"label": "Energy density"},
+    }
+}
+
+CASE = {
+    "id": "ev",
+    "title": "The Electric Car",
+    "then": "Electric cars were sold early 1900s and again in 1996.",
+    "blocker": "Battery energy density and cost were too poor for range parity.",
+    "now": "EVs are ~1 in 5 new cars sold globally.",
+    "from": "Transport",
+    "blockerType": "Energy density",
+    "score": 50,
+}
+
+
+def _cap(capability: str, maturity: int = 2, confidence: float = 0.5, idx: int = 0) -> dict:
+    return {
+        "field": "Materials & Chem",
+        "capability": capability,
+        "blocker_classes": ["energy.density"],
+        "maturity": maturity,
+        "confidence": confidence,
+        "source_title": f"Paper {idx}",
+        "source_url": f"https://example.org/cap{idx}",
+    }
+
+
+def _setup(tmp_path, monkeypatch, caps, cases):
+    data = tmp_path / "data"
+    data.mkdir()
+    (tmp_path / "taxonomy.json").write_text(json.dumps(TAX))
+    cases_f = data / "cases.json"
+    caps_f = data / "extracted_capabilities.json"
+    signals_f = data / "signals.json"
+    processed_f = data / "processed_capabilities.json"
+    cases_f.write_text(json.dumps(cases))
+    caps_f.write_text(json.dumps(caps))
+    signals_f.write_text(json.dumps([]))
+    processed_f.write_text(json.dumps([]))
+
+    monkeypatch.setattr(correlate, "ROOT", tmp_path)
+    monkeypatch.setattr(correlate, "DATA", data)
+    monkeypatch.setattr(correlate, "CASES", cases_f)
+    monkeypatch.setattr(correlate, "CAPS_IN", caps_f)
+    monkeypatch.setattr(correlate, "SIGNALS", signals_f)
+    monkeypatch.setattr(correlate, "PROCESSED", processed_f)
+
+    return cases_f, caps_f, signals_f, processed_f
+
+
+def test_topn_default_caps_at_three_highest_scoring(tmp_path, monkeypatch):
+    """6 distinct candidates, varying confidence (non-judge relevance) ->
+    at most 3 signals, and they are the 3 highest-scoring."""
+    caps = [
+        _cap("Solid-state battery cell with high energy density", confidence=0.9, idx=0),
+        _cap("Improved thermal coating for turbine blades", confidence=0.5, idx=1),
+        _cap("Novel catalyst for green ammonia synthesis", confidence=0.8, idx=2),
+        _cap("Lightweight composite for aircraft fuselage panels", confidence=0.55, idx=3),
+        _cap("Room-temperature superconducting wire prototype", confidence=0.95, idx=4),
+        _cap("Self-healing polymer coating for pipelines", confidence=0.6, idx=5),
+    ]
+    cases_f, caps_f, signals_f, processed_f = _setup(
+        tmp_path, monkeypatch, caps=caps, cases=[dict(CASE)]
+    )
+
+    correlate.run(use_judge=False, accept_threshold=0.0, use_semantic=False)
+
+    signals = json.loads(signals_f.read_text())
+    assert len(signals) <= 3
+    assert len(signals) == 3
+
+    # Highest confidence values were 0.95, 0.9, 0.8 -> superconductor,
+    # solid-state battery, ammonia catalyst.
+    headlines = {s["headline"] for s in signals}
+    assert "Room-temperature superconducting wire prototype (cross-field: Materials & Chem)" in headlines
+    assert "Solid-state battery cell with high energy density (cross-field: Materials & Chem)" in headlines
+    assert "Novel catalyst for green ammonia synthesis (cross-field: Materials & Chem)" in headlines
+    assert "Improved thermal coating for turbine blades (cross-field: Materials & Chem)" not in headlines
+    assert "Lightweight composite for aircraft fuselage panels (cross-field: Materials & Chem)" not in headlines
+    assert "Self-healing polymer coating for pipelines (cross-field: Materials & Chem)" not in headlines
+
+
+def test_near_identical_capability_is_deduped(tmp_path, monkeypatch):
+    """Two near-identical capability headlines + one distinct -> the
+    near-dup (lower-scoring) is dropped, the distinct one is kept."""
+    caps = [
+        _cap("Solid-state battery with high energy density cathode", confidence=0.9, idx=0),
+        _cap("Solid state battery with high energy density cathode!", confidence=0.85, idx=1),
+        _cap("Completely unrelated thermal interface coating", confidence=0.7, idx=2),
+    ]
+    cases_f, caps_f, signals_f, processed_f = _setup(
+        tmp_path, monkeypatch, caps=caps, cases=[dict(CASE)]
+    )
+
+    correlate.run(use_judge=False, accept_threshold=0.0, use_semantic=False)
+
+    signals = json.loads(signals_f.read_text())
+    headlines = [s["headline"] for s in signals]
+
+    # Near-dup pair: only the higher-scoring one (idx 0, confidence 0.9) kept.
+    assert "Solid-state battery with high energy density cathode (cross-field: Materials & Chem)" in headlines
+    assert "Solid state battery with high energy density cathode! (cross-field: Materials & Chem)" not in headlines
+    # Distinct capability is kept too.
+    assert "Completely unrelated thermal interface coating (cross-field: Materials & Chem)" in headlines
+    assert len(signals) == 2
+
+
+def test_topn_env_override_to_one(tmp_path, monkeypatch):
+    caps = [
+        _cap("Solid-state battery cell with high energy density", confidence=0.9, idx=0),
+        _cap("Improved thermal coating for turbine blades", confidence=0.5, idx=1),
+        _cap("Novel catalyst for green ammonia synthesis", confidence=0.8, idx=2),
+    ]
+    cases_f, caps_f, signals_f, processed_f = _setup(
+        tmp_path, monkeypatch, caps=caps, cases=[dict(CASE)]
+    )
+
+    monkeypatch.setenv("THREADLINE_TOPN_PER_CASE", "1")
+
+    correlate.run(use_judge=False, accept_threshold=0.0, use_semantic=False)
+
+    signals = json.loads(signals_f.read_text())
+    assert len(signals) == 1
+    # highest confidence (0.9)
+    assert signals[0]["headline"] == "Solid-state battery cell with high energy density (cross-field: Materials & Chem)"
+
+
+def test_judge_score_drives_delta_not_maturity_or_confidence(tmp_path, monkeypatch):
+    """High maturity + high extraction confidence, but a LOW judge score ->
+    small delta (judge score is the relevance, confidence is not used)."""
+    high_maturity_cap = _cap("High maturity low judge fit", maturity=5, confidence=0.95, idx=0)
+    cases_f, caps_f, signals_f, processed_f = _setup(
+        tmp_path, monkeypatch, caps=[high_maturity_cap], cases=[dict(CASE)]
+    )
+
+    # Judge returns a low relevance score despite high maturity/confidence.
+    low_judge_reply = '{"score": 0.2, "rationale": "Marginal fit.", "mechanism": "Weak link."}'
+    monkeypatch.setattr(correlate.llm, "ask_role", lambda *a, **k: low_judge_reply)
+
+    correlate.run(use_judge=True, accept_threshold=0.0, use_semantic=False)
+
+    signals = json.loads(signals_f.read_text())
+    assert len(signals) == 1
+    sig = signals[0]
+
+    # delta = max(1, min(5, round(maturity * judge_score))) = max(1, round(5 * 0.2)) = 1
+    assert sig["delta"] == 1
+    assert sig["scores"]["judge"] == 0.2
+    # Extraction confidence is preserved for provenance but did NOT drive delta.
+    assert sig["scores"]["extraction_confidence"] == 0.95
+
+
+def test_no_judge_no_semantic_signals_unchanged_except_capped(tmp_path, monkeypatch):
+    """Default (no --judge, no --semantic): a single accepted candidate
+    still produces exactly one signal, identical in shape to pre-Phase-4."""
+    cap = _cap("Single candidate capability", maturity=3, confidence=0.7, idx=0)
+    cases_f, caps_f, signals_f, processed_f = _setup(
+        tmp_path, monkeypatch, caps=[cap], cases=[dict(CASE)]
+    )
+
+    correlate.run(use_judge=False, accept_threshold=0.0, use_semantic=False)
+
+    signals = json.loads(signals_f.read_text())
+    assert len(signals) == 1
+    sig = signals[0]
+    assert sig["headline"] == "Single candidate capability (cross-field: Materials & Chem)"
+    # delta = max(1, min(5, round(maturity * confidence))) = round(3 * 0.7) = 2
+    assert sig["delta"] == 2
+    assert sig["scores"]["judge"] is None
+    assert sig["scores"]["extraction_confidence"] == 0.7
+
+    # case score updated by delta
+    cases = json.loads(cases_f.read_text())
+    assert cases[0]["score"] == CASE["score"] + 2

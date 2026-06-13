@@ -18,6 +18,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import difflib
 import json
 import os
 import re
@@ -37,6 +38,23 @@ PROCESSED = DATA / "processed_capabilities.json"
 # Cosine-similarity threshold for the semantic recall path (Phase 3).
 # Tunable via THREADLINE_SEMANTIC_TAU; tune against pipeline/eval_matcher.py F1.
 SEMANTIC_TAU = float(os.environ.get("THREADLINE_SEMANTIC_TAU", "0.72"))
+
+# Per-case cap on emitted signals after dedupe (Phase 4).
+# Tunable via THREADLINE_TOPN_PER_CASE; clamped to >= 1.
+DEDUPE_RATIO = 0.82  # same threshold as ingest_cases._is_dup
+
+
+def _topn_per_case() -> int:
+    try:
+        n = int(os.environ.get("THREADLINE_TOPN_PER_CASE", "3"))
+    except ValueError:
+        n = 3
+    return max(1, n)
+
+
+def _norm(s: str) -> str:
+    """Normalize text for fuzzy comparison (mirrors ingest_cases._norm)."""
+    return re.sub(r"[^a-z0-9]+", " ", (s or "").lower()).strip()
 
 JUDGE_MODEL = "claude-sonnet-4-6"
 JUDGE_PROMPT = """Stalled project: {title}
@@ -215,6 +233,11 @@ def run(use_judge: bool, accept_threshold: float = 0.5, use_semantic: bool = Fal
 
     now = datetime.now(timezone.utc).strftime("%b %d").upper()
     new_signals = 0
+    topn = _topn_per_case()
+
+    # Accepted candidates grouped by case id, collected across all caps.
+    # Each entry carries everything needed to build a signal later.
+    by_case: dict[str, list[dict]] = {}
 
     for cap in caps:
         cap_classes = set(cap.get("blocker_classes", []))
@@ -273,25 +296,73 @@ def run(use_judge: bool, accept_threshold: float = 0.5, use_semantic: bool = Fal
             headline = (f"{cap['capability']}"
                         f"{' (cross-field: ' + cap['field'] + ')' if cross else ''}")
             judge_score = relevance if use_judge else None
+            score = judge_score if use_judge else relevance
+
+            by_case.setdefault(case["id"], []).append({
+                "cap": cap,
+                "case": case,
+                "case_class_ids": list(case_ids),
+                "score": score,
+                "delta": delta,
+                "match_source": match_source,
+                "headline": headline,
+                "rationale": rationale,
+                "mechanism": mechanism,
+                "judge_score": judge_score,
+                "cross": cross,
+            })
+
+        processed.append(cap)
+
+    # Per-case: sort by score desc, dedupe near-identical capability
+    # headlines, then keep only the top-N.
+    for case_id, candidates in by_case.items():
+        candidates.sort(key=lambda c: c["score"], reverse=True)
+
+        kept: list[dict] = []
+        kept_norms: list[str] = []
+        dropped_dup = 0
+        for cand in candidates:
+            if len(kept) >= topn:
+                break
+            norm = _norm(cand["headline"])
+            is_dup = any(
+                difflib.SequenceMatcher(None, norm, k).ratio() >= DEDUPE_RATIO
+                for k in kept_norms
+            )
+            if is_dup:
+                dropped_dup += 1
+                continue
+            kept.append(cand)
+            kept_norms.append(norm)
+
+        dropped_topn = max(0, len(candidates) - len(kept) - dropped_dup)
+
+        for cand in kept:
+            cap = cand["cap"]
+            case = cand["case"]
             signals.append(build_pipeline_signal(
                 date=now,
                 cap=cap,
                 case=case,
-                case_class_ids=list(case_ids),
+                case_class_ids=cand["case_class_ids"],
                 tax=tax,
-                delta=delta,
-                headline=headline,
-                judge_score=judge_score,
-                rationale=rationale,
-                mechanism=mechanism,
-                match_source=match_source,
+                delta=cand["delta"],
+                headline=cand["headline"],
+                judge_score=cand["judge_score"],
+                rationale=cand["rationale"],
+                mechanism=cand["mechanism"],
+                match_source=cand["match_source"],
             ))
-            case["score"] = min(100, case.get("score", 50) + delta)
+            case["score"] = min(100, case.get("score", 50) + cand["delta"])
             new_signals += 1
-            tag = "CROSS" if cross else "same "
-            print(f"[correlate] [{tag}] {cap['field']:>17} -> {case['title']}: +{delta} ({match_source})")
+            tag = "CROSS" if cand["cross"] else "same "
+            print(f"[correlate] [{tag}] {cap['field']:>17} -> {case['title']}: "
+                  f"+{cand['delta']} ({cand['match_source']})")
 
-        processed.append(cap)
+        if dropped_dup or dropped_topn:
+            print(f"[correlate]   {case_id}: kept {len(kept)}, "
+                  f"dropped {dropped_dup} near-dup, {dropped_topn} over top-{topn}")
 
     CASES.write_text(json.dumps(cases, indent=1))
     SIGNALS.write_text(json.dumps(signals, indent=1))
