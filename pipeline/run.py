@@ -9,6 +9,7 @@ run.py — orchestrate the full ThreadLine pipeline end to end.
 from __future__ import annotations
 
 import argparse
+import os
 
 from . import ingest_arxiv, ingest_cases, extract, correlate, build_site
 
@@ -28,7 +29,20 @@ def main() -> None:
         metavar="N",
         help="process at most N inbox papers in extract (live mode chunking; rest stay queued)",
     )
+    p.add_argument(
+        "--verify-llm-clis",
+        action="store_true",
+        help=(
+            "check that every CLI provider in the resolved LLM chains is on PATH "
+            "and authenticated before running the pipeline. "
+            "Also triggered by THREADLINE_VERIFY_CLIS=1."
+        ),
+    )
     a = p.parse_args()
+
+    if a.verify_llm_clis or os.environ.get("THREADLINE_VERIFY_CLIS") == "1":
+        from .verify_llm_clis import verify_llm_clis
+        verify_llm_clis()
 
     print("=== ThreadLine pipeline ===")
     ingest_arxiv.run(days=a.days, max_per_cat=25, dry_run=a.dry_run)

@@ -135,6 +135,33 @@ just want it as a last-resort backup behind Claude (and Codex), do nothing —
 Available models: run `cursor agent --list-models` or see
 `scripts/threadline_cursor_env.sh` for examples (composer, claude-fable-5, gpt-5.3-codex, etc.).
 
+## Pre-flight CLI verification
+
+Before a long live run, verify that every CLI provider in your current chains
+is on PATH and authenticated:
+
+```bash
+# Quick one-off check (prints "ok" per provider or exits with fix instructions)
+python -m pipeline.run --verify-llm-clis --dry-run
+
+# Or trigger via env var (useful in wrapper scripts)
+THREADLINE_VERIFY_CLIS=1 python -m pipeline.run --judge --extract-limit 25
+```
+
+**What it checks** (only for providers that appear in the resolved chains):
+
+| Provider | Check |
+|----------|-------|
+| `claude` | `ANTHROPIC_API_KEY` present (SDK path) **or** `claude --version` succeeds (CLI path) |
+| `codex`  | binary on PATH + `OPENAI_API_KEY` set + `codex --version` succeeds |
+| `cursor` | binary on PATH + `cursor agent status` exits 0 (true auth check) |
+
+Pure-SDK/HTTP providers (`openai`, `gemini`, `ollama`) are not checked — their
+credentials are validated on the first real API call.
+
+**Default: off.** `--verify-llm-clis` is not enabled by default so CI/dry-run
+runs are unaffected. Turn it on manually or via `THREADLINE_VERIFY_CLIS=1`.
+
 ## Editing content
 
 - Cases: `data/cases.json`  
