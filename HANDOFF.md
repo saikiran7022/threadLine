@@ -40,6 +40,28 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
 - Never auto-publish mined cases into `data/cases.json`; candidates go to
   `data/case_candidates.json` for human review.
 
+## Current State (2026-06-13 — flagship cited-unlock candidate list)
+- **15 flagship cited-unlock candidates added** to `data/case_candidates.json`
+  (now 17 total: 2 prior auto-mined + 15 new). Each pairs a high-impact
+  stalled/failed project with a real, recent (2019-2026), web-cited unlock that
+  plausibly dissolves its blocker; 8/15 are cross-field. All 10 taxonomy blocker
+  classes and 7/8 fields are covered (Computing & AI appears only as the
+  cross-field unlocker, as intended). Schema is a superset of `cases.json`
+  (`CASE_KEYS`) plus `unlock_sources`/`impact_score`/`tractability_score`/
+  `cross_field`/`rationale`; the primary citation is embedded as a markdown link
+  in `unlock` so it survives promotion. Design spec:
+  `docs/superpowers/specs/2026-06-13-flagship-cited-unlock-list-design.md`.
+  IDs: ifr, nerva, skylon, railgun, sparc, wave, ates, haps, desertec, turbine,
+  prt, stormfury, artphoto, asteroid, arglass.
+  **Next (human):** `make review` to accept/reject; accepted entries append to
+  `data/cases.json` (note: `review_cases.py` keeps only `CASE_KEYS` + `source_url`,
+  so `unlock_sources` and rubric metadata are dropped on accept — the inline
+  markdown citation in `unlock` is the durable source).
+  NOTE: shell/terminal returned "no exit status" all session, so JSON was
+  validated via the linter + a manual taxonomy/dedupe/cross-field cross-check
+  (not a `python -m json.tool` run); `make site` was not run (candidates are not
+  published, so no rebuild needed).
+
 ## Current State (2026-06-13 — multi-source ingest + expanded case mining)
 - **Multi-source ingest complete.** `pipeline/sources/` plugin system created with arXiv (default), Semantic Scholar, RSS news feeds, and GitHub archived-repo backends. `pipeline/ingest.py` replaces `ingest_arxiv.py` with auto-discovery and cross-source ID prefixing. `pipeline/run.py` adds `--source`, `--sources-config`, `--no-ingest`, `--min-confidence`, and `--cases-github` flags.
 - **Expanded stalled-case mining.** Wikipedia seeds expanded from 8 to 11. New `data/seed_cancelled_programs.json` contains 30 curated cancelled/stalled programs mapped to taxonomy blocker classes.
@@ -157,3 +179,4 @@ is green and that Settings → Pages still points to "GitHub Actions".
 - 2026-06-13 (Cursor): Phase 3 full integration — `pipeline/run.py` added `--source`, `--sources-config`, `--no-ingest`, `--cases-github`, `--min-confidence` flags. `pipeline/ingest.py` added `list_sources()`, cross-source dedupe migration. `pipeline/ingest_cases.py` added `run_from_seed()` for curated programs. `Makefile` added `ingest`, `sources`, `cases-mine`, `cases-github` targets.
 - 2026-06-13 (Cursor): Parallel curated-seed case mining — `ingest_cases.run_from_seed` uses `ThreadPoolExecutor` for extract LLM calls (default `THREADLINE_SEED_WORKERS` or 4); `--seed-workers` on `pipeline.run` / `pipeline.ingest_cases`. Plan doc A1b added; tests `TestRunFromSeedParallel`.
 - 2026-06-13 (Cursor): Phase 4 source-aware gate tuning — `pipeline/extract.py`: split `GATE_PROMPT` into academic + non-academic variants, added `--min-confidence` flag, per-source gate-rate logging, fixed `source` field propagation to signal provenance.
+- 2026-06-13 (Cursor): Flagship cited-unlock list — brainstormed + built 15 curated high-impact stalled/failed projects, each with a web-cited recent unlock (8/15 cross-field), appended to `data/case_candidates.json` (17 total). Covers all 10 blocker classes + 7/8 fields. Citation research via 3 parallel subagents + manual URL verification (NRC Part 53, DRACO, SABRE precooler, Japan railgun, SPARC surrogate gyrokinetics, CorPower C4, fiber-optic DTS for ATES, Amprius 500 Wh/kg Zephyr, ELMED HVDC, AM ceramic turbine vanes, Waymo, GraphCast, GNoME, Starship, Meta Orion). Spec at `docs/superpowers/specs/2026-06-13-flagship-cited-unlock-list-design.md`. Shell unavailable this session ("no exit status"); validated via linter + manual cross-check. Human follow-up: `make review`.
