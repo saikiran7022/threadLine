@@ -40,6 +40,29 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
 - Never auto-publish mined cases into `data/cases.json`; candidates go to
   `data/case_candidates.json` for human review.
 
+## Current State (2026-06-13 — Phase A hardening: A2/A4 done, Phase E QA)
+- **A2 (Haiku dedupe tiebreak) DONE.** `pipeline/ingest_cases.py` `_is_dup`:
+  ratio ≥0.82 → dup, <0.60 → not dup, [0.60,0.82) gray zone asks
+  `ask_role("gate", DEDUPE_PROMPT...)` (SAME/DIFFERENT), falls back to
+  `best >= 0.82` on any exception. 6 new tests in `tests/test_ingest_cases.py`
+  (`TestIsDup`) cover skip-LLM at extremes + gray-zone SAME/DIFFERENT/error.
+- **A4 (review edit-validation) DONE.** `pipeline/review_cases.py` imports
+  `_validate` + loads `taxonomy.json`; after `[e]dit`, edited candidate is
+  validated against `CASE_KEYS`/taxonomy with `used_ids` excluding the record
+  being edited. Invalid edit prints the error and keeps the original (not
+  flushed). New `tests/test_review_cases.py` (2 tests).
+- A1/A1b/A3/C/D1/D2 already done (prior sessions) — see entries below.
+- **Phase E QA partial:** 105/105 tests green; `--discover-only --max-pages 10`
+  lists pages from multiple seed domains, no traceback; `make site` rebuilds
+  cleanly (90507 bytes, 25 cases, 48 signals, `meta.schema_version`=1). Not run:
+  item 3 (`make demo`, skipped — would wipe inbox/extracted; not needed since
+  no live items pending re-extract right now is unconfirmed) and item 5
+  (open `site/index.html` in browser — needs human/UI check).
+  Committed: `92b73cf` (A2), `08e845a` (A4), `9bc41d0` (site rebuild).
+  **Remaining for Phase E:** human spot-check of `site/index.html` (cases +
+  signals render, no console errors) covers both this and the prior
+  "spot-check 16 new cases" task.
+
 ## Current State (2026-06-13 — candidates reviewed & promoted)
 - **`make review` DONE.** 17 candidates reviewed: **16 accepted → `data/cases.json`
   (9 → 25 cases)**, 1 rejected (`Centre Port`, ledger `rejected_review`).
@@ -194,3 +217,9 @@ is green and that Settings → Pages still points to "GitHub Actions".
 - 2026-06-13 (Claude Code): ran `make review` — 16/17 candidates accepted into
   `data/cases.json` (9 → 25 cases), Centre Port rejected. Candidate queue drained,
   site rebuilt, 98 tests green, JSON validated. Committed + pushed to origin/main.
+- 2026-06-13 (Claude Code): A2 Haiku dedupe tiebreak (`_is_dup` gray zone
+  [0.60,0.82) → `ask_role("gate", DEDUPE_PROMPT)`, fallback on error) + A4
+  review edit-validation (`review_cases.py` now validates `[e]dit` output via
+  `_validate`/taxonomy, rejects + keeps original on failure). 7 new tests
+  (105 total, all green). Ran Phase E discover-only + `make site` checks.
+  Commits `92b73cf`, `08e845a`, `9bc41d0`.
