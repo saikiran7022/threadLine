@@ -18,11 +18,19 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
 
 ## Conventions
 
-- LLM calls go through `pipeline/llm.py` `ask(model, prompt, max_tokens)`.
-  Backend auto-selects: `ANTHROPIC_API_KEY` (SDK) else `claude -p` CLI
-  (Pro/Max subscription). Cursor sessions: set `ANTHROPIC_API_KEY` in `.env`
-  (gitignored) or keep using the `claude` CLI if installed.
-- Models: gate = `claude-haiku-4-5`, extract/judge = `claude-sonnet-4-6`.
+- LLM calls go through `pipeline/llm.py` `ask_role(role, prompt, max_tokens)`
+  where role ∈ {`gate`, `extract`, `judge`}. Each role resolves to an ordered
+  failover chain of `provider:model` steps; `ask_role` tries each and fails
+  over (quota errors jump immediately). Providers: `claude` (SDK if
+  `ANTHROPIC_API_KEY` else `claude -p` CLI), `openai` (`OPENAI_API_KEY`,
+  optional `OPENAI_BASE_URL`), `gemini` (`GOOGLE_API_KEY`), `ollama` (local,
+  no key/dep). Legacy `ask(model, ...)` is a Claude-only shim — don't use in
+  new code.
+- Chain config precedence: env `THREADLINE_GATE` / `THREADLINE_EXTRACT` /
+  `THREADLINE_JUDGE` (comma-separated, e.g. `claude:claude-sonnet-4-6,openai:gpt-4o`)
+  > `pipeline/llm_config.json` (copy from `.example.json`, gitignored) >
+  baked-in Claude defaults. No config = original all-Claude behavior.
+- Default models: gate = `claude-haiku-4-5`, extract/judge = `claude-sonnet-4-6`.
 - Long LLM loops must be crash-safe: flush queue/output to disk after every item,
   leave failed item at queue front, exit nonzero, rerun resumes (see `extract.py`).
 - Signals use object schema v1 (`pipeline/signals.py` `build_pipeline_signal`).
@@ -81,3 +89,7 @@ candidates.
 - 2026-06-12 (Cursor): executed arXiv recovery runbook steps 1–4 (batch 1). Created
   recover_seen.py, trimmed seen_ids.json, ingested 202 papers, extracted 25 caps.
   Session limit hit during correlate (resets 10:40pm CT). 182 inbox papers remain.
+- 2026-06-13 (Claude Code): rewrote llm.py as per-role failover chains
+  (claude/openai/gemini/ollama). To finish the 182-paper recovery without Claude
+  quota, set e.g. `THREADLINE_EXTRACT=ollama:llama3.1` `THREADLINE_JUDGE=ollama:llama3.1`
+  (or openai:...) and rerun the runbook's batch command — no code change needed.
