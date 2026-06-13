@@ -40,6 +40,35 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
 - Never auto-publish mined cases into `data/cases.json`; candidates go to
   `data/case_candidates.json` for human review.
 
+## Current State (2026-06-13 — Better Matches: retrieve-then-rank + eval)
+- **Matcher rebuilt as retrieve-then-rank, measured.** 5 phases, all committed,
+  136 tests green. Plan: `~/.claude/plans/zany-sniffing-shell.md`.
+  - **P1 eval harness** (`ef535a4`): `data/eval_pairs.json` (30 labeled pairs,
+    8 cross-field positives the old exact-intersection matcher misses) +
+    `pipeline/eval_matcher.py` + `make eval`. Baseline structural matcher
+    **P=0.500 R=0.556 F1=0.526** (8 FN = the cross-field gap).
+  - **P2 structured judge** (`596353c`): `correlate._judge` returns
+    `{score, rationale, mechanism}` from full case context + abstract;
+    defensive JSON parse (never raises). `signals.build_pipeline_signal` gains
+    optional `mechanism`/`rationale` (judge rationale else template).
+  - **P3 semantic recall** (`265090f`): NEW `pipeline/embeddings.py` — stdlib-only
+    (urllib), `THREADLINE_EMBED` provider chain (default `ollama:nomic-embed-text`,
+    key-free; openai optional), sha1 disk cache `data/embeddings_cache.json`,
+    pure-python cosine. `correlate` `--semantic`: candidate if taxonomy ∩ OR
+    cosine ≥ `THREADLINE_SEMANTIC_TAU` (0.72); `match_source` ∈
+    {taxonomy,semantic,both}; semantic-only relevance = cosine (no free pass);
+    graceful degrade to taxonomy-only if embedder unreachable.
+  - **P4 top-N + calibration** (`1dafe81`): collect per case, sort by score,
+    fuzzy-dedupe near-identical caps (ratio ≥0.82), keep top-N
+    (`THREADLINE_TOPN_PER_CASE`, default 3). delta driven by judge score only.
+  - **P5 site** (`be1ec51`): signal cards show rationale + mechanism + a
+    `match_source` badge; defensive guards so old signals render unchanged.
+- **To measure the recall lift (needs ollama, user-side):**
+  `ollama pull nomic-embed-text` then
+  `.venv/bin/python -m pipeline.eval_matcher --semantic [--judge]`.
+- **Not pushed.** Commits `ef535a4 596353c 265090f 1dafe81 be1ec51` (+ prior
+  `b8a691e` site UX) are local-only.
+
 ## Current State (2026-06-13 — Phase A hardening: A2/A4 done, Phase E QA)
 - **A2 (Haiku dedupe tiebreak) DONE.** `pipeline/ingest_cases.py` `_is_dup`:
   ratio ≥0.82 → dup, <0.60 → not dup, [0.60,0.82) gray zone asks
@@ -229,3 +258,12 @@ is green and that Settings → Pages still points to "GitHub Actions".
   + filter + legend (fixes JS crash on mined cases); arc tap previews only
   (open via button); Correlation Explorer + nav “Correlate”; matcher case
   links use `<button data-case>` + click delegation (fixes dead `#` links).
+- 2026-06-13 (Claude Code, Opus orchestrating Sonnet subagents): "Better
+  Matches" — rebuilt the matcher as retrieve-then-rank with measurement.
+  5 phases via Sonnet subagents: eval harness (`ef535a4`, baseline P/R/F1
+  0.500/0.556/0.526), structured judge w/ rationale+mechanism (`596353c`),
+  embedding semantic recall (`265090f`, stdlib `pipeline/embeddings.py`,
+  ollama default, key-free), top-N+dedupe+judge-only delta (`1dafe81`), site
+  rationale/mechanism/match_source badge (`be1ec51`). 105→136 tests green.
+  All local, not pushed. Recall lift needs ollama: `make eval` /
+  `pipeline.eval_matcher --semantic`.
