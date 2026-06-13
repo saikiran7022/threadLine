@@ -1,5 +1,5 @@
 {
-  "_comment": "Copy to pipeline/llm_config.json to override per-role provider chains. Each role is an ordered list of 'provider:model' steps; ask_role tries them in order and fails over on error/quota exhaustion. Providers: claude, openai, gemini, ollama. Omit a role to use the baked-in Claude default. Env vars THREADLINE_GATE / THREADLINE_EXTRACT / THREADLINE_JUDGE (comma-separated chain) override this file.",
+  "_comment": "Copy to pipeline/llm_config.json to override per-role provider chains. Each role is an ordered list of 'provider:model' steps; ask_role tries them in order and fails over on error/quota exhaustion. Providers: claude, openai, gemini, ollama, codex (Codex CLI — requires `codex` binary on PATH + OPENAI_API_KEY). Omit a role to use the baked-in default (Claude primary; codex appended automatically when binary is on PATH). Env vars THREADLINE_GATE / THREADLINE_EXTRACT / THREADLINE_JUDGE (comma-separated chain) override this file.",
 
   "gate": ["claude:claude-haiku-4-5", "ollama:llama3.1"],
   "extract": ["claude:claude-sonnet-4-6", "openai:gpt-4o", "ollama:llama3.1"],

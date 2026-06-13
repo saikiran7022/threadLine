@@ -9,7 +9,8 @@ call only fails when every step in the chain has failed.
 Chain resolution for a role, highest precedence first:
   1. env var  THREADLINE_<ROLE>   e.g. THREADLINE_GATE="ollama:llama3.1"
   2. pipeline/llm_config.json      {"gate": ["claude:claude-haiku-4-5", ...]}
-  3. baked-in default              (all-Claude — today's behavior, no config)
+  3. baked-in default              (Claude primary; codex appended when binary
+                                   is found on PATH via shutil.which("codex"))
 
 A chain step is "provider:model". Providers:
   claude  — Anthropic. ANTHROPIC_API_KEY (SDK) else `claude -p` CLI (Pro/Max).
@@ -18,6 +19,10 @@ A chain step is "provider:model". Providers:
   gemini  — Google. GOOGLE_API_KEY, google-genai package.
   ollama  — local, no key, no pip dep (HTTP to OLLAMA_HOST, default
             http://localhost:11434). Fully independent of any cloud quota.
+  codex   — OpenAI Codex CLI. `codex exec` non-interactive mode. Requires
+            `codex` binary on PATH and OPENAI_API_KEY. Model via
+            THREADLINE_CODEX_MODEL env (default gpt-4o). Output is captured
+            via --output-last-message for clean, JSON-parseable text.
 
 Every provider takes (model, prompt, max_tokens) and returns stripped text, so
 extract.py / correlate.py / ingest_cases.py only ever call ask_role(role, ...).
@@ -28,6 +33,7 @@ import json
 import os
 import shutil
 import subprocess
+import tempfile
 import time
 import urllib.request
 from pathlib import Path
@@ -35,12 +41,26 @@ from pathlib import Path
 _ROOT = Path(__file__).resolve().parent.parent
 _ENV_LOADED = False
 
-# Baked-in defaults: identical to the pre-failover pipeline.
-_DEFAULT_CHAINS = {
+# Base baked-in defaults (Claude-only). _default_chain() appends a codex
+# fallback when the `codex` binary is available on PATH at call time.
+_BASE_CHAINS: dict[str, list[str]] = {
     "gate": ["claude:claude-haiku-4-5"],
     "extract": ["claude:claude-sonnet-4-6"],
     "judge": ["claude:claude-sonnet-4-6"],
 }
+
+_CODEX_DEFAULT_MODEL = "gpt-4o"
+
+
+def _default_chain(role: str) -> list[str]:
+    """Return the baked-in chain for *role*, appending a codex step when
+    the `codex` binary is present on PATH (checked at call time so tests can
+    mock shutil.which without reloading the module)."""
+    chain = list(_BASE_CHAINS[role])
+    if shutil.which("codex"):
+        codex_model = os.environ.get("THREADLINE_CODEX_MODEL", _CODEX_DEFAULT_MODEL)
+        chain.append(f"codex:{codex_model}")
+    return chain
 
 
 def _load_env_file() -> None:
@@ -108,8 +128,8 @@ def resolve_chain(role: str) -> list[str]:
     cfg = _load_config()
     if role in cfg:
         return _norm_chain(cfg[role])
-    if role in _DEFAULT_CHAINS:
-        return list(_DEFAULT_CHAINS[role])
+    if role in _BASE_CHAINS:
+        return _default_chain(role)
     raise SystemExit(f"no chain configured for role {role!r}")
 
 
@@ -188,11 +208,67 @@ def _ollama(model: str, prompt: str, max_tokens: int) -> str:
     return (data.get("response") or "").strip()
 
 
+def _codex(model: str, prompt: str, max_tokens: int) -> str:
+    """OpenAI Codex CLI: `codex exec` non-interactive mode.
+
+    Requires `codex` binary on PATH (https://github.com/openai/codex) and
+    OPENAI_API_KEY in the environment.
+
+    Model resolution: argument -> THREADLINE_CODEX_MODEL env -> gpt-4o.
+    The model is forwarded via both --model flag and OPENAI_MODEL env var so
+    either mechanism supported by the installed binary version is used.
+
+    Output is captured via --output-last-message to a temp file, bypassing
+    any TUI progress lines that codex exec may emit to stdout, ensuring the
+    return value is always plain text suitable for JSON parsing by consumers.
+    """
+    _load_env_file()
+    if shutil.which("codex") is None:
+        raise RuntimeError("codex: `codex` binary not found on PATH")
+
+    effective_model = model or os.environ.get("THREADLINE_CODEX_MODEL", _CODEX_DEFAULT_MODEL)
+
+    fd, out_path = tempfile.mkstemp(suffix=".txt", prefix="threadline_codex_")
+    os.close(fd)
+    try:
+        cmd = [
+            "codex", "exec",
+            "--sandbox", "read-only",
+            "--ask-for-approval", "never",
+            "--ephemeral",
+            "--output-last-message", out_path,
+            "--model", effective_model,
+            "-",  # read prompt from stdin
+        ]
+        # Also pass via env var for codex versions that resolve model there.
+        env = {**os.environ, "OPENAI_MODEL": effective_model}
+        proc = subprocess.run(
+            cmd, input=prompt, capture_output=True, text=True,
+            timeout=300, env=env,
+        )
+        if proc.returncode != 0:
+            err = proc.stderr.strip() or proc.stdout.strip() or "no error output"
+            raise RuntimeError(f"codex exec failed ({proc.returncode}): {err[:300]}")
+        # Prefer output file; fall back to stdout if file is empty.
+        out = Path(out_path).read_text().strip()
+        if not out:
+            out = proc.stdout.strip()
+        if not out:
+            raise RuntimeError("codex exec: no output received")
+        return out
+    finally:
+        try:
+            os.unlink(out_path)
+        except OSError:
+            pass
+
+
 _PROVIDERS = {
     "claude": _claude,
     "openai": _openai,
     "gemini": _gemini,
     "ollama": _ollama,
+    "codex": _codex,
 }
 
 # Substrings marking "out of quota" — don't burn retries, fail over at once.

@@ -93,3 +93,7 @@ candidates.
   (claude/openai/gemini/ollama). To finish the 182-paper recovery without Claude
   quota, set e.g. `THREADLINE_EXTRACT=ollama:llama3.1` `THREADLINE_JUDGE=ollama:llama3.1`
   (or openai:...) and rerun the runbook's batch command — no code change needed.
+- 2026-06-13 (Cursor): added `scripts/threadline_codex_env.sh` — Claude-free
+  OpenAI/Codex switch path; source it then rerun the batch command. Updated
+  CLAUDE.md with "When Anthropic is rate-limited" runbook. No llm.py changes
+  needed (codex + openai providers already implemented).
