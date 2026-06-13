@@ -17,6 +17,8 @@ that can dissolve the original blocker today.*
 
 ---
 
+**[Live demo — open the site](https://saikiran7022.github.io/threadLine/)**
+
 ## What it does
 
 Science produces capabilities; abandoned projects still carry their original
