@@ -51,6 +51,8 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
 - **Cursor CLI slugs FIXED:** The invalid `sonnet-4.6` slug was replaced with `claude-4.6-sonnet-medium-thinking`. Research-quality defaults active (GATE `gpt-5.4-mini-medium`, EXTRACT `claude-4.6-sonnet-medium-thinking`, JUDGE `claude-opus-4-8-thinking-high`).
 - README fully rewritten for GitHub: badges (Python 3.11+, Apache 2.0, Pages), Mermaid pipeline diagram, Make-target table, LLM backend quick-ref, Pages enable instructions, contributing section.
 - deploy.yml concurrency fixed: `cancel-in-progress: true` (was `false`). Workflow structure was already correct (upload-pages-artifact@v3 + deploy-pages@v4, correct permissions, environment: github-pages).
+- Pages workflow hardened further: added `actions/configure-pages@v5` + explicit `touch site/.nojekyll` before upload to avoid Pages/Jekyll edge cases and make deploy behavior consistent across clean runners.
+- README polished further with dedicated environment-variable quick reference and a practical troubleshooting section (quota fallback, resume behavior, stale site rebuild, Pages settings checks).
 - Pushed to origin/main (SHA 1166368). GitHub Actions Pages deploy will trigger automatically.
 - Next: run `make review` (human task) to accept/reject 2 mined candidates; optionally re-run `--judge` for higher-quality signal scoring. Enable Pages in GitHub Settings → Pages → Source: GitHub Actions.
 
@@ -73,6 +75,9 @@ tiebreak · A3 tests · A4 review edit-validation · B per recovery runbook
 above · C source_url link in case detail UI · D `make week` + README ·
 E QA checklist. Human task: run `make review` to accept/reject mined
 candidates.
+
+Deploy follow-up (human): confirm latest "Deploy to GitHub Pages" workflow run
+is green and that Settings → Pages still points to "GitHub Actions".
 
 ## Session Log
 
@@ -109,3 +114,4 @@ candidates.
 - 2026-06-13 (Cursor): Fixed codex provider for ChatGPT Plus auth — per-role model defaults (gate=gpt-5.4-mini, extract/judge=gpt-5.4), THREADLINE_CODEX_*_MODEL env vars, scripts/threadline_codex_plus_env.sh.
 - 2026-06-13 (Cursor): Ship-readiness pass — purged 14 example.org fixture signals (62→48), Phase C case source-link UI (.case-src CSS + srcHost() + source_url render), make week target, README two-sided-ingest docs, datetime.utcnow() deprecation fix, GitHub Pages deploy workflow (.github/workflows/deploy.yml + site/.nojekyll), tests/test_ingest_cases.py (38 tests, validation/dedupe/discovery). All 96 tests green. Remaining human tasks: `make review` for 2 mined candidates, signal quality curation, final hosting choice.
 - 2026-06-13 (Cursor): README fully rewritten for GitHub (badges, Mermaid diagram, Make-target table, LLM quick-ref, Pages instructions, contributing section). deploy.yml: cancel-in-progress set to true. Pushed to main (SHA 1166368). Pages deploy will auto-trigger.
+- 2026-06-13 (Cursor): README polish + Pages hardening pass — added env-var quick reference and troubleshooting section; workflow now includes `actions/configure-pages@v5` and explicit `touch site/.nojekyll` before artifact upload. Could not run shell-based verification in this Cursor session (terminal tool returned "no exit status"), so used file/lint validation and left a manual follow-up to confirm the next Actions run is green.

@@ -133,6 +133,37 @@ the same command to resume from exactly where you left off.
 
 ---
 
+## Environment variables (quick reference)
+
+ThreadLine resolves model backends per role (`gate` / `extract` / `judge`).
+Use `.env` (copy from `.env.example`) or shell exports.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `THREADLINE_GATE` | `claude:claude-haiku-4-5` | Gate role chain |
+| `THREADLINE_EXTRACT` | `claude:claude-sonnet-4-6` | Extract role chain |
+| `THREADLINE_JUDGE` | `claude:claude-sonnet-4-6` | Judge role chain |
+| `THREADLINE_VERIFY_CLIS` | unset | Set `1` to verify CLI providers before run |
+| `ANTHROPIC_API_KEY` | unset | Anthropic SDK auth (if not using `claude` CLI) |
+| `OPENAI_API_KEY` | unset | OpenAI provider auth (optional for Codex Plus flow) |
+| `GOOGLE_API_KEY` | unset | Gemini provider auth |
+| `OLLAMA_HOST` | `localhost:11434` | Ollama endpoint |
+| `CURSOR_API_KEY` | unset | Optional Cursor CLI auth (alternative to login) |
+
+Examples:
+
+```bash
+# Claude-first with Codex fallback for extraction
+export THREADLINE_EXTRACT="claude:claude-sonnet-4-6,codex:gpt-5.4"
+
+# Verify any CLI providers in your active chains before a long run
+THREADLINE_VERIFY_CLIS=1 python -m pipeline.run --judge --extract-limit 25
+```
+
+For complete failover + model guidance, see `CLAUDE.md`.
+
+---
+
 ## Mining new cases (the past side)
 
 Hand-curated cases live in `data/cases.json`. To scale that catalog:
@@ -265,6 +296,13 @@ categories are polled).
 2. Enable Pages once: **Settings → Pages → Source: GitHub Actions**.
 3. Live at: **https://saikiran7022.github.io/threadLine**
 
+Workflow notes:
+- Uses `actions/configure-pages`, `actions/upload-pages-artifact`, and
+  `actions/deploy-pages` with correct permissions.
+- Concurrency is enabled (`cancel-in-progress: true`) so rapid pushes do not
+  leave stale deploys queued.
+- `site/.nojekyll` is included so Pages serves static paths consistently.
+
 ### Other hosts
 
 ```bash
@@ -276,6 +314,24 @@ python3 -m http.server --directory site
 
 > `site/.nojekyll` is committed — required for GitHub Pages to serve files that
 > start with an underscore.
+
+---
+
+## Troubleshooting
+
+- `python -m pipeline.run --dry-run` fails quickly:
+  install dependencies with `pip install -r requirements.txt` and verify Python
+  3.11+ (`python --version`).
+- Live run stalls on LLM quota/rate limits:
+  switch providers via `scripts/threadline_codex_plus_env.sh` or
+  `scripts/threadline_cursor_env.sh`, then rerun the same command.
+- Extraction stopped mid-batch:
+  rerun with the same flags; `extract.py` resumes from persisted queue state.
+- Site looks stale after data edits:
+  run `python -m pipeline.build_site` (or `make site`) to regenerate `site/data.js`.
+- GitHub Pages workflow succeeds but site is not visible:
+  confirm repo setting **Pages → Source = GitHub Actions** and check latest
+  "Deploy to GitHub Pages" run in Actions for environment URL output.
 
 ---
 
