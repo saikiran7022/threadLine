@@ -40,10 +40,11 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
 - Never auto-publish mined cases into `data/cases.json`; candidates go to
   `data/case_candidates.json` for human review.
 
-## Current State (2026-06-13 — README polished + Pages deploy fixed)
+## Current State (2026-06-13 — README polished + Pages deploy fixed + theme toggle added)
 
 - **Inbox drained to 0.** All 69 arXiv papers processed across 3 batches.
 - Branch: `cursor/llm-cursor-cli-backup`
+- **Site theme controls added:** `site/index.html` now supports `Theme: Auto/Dark/Light` from the top nav. Default follows system `prefers-color-scheme`; explicit mode is persisted in localStorage.
 - **Extracted capabilities (total processed):** 179 archived to `data/processed_capabilities.json`
 - **Signals:** 48 in `data/signals.json` (14 `example.org` fixture signals purged; real-signal count now accurate)
 - **Site rebuilt:** `site/data.js` last written 2026-06-13 (53712 bytes, 9 cases, 48 signals)
@@ -115,3 +116,4 @@ is green and that Settings → Pages still points to "GitHub Actions".
 - 2026-06-13 (Cursor): Ship-readiness pass — purged 14 example.org fixture signals (62→48), Phase C case source-link UI (.case-src CSS + srcHost() + source_url render), make week target, README two-sided-ingest docs, datetime.utcnow() deprecation fix, GitHub Pages deploy workflow (.github/workflows/deploy.yml + site/.nojekyll), tests/test_ingest_cases.py (38 tests, validation/dedupe/discovery). All 96 tests green. Remaining human tasks: `make review` for 2 mined candidates, signal quality curation, final hosting choice.
 - 2026-06-13 (Cursor): README fully rewritten for GitHub (badges, Mermaid diagram, Make-target table, LLM quick-ref, Pages instructions, contributing section). deploy.yml: cancel-in-progress set to true. Pushed to main (SHA 1166368). Pages deploy will auto-trigger.
 - 2026-06-13 (Cursor): README polish + Pages hardening pass — added env-var quick reference and troubleshooting section; workflow now includes `actions/configure-pages@v5` and explicit `touch site/.nojekyll` before artifact upload. Could not run shell-based verification in this Cursor session (terminal tool returned "no exit status"), so used file/lint validation and left a manual follow-up to confirm the next Actions run is green.
+- 2026-06-13 (Cursor): Added light mode support to `site/index.html` while preserving dark mode: new nav theme control cycles `Auto` (system), `Dark`, and `Light`; CSS tokens now include a light palette and theme-aware surfaces/overlays. Verified with `make site` and lint checks.
