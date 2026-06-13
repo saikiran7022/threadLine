@@ -97,3 +97,6 @@ candidates.
   OpenAI/Codex switch path; source it then rerun the batch command. Updated
   CLAUDE.md with "When Anthropic is rate-limited" runbook. No llm.py changes
   needed (codex + openai providers already implemented).
+- 2026-06-13 (Cursor): optional pre-flight CLI checks — `pipeline/verify_llm_clis.py`,
+  `python -m pipeline.run --verify-llm-clis` or `THREADLINE_VERIFY_CLIS=1`; docs in
+  CLAUDE.md; tests in `tests/test_verify_llm_clis.py`.

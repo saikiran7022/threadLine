@@ -29,6 +29,7 @@ Each role resolves to an ordered failover chain of `provider:model` steps.
 | `THREADLINE_EXTRACT` | `claude:claude-sonnet-4-6` | Extract role (JSON output) |
 | `THREADLINE_JUDGE` | `claude:claude-sonnet-4-6` | Judge role (score relevance) |
 | `THREADLINE_CODEX_MODEL` | `gpt-4o` | Default model for the `codex` provider |
+| `THREADLINE_CURSOR_MODEL` | `composer-2.5-fast` | Default model for the `cursor` provider |
 
 Values are `provider:model` — or a comma-separated failover chain, e.g.
 `claude:claude-sonnet-4-6,openai:gpt-4o`.
@@ -36,7 +37,7 @@ Values are `provider:model` — or a comma-separated failover chain, e.g.
 Supported providers: `claude` (`ANTHROPIC_API_KEY` → SDK, else `claude -p` CLI),
 `openai` (`OPENAI_API_KEY`, optional `OPENAI_BASE_URL` for OpenRouter/local),
 `gemini` (`GOOGLE_API_KEY`), `ollama` (no key, `OLLAMA_HOST` default `localhost:11434`),
-`codex` (Codex CLI — see below).
+`codex` (Codex CLI — see below), `cursor` (Cursor agent CLI — see below).
 
 Persistent config alternative: `pipeline/llm_config.json` (copy from `.example.json`,
 gitignored). Precedence: env var > `llm_config.json` > baked-in defaults above.
@@ -52,6 +53,12 @@ runtime, the built-in default chain for every role is extended with a
 `codex:<model>` step. This means Claude is always tried first; Codex CLI is
 reached only after Claude is exhausted. With `codex` absent, behaviour is
 unchanged.
+
+**Cursor CLI as automatic backup:** If the `cursor` binary is on `PATH` at
+runtime (Cursor IDE ≥3.7), the built-in default chain is also extended with a
+`cursor:<model>` step — appended after any codex step. Authentication must be
+done once via `cursor agent login` or by setting `CURSOR_API_KEY`. With
+`cursor` absent, behaviour is unchanged.
 
 **Explicit override example** (Claude → Codex CLI fallback, custom model):
 ```bash
@@ -92,6 +99,68 @@ To re-enable Claude: `unset THREADLINE_GATE THREADLINE_EXTRACT THREADLINE_JUDGE`
 
 Codex CLI path (if `codex` binary is on PATH): uncomment PATH B inside
 `scripts/threadline_codex_env.sh`. Requires `OPENAI_API_KEY` regardless.
+
+## When Anthropic + OpenAI are both unavailable — Cursor CLI backup
+
+Cursor CLI (`cursor agent --print`) is a zero-extra-key backup if you have
+Cursor IDE ≥3.7 installed and authenticated:
+
+```bash
+# 1. Authenticate once (opens browser)
+cursor agent login
+
+# 2. Verify auth
+cursor agent status
+
+# 3. Source the Cursor env script — sets all three roles to Cursor CLI
+source scripts/threadline_cursor_env.sh
+
+# 4. Run as usual
+python -m pipeline.run --judge --extract-limit 25
+```
+
+The script sets:
+- `THREADLINE_GATE=cursor:composer-2.5-fast`
+- `THREADLINE_EXTRACT=cursor:composer-2.5`
+- `THREADLINE_JUDGE=cursor:composer-2.5`
+
+**Automatic fallback (no script needed):** If `cursor` is on PATH and you
+just want it as a last-resort backup behind Claude (and Codex), do nothing —
+`_default_chain()` appends `cursor:<THREADLINE_CURSOR_MODEL>` automatically.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `THREADLINE_CURSOR_MODEL` | `composer-2.5-fast` | Default model for the `cursor` provider |
+
+Available models: run `cursor agent --list-models` or see
+`scripts/threadline_cursor_env.sh` for examples (composer, claude-fable-5, gpt-5.3-codex, etc.).
+
+## Pre-flight CLI verification
+
+Before a long live run, verify that every CLI provider in your current chains
+is on PATH and authenticated:
+
+```bash
+# Quick one-off check (prints "ok" per provider or exits with fix instructions)
+python -m pipeline.run --verify-llm-clis --dry-run
+
+# Or trigger via env var (useful in wrapper scripts)
+THREADLINE_VERIFY_CLIS=1 python -m pipeline.run --judge --extract-limit 25
+```
+
+**What it checks** (only for providers that appear in the resolved chains):
+
+| Provider | Check |
+|----------|-------|
+| `claude` | `ANTHROPIC_API_KEY` present (SDK path) **or** `claude --version` succeeds (CLI path) |
+| `codex`  | binary on PATH + `OPENAI_API_KEY` set + `codex --version` succeeds |
+| `cursor` | binary on PATH + `cursor agent status` exits 0 (true auth check) |
+
+Pure-SDK/HTTP providers (`openai`, `gemini`, `ollama`) are not checked — their
+credentials are validated on the first real API call.
+
+**Default: off.** `--verify-llm-clis` is not enabled by default so CI/dry-run
+runs are unaffected. Turn it on manually or via `THREADLINE_VERIFY_CLIS=1`.
 
 ## Editing content
 
