@@ -40,7 +40,7 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
 - Never auto-publish mined cases into `data/cases.json`; candidates go to
   `data/case_candidates.json` for human review.
 
-## Current State (2026-06-13 — ship-readiness complete)
+## Current State (2026-06-13 — README polished + Pages deploy fixed)
 
 - **Inbox drained to 0.** All 69 arXiv papers processed across 3 batches.
 - Branch: `cursor/llm-cursor-cli-backup`
@@ -49,7 +49,10 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
 - **Site rebuilt:** `site/data.js` last written 2026-06-13 (53712 bytes, 9 cases, 48 signals)
 - **Ship-readiness checklist DONE:** fixture-signal purge, Phase C source-link UI, `make week` target, README refresh, `datetime.utcnow()` deprecation fix, GitHub Pages deploy workflow + `site/.nojekyll`, `tests/test_ingest_cases.py` (38 tests). All 96 tests green.
 - **Cursor CLI slugs FIXED:** The invalid `sonnet-4.6` slug was replaced with `claude-4.6-sonnet-medium-thinking`. Research-quality defaults active (GATE `gpt-5.4-mini-medium`, EXTRACT `claude-4.6-sonnet-medium-thinking`, JUDGE `claude-opus-4-8-thinking-high`).
-- Next: run `make review` (human task) to accept/reject 2 mined candidates; optionally re-run `--judge` for higher-quality signal scoring; pick final hosting (GitHub Pages default is wired).
+- README fully rewritten for GitHub: badges (Python 3.11+, Apache 2.0, Pages), Mermaid pipeline diagram, Make-target table, LLM backend quick-ref, Pages enable instructions, contributing section.
+- deploy.yml concurrency fixed: `cancel-in-progress: true` (was `false`). Workflow structure was already correct (upload-pages-artifact@v3 + deploy-pages@v4, correct permissions, environment: github-pages).
+- Pushed to origin/main (SHA 1166368). GitHub Actions Pages deploy will trigger automatically.
+- Next: run `make review` (human task) to accept/reject 2 mined candidates; optionally re-run `--judge` for higher-quality signal scoring. Enable Pages in GitHub Settings → Pages → Source: GitHub Actions.
 
 ## Pending Tasks
 
@@ -105,3 +108,4 @@ candidates.
 - 2026-06-13 (Cursor): Fixed Cursor CLI model slugs — replaced nonexistent `sonnet-4.6` with `claude-4.6-sonnet-medium-thinking` in both Cursor scripts + CLAUDE.md; set research-quality PATH A (GATE gpt-5.4-mini-medium, EXTRACT claude-4.6-sonnet-medium-thinking, JUDGE claude-opus-4-8-thinking-high); noted CLI has no Haiku slug. Every slug verified against live `cursor agent --list-models`.
 - 2026-06-13 (Cursor): Fixed codex provider for ChatGPT Plus auth — per-role model defaults (gate=gpt-5.4-mini, extract/judge=gpt-5.4), THREADLINE_CODEX_*_MODEL env vars, scripts/threadline_codex_plus_env.sh.
 - 2026-06-13 (Cursor): Ship-readiness pass — purged 14 example.org fixture signals (62→48), Phase C case source-link UI (.case-src CSS + srcHost() + source_url render), make week target, README two-sided-ingest docs, datetime.utcnow() deprecation fix, GitHub Pages deploy workflow (.github/workflows/deploy.yml + site/.nojekyll), tests/test_ingest_cases.py (38 tests, validation/dedupe/discovery). All 96 tests green. Remaining human tasks: `make review` for 2 mined candidates, signal quality curation, final hosting choice.
+- 2026-06-13 (Cursor): README fully rewritten for GitHub (badges, Mermaid diagram, Make-target table, LLM quick-ref, Pages instructions, contributing section). deploy.yml: cancel-in-progress set to true. Pushed to main (SHA 1166368). Pages deploy will auto-trigger.
