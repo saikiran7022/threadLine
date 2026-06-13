@@ -49,14 +49,17 @@ GATE_MODEL = "claude-haiku-4-5"
 EXTRACT_MODEL = "claude-sonnet-4-6"
 
 SEED_CATEGORIES = [
+    "Category:Abandoned civil aircraft projects",
+    "Category:Abandoned civil engineering projects",
+    "Category:Abandoned energy projects",
     "Category:Abandoned military projects",
     "Category:Cancelled aircraft projects",
-    "Category:Abandoned civil aircraft projects",
-    "Category:Cancelled spacecraft",
     "Category:Cancelled nuclear power stations",
-    "Category:Abandoned energy projects",
+    "Category:Cancelled space launch vehicles",
+    "Category:Cancelled spacecraft",
+    "Category:Hyperloop",
+    "Category:Proposed energy infrastructure",
     "Category:Proposed renewable energy power stations",
-    "Category:Abandoned civil engineering projects",
 ]
 
 EXTRACT_CHAR_CAP = 6000
@@ -342,11 +345,155 @@ def run(max_pages: int = 40, discover_only: bool = False) -> list[dict]:
     return candidates
 
 
+EXTRACT_FROM_SEED_PROMPT = """You are the case-extraction stage of ThreadLine. From a curated entry about
+a stalled/cancelled engineering/science program, emit ONE JSON object matching
+our case schema exactly. Respond ONLY with JSON, no markdown fences.
+
+Blocker taxonomy labels (blockerType MUST be copied verbatim from this list):
+{labels}
+
+Fields (for "from" and "unlocks", use only these):
+{fields}
+
+Entry:
+  Name: {name}
+  Era: {era}
+  Field: {field}
+  Blocker reason: {blocker_reason}
+  Why stalled: {why_stalled}
+  Wikipedia URL: {wikipedia_url}
+  Notes: {notes}
+
+Schema:
+{{
+  "id": "<short-lowercase-slug, 2-12 chars, letters/digits only>",
+  "title": "<display title, plain language, not necessarily the entry name>",
+  "era": "<active years, e.g. '1957-1972'>",
+  "status": "stalled",
+  "score": <integer 30-45: how close revival feels today; be conservative>,
+  "from": "<one field from the list above>",
+  "unlocks": ["<0-2 fields whose advances could most plausibly revive it>"],
+  "blurb": "<one punchy sentence ≤140 chars: what it was and the one thing that killed it>",
+  "then": "<2-3 sentences: what the project was and achieved at its peak>",
+  "blocker": "<2-3 sentences: the specific technical/regulatory wall, concrete numbers if available>",
+  "blockerType": "<exactly one taxonomy label from the list above>",
+  "unlock": "",
+  "now": "",
+  "impact": [["<short stat>", "<caption>"], ... 2-4 entries about why revival would matter],
+  "diff": [["<aspect>", "<state then>", "<state today or '—'>"], ... 2-4 rows],
+  "confidence": <0.0-1.0: how well this entry fits ThreadLine's stalled-by-blocker pattern>
+}}"""
+
+
+def run_from_seed(seed_file: str) -> list[dict]:
+    """Load cancelled-program seeds and convert them via LLM to case candidates.
+
+    Reads a JSON file of seed entries (name, era, field, blocker_reason,
+    why_stalled, wikipedia_url, notes), feeds each through the LLM extractor,
+    validates, deduplicates, and writes candidates to data/case_candidates.json.
+
+    Crash-safe: ledger and candidates are flushed after every entry.
+    """
+    seed_path = Path(seed_file)
+    if not seed_path.exists():
+        print(f"[cases-github] seed file not found: {seed_file}")
+        return []
+
+    seeds = json.loads(seed_path.read_text())
+    print(f"[cases-github] loaded {len(seeds)} seed entries from {seed_path.name}")
+
+    tax = json.loads((ROOT / "taxonomy.json").read_text())
+    cases = json.loads(CASES.read_text()) if CASES.exists() else []
+    candidates = json.loads(CANDIDATES.read_text()) if CANDIDATES.exists() else []
+    ledger = json.loads(LEDGER.read_text()) if LEDGER.exists() else {}
+
+    labels_text = "\n".join(f"- {m['label']}" for m in tax["blocker_classes"].values())
+
+    existing_titles = [c["title"] for c in cases] + [c["title"] for c in candidates]
+    used_ids = {c["id"] for c in cases} | {c["id"] for c in candidates}
+
+    def _flush() -> None:
+        CANDIDATES.write_text(json.dumps(candidates, indent=1))
+        LEDGER.write_text(json.dumps(ledger, indent=1))
+
+    kept = rejected = 0
+    for i, seed in enumerate(seeds, 1):
+        title = seed.get("name", "")
+        if title in ledger:
+            print(f"[cases-github] {i}/{len(seeds)} skip '{title}': already in ledger")
+            continue
+
+        try:
+            raw = llm.ask_role("extract", EXTRACT_FROM_SEED_PROMPT.format(
+                labels=labels_text,
+                fields=", ".join(tax["fields"]),
+                name=seed.get("name", ""),
+                era=seed.get("era", ""),
+                field=seed.get("field", ""),
+                blocker_reason=seed.get("blocker_reason", ""),
+                why_stalled=seed.get("why_stalled", ""),
+                wikipedia_url=seed.get("wikipedia_url", ""),
+                notes=seed.get("notes", ""),
+            ), 1500)
+        except KeyboardInterrupt:
+            raise
+        except Exception as e:
+            _flush()
+            print(f"[cases-github] ABORT at entry {i}/{len(seeds)}: {e}")
+            print(f"[cases-github] progress saved — {kept} candidates kept; rerun to resume")
+            raise SystemExit(1)
+
+        raw = re.sub(r"^```(json)?|```$", "", raw, flags=re.M).strip()
+        try:
+            rec = json.loads(raw)
+        except json.JSONDecodeError:
+            print(f"[cases-github] WARN unparsable JSON for '{title}', skipping")
+            ledger[title] = "error"
+            _flush()
+            continue
+
+        err = _validate(rec, tax, used_ids)
+        if err:
+            rejected += 1
+            ledger[title] = f"rejected: {err}"
+            print(f"[cases-github] {i}/{len(seeds)} reject '{title}': {err}")
+            _flush()
+            continue
+        if _is_dup(rec["title"], existing_titles):
+            rejected += 1
+            ledger[title] = "duplicate"
+            print(f"[cases-github] {i}/{len(seeds)} dup '{rec['title']}'")
+            _flush()
+            continue
+
+        rec["source_page"] = title
+        rec["source_url"] = seed.get("wikipedia_url", "")
+        candidates.append(rec)
+        existing_titles.append(rec["title"])
+        used_ids.add(rec["id"])
+        ledger[title] = "candidate"
+        kept += 1
+        print(f"[cases-github] {i}/{len(seeds)} CANDIDATE {rec['title']} "
+              f"[{rec['blockerType']}] conf={rec.get('confidence', '?')}")
+        _flush()
+
+    _flush()
+    print(f"[cases-github] done: {kept} candidates, {rejected} rejected "
+          f"-> {CANDIDATES.name} ({len(candidates)} total). "
+          f"Review with: python -m pipeline.review_cases")
+    return candidates
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--max-pages", type=int, default=40,
                    help="max unseen Wikipedia pages to process this run")
     p.add_argument("--discover-only", action="store_true",
                    help="list discovered pages, no LLM calls")
+    p.add_argument("--seed-file", type=str, default=None, metavar="PATH",
+                   help="load seed cancelled programs from JSON instead of Wikipedia")
     a = p.parse_args()
-    run(a.max_pages, a.discover_only)
+    if a.seed_file:
+        run_from_seed(a.seed_file)
+    else:
+        run(a.max_pages, a.discover_only)

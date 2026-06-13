@@ -35,7 +35,7 @@ CAPS_OUT = DATA / "extracted_capabilities.json"
 GATE_MODEL = "claude-haiku-4-5"
 EXTRACT_MODEL = "claude-sonnet-4-6"
 
-GATE_PROMPT = """You are a triage classifier for ThreadLine, a system that matches new
+GATE_PROMPT_ACADEMIC = """You are a triage classifier for ThreadLine, a system that matches new
 technical capabilities to blockers of stalled science/engineering projects.
 
 Blocker taxonomy (id: description):
@@ -46,6 +46,29 @@ Abstract: {abstract}
 
 Question: does this paper plausibly ADVANCE a capability relevant to ANY blocker
 class above? Reply with exactly one word: YES or NO."""
+
+GATE_PROMPT_NON_ACADEMIC = """You are a triage classifier for ThreadLine, a system that matches new
+technical capabilities to blockers of stalled science/engineering projects.
+
+Blocker taxonomy (id: description):
+{taxonomy}
+
+Source: {title}
+Content: {content}
+
+This is NOT an academic paper — it's a news article, blog post, or project
+description. Question: does this item describe a REAL technical advancement
+(not hype, not a funding announcement, not a policy statement) that plausibly
+removes or weakens any blocker class above?
+
+Requirements for YES:
+- A concrete technical result is described (e.g., "achieved 40% efficiency",
+  "demonstrated new alloy", "first flight test completed")
+- It maps to at least one taxonomy blocker class
+- It is NOT a rehash of well-known progress, a funding round announcement,
+  a regulatory policy change, or pure speculation
+
+Reply with exactly one word: YES or NO."""
 
 EXTRACT_PROMPT = """You are the extraction stage of ThreadLine. Given a paper, emit a JSON
 object describing the capability it advances, mapped onto our taxonomy.
@@ -71,6 +94,16 @@ Respond ONLY with JSON, no markdown fences, matching exactly this schema:
 
 def _taxonomy_text(tax: dict) -> str:
     return "\n".join(f"- {k}: {v['description']}" for k, v in tax["blocker_classes"].items())
+
+
+def _gate_prompt(source_type: str, taxonomy_text: str, item: dict) -> str:
+    """Return the appropriate gate prompt for this source type."""
+    title = item["title"]
+    abstract = item["abstract"][:2000]
+    if source_type in ("rss", "github_archived"):
+        return GATE_PROMPT_NON_ACADEMIC.format(taxonomy=taxonomy_text, title=title, content=abstract)
+    else:
+        return GATE_PROMPT_ACADEMIC.format(taxonomy=taxonomy_text, title=title, abstract=abstract)
 
 
 # ---------- offline heuristic for --dry-run ----------
@@ -106,7 +139,7 @@ def _heuristic_extract(item: dict, tax: dict) -> dict | None:
     }
 
 
-def run(dry_run: bool, limit: int | None = None) -> list[dict]:
+def run(dry_run: bool, limit: int | None = None, min_confidence: float = 0.0) -> list[dict]:
     tax = json.loads((ROOT / "taxonomy.json").read_text())
     # Full snapshot so --dry-run never mutates the real harvest queue on disk.
     inbox_full = json.loads(INBOX.read_text()) if INBOX.exists() else []
@@ -119,7 +152,8 @@ def run(dry_run: bool, limit: int | None = None) -> list[dict]:
     if not dry_run:
         print(f"[extract] LLM backend: {llm.backend()}")
     tax_text = _taxonomy_text(tax)
-    kept = skipped = 0
+    kept = skipped = low_confidence = 0
+    source_stats: dict[str, dict] = {}
     pending = list(work_slice)
     total = len(pending)
 
@@ -132,19 +166,22 @@ def run(dry_run: bool, limit: int | None = None) -> list[dict]:
 
     while pending:
         item = pending[0]
+        source_type = item.get("source", "unknown")
+        source_stats.setdefault(source_type, {"gated": 0, "kept": 0, "skipped_confidence": 0})
         if dry_run:
             rec = _heuristic_extract(item, tax)
             if rec is None:
                 skipped += 1
+                source_stats[source_type]["gated"] += 1
                 pending.pop(0)
                 continue
         else:
             try:
-                gate = llm.ask_role("gate",
-                               GATE_PROMPT.format(taxonomy=tax_text, title=item["title"],
-                                                  abstract=item["abstract"][:2000]), 5)
+                gate_prompt = _gate_prompt(source_type, tax_text, item)
+                gate = llm.ask_role("gate", gate_prompt, 5)
                 if not gate.upper().startswith("Y"):
                     skipped += 1
+                    source_stats[source_type]["gated"] += 1
                     pending.pop(0)
                     _flush(pending)
                     continue
@@ -164,14 +201,25 @@ def run(dry_run: bool, limit: int | None = None) -> list[dict]:
             except json.JSONDecodeError:
                 print(f"[extract] WARN unparsable JSON for {item['id']}, skipping")
                 skipped += 1
+                source_stats[source_type]["gated"] += 1
                 pending.pop(0)
                 _flush(pending)
                 continue
 
+        # Confidence threshold filtering.
+        if min_confidence > 0.0 and rec.get("confidence", 0) < min_confidence:
+            low_confidence += 1
+            source_stats[source_type]["skipped_confidence"] += 1
+            pending.pop(0)
+            _flush(pending)
+            continue
+
         rec.update({"source_id": item["id"], "source_url": item.get("url", ""),
-                    "source_title": item["title"], "published": item.get("published", "")})
+                    "source_title": item["title"], "published": item.get("published", ""),
+                    "source": source_type})
         out.append(rec)
         kept += 1
+        source_stats[source_type]["kept"] += 1
         pending.pop(0)
         if not dry_run:
             done = total - len(pending)
@@ -180,7 +228,16 @@ def run(dry_run: bool, limit: int | None = None) -> list[dict]:
 
     _flush(pending)
     mode = "heuristic" if dry_run else "LLM"
-    print(f"[extract] ({mode}) kept {kept}, gated out {skipped} -> {CAPS_OUT.name} ({len(out)} total)")
+    print(f"[extract] ({mode}) kept {kept}, gated out {skipped}, low-confidence skipped {low_confidence} -> {CAPS_OUT.name} ({len(out)} total)")
+    if source_stats:
+        print("[extract] source gate rates:")
+        for src, stats in sorted(source_stats.items()):
+            gated = stats["gated"]
+            kept_s = stats["kept"]
+            conf_skip = stats.get("skipped_confidence", 0)
+            total_src = gated + kept_s + conf_skip
+            pct = f"{kept_s}/{total_src} kept ({kept_s * 100 // total_src}%)" if total_src else "0 items"
+            print(f"[extract]   {src}: {pct}")
     return out
 
 
@@ -188,5 +245,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--dry-run", action="store_true", help="keyword heuristic, no API calls")
     p.add_argument("--limit", type=int, default=None, help="process at most N inbox items")
+    p.add_argument("--min-confidence", type=float, default=0.0, help="skip capabilities below confidence threshold (0.0-1.0)")
     a = p.parse_args()
-    run(a.dry_run, a.limit)
+    run(a.dry_run, a.limit, a.min_confidence)

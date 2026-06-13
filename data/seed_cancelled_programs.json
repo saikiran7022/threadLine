@@ -1,0 +1,272 @@
+[
+  {
+    "name": "DARPA XS-1 Experimental Spaceplane",
+    "era": "2013-2020",
+    "field": "Aerospace",
+    "blocker_reason": "Manufacturing precision & scale",
+    "why_stalled": "The rapid-turnaround composite cryogenic propellant tank could not be manufactured to flight-weight at the required cycle life. Repeated thermal cycling from cryogenic to ambient caused micro-cracking in the composite overwrap that existing non-destructive inspection methods could not reliably detect between flights.",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/DARPA_XS-1",
+    "notes": "Goal was 10 flights in 10 days; tank fatigue life never demonstrated beyond single-digit cycles."
+  },
+  {
+    "name": "NASA Prometheus Nuclear Propulsion",
+    "era": "2003-2005",
+    "field": "Aerospace",
+    "blocker_reason": "Material limits",
+    "why_stalled": "The reactor core materials (refractory alloys for the fuel cladding and structural components) could not survive the combined thermal, radiation, and vacuum environment of space for the required multi-year mission duration. Irradiation-induced swelling and helium embrittlement at 1300+ K in the candidate niobium and molybdenum alloys were insurmountable with then-available metallurgy.",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Project_Prometheus",
+    "notes": "JIMO (Jupiter Icy Moons Orbiter) was the intended first mission; cancelled after $464M spent."
+  },
+  {
+    "name": "Lockheed X-33 / VentureStar",
+    "era": "1996-2001",
+    "field": "Aerospace",
+    "blocker_reason": "Material limits",
+    "why_stalled": "The composite liquid-hydrogen tanks delaminated during ground testing. The complex-lobed conformal tank shape concentrated stress at bond lines where cryogenic shrinkage of the carbon-fiber composite and the internal liner had mismatched thermal expansion coefficients. NASA concluded a switch to aluminum-lithium tanks would add too much weight to close the business case for single-stage-to-orbit.",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Lockheed_Martin_X-33",
+    "notes": "Program cancelled after $1.3B spent; the tank failure during a fill test in 1999 was the direct trigger."
+  },
+  {
+    "name": "Boeing 2707 SST",
+    "era": "1960-1971",
+    "field": "Aerospace",
+    "blocker_reason": "Regulation & public trust",
+    "why_stalled": "The U.S. supersonic transport program was killed by a combination of FAA sonic-boom overland restrictions (which eliminated most viable routes) and vocal public opposition led by environmental groups citing ozone damage from high-altitude NOx emissions and the unmitigable noise footprint. Congress cut funding in 1971 before either Concorde or Tu-144 entered service, making the ban preemptive rather than reactive.",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Boeing_2707",
+    "notes": "Two prototypes were under construction at cancellation; the variable-sweep wing design was abandoned late in development."
+  },
+  {
+    "name": "General Atomics EMALS Early Development",
+    "era": "2000-2010",
+    "field": "Manufacturing",
+    "blocker_reason": "Manufacturing precision & scale",
+    "why_stalled": "The linear induction motor segments for the Electromagnetic Aircraft Launch System required sub-millimeter gap tolerances over a 300-foot catapult track operating in a salt-spray carrier-deck environment. Early prototypes suffered stator-segment misalignment under thermal expansion and repeated shock loading, causing arcing faults. The segmented power electronics (IGBT switching at multi-megawatt levels) introduced harmonics that degraded motor efficiency below the 70% threshold needed to beat steam catapults.",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Electromagnetic_Aircraft_Launch_System",
+    "notes": "Eventually fielded on USS Gerald R. Ford (CVN-78) after a decade of redesign; early program was nearly cancelled due to reliability shortfalls."
+  },
+  {
+    "name": "U.S. Navy Railgun Program",
+    "era": "2005-2021",
+    "field": "Manufacturing",
+    "blocker_reason": "Material limits",
+    "why_stalled": "Barrel erosion from the sliding armature at hypersonic velocities was the unsolved problem. At the 32 MJ muzzle energy demonstrated, each shot ablated several millimeters of rail surface from the copper alloy conductors due to a combination of Joule heating (current densities exceeding 100 kA/cm² during the ~10 ms pulse), arc-induced gouging, and mechanical wear at the rail-armature interface. Barrel life of tens of shots was two orders of magnitude below operational viability, and no rail material or coating could bridge the gap.",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Railgun",
+    "notes": "The Office of Naval Research deprioritized the program in 2021; hypervelocity projectile work continued as a powder-gun-launched munition."
+  },
+  {
+    "name": "Integral Fast Reactor (IFR)",
+    "era": "1984-1994",
+    "field": "Energy",
+    "blocker_reason": "Regulation & public trust",
+    "why_stalled": "The IFR was a technically successful sodium-cooled fast reactor with integral on-site pyroprocessing fuel recycling at Argonne National Laboratory-West. It was cancelled by Congress in 1994 over proliferation concerns tied to the plutonium fuel cycle, despite the IFR design never separating weapons-usable plutonium in any process stream. The political decision preceded key safety demonstration tests (loss-of-flow without scram) that were about to begin, meaning the passive-safety case was never publicly validated.",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Integral_fast_reactor",
+    "notes": "Argonne was directed to terminate the project immediately, including removal of all sodium coolant, before the final safety test series could run."
+  },
+  {
+    "name": "Travelling Wave Reactor (TerraPower Early Design)",
+    "era": "2006-2018",
+    "field": "Energy",
+    "blocker_reason": "Material limits",
+    "why_stalled": "The original TWR concept required fuel cladding to survive neutron fluences of 500+ displacements per atom (dpa) as the breed-and-burn wave propagated slowly through the core over decades without refueling. HT9 ferritic-martensitic steel, the best candidate, embrittles beyond ~200 dpa in fast-spectrum conditions. No cladding material had demonstrated the required combination of swelling resistance, creep strength, and corrosion compatibility with lead or sodium coolant at the extreme burnup the wave propagation required.",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Traveling_wave_reactor",
+    "notes": "TerraPower pivoted to the Natrium design (sodium-cooled fast reactor with molten-salt energy storage), abandoning the breed-and-burn wave concept."
+  },
+  {
+    "name": "MIT Alcator C-Mod Fusion Follow-on",
+    "era": "2016-2020",
+    "field": "Energy",
+    "blocker_reason": "Compute cost",
+    "why_stalled": "Alcator C-Mod achieved world-record magnetic field strengths and plasma pressures in a compact tokamak, but extrapolating its high-field, high-density regime to a burning-plasma reactor required full-turbulence gyrokinetic simulations at spatial and temporal resolution beyond the reach of contemporary supercomputing. The plasma turbulence at the edge (pedestal region) governing the H-mode confinement barrier could not be predictive-modeled; simulation run-times for a single discharge condition exceeded months on NERSC's Cori system, making iterative design optimization infeasible.",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Alcator_C-Mod",
+    "notes": "C-Mod operated 1993-2016; the follow-on high-field compact reactor concept (ARC/SPARC by Commonwealth Fusion Systems) was enabled later by HTS magnets, not by improved simulation."
+  },
+  {
+    "name": "DESERTEC",
+    "era": "2009-2014",
+    "field": "Energy",
+    "blocker_reason": "Regulation & public trust",
+    "why_stalled": "The plan to supply 15% of Europe's electricity from concentrating solar power plants in North Africa and the Middle East collapsed when the political and regulatory framework for cross-Mediterranean high-voltage DC transmission proved impossible to negotiate. Sovereignty concerns in MENA countries over energy export dependency, European utilities' reluctance to sign multi-decade power purchase agreements across unstable regulatory regimes, and the post-Arab-Spring re-prioritization of domestic energy needs all undermined the investor consortium.",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Desertec",
+    "notes": "The DESERTEC Foundation still exists as an advocacy group, but the industrial consortium (Dii GmbH) disbanded in 2014."
+  },
+  {
+    "name": "Seawater Greenhouse",
+    "era": "1990-2010",
+    "field": "Energy",
+    "blocker_reason": "Membrane / interface efficiency",
+    "why_stalled": "The concept used evaporative cooling of seawater over a large pad-and-fan interface to create a cool, humid microclimate for crops in arid coastal regions. The evaporator pad efficiency plateaued at about 70-80% of the wet-bulb depression, and the parasitic fan power consumed up to 40% of the limited renewable energy budget. Combined with salt-fouling of the evaporator media (requiring replacement every 2-3 seasons), the water-energy-crop yield economics never crossed the threshold that would attract commercial greenhouse operators.",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Seawater_greenhouse",
+    "notes": "Pilot projects operated in Tenerife, Abu Dhabi, Oman, and Somaliland; none achieved sustained commercial operation."
+  },
+  {
+    "name": "Wave Power (Pelamis / Ocean Power Delivery)",
+    "era": "1998-2014",
+    "field": "Energy",
+    "blocker_reason": "Membrane / interface efficiency",
+    "why_stalled": "The Pelamis articulated-cylinder wave energy converter relied on hydraulic rams at each joint to convert wave-induced bending into pressurized fluid driving a generator. The power take-off (PTO) system suffered catastrophic reliability failures in storm conditions: peak wave loads exceeded the hydraulic accumulator design pressure, rupturing seals and contaminating the working fluid. Mean time between failures for the PTO subassembly was measured in weeks, not the years required for offshore energy capital-cost amortization. The fundamental problem was that the hydraulic interface had to be tuned for the average sea state but survive the 100-year storm, and no single configuration satisfied both constraints.",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Pelamis_Wave_Energy_Converter",
+    "notes": "Pelamis Wave Power entered administration in 2014; the Aguçadoura wave farm (Portugal, 2008) was the world's first but operated for only a few months."
+  },
+  {
+    "name": "Roton Rotary Rocket",
+    "era": "1996-2000",
+    "field": "Aerospace",
+    "blocker_reason": "Manufacturing precision & scale",
+    "why_stalled": "The Roton vehicle used a tip-jet-driven rotor for landing (helicopter-style autorotation descent) and the same rotor blades as a centrifugal pump for the ascent engine. The rotor blade tip speeds during the ascent pumping phase approached Mach 2 at the outer radius, while the landing autorotation required subsonic aerodynamic performance with a completely different blade loading profile. A single blade geometry that satisfied both regimes in a lightweight composite structure at manufacturing tolerances tight enough to maintain rotor balance could not be produced. The composite rotor blades also suffered delamination at the leading edge under the combined centrifugal and thermal loads of ascent.",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Rotary_Rocket",
+    "notes": "Three full-scale atmospheric test flights were conducted in 1999; the company folded in 2000 after failing to secure further funding."
+  },
+  {
+    "name": "HOTOL / Skylon Single-Stage-to-Orbit",
+    "era": "1982-1989",
+    "field": "Aerospace",
+    "blocker_reason": "Material limits",
+    "why_stalled": "The HOTOL air-breathing rocket engine required a lightweight precooler heat exchanger to chill incoming hypersonic air from 1000°C to cryogenic temperatures in milliseconds before compression. The precooler tubes needed to be thin-walled (sub-100-micron) to minimize weight while resisting oxidation, thermal shock, and hydrogen embrittlement from the fuel used as coolant. No tube material with the simultaneous properties of high thermal conductivity, oxidation resistance at 1000°C, and manufacturability at the required wall thickness existed in the 1980s. The British government withdrew funding in 1989 citing this as a showstopper.",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/HOTOL",
+    "notes": "The Skylon successor concept by Reaction Engines Ltd. advanced the precooler technology (demonstrated in ground tests by 2019) but the company entered administration in 2024."
+  },
+  {
+    "name": "Ares I / V Constellation Program",
+    "era": "2005-2010",
+    "field": "Aerospace",
+    "blocker_reason": "Manufacturing precision & scale",
+    "why_stalled": "The Ares I crew launch vehicle used a five-segment solid rocket booster as its first stage. The stick-like configuration produced severe thrust oscillation (longitudinal pressure waves at ~12 Hz) that coupled with the vehicle's structural modes. The vibration environment at the Orion crew module interface exceeded human tolerance limits without an active damping system, but adding such a system required precisely tuned mass dampers with sub-percent frequency matching to the vehicle-specific stack — an iterative tuning process that could not be completed before the first crewed flight without full-scale static-fire data that the program schedule did not allow. The Ares I-X test flight in 2009 confirmed the oscillation was real and the mitigation was inadequate.",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Constellation_program",
+    "notes": "Cancelled by the Obama administration in 2010; the Space Launch System (SLS) reused Ares V-derived hardware but the crewed Ares I concept was abandoned entirely."
+  },
+  {
+    "name": "Deep Space Atomic Clock Follow-on",
+    "era": "2019-2024",
+    "field": "Aerospace",
+    "blocker_reason": "Manufacturing precision & scale",
+    "why_stalled": "The DSAC demonstration on-orbit in 2019 proved the mercury-ion trap clock could achieve 10^-15 stability, sufficient for one-way deep-space navigation. Scaling to an operational constellation required manufacturing identical trap assemblies with ion-loading uniformity across units; the electric-field homogeneity in the quadrupole trap depended on electrode alignment tolerances of tens of nanometers, and unit-to-unit variation in the trapped-ion number caused long-term frequency drifts that differed by up to 2×10^-14/year across build batches. Without factory-floor calibration to this level at volume, each clock would require months of in-orbit characterization before it could be trusted for navigation.",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Deep_Space_Atomic_Clock",
+    "notes": "DSAC-1 completed its one-year primary mission; a follow-on operational program was not funded, though the technology is expected to feed into future deep-space navigation."
+  },
+  {
+    "name": "AeroVironment Helios Prototype",
+    "era": "1999-2003",
+    "field": "Aerospace",
+    "blocker_reason": "Material limits",
+    "why_stalled": "The Helios solar-electric flying-wing UAV had a 247-foot wingspan with a wing loading of less than 1 lb/ft², making it highly susceptible to atmospheric turbulence. On June 26, 2003, during a flight test near Kauai, the aircraft encountered a mild gust that initiated a pitch oscillation; the ultra-lightweight composite wing spar (a carbon-fiber tube with a wall thickness of only a few millimeters over that span) entered a divergent dihedral deformation mode and the wing folded upward until structural failure. Post-crash analysis concluded that no composite spar design within the weight budget could simultaneously provide the bending stiffness for turbulence survival and the torsional flexibility needed for the wing-warping roll control the design relied on.",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Helios_Prototype",
+    "notes": "The crash destroyed the sole prototype; the NASA ERAST program that funded it was winding down and no replacement was built."
+  },
+  {
+    "name": "Superconducting Super Collider (SSC)",
+    "era": "1983-1993",
+    "field": "Computing & AI",
+    "blocker_reason": "Compute cost",
+    "why_stalled": "While the SSC is famous for its budget-driven cancellation ($4.4B to $11B+), an under-recognized technical blocker was the detector computing challenge. The SSC's 40 TeV center-of-mass energy would have produced 100 million channels of readout at a 16 ns bunch-crossing rate (60 MHz), requiring real-time trigger and data-acquisition systems at peta-op scale. In 1993, the fastest available custom ASICs and commercial processors offered at best a few hundred giga-ops; deploying enough compute to reduce the data rate by the required factor of 10^7 in real time would have consumed the detector cavern in racks of electronics that themselves required cooling beyond what the underground site could provide.",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Superconducting_Super_Collider",
+    "notes": "Cancelled by Congress in 1993 after 14 miles of tunnel had been bored near Waxahachie, Texas. The LHC at CERN later solved the problem at lower energy with custom ASICs and modern FPGAs."
+  },
+  {
+    "name": "Beamed Power (Microwave/Laser Power Transmission)",
+    "era": "1964-2000",
+    "field": "Energy",
+    "blocker_reason": "Membrane / interface efficiency",
+    "why_stalled": "Converting microwave or laser energy back to DC electricity at the receiver (rectenna or photovoltaic array) has a fundamental end-to-end wall-plug efficiency limit constrained by the DC-to-RF conversion efficiency (~60-70% for vacuum-tube sources), the atmospheric transmission losses (attenuation, scattering, beam spread), and the rectenna RF-to-DC conversion efficiency (~80-85% for Schottky-diode arrays). The product of these three stages rarely exceeded 35% system efficiency in field demonstrations. For any practical power-beaming application — space solar power, drone recharging, or remote-area power — the levelized cost of delivered electricity was 5-10× the cost of local generation plus storage, killing the economic case even when the technology was demonstrated to work.",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Wireless_power_transfer",
+    "notes": "Space solar power concepts date to Peter Glaser (1968); multiple SERT/SPR and JAXA/METI demonstrations since, including recent DARPA POWER and Caltech SSPD."
+  },
+  {
+    "name": "Hydrogen Fuel Cell Vehicles (2000s Wave)",
+    "era": "2000-2015",
+    "field": "Transport",
+    "blocker_reason": "Energy density",
+    "why_stalled": "Compressed hydrogen at 700 bar (the maximum practical on-board storage pressure for a consumer vehicle) stores only about 5.6 MJ/L (LHV) — roughly 15% of gasoline's volumetric energy density. The carbon-fiber overwrapped Type IV tanks required to contain this pressure are heavy (the tank mass is ~20× the H2 mass stored) and bulky, consuming cargo space equivalent to removing the trunk in a sedan. Even with the fuel cell stack itself achieving >60% efficiency, the well-to-wheels energy consumption was worse than a battery-electric vehicle on any grid cleaner than pure coal, because hydrogen compression or liquefaction consumes 10-30% of the fuel's energy content.",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Fuel_cell_vehicle",
+    "notes": "GM, Honda, Toyota, and Hyundai all demonstrated production FCEVs, but cumulative global sales through 2023 were under 60,000 units — roughly 0.05% of the total vehicle market."
+  },
+  {
+    "name": "SAGE Air Defense System Follow-ons",
+    "era": "1958-1980",
+    "field": "Computing & AI",
+    "blocker_reason": "Compute cost",
+    "why_stalled": "The Semi-Automatic Ground Environment was the first real-time computer network, fusing radar tracks from hundreds of stations across North America into a unified air picture. Follow-on programs that aimed for fully automated intercept (replacing the human-in-the-loop track correlation and weapons assignment) were blocked by the sheer combinatorial explosion of the data-association problem: correlating N radar plots per scan across M tracks with false-alarm rates measured in per-mille required computing resources that grew as O(N×M×2^K) with K hypothesis depth. By the early 1980s, even the most advanced custom signal processors (IBM AN/FSQ-7 follow-on designs) could not keep the track picture coherent in real time across more than a few hundred simultaneous tracks, making a nationwide fully automated system infeasible.",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Semi-Automatic_Ground_Environment",
+    "notes": "SAGE itself operated from 1958 to 1983; its architecture (modems, light guns, duplex computers) directly influenced the design of the SABRE airline reservation system and early interactive computing."
+  },
+  {
+    "name": "High Altitude Platform Stations (HAPS)",
+    "era": "1998-2015",
+    "field": "Aerospace",
+    "blocker_reason": "Energy density",
+    "why_stalled": "A stratospheric aircraft or airship at 20 km altitude must remain on station for months without refueling to serve as a telecom relay platform. Solar irradiance at that altitude is roughly 1.36 kW/m², but commercially available triple-junction solar cells at the time delivered about 300 W/kg at AM0 spectrum. The battery energy density needed to survive the 12-hour night at stratospheric temperatures (-55°C) required lithium-sulfur or lithium-air cells operating at 400+ Wh/kg, but these chemistries had cycle-life measured in tens of cycles at low temperature, not the thousands needed for a multi-month mission. The solar-battery mass fraction consumed over 60% of the vehicle's total mass budget, leaving too little for the payload.",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/High-altitude_platform_station",
+    "notes": "Multiple programs attempted: NASA Helios, Airbus Zephyr (still in limited operation), Google Loon (balloon alternative, cancelled 2021), and HAPSMobile's Sunglider."
+  },
+  {
+    "name": "Sodium-Cooled Fast Reactors",
+    "era": "1950-2000",
+    "field": "Energy",
+    "blocker_reason": "Material limits",
+    "why_stalled": "Sodium's exothermic reaction with water in the steam generator created an inherent safety vulnerability: any tube leak in the intermediate heat exchanger produced a sodium-water reaction that generated hydrogen gas, localized temperatures exceeding 1000°C, and corrosive sodium hydroxide that propagated tube wastage to adjacent tubes within seconds. The Monju reactor in Japan suffered exactly this failure in 1995 (a thermocouple well broke, leaking sodium, which reacted with the secondary loop). Detection systems could not isolate the affected tube fast enough to prevent cascading failure, and the post-accident cleanup of solidified sodium contaminated with NaOH and Na₂O proved that the material compatibility challenge extended beyond operation into decommissioning.",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Sodium-cooled_fast_reactor",
+    "notes": "Operational SFRs include BN-600/800 (Russia), CEFR (China), and the recently restarted Monju successor Joyo in Japan. Most early Western SFRs (EBR-II, FFTF, Phénix, Superphénix) are shut down."
+  },
+  {
+    "name": "Molten Carbonate Fuel Cells",
+    "era": "1980-2010",
+    "field": "Energy",
+    "blocker_reason": "Membrane / interface efficiency",
+    "why_stalled": "MCFCs use a molten carbonate salt (typically Li₂CO₃/K₂CO₃) suspended in a porous ceramic matrix as the electrolyte. During thermal cycling from ambient to the 650°C operating temperature, the differential thermal expansion between the electrolyte tile, the nickel anode, and the nickel-oxide cathode caused the electrolyte to crack and lose gas-tightness. Additionally, the cathode slowly dissolved into the carbonate melt (NiO solubility ~10-20 ppm at operating conditions), reprecipitating as nickel metal dendrites in the electrolyte matrix that eventually shorted the cell. No matrix material or cathode coating could simultaneously provide the ionic conductivity, gas impermeability, and chemical stability needed for the 40,000-hour stack lifetime required for stationary power applications.",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Molten_carbonate_fuel_cell",
+    "notes": "FuelCell Energy deployed ~300 MW of MCFC plants but never achieved unsubsidized economic viability; the technology has been overtaken by solid-oxide fuel cells for stationary power."
+  },
+  {
+    "name": "NASA NERVA Nuclear Thermal Rocket",
+    "era": "1955-1973",
+    "field": "Aerospace",
+    "blocker_reason": "Regulation & public trust",
+    "why_stalled": "NERVA demonstrated a specific impulse of ~850 seconds (roughly double the best chemical engines) in ground tests at the Nevada Test Site, with the final Pewee and XE-Prime engines meeting or exceeding all performance targets. The program was cancelled in 1973 not for technical failure but because the political consensus for a crewed Mars mission evaporated after Apollo and because the Partial Test Ban Treaty and growing anti-nuclear sentiment made it politically impossible to flight-qualify a nuclear reactor that would be launched through the atmosphere. The regulatory pathway for launch-accident environmental analysis (required by NEPA after 1970) was never established, and no U.S. administration has since been willing to prioritize it.",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/NERVA",
+    "notes": "Over $1.4B (in then-year dollars) was spent; 20 reactors were built and tested. Recent DRACO program (DARPA/NASA, 2023+) is revisiting nuclear thermal propulsion."
+  },
+  {
+    "name": "Google Loon",
+    "era": "2011-2021",
+    "field": "Aerospace",
+    "blocker_reason": "Energy density",
+    "why_stalled": "Loon's stratospheric balloons carried LTE base stations at 20 km altitude, navigating by changing altitude to catch different wind layers. The onboard solar panels and batteries had to power both the telecom payload (~1 kW) and the altitude-control air pump through tropical nights with only 10-11 hours of daylight at low latitudes. The rechargeable lithium-ion battery packs degraded faster than expected under the daily deep-discharge cycles (80% depth of discharge) and stratospheric temperature extremes, requiring balloon replacement every 5-7 months instead of the planned 12+ months. The per-balloon capital cost amortized over its shortened operational life made the cost per connected user 3-5× higher than terrestrial tower expansion in target markets.",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Loon_LLC",
+    "notes": "Alphabet shut down Loon in January 2021; the project had provided emergency connectivity after Hurricane Maria in Puerto Rico (2017) and Peru earthquake (2019)."
+  },
+  {
+    "name": "Mars One",
+    "era": "2011-2019",
+    "field": "Aerospace",
+    "blocker_reason": "Regulation & public trust",
+    "why_stalled": "Mars One proposed a one-way crewed Mars colonization mission funded by a reality-TV media rights model, without developing any hardware or securing launch contracts. The plan was technically criterialess: no credible radiation shielding design for the transit or surface habitation existed (the estimated cumulative dose exceeded NASA's astronaut career limit by a factor of 4-6), no ISRU (in-situ resource utilization) system for water and oxygen production had been tested at Mars-relevant scale, and the life-support closed-loop recycling reliability required was orders of magnitude beyond ISS demonstrated performance. An MIT feasibility study in 2015 concluded the first crew would suffocate within 68 days of landing due to oxygen partial pressure imbalances in the habitat ECLSS. The project declared bankruptcy in 2019.",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Mars_One",
+    "notes": "Mars One is often cited as a cautionary example of mission design by publicity rather than engineering; no hardware was ever produced."
+  },
+  {
+    "name": "Thorium Molten Salt Reactor (MSRE Follow-on at ORNL)",
+    "era": "1965-1976",
+    "field": "Energy",
+    "blocker_reason": "Regulation & public trust",
+    "why_stalled": "The Molten Salt Reactor Experiment at Oak Ridge operated successfully from 1965 to 1969, demonstrating the thorium fuel cycle with a fluid-fuel reactor including online refueling, fission-product removal, and stable operation with dissolved U-233. The follow-on Molten Salt Breeder Reactor was cancelled by the AEC in 1976 despite the MSRE's technical success, partly because the AEC director (Milton Shaw) was committed to the liquid-metal fast breeder reactor, and partly because the thorium fuel cycle required a separate regulatory and fuel-supply infrastructure that had no political constituency. The U-233 fuel bred from thorium was also contaminated with U-232 (a hard-gamma emitter), complicating fuel handling and raising proliferation concerns under the Carter administration's strict non-proliferation policy.",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Molten-Salt_Reactor_Experiment",
+    "notes": "Interest has revived in the 2020s with several startup companies (Terrestrial Energy, ThorCon, Moltex) and the Chinese TMSR-LF1 prototype at Wuwei."
+  },
+  {
+    "name": "Aquifer Thermal Energy Storage (ATES) Early Pilots",
+    "era": "1980-2005",
+    "field": "Earth & Resources",
+    "blocker_reason": "Sensing & observability",
+    "why_stalled": "ATES stores summer heat in underground aquifers for winter heating (and vice-versa for cooling) by pumping water between well pairs. The system efficiency depends critically on the shape and migration of the thermal front between injection and extraction wells, which is governed by aquifer heterogeneity at the meter scale. Downhole temperature sensors could only sample at sparse well locations, and cross-well electrical resistivity tomography lacked the resolution to track the thermal plume's 3D evolution in real time. Without sub-meter observability of the plume boundaries, operators could not prevent thermal breakthrough (premature arrival of the stored water at the extraction well) which caused up to 40% loss of stored thermal energy in early Dutch and Swedish pilots, making the capital investment uncompetitive with conventional heat pumps.",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Aquifer_thermal_energy_storage",
+    "notes": "ATES has since been deployed more successfully in the Netherlands (>2500 systems by 2020), aided by improved hydrogeological characterization and numerical modeling."
+  },
+  {
+    "name": "Chrysler Turbine Car",
+    "era": "1954-1981",
+    "field": "Transport",
+    "blocker_reason": "Material limits",
+    "why_stalled": "Chrysler's automotive gas turbine program built 55 turbine-powered cars and ran a 50-car public user test in 1963-1966. The two key material problems were: (1) the nickel-based superalloy turbine wheels required for inlet temperatures above 1800°F were too expensive for mass production (costing more than a complete piston engine), and (2) the ceramic regenerator disks used in the heat-recovery core suffered thermal-shock cracking during rapid throttle transients because the disk temperature gradient between the hot gas face and the cool air face could exceed 300°F, producing stresses beyond the fracture toughness of the alumina-silicate ceramic available at the time. Chrysler also could not meet the tightening EPA NOx standards (1970 Clean Air Act) without a catalytic converter, which the turbine exhaust temperature profile could not sustain light-off for.",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Chrysler_Turbine_Car",
+    "notes": "Chrysler crushed 46 of the 55 test cars to avoid import duties on the Ghia bodies. The program ended in 1981 after the U.S. Department of Energy withdrew funding."
+  }
+]

@@ -314,7 +314,7 @@ class TestRunPyIntegration:
         sys.argv = ["pipeline.run"] + args
         try:
             # Patch away the actual pipeline stages so we only test the verify path
-            with _patch("pipeline.run.ingest_arxiv"), \
+            with _patch("pipeline.run.ingest"), \
                  _patch("pipeline.run.extract"), \
                  _patch("pipeline.run.correlate"), \
                  _patch("pipeline.run.build_site"), \

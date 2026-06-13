@@ -38,6 +38,9 @@ def _sources_from_cap(cap: dict) -> list[dict[str, str]]:
     sid = cap.get("source_id")
     if sid:
         src["arxiv_id"] = sid
+    source_type = cap.get("source")
+    if source_type:
+        src["source_type"] = source_type
     return [src]
 
 

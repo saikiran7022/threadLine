@@ -1,4 +1,4 @@
-.PHONY: install demo demo-reset site live live-small cases review week rejudge help
+.PHONY: install demo demo-reset site live live-small cases review week rejudge ingest cases-mine cases-github sources help
 
 help:
 	@echo "make install     — pip install -r requirements.txt"
@@ -9,6 +9,10 @@ help:
 	@echo "make live-small  — live pipeline, extract at most 25 papers + judge"
 	@echo "make cases       — mine stalled-case candidates from Wikipedia (LLM)"
 	@echo "make review      — interactive review of mined case candidates"
+	@echo "make ingest      — paper ingest + extract + judge (skip case mining)"
+	@echo "make cases-mine  — mine cases from Wikipedia only (skip paper ingest)"
+	@echo "make cases-github— mine cases from seed_cancelled_programs.json (skip paper ingest)"
+	@echo "make sources     — list all discovered ingest sources"
 	@echo "make week        — weekly refresh: small arXiv pass + judge, then case mining"
 	@echo "make rejudge     — backfill judge scores for pipeline signals missing them"
 
@@ -43,3 +47,15 @@ week:
 rejudge:
 	python3 -m pipeline.rejudge
 	python3 -m pipeline.build_site
+
+ingest:
+	python3 -m pipeline.run --judge --extract-limit 25
+
+sources:
+	python3 -m pipeline.ingest --list-sources
+
+cases-mine:
+	python3 -m pipeline.run --cases --cases-max-pages 20 --no-ingest
+
+cases-github:
+	python3 -m pipeline.run --cases-github --no-ingest

@@ -54,7 +54,7 @@
     "Earth & Resources"
   ],
   "arxiv_categories": {
-    "comment": "Categories polled by ingest_arxiv.py mapped to ThreadLine fields. Bio/medical (q-bio) and security (cs.CR) intentionally excluded.",
+    "comment": "Categories polled by pipeline/ingest.py (arXiv source plugin) mapped to ThreadLine fields. Bio/medical (q-bio) and security (cs.CR) intentionally excluded. Bio/medical (q-bio) and security (cs.CR) intentionally excluded.",
     "cond-mat.mtrl-sci": "Materials & Chem",
     "physics.app-ph": "Materials & Chem",
     "physics.flu-dyn": "Aerospace",

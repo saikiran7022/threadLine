@@ -13,7 +13,7 @@ via shared `taxonomy.json`. Match = blocker-class intersection;
 `delta = round(maturity × relevance)` capped +5; cross-field matches flagged.
 Static site in `site/` reads `site/data.js` (`window.THREADLINE_DATA`).
 
-Pipeline (`python -m pipeline.run`): `ingest_arxiv` → `extract` (Haiku gate +
+Pipeline (`python -m pipeline.run`): `ingest` → `extract` (Haiku gate +
 Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
 
 ## Conventions
@@ -40,8 +40,10 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
 - Never auto-publish mined cases into `data/cases.json`; candidates go to
   `data/case_candidates.json` for human review.
 
-## Current State (2026-06-13 — judge scores backfilled + rejudge script added)
-
+## Current State (2026-06-13 — multi-source ingest + expanded case mining)
+- **Multi-source ingest complete.** `pipeline/sources/` plugin system created with arXiv (default), Semantic Scholar, RSS news feeds, and GitHub archived-repo backends. `pipeline/ingest.py` replaces `ingest_arxiv.py` with auto-discovery and cross-source ID prefixing. `pipeline/run.py` adds `--source`, `--sources-config`, `--no-ingest`, `--min-confidence`, and `--cases-github` flags.
+- **Expanded stalled-case mining.** Wikipedia seeds expanded from 8 to 11. New `data/seed_cancelled_programs.json` contains 30 curated cancelled/stalled programs mapped to taxonomy blocker classes.
+- **Source-aware quality filtering.** `pipeline/extract.py` now uses different gate prompts for academic vs non-academic sources and supports `--min-confidence`. Per-source gate-rate logging is printed after extraction.
 - **Inbox drained to 0.** All 69 arXiv papers processed across 3 batches.
 - Branch: `cursor/llm-cursor-cli-backup`
 - **Site theme controls added:** `site/index.html` now supports `Theme: Auto/Dark/Light` from the top nav. Default follows system `prefers-color-scheme`; explicit mode is persisted in localStorage.
@@ -65,10 +67,34 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
 **Master plan: `docs/superpowers/plans/2026-06-12-threadline-completion.md`** —
 self-contained, ordered tasks with verification commands; work it top to bottom.
 
+**Phase 1a-1c (multi-source ingest) DONE (2026-06-13):** `pipeline/sources/`
+plugin interface created, arXiv ported into `pipeline/sources/arxiv_source.py`,
+`pipeline/ingest.py` replaces `pipeline/ingest_arxiv.py` with auto-discovery
+of Source subclasses, cross-source dedupe via prefixed IDs (`arxiv:...`),
+`sources_config.example.json` with arXiv + Semantic Scholar stanzas.
+`pipeline/run.py` updated to call `ingest.run()`. Backward compatible.
+Old `pipeline/ingest_arxiv.py` retained (not deleted) for reference.
+
 Done already (don't redo): `pipeline/ingest_cases.py` (discover → Haiku gate →
 Sonnet extract → validate/dedupe → `data/case_candidates.json`),
 `pipeline/review_cases.py` (accept/edit/reject TUI), `make cases` / `make
 review`, `--cases` flag on `pipeline.run`, round-robin category sampling.
+**Phase 2c:** `data/seed_cancelled_programs.json` (30 entries, all taxonomy
+blocker classes covered, 5 taxonomy fields represented).
+
+- **Phase 1e (RSS/Atom news feed source) DONE:** `pipeline/sources/rss_source.py`
+  created. Fetches applied-research signals from 8 technology news feeds (IEEE
+  Spectrum ×4, Science Daily ×2, MIT Tech Review, Ars Technica). Parses both
+  RSS 2.0 and Atom XML. Categories mapped to taxonomy blocker classes. Stdlib
+  only, auto-discovered by `pipeline/ingest.py`. Config added to
+  `sources_config.example.json` (disabled by default).
+
+- **Phase 2b (GitHub archived-repo source) DONE:** `pipeline/sources/github_archived_source.py`
+  created. Searches `archived:true` repos across 16 taxonomy-relevant topics
+  (hardware, battery, drone, fusion, robotics, etc.) via GitHub REST API. Supports
+  optional `GITHUB_TOKEN` env var for higher rate limits (5000 vs 60 req/hr).
+  README fetch for richer context. Config added to `sources_config.example.json`
+  (disabled by default). Stdlib only, auto-discovered by `pipeline/ingest.py`.
 
 **arXiv harvest recovery (Phase B) is now USER-APPROVED and has its own
 runbook: `docs/superpowers/plans/2026-06-12-arxiv-recovery-runbook.md`.**
@@ -123,3 +149,9 @@ is green and that Settings → Pages still points to "GitHub Actions".
 - 2026-06-13 (Cursor): README — added prominent top-of-body **Live demo** markdown link to GitHub Pages URL (subagent).
 - 2026-06-13 (Cursor): Refined `site/index.html` theme switcher to an icon-based button (◐/☾/☀) with screen-reader text and dynamic ARIA/title descriptions; preserved localStorage + system-preference behavior. Lint clean; shell verification commands still returned "no exit status" in this session.
 - 2026-06-13 (Cursor): Fixed "not-judge-scored" in UI — wrote `pipeline/rejudge.py` to backfill judge scores for 26 pipeline signals that had null scores from a non-`--judge` correlate run. Added `make rejudge` target. All 29 pipeline signals now have non-null judge scores. Rebuilt `site/data.js` (53692 bytes, 9 cases, 48 signals).
+- 2026-06-13 (Cursor): Phase 1a-1c multi-source ingest refactor — created `pipeline/sources/` plugin interface (`__init__.py`, `base.py` with `Source` ABC, `arxiv_source.py` port of existing logic), `pipeline/sources_config.example.json`, `pipeline/ingest.py` replacing `pipeline/ingest_arxiv.py` with auto-discovery + cross-source ID prefixing + config-driven source enable/disable. Updated `pipeline/run.py` to call `ingest.run()`, fixed `test_verify_llm_clis.py` patch reference. Old `ingest_arxiv.py` retained as reference.
+- 2026-06-13 (Cursor): Created `data/seed_cancelled_programs.json` (Phase 2c) — 30 curated entries of cancelled/stalled science/engineering programs mapped to ThreadLine's taxonomy blocker classes.
+- 2026-06-13 (Cursor): Phase 2b — created `pipeline/sources/github_archived_source.py` (GitHub archived-repo discovery source). Searches 16 taxonomy-relevant topics. Supports optional GITHUB_TOKEN.
+- 2026-06-13 (Cursor): Phase 1e — created `pipeline/sources/rss_source.py` (RSS/Atom news feed source). Fetches applied-research signals from 8 technology news feeds. Parses RSS 2.0 and Atom XML.
+- 2026-06-13 (Cursor): Phase 3 full integration — `pipeline/run.py` added `--source`, `--sources-config`, `--no-ingest`, `--cases-github`, `--min-confidence` flags. `pipeline/ingest.py` added `list_sources()`, cross-source dedupe migration. `pipeline/ingest_cases.py` added `run_from_seed()` for curated programs. `Makefile` added `ingest`, `sources`, `cases-mine`, `cases-github` targets.
+- 2026-06-13 (Cursor): Phase 4 source-aware gate tuning — `pipeline/extract.py`: split `GATE_PROMPT` into academic + non-academic variants, added `--min-confidence` flag, per-source gate-rate logging, fixed `source` field propagation to signal provenance.
