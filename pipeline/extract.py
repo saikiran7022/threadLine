@@ -29,6 +29,9 @@ DATA = ROOT / "data"
 INBOX = DATA / "inbox.json"
 CAPS_OUT = DATA / "extracted_capabilities.json"
 
+# Model selection now lives in llm.py role chains ("gate", "extract"); override
+# via pipeline/llm_config.json or THREADLINE_GATE / THREADLINE_EXTRACT env vars.
+# These constants are the documented defaults only.
 GATE_MODEL = "claude-haiku-4-5"
 EXTRACT_MODEL = "claude-sonnet-4-6"
 
@@ -137,7 +140,7 @@ def run(dry_run: bool, limit: int | None = None) -> list[dict]:
                 continue
         else:
             try:
-                gate = llm.ask(GATE_MODEL,
+                gate = llm.ask_role("gate",
                                GATE_PROMPT.format(taxonomy=tax_text, title=item["title"],
                                                   abstract=item["abstract"][:2000]), 5)
                 if not gate.upper().startswith("Y"):
@@ -145,7 +148,7 @@ def run(dry_run: bool, limit: int | None = None) -> list[dict]:
                     pending.pop(0)
                     _flush(pending)
                     continue
-                raw = llm.ask(EXTRACT_MODEL,
+                raw = llm.ask_role("extract",
                               EXTRACT_PROMPT.format(taxonomy=tax_text, fields=", ".join(tax["fields"]),
                                                     title=item["title"], abstract=item["abstract"][:3000]))
             except Exception as e:

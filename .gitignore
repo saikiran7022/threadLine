@@ -2,3 +2,6 @@ __pycache__/
 *.pyc
 .env
 .venv/
+
+# Local per-role LLM provider config (copy from llm_config.example.json)
+pipeline/llm_config.json

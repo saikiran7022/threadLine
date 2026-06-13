@@ -160,12 +160,17 @@ def _page_text(title: str) -> str:
 
 
 def discover(max_pages: int, ledger: dict) -> list[str]:
-    """BFS seed categories + 1 level of subcats; return unseen page titles."""
-    titles: list[str] = []
+    """BFS seed categories + 1 level of subcats; return unseen page titles.
+
+    Unseen pages are interleaved round-robin across seed categories so a small
+    --max-pages run samples every domain instead of draining the first
+    (largest) category for many runs.
+    """
+    per_seed: dict[str, list[str]] = {}
     seen_cats: set[str] = set()
-    queue = [(c, 0) for c in SEED_CATEGORIES]
-    while queue and len(titles) < max_pages * 3:  # over-collect; gate trims
-        cat, depth = queue.pop(0)
+    queue = [(c, 0, c) for c in SEED_CATEGORIES]
+    while queue:
+        cat, depth, seed = queue.pop(0)
         if cat in seen_cats:
             continue
         seen_cats.add(cat)
@@ -175,13 +180,27 @@ def discover(max_pages: int, ledger: dict) -> list[str]:
             print(f"[cases] WARN category {cat}: {e}")
             continue
         print(f"[cases] {cat}: {len(pages)} pages, {len(subcats)} subcats")
+        bucket = per_seed.setdefault(seed, [])
         for t in pages:
-            if t not in ledger and t not in titles and not t.startswith("List of"):
-                titles.append(t)
+            if t not in ledger and t not in bucket and not t.startswith("List of"):
+                bucket.append(t)
         if depth < 1:
-            queue.extend((s, depth + 1) for s in subcats)
+            queue.extend((s, depth + 1, seed) for s in subcats)
         time.sleep(API_DELAY)
-    return titles[:max_pages]
+
+    titles: list[str] = []
+    buckets = [b for b in per_seed.values() if b]
+    while buckets and len(titles) < max_pages:
+        for b in list(buckets):
+            if b:
+                t = b.pop(0)
+                if t not in titles:
+                    titles.append(t)
+            if not b:
+                buckets.remove(b)
+            if len(titles) >= max_pages:
+                break
+    return titles
 
 
 # ---------- validation & dedupe ----------
@@ -264,14 +283,14 @@ def run(max_pages: int = 40, discover_only: bool = False) -> list[dict]:
                 ledger[title] = "too_short"
                 _flush()
                 continue
-            gate = llm.ask(GATE_MODEL, GATE_PROMPT.format(
+            gate = llm.ask_role("gate", GATE_PROMPT.format(
                 taxonomy=tax_text, title=title, text=text[:2500]), 5)
             if not gate.upper().startswith("Y"):
                 gated += 1
                 ledger[title] = "gated_out"
                 _flush()
                 continue
-            raw = llm.ask(EXTRACT_MODEL, EXTRACT_PROMPT.format(
+            raw = llm.ask_role("extract", EXTRACT_PROMPT.format(
                 labels=labels_text, fields=", ".join(tax["fields"]),
                 title=title, text=text), 1500)
         except KeyboardInterrupt:

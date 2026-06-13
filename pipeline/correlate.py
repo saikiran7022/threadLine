@@ -52,7 +52,7 @@ def _label_to_ids(tax: dict) -> dict[str, list[str]]:
 
 
 def _judge(case: dict, cap: dict) -> float:
-    txt = llm.ask(JUDGE_MODEL, JUDGE_PROMPT.format(
+    txt = llm.ask_role("judge", JUDGE_PROMPT.format(
         title=case["title"], blocker=case["blocker"],
         field=cap["field"], capability=cap["capability"],
         source_title=cap.get("source_title", "")), 8)
