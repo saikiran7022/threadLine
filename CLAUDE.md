@@ -18,9 +18,26 @@ Python pipeline + single static `site/index.html` that maps **stalled “cases�
 
 ## LLM backends (`pipeline/llm.py`)
 
-1. `ANTHROPIC_API_KEY` in environment or `.env` → Anthropic SDK  
-2. Else `claude` on `PATH` → `claude -p --model …` (subscription)  
-3. Else live mode exits; use `--dry-run`
+All LLM calls go through `ask_role(role, ...)` where `role` ∈ `gate` / `extract` / `judge`.
+Each role resolves to an ordered failover chain of `provider:model` steps.
+
+**Model / provider override env vars (set in `.env` or shell):**
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `THREADLINE_GATE` | `claude:claude-haiku-4-5` | Gate role (cheap triage) |
+| `THREADLINE_EXTRACT` | `claude:claude-sonnet-4-6` | Extract role (JSON output) |
+| `THREADLINE_JUDGE` | `claude:claude-sonnet-4-6` | Judge role (score relevance) |
+
+Values are `provider:model` — or a comma-separated failover chain, e.g.
+`claude:claude-sonnet-4-6,openai:gpt-4o`.
+
+Supported providers: `claude` (`ANTHROPIC_API_KEY` → SDK, else `claude -p` CLI),
+`openai` (`OPENAI_API_KEY`, optional `OPENAI_BASE_URL` for OpenRouter/local),
+`gemini` (`GOOGLE_API_KEY`), `ollama` (no key, `OLLAMA_HOST` default `localhost:11434`).
+
+Persistent config alternative: `pipeline/llm_config.json` (copy from `.example.json`,
+gitignored). Precedence: env var > `llm_config.json` > baked-in defaults above.
 
 ## Editing content
 
