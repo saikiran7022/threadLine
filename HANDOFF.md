@@ -40,6 +40,17 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
 - Never auto-publish mined cases into `data/cases.json`; candidates go to
   `data/case_candidates.json` for human review.
 
+## Current State (2026-06-13 — candidates reviewed & promoted)
+- **`make review` DONE.** 17 candidates reviewed: **16 accepted → `data/cases.json`
+  (9 → 25 cases)**, 1 rejected (`Centre Port`, ledger `rejected_review`).
+  `data/case_candidates.json` queue drained to 0. `site/data.js` rebuilt
+  (90507 bytes). `cases.json` validates; 98 tests green. Committed + pushed to
+  origin/main. Remember: `review_cases.py` keeps only `CASE_KEYS` + `source_url`,
+  so `unlock_sources`/rubric metadata dropped on accept — inline markdown citation
+  in `unlock` is the durable source.
+  **Next (human):** confirm Pages deploy run is green; spot-check the 16 new
+  cases render on the live site.
+
 ## Current State (2026-06-13 — flagship cited-unlock candidate list)
 - **15 flagship cited-unlock candidates added** to `data/case_candidates.json`
   (now 17 total: 2 prior auto-mined + 15 new). Each pairs a high-impact
@@ -180,3 +191,6 @@ is green and that Settings → Pages still points to "GitHub Actions".
 - 2026-06-13 (Cursor): Parallel curated-seed case mining — `ingest_cases.run_from_seed` uses `ThreadPoolExecutor` for extract LLM calls (default `THREADLINE_SEED_WORKERS` or 4); `--seed-workers` on `pipeline.run` / `pipeline.ingest_cases`. Plan doc A1b added; tests `TestRunFromSeedParallel`.
 - 2026-06-13 (Cursor): Phase 4 source-aware gate tuning — `pipeline/extract.py`: split `GATE_PROMPT` into academic + non-academic variants, added `--min-confidence` flag, per-source gate-rate logging, fixed `source` field propagation to signal provenance.
 - 2026-06-13 (Cursor): Flagship cited-unlock list — brainstormed + built 15 curated high-impact stalled/failed projects, each with a web-cited recent unlock (8/15 cross-field), appended to `data/case_candidates.json` (17 total). Covers all 10 blocker classes + 7/8 fields. Citation research via 3 parallel subagents + manual URL verification (NRC Part 53, DRACO, SABRE precooler, Japan railgun, SPARC surrogate gyrokinetics, CorPower C4, fiber-optic DTS for ATES, Amprius 500 Wh/kg Zephyr, ELMED HVDC, AM ceramic turbine vanes, Waymo, GraphCast, GNoME, Starship, Meta Orion). Spec at `docs/superpowers/specs/2026-06-13-flagship-cited-unlock-list-design.md`. Shell unavailable this session ("no exit status"); validated via linter + manual cross-check. Human follow-up: `make review`.
+- 2026-06-13 (Claude Code): ran `make review` — 16/17 candidates accepted into
+  `data/cases.json` (9 → 25 cases), Centre Port rejected. Candidate queue drained,
+  site rebuilt, 98 tests green, JSON validated. Committed + pushed to origin/main.

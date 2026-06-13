@@ -531,6 +531,938 @@ window.THREADLINE_DATA = {
      "renewable-surplus gold rush"
     ]
    ]
+  },
+  {
+   "id": "zwentendorf",
+   "title": "Zwentendorf Nuclear Power Plant",
+   "era": "1972\u20131978",
+   "status": "stalled",
+   "score": 32,
+   "from": "Energy",
+   "unlocks": [
+    "Energy"
+   ],
+   "blurb": "Finished 692 MW boiling-water reactor never switched on after a 1978 referendum banned nuclear power in Austria.",
+   "then": "Built 1972\u20131978 by a joint venture of Austrian utilities as a 692 MWe boiling-water reactor, the first of three planned commercial nuclear plants. Construction was completed at a cost of roughly 5.2 billion Austrian schillings.",
+   "blocker": "A November 1978 referendum rejected startup by a narrow 50.47% margin, and Austria then passed a law banning construction and operation of fission reactors for electricity. The plant was never fueled and now sits as a non-operational shell used for training and events.",
+   "blockerType": "Regulation & public trust",
+   "unlock": "",
+   "now": "",
+   "impact": [
+    [
+     "692 MW",
+     "Generating capacity that was completed but never connected to the grid"
+    ],
+    [
+     "50.47%",
+     "Referendum margin that permanently shelved the plant"
+    ],
+    [
+     "1978",
+     "Year Austria legally banned nuclear electricity generation"
+    ]
+   ],
+   "diff": [
+    [
+     "Reactor status",
+     "Fully built, unfueled",
+     "Used as training centre / film site"
+    ],
+    [
+     "Public acceptance",
+     "Rejected by narrow referendum vote",
+     "\u2014"
+    ],
+    [
+     "Site use",
+     "Intended grid power plant",
+     "Security training + 190 kW PV research centre"
+    ]
+   ],
+   "source_url": "https://en.wikipedia.org/wiki/Zwentendorf_Nuclear_Power_Plant"
+  },
+  {
+   "id": "ifr",
+   "title": "Integral Fast Reactor (IFR)",
+   "era": "Argonne \u00b7 1984\u20131994",
+   "status": "stalled",
+   "score": 48,
+   "from": "Energy",
+   "unlocks": [
+    "Energy",
+    "Materials & Chem"
+   ],
+   "blurb": "A passively-safe metal-fueled fast reactor that recycled its own waste \u2014 killed by proliferation politics in 1994, days before its safety case could be proven.",
+   "then": "Argonne's IFR was a sodium-cooled fast reactor with integral on-site pyroprocessing that recycled actinides instead of burying them. It was a working, technically successful program at Argonne-West.",
+   "blocker": "Congress cancelled it in 1994 over proliferation politics tied to the plutonium fuel cycle \u2014 despite the design never separating weapons-usable plutonium \u2014 and before the passive-safety loss-of-flow-without-scram demonstrations could be publicly validated. There was no licensing pathway for a non-light-water reactor.",
+   "blockerType": "Regulation & public trust",
+   "unlock": "The NRC's new [Part 53 risk-informed, technology-inclusive licensing framework](https://www.nrc.gov/reactors/new-reactors/advanced/modernizing/rulemaking/part-53) (effective April 2026) is the first genuinely non-light-water licensing pathway since 1989, letting advanced designs prove passive safety via probabilistic risk assessment rather than LWR-prescriptive rules \u2014 exactly the regulatory gap that stranded the IFR.",
+   "now": "Could now pursue licensing on the strength of its passive-safety physics, with metal-fuel/pyroprocessing know-how flowing into modern sodium fast reactors (e.g. Natrium).",
+   "impact": [
+    [
+     "1989",
+     "last time the US had a new reactor licensing framework before Part 53"
+    ],
+    [
+     "walk-away",
+     "passive safety the program never got to demonstrate publicly"
+    ],
+    [
+     "~99%",
+     "actinide utilization vs once-through fuel cycle"
+    ],
+    [
+     "PRA-based",
+     "risk-informed path replaces LWR-prescriptive rules"
+    ]
+   ],
+   "diff": [
+    [
+     "licensing path",
+     "none for non-LWR designs",
+     "Part 53 technology-inclusive framework"
+    ],
+    [
+     "safety case",
+     "tests cancelled before validation",
+     "PRA + digital-twin evidence accepted"
+    ],
+    [
+     "fuel cycle",
+     "politically blocked",
+     "advanced-reactor & energy-security tailwind"
+    ],
+    [
+     "waste",
+     "once-through burial",
+     "actinide recycling revisited"
+    ]
+   ],
+   "source_url": "https://www.nrc.gov/reactors/new-reactors/advanced/modernizing/rulemaking/part-53"
+  },
+  {
+   "id": "nerva",
+   "title": "NERVA Nuclear Thermal Rocket",
+   "era": "1955\u20131973",
+   "status": "stalled",
+   "score": 46,
+   "from": "Aerospace",
+   "unlocks": [
+    "Aerospace",
+    "Energy"
+   ],
+   "blurb": "A nuclear rocket with double the efficiency of chemical engines, ground-tested to spec, then cancelled \u2014 not for failing, but for lacking a launch-safety pathway.",
+   "then": "NERVA demonstrated ~850 s specific impulse (roughly double the best chemical engines) in ground tests; the final Pewee and XE-Prime engines met or exceeded performance targets. Over 20 reactors were built and tested.",
+   "blocker": "Cancelled in 1973 after the Apollo-era Mars consensus evaporated. With no NEPA launch-accident regulatory pathway for flying a reactor through the atmosphere and rising anti-nuclear sentiment, it became politically impossible to flight-qualify.",
+   "blockerType": "Regulation & public trust",
+   "unlock": "The [DARPA/NASA DRACO program](https://www.nasa.gov/technology/nasa-darpa-partner-with-industry-on-mars-rocket-engine/) (2023+) was explicitly designed as the pathfinder for the interagency launch-safety regulatory basis (under NSPM-20), and switched to low-enriched HALEU fuel with a reactor that only goes critical after orbital insertion \u2014 directly dissolving the proliferation and launch-accident objections that ended NERVA.",
+   "now": "Could now ride a re-established launch-safety framework and HALEU fuel toward an in-space nuclear-thermal flight demonstration.",
+   "impact": [
+    [
+     "~2\u00d7",
+     "specific impulse vs chemical engines"
+    ],
+    [
+     "HALEU",
+     "low-enriched fuel cuts proliferation concern"
+    ],
+    [
+     "post-orbit",
+     "reactor activates only after launch \u2014 safer accident case"
+    ],
+    [
+     "NSPM-20",
+     "modern space-nuclear launch-safety pathway"
+    ]
+   ],
+   "diff": [
+    [
+     "fuel",
+     "highly-enriched uranium",
+     "HALEU (low-enriched)"
+    ],
+    [
+     "launch safety",
+     "no NEPA/regulatory pathway",
+     "NSPM-20 interagency basis"
+    ],
+    [
+     "engine proof",
+     "ground tests only (1960s)",
+     "orbital flight demo targeted"
+    ],
+    [
+     "mission pull",
+     "Mars consensus collapsed",
+     "renewed crewed-Mars + cislunar interest"
+    ]
+   ],
+   "source_url": "https://www.nasa.gov/technology/nasa-darpa-partner-with-industry-on-mars-rocket-engine/"
+  },
+  {
+   "id": "skylon",
+   "title": "HOTOL / Skylon Air-Breathing Spaceplane",
+   "era": "1982\u20131989",
+   "status": "stalled",
+   "score": 44,
+   "from": "Aerospace",
+   "unlocks": [
+    "Aerospace",
+    "Manufacturing"
+   ],
+   "blurb": "A single-stage-to-orbit spaceplane that needed a heat exchanger no one could build in 1989 \u2014 until the precooler was finally validated at Mach 5.",
+   "then": "HOTOL's air-breathing rocket engine needed a lightweight precooler to chill 1000\u00b0C hypersonic air to cryogenic temperatures in milliseconds before compression. The British government withdrew funding in 1989, citing the precooler as a showstopper.",
+   "blocker": "No tube material could simultaneously offer high thermal conductivity, oxidation resistance at 1000\u00b0C, and hydrogen-embrittlement resistance at the sub-100-micron wall thickness required \u2014 and it couldn't be manufactured at scale.",
+   "blockerType": "Material limits",
+   "unlock": "Reaction Engines' [SABRE precooler was validated at full Mach 5 heat conditions](https://www.esa.int/Enabling_Support/Space_Engineering_Technology/Air-breathing_engine_precooler_achieves_record-breaking_Mach_5_performance) in 2019 \u2014 modern manufacturing produced thousands of thin-walled coolant tubes that quenched >1000\u00b0C airflow in under 1/20th of a second, exactly the regime that was unbuildable in the 1980s. (Reaction Engines folded in 2024, but the manufacturing capability is proven and transferable.)",
+   "now": "Could now anchor an air-breathing SSTO or hypersonic propulsion effort on a precooler whose manufacturability is no longer in question.",
+   "impact": [
+    [
+     ">1000\u00b0C",
+     "airflow quenched in <1/20 s"
+    ],
+    [
+     "Mach 5",
+     "heat conditions validated (up from Mach 3.3 earlier in 2019)"
+    ],
+    [
+     "thin-wall",
+     "thousands of sub-mm coolant tubes manufactured"
+    ],
+    [
+     "SSTO",
+     "the enabling component is now proven hardware"
+    ]
+   ],
+   "diff": [
+    [
+     "precooler",
+     "unmanufacturable concept",
+     "ground-validated at Mach 5"
+    ],
+    [
+     "tube manufacturing",
+     "impossible at required wall thickness",
+     "produced and tested at scale"
+    ],
+    [
+     "thermal proof",
+     "paper studies",
+     ">1000\u00b0C quench demonstrated"
+    ],
+    [
+     "program risk",
+     "single showstopper",
+     "capability proven, awaiting integrator"
+    ]
+   ],
+   "source_url": "https://www.esa.int/Enabling_Support/Space_Engineering_Technology/Air-breathing_engine_precooler_achieves_record-breaking_Mach_5_performance"
+  },
+  {
+   "id": "railgun",
+   "title": "U.S. Navy Electromagnetic Railgun",
+   "era": "2005\u20132021",
+   "status": "stalled",
+   "score": 42,
+   "from": "Manufacturing",
+   "unlocks": [
+    "Manufacturing",
+    "Materials & Chem"
+   ],
+   "blurb": "Hypervelocity gun shelved in 2021 over barrel erosion \u2014 then Japan fired one from a ship at sea after 120+ rounds with durable alloy rails.",
+   "then": "The U.S. program demonstrated 32 MJ muzzle energy, but each shot ablated millimeters of copper-alloy rail from Joule heating (>100 kA/cm\u00b2), arc gouging, and mechanical wear. The Office of Naval Research deprioritized it in 2021.",
+   "blocker": "Barrel life of only tens of shots \u2014 two orders of magnitude below operational viability \u2014 and no rail material or coating could bridge the erosion gap.",
+   "blockerType": "Material limits",
+   "unlock": "Japan's ATLA/JMSDF program moved from pure copper to [durable metal-alloy rail blends and confirmed no significant barrel damage after 120+ consecutive rounds](https://www.navalnews.com/naval-news/2023/10/japan-performs-first-ever-railgun-test-from-ship-at-sea/), then proved it in the world-first at-sea firing (2023) \u2014 an order-of-magnitude leap on the exact erosion blocker that stalled the U.S. effort.",
+   "now": "Could now revisit shipboard hypervelocity fires with rail-life data that finally approaches operational thresholds.",
+   "impact": [
+    [
+     ">120",
+     "rounds with no significant rail damage (Japan)"
+    ],
+    [
+     "Mach 6.5",
+     "~2230 m/s muzzle velocity (40 mm, 320 g)"
+    ],
+    [
+     "5 \u2192 20 MJ",
+     "current vs target muzzle energy"
+    ],
+    [
+     "at-sea",
+     "world-first shipboard firing (2023)"
+    ]
+   ],
+   "diff": [
+    [
+     "rail material",
+     "pure copper, erodes in tens of shots",
+     "durable alloy blends, 120+ rounds"
+    ],
+    [
+     "barrel life",
+     "2 orders below viable",
+     "approaching operational thresholds"
+    ],
+    [
+     "platform proof",
+     "land test stands",
+     "fired from a ship at sea"
+    ],
+    [
+     "program status",
+     "US deprioritized 2021",
+     "active development abroad"
+    ]
+   ],
+   "source_url": "https://www.navalnews.com/naval-news/2023/10/japan-performs-first-ever-railgun-test-from-ship-at-sea/"
+  },
+  {
+   "id": "sparc",
+   "title": "Compact High-Field Fusion (Alcator C-Mod follow-on)",
+   "era": "MIT \u00b7 1993\u20132016",
+   "status": "stalled",
+   "score": 58,
+   "from": "Energy",
+   "unlocks": [
+    "Energy",
+    "Computing & AI"
+   ],
+   "blurb": "A record-setting compact tokamak whose burning-plasma successor was blocked by simulations that took months per discharge \u2014 now collapsed by ML surrogates.",
+   "then": "Alcator C-Mod (1993\u20132016) set world records for magnetic field and plasma pressure in a compact tokamak, but extrapolating its high-field regime to a burning-plasma reactor required full-turbulence gyrokinetic simulation of the pedestal/edge.",
+   "blocker": "Predictive edge-turbulence simulation ran for months per discharge condition on leading supercomputers, making iterative reactor design optimization infeasible.",
+   "blockerType": "Compute cost",
+   "unlock": "Surrogate-model-accelerated gyrokinetics ([PORTALS/CGYRO converged a 3-channel SPARC profile in only ~72 nonlinear runs](https://iopscience.iop.org/article/10.1088/1741-4326/ac64b2), 2022) and neural-network turbulence surrogates ~8 orders of magnitude faster than direct simulation turn an intractable optimization into routine high-fidelity prediction \u2014 applied to C-Mod's own successor, SPARC.",
+   "now": "Could now design and optimize a compact burning-plasma reactor predictively, pairing high-field HTS magnets with AI-accelerated turbulence modeling.",
+   "impact": [
+    [
+     "72",
+     "nonlinear CGYRO runs for a converged SPARC profile"
+    ],
+    [
+     "~10^8\u00d7",
+     "speedup from NN turbulence surrogates"
+    ],
+    [
+     "months \u2192 hours",
+     "predictive design loop now feasible"
+    ],
+    [
+     "compact",
+     "high-field path to a smaller, cheaper reactor"
+    ]
+   ],
+   "diff": [
+    [
+     "turbulence sim",
+     "months per discharge",
+     "surrogate-accelerated, routine"
+    ],
+    [
+     "design loop",
+     "single-point, not iterable",
+     "iterative optimization feasible"
+    ],
+    [
+     "compute",
+     "supercomputer-bound",
+     "GPU + ML inference"
+    ],
+    [
+     "reactor concept",
+     "shelved follow-on",
+     "SPARC under construction"
+    ]
+   ],
+   "source_url": "https://iopscience.iop.org/article/10.1088/1741-4326/ac64b2"
+  },
+  {
+   "id": "wave",
+   "title": "Wave Energy (Pelamis-class converters)",
+   "era": "1998\u20132014",
+   "status": "stalled",
+   "score": 46,
+   "from": "Energy",
+   "unlocks": [
+    "Energy"
+   ],
+   "blurb": "Ocean wave power that kept breaking in storms \u2014 until a passive 'survival mode' let a device shrug off 18.5 m waves.",
+   "then": "The Pelamis articulated-cylinder converter used hydraulic rams to turn wave-induced bending into power. Pelamis Wave Power entered administration in 2014.",
+   "blocker": "The power-take-off had to be tuned for the average sea state yet survive the 100-year storm; storm loads ruptured seals and contaminated fluid, giving a mean-time-between-failures of weeks, not the years offshore economics require.",
+   "blockerType": "Membrane / interface efficiency",
+   "unlock": "CorPower Ocean's C4 introduced a passive frequency-detuning 'survival mode' (the machine's natural state) so the device becomes transparent to storm waves \u2014 [it survived 18.5 m waves with machinery motion under 0.2 m](https://corpowerocean.com/corpower-c4-set-a-new-storm-survivability-record/) and re-exported grid power after each storm, resolving the average-vs-extreme load conflict that killed Pelamis.",
+   "now": "Could now amortize offshore capital over years, with a direct-drive PTO that self-protects in extreme seas and a digital twin matching ocean data to 96\u201399%.",
+   "impact": [
+    [
+     "18.5 m",
+     "wave height survived in detuned mode"
+    ],
+    [
+     "<0.2 m",
+     "machinery motion during survival mode"
+    ],
+    [
+     "96\u201399%",
+     "digital-twin goodness-of-fit to ocean data"
+    ],
+    [
+     "always-on",
+     "weather-independent baseload-style renewable"
+    ]
+   ],
+   "diff": [
+    [
+     "storm strategy",
+     "rigid PTO, ruptures under load",
+     "passive detuned survival mode"
+    ],
+    [
+     "reliability",
+     "MTBF in weeks",
+     "rides out 100-year-class storms"
+    ],
+    [
+     "PTO",
+     "hydraulic rams",
+     "direct-drive + phase control"
+    ],
+    [
+     "validation",
+     "limited sea trials",
+     "full-scale Atlantic deployment + digital twin"
+    ]
+   ],
+   "source_url": "https://corpowerocean.com/corpower-c4-set-a-new-storm-survivability-record/"
+  },
+  {
+   "id": "ates",
+   "title": "Aquifer Thermal Energy Storage (early pilots)",
+   "era": "1980\u20132005",
+   "status": "stalled",
+   "score": 50,
+   "from": "Earth & Resources",
+   "unlocks": [
+    "Energy",
+    "Earth & Resources"
+   ],
+   "blurb": "Seasonal heat banked underground that leaked away invisibly \u2014 because no one could watch the thermal plume between wells.",
+   "then": "ATES stores summer heat in aquifers for winter (and vice-versa) by pumping water between well pairs. Early Dutch and Swedish pilots lost up to 40% of stored energy.",
+   "blocker": "System efficiency depends on the meter-scale shape and migration of the thermal front, but sparse downhole sensors and low-resolution cross-well tomography couldn't track the 3D plume, so operators couldn't prevent thermal breakthrough.",
+   "blockerType": "Sensing & observability",
+   "unlock": "Multi-sense [distributed fiber-optic sensing (DTS + active-heating DTS + DAS) now gives continuous, full-depth observability of thermal plumes](https://meetingorganizer.copernicus.org/EGU26/EGU26-20547.html) and feeds digital twins that flag thermal short-circuiting early \u2014 directly dissolving the observability gap (related groundwater pilots log >110,000 readings/day at 0.25 m spacing).",
+   "now": "Now scaling fast (>2,500 systems in the Netherlands), with fiber sensing + digital twins making plume control routine.",
+   "impact": [
+    [
+     "~40%",
+     "stored energy lost in early blind pilots"
+    ],
+    [
+     "0.25 m",
+     "spatial sampling of fiber-optic temperature sensing"
+    ],
+    [
+     ">2,500",
+     "ATES systems now operating in the Netherlands"
+    ],
+    [
+     "full-depth",
+     "continuous plume observability replaces sparse sensors"
+    ]
+   ],
+   "diff": [
+    [
+     "subsurface sensing",
+     "sparse point sensors",
+     "distributed fiber-optic (DTS/AH-DTS/DAS)"
+    ],
+    [
+     "plume tracking",
+     "blind, post-hoc",
+     "real-time, digital-twin-assisted"
+    ],
+    [
+     "energy loss",
+     "up to 40% to breakthrough",
+     "early-warning control"
+    ],
+    [
+     "deployment",
+     "uneconomic pilots",
+     "thousands of operating systems"
+    ]
+   ],
+   "source_url": "https://meetingorganizer.copernicus.org/EGU26/EGU26-20547.html"
+  },
+  {
+   "id": "haps",
+   "title": "High-Altitude Platform Stations (HAPS)",
+   "era": "1998\u20132015",
+   "status": "stalled",
+   "score": 50,
+   "from": "Aerospace",
+   "unlocks": [
+    "Aerospace",
+    "Consumer Tech"
+   ],
+   "blurb": "Stratospheric solar 'pseudo-satellites' that couldn't store enough energy for the night \u2014 until EV-grade silicon-anode cells crossed over.",
+   "then": "A HAPS at 20 km must stay aloft for months as a telecom/observation relay. Programs from NASA Helios to Google Loon struggled; the solar-battery mass fraction ate over 60% of the vehicle.",
+   "blocker": "Surviving the stratospheric night needed batteries above 400 Wh/kg with thousands of cycles at \u221255\u00b0C; lithium-sulfur/lithium-air chemistries had cycle lives in the tens, not thousands, at low temperature.",
+   "blockerType": "Energy density",
+   "unlock": "Silicon-anode cells from the EV/electric-aviation world hit the mark: [Amprius' 500 Wh/kg (1,300 Wh/L) silicon-anode batteries powered AALTO/Airbus Zephyr to a 67-day continuous stratospheric flight](https://amprius.com/aalto-zephyr-achieves-world-record-67-day-flight-powered-by-amprius-ultra-high-energy-batteries/) in 2025, operating across \u221230 to 55\u00b0C \u2014 a cross-field energy-density leap that directly closes the HAPS mass budget.",
+   "now": "Could now sustain multi-month stratospheric missions, with several fixed-wing HAPS (Zephyr, PHASA-35, Sceye) flying on high-density silicon-anode packs.",
+   "impact": [
+    [
+     "500 Wh/kg",
+     "third-party-verified silicon-anode cell energy density"
+    ],
+    [
+     "67 days",
+     "Zephyr continuous stratospheric flight (2025)"
+    ],
+    [
+     "~70,000 ft",
+     "operating altitude sustained day and night"
+    ],
+    [
+     "\u221230 to 55\u00b0C",
+     "operating range covering stratospheric night"
+    ]
+   ],
+   "diff": [
+    [
+     "battery energy density",
+     "<300 Wh/kg, poor cold cycling",
+     "500 Wh/kg silicon-anode"
+    ],
+    [
+     "endurance",
+     "days, fragile mass budget",
+     "67-day continuous flight"
+    ],
+    [
+     "mass fraction",
+     ">60% solar+battery",
+     "headroom for real payload"
+    ],
+    [
+     "status",
+     "Loon/Helios shut down",
+     "Zephyr/PHASA-35/Sceye flying"
+    ]
+   ],
+   "source_url": "https://amprius.com/aalto-zephyr-achieves-world-record-67-day-flight-powered-by-amprius-ultra-high-energy-batteries/"
+  },
+  {
+   "id": "desertec",
+   "title": "DESERTEC (Sahara-to-Europe Solar)",
+   "era": "2009\u20132014",
+   "status": "stalled",
+   "score": 47,
+   "from": "Energy",
+   "unlocks": [
+    "Energy",
+    "Transport"
+   ],
+   "blurb": "A plan to power Europe from Saharan sun, sunk by cross-border transmission politics \u2014 now being re-proven cable by cable.",
+   "then": "DESERTEC aimed to supply ~15% of Europe's electricity from concentrating solar in North Africa/MENA. The industrial consortium (Dii GmbH) disbanded in 2014.",
+   "blocker": "The cross-Mediterranean HVDC transmission framework proved impossible to negotiate: sovereignty concerns, utilities' reluctance to sign multi-decade PPAs across unstable regulatory regimes, and post-Arab-Spring re-prioritization.",
+   "blockerType": "Regulation & public trust",
+   "unlock": "The [EU-financed ELMED Italy\u2013Tunisia 600 MW HVDC submarine interconnector](https://www.eib.org/en/press/all/2024-205-team-europe-commits-eur472-million-to-support-the-elmed-electricity-project-and-its-ecosystem) (under construction, operational 2028) proves the exact regulatory + multi-donor financing model DESERTEC lacked \u2014 Team Europe committed \u20ac472M with a \u20ac307.6M CEF grant, creating the first DC link between Europe and North Africa.",
+   "now": "Could now scale via a working template for cross-Mediterranean interconnection, reframed around firm financing and (increasingly) green-hydrogen export.",
+   "impact": [
+    [
+     "600 MW",
+     "first Europe\u2013North Africa DC interconnector (ELMED)"
+    ],
+    [
+     "\u20ac472M",
+     "Team Europe public financing committed"
+    ],
+    [
+     "2028",
+     "ELMED targeted operational date"
+    ],
+    [
+     "200 km",
+     "subsea HVDC link across the Strait of Sicily"
+    ]
+   ],
+   "diff": [
+    [
+     "transmission politics",
+     "unnegotiable, killed the consortium",
+     "EU-backed bilateral framework"
+    ],
+    [
+     "financing",
+     "no multi-decade PPAs",
+     "multi-donor public finance package"
+    ],
+    [
+     "cross-Med link",
+     "none built",
+     "first DC interconnector under construction"
+    ],
+    [
+     "export model",
+     "electricity-only, fragile",
+     "electricity + green-hydrogen reframing"
+    ]
+   ],
+   "source_url": "https://www.eib.org/en/press/all/2024-205-team-europe-commits-eur472-million-to-support-the-elmed-electricity-project-and-its-ecosystem"
+  },
+  {
+   "id": "turbine",
+   "title": "Automotive Gas Turbine (Chrysler Turbine Car)",
+   "era": "1954\u20131981",
+   "status": "stalled",
+   "score": 40,
+   "from": "Transport",
+   "unlocks": [
+    "Transport",
+    "Manufacturing"
+   ],
+   "blurb": "A jet-engine car that ran on almost any fuel \u2014 killed by turbine wheels too costly and ceramics that cracked. 3D-printed CMCs change both.",
+   "then": "Chrysler built 55 turbine-powered cars and ran a 50-car public user test in 1963\u201366. The program ended in 1981 after the U.S. DOE withdrew funding.",
+   "blocker": "Nickel-superalloy turbine wheels for high inlet temperatures cost more than a whole piston engine, and ceramic regenerator disks cracked under thermal-shock transients \u2014 material limits with no affordable path.",
+   "blockerType": "Material limits",
+   "unlock": "Additively-manufactured polymer-derived ceramic-matrix-composite vanes now [withstand up to 1315\u00b0C with no cooling air and, in AM form, more than doubled cooling effectiveness while outperforming an identical metal vane](https://www.compositesworld.com/news/new-cmc-turbine-vanes-successfully-tested-in-wind-tunnel) \u2014 a manufacturing/materials cross-over that attacks both the cost and the thermal-shock blockers.",
+   "now": "Could now power efficient micro-turbine range-extenders / turbogenerators using printable CMC hot-section parts instead of costly superalloys.",
+   "impact": [
+    [
+     "1315\u00b0C",
+     "SiC/SiC CMC vane temperature with no coolant"
+    ],
+    [
+     ">2\u00d7",
+     "cooling effectiveness of AM ceramic vs baseline"
+    ],
+    [
+     "multi-fuel",
+     "turbines burn nearly any fuel"
+    ],
+    [
+     "printable",
+     "complex hot-section parts without superalloy cost"
+    ]
+   ],
+   "diff": [
+    [
+     "turbine hot section",
+     "costly nickel superalloy",
+     "3D-printed CMC, cheaper + hotter"
+    ],
+    [
+     "regenerator/ceramics",
+     "thermal-shock cracking",
+     "tough SiC/SiC composites"
+    ],
+    [
+     "manufacturing",
+     "bespoke, expensive",
+     "additive, complex cooling geometries"
+    ],
+    [
+     "application",
+     "full drivetrain (uneconomic)",
+     "micro-turbine range-extender niche"
+    ]
+   ],
+   "source_url": "https://www.compositesworld.com/news/new-cmc-turbine-vanes-successfully-tested-in-wind-tunnel"
+  },
+  {
+   "id": "prt",
+   "title": "Personal Rapid Transit (PRT)",
+   "era": "Morgantown \u00b7 1970s",
+   "status": "stalled",
+   "score": 52,
+   "from": "Transport",
+   "unlocks": [
+    "Transport",
+    "Consumer Tech"
+   ],
+   "blurb": "On-demand driverless pods promised in the 1970s, stranded by control systems that couldn't safely manage a dense automated network \u2014 now solved by robotaxis.",
+   "then": "PRT envisioned small automated vehicles on demand with off-line stations and dynamic routing (Morgantown PRT, Cabintaxi). It never scaled beyond a few captive guideway systems.",
+   "blocker": "1970s control and computing couldn't safely coordinate dense networks of automated vehicles with dynamic routing, forcing expensive dedicated guideways instead of flexible on-demand service.",
+   "blockerType": "Autonomy & control",
+   "unlock": "Modern autonomous-driving stacks (LiDAR + ML perception/planning) now run dense, on-demand driverless fleets on ordinary streets: [Waymo provides ~500,000 paid driverless rides per week across 11 U.S. cities](https://techcrunch.com/2026/03/27/waymo-skyrocketing-ridership-in-one-chart/) \u2014 the exact autonomy-and-control capability PRT lacked, and it makes the costly dedicated guideway optional.",
+   "now": "Could now deliver PRT's on-demand pod vision without bespoke guideways, as a robotaxi/autonomous-shuttle network.",
+   "impact": [
+    [
+     "~500k",
+     "paid driverless rides per week (Waymo)"
+    ],
+    [
+     "~3,000",
+     "robotaxis in commercial service"
+    ],
+    [
+     "11 cities",
+     "U.S. metros with driverless service"
+    ],
+    [
+     "no guideway",
+     "autonomy replaces dedicated track"
+    ]
+   ],
+   "diff": [
+    [
+     "vehicle control",
+     "1970s fixed-block automation",
+     "ML perception + planning"
+    ],
+    [
+     "network density",
+     "couldn't coordinate safely",
+     "thousands of vehicles, dynamic routing"
+    ],
+    [
+     "infrastructure",
+     "expensive dedicated guideway",
+     "runs on existing roads"
+    ],
+    [
+     "status",
+     "a handful of captive systems",
+     "commercial robotaxi scale-up"
+    ]
+   ],
+   "source_url": "https://techcrunch.com/2026/03/27/waymo-skyrocketing-ridership-in-one-chart/"
+  },
+  {
+   "id": "stormfury",
+   "title": "Project Stormfury (Hurricane Modification)",
+   "era": "1962\u20131983",
+   "status": "stalled",
+   "score": 44,
+   "from": "Earth & Resources",
+   "unlocks": [
+    "Earth & Resources"
+   ],
+   "blurb": "An attempt to weaken hurricanes by cloud seeding, abandoned because no one could tell a real effect from natural variability \u2014 a forecasting problem ML now cracks.",
+   "then": "Stormfury seeded tropical cyclones (1962\u20131983) hoping to reduce peak winds, with ambiguous results across a handful of storms.",
+   "blocker": "Storm evolution was too unpredictable to attribute any change to seeding versus natural variability; without skillful, high-resolution forecasting, the program could neither verify effects nor safely target interventions.",
+   "blockerType": "Forecasting & uncertainty",
+   "unlock": "ML numerical weather prediction has transformed the forecasting baseline: [GraphCast beats the leading operational physics model on ~90% of 1,380 targets and notably improves tropical-cyclone track prediction](https://arxiv.org/abs/2212.12794), producing a 10-day global forecast in under a minute \u2014 making counterfactual attribution and targeting (the precise gap that ended Stormfury) far more tractable.",
+   "now": "Could now revisit intervention science (and, more practically, evacuation/mitigation) on a forecasting foundation that can quantify storm evolution and uncertainty.",
+   "impact": [
+    [
+     "~90%",
+     "of 1,380 targets where GraphCast beats HRES"
+    ],
+    [
+     "<60 s",
+     "for a 10-day 0.25\u00b0 global forecast"
+    ],
+    [
+     "cyclone tracks",
+     "materially improved prediction skill"
+    ],
+    [
+     "attribution",
+     "counterfactual modeling now feasible"
+    ]
+   ],
+   "diff": [
+    [
+     "forecast skill",
+     "couldn't predict storm evolution",
+     "ML NWP beats operational physics"
+    ],
+    [
+     "attribution",
+     "seeding effect indistinguishable",
+     "counterfactual analysis feasible"
+    ],
+    [
+     "speed",
+     "hours on supercomputers",
+     "seconds per global forecast"
+    ],
+    [
+     "use case",
+     "intervention only",
+     "intervention + evacuation/mitigation"
+    ]
+   ],
+   "source_url": "https://arxiv.org/abs/2212.12794"
+  },
+  {
+   "id": "artphoto",
+   "title": "Artificial Photosynthesis / Solar Fuels (JCAP)",
+   "era": "2010\u20132020",
+   "status": "stalled",
+   "score": 50,
+   "from": "Materials & Chem",
+   "unlocks": [
+    "Energy",
+    "Materials & Chem"
+   ],
+   "blurb": "Making fuel directly from sunlight, water and CO2 \u2014 stalled on catalysts that were never efficient and stable enough, until AI began discovering materials by the million.",
+   "then": "The Joint Center for Artificial Photosynthesis (JCAP) pursued photoelectrochemical solar-to-fuel devices; the center was defunded around 2020.",
+   "blocker": "Solar-to-fuel conversion efficiency and catalyst/interface stability stayed below economic thresholds, gated by slow trial-and-error search across an enormous materials space.",
+   "blockerType": "Membrane / interface efficiency",
+   "unlock": "AI-driven materials discovery has exploded the candidate space: [DeepMind's GNoME predicted 2.2 million stable structures \u2014 ~381,000 new convex-hull entries, roughly a 10\u00d7 expansion](https://www.nature.com/articles/s41586-023-06735-9), including new catalyst/electrolyte families \u2014 and autonomous labs are synthesizing them, giving solar-fuel research a vastly larger, AI-screened pool to find efficient, durable photoelectrocatalysts.",
+   "now": "Could now restart the catalyst search with AI-screened candidates and self-driving labs instead of one-at-a-time trial and error.",
+   "impact": [
+    [
+     "2.2M",
+     "stable structures predicted by GNoME"
+    ],
+    [
+     "~10\u00d7",
+     "expansion of known stable inorganic crystals"
+    ],
+    [
+     "736",
+     "already experimentally synthesized"
+    ],
+    [
+     "solar fuels",
+     "storable, drop-in low-carbon fuel"
+    ]
+   ],
+   "diff": [
+    [
+     "materials search",
+     "slow trial-and-error",
+     "AI-screened, ~10\u00d7 larger space"
+    ],
+    [
+     "catalyst discovery",
+     "human-paced",
+     "self-driving labs synthesize candidates"
+    ],
+    [
+     "efficiency/stability",
+     "below economic threshold",
+     "broader pool to cross the threshold"
+    ],
+    [
+     "program",
+     "JCAP defunded",
+     "AI-accelerated revival path"
+    ]
+   ],
+   "source_url": "https://www.nature.com/articles/s41586-023-06735-9"
+  },
+  {
+   "id": "asteroid",
+   "title": "Asteroid Mining (Planetary Resources / DSI)",
+   "era": "2012\u20132019",
+   "status": "stalled",
+   "score": 45,
+   "from": "Earth & Resources",
+   "unlocks": [
+    "Earth & Resources",
+    "Aerospace"
+   ],
+   "blurb": "Mining metals and water from asteroids \u2014 the startups folded because reaching and prospecting targets cost too much. Cheap reusable launch rewrites the math.",
+   "then": "Planetary Resources and Deep Space Industries aimed to prospect and extract resources from near-Earth asteroids; both folded around 2018\u20132019.",
+   "blocker": "Reaching, prospecting, and extracting from asteroids was far too expensive and slow to close the business case \u2014 dominated by launch cost and bespoke spacecraft.",
+   "blockerType": "Drilling & extraction cost",
+   "unlock": "Fully-reusable heavy-lift is collapsing the dominant cost term: [SpaceX Starship targets a ~10\u201340\u00d7 drop in $/kg-to-orbit at 100\u2013150 t payload](https://en.wikipedia.org/wiki/SpaceX_Starship), and ultra-cheap prospecting probes (AstroForge's ~$3.5M Odin) attack the per-mission spacecraft cost \u2014 together dismantling the cost stack that killed the first wave.",
+   "now": "Could now revisit prospecting-first business models on radically cheaper launch plus low-cost dedicated probes.",
+   "impact": [
+    [
+     "10\u201340\u00d7",
+     "potential $/kg-to-orbit reduction"
+    ],
+    [
+     "100\u2013150 t",
+     "Starship payload to LEO"
+    ],
+    [
+     "~$3.5M",
+     "AstroForge Odin prospecting probe cost"
+    ],
+    [
+     "water+metals",
+     "in-space propellant and PGM supply"
+    ]
+   ],
+   "diff": [
+    [
+     "launch cost",
+     "dominant, business-case killer",
+     "reusable heavy-lift, ~10\u201340\u00d7 cheaper"
+    ],
+    [
+     "prospecting craft",
+     "bespoke, expensive",
+     "low-cost dedicated probes"
+    ],
+    [
+     "sample heritage",
+     "limited",
+     "OSIRIS-REx / Hayabusa2 returns"
+    ],
+    [
+     "status",
+     "first wave folded ~2019",
+     "new entrants on cheaper launch"
+    ]
+   ],
+   "source_url": "https://en.wikipedia.org/wiki/SpaceX_Starship"
+  },
+  {
+   "id": "arglass",
+   "title": "AR Smart Glasses (Google Glass era)",
+   "era": "2013\u20132015",
+   "status": "stalled",
+   "score": 48,
+   "from": "Consumer Tech",
+   "unlocks": [
+    "Consumer Tech",
+    "Computing & AI"
+   ],
+   "blurb": "Everyday augmented-reality glasses that flopped because you couldn't manufacture a bright, wide, see-through display in a glasses form factor \u2014 now demonstrated.",
+   "then": "Google Glass and contemporaries promised wearable AR but stalled around 2013\u20132015 on display quality, bulk, and use case.",
+   "blocker": "There was no way to mass-produce bright, compact, wide-field-of-view see-through displays (waveguides + microdisplays) at consumer cost/quality, and the electronics were too heavy for a glasses form factor.",
+   "blockerType": "Manufacturing precision & scale",
+   "unlock": "Meta's Orion demonstrated [power-efficient micro-LED projectors with high-refractive-index silicon-carbide waveguides delivering a ~70\u00b0 field of view](https://www.meta.com/blog/orion-ar-glasses-augmented-reality/) \u2014 the widest in a glasses form factor \u2014 plus an off-board compute puck to shed heavy electronics, directly dissolving the display precision-manufacturing blocker, with on-device AI providing the missing use case.",
+   "now": "Could now ship genuinely wearable wide-FOV AR, with micro-LED + SiC-waveguide manufacturing and on-device AI assistants.",
+   "impact": [
+    [
+     "~70\u00b0",
+     "field of view (widest in a glasses form factor)"
+    ],
+    [
+     "milliwatts",
+     "micro-LED projector power draw"
+    ],
+    [
+     "SiC",
+     "single-plate silicon-carbide waveguide lenses"
+    ],
+    [
+     "on-device AI",
+     "the use case Glass lacked"
+    ]
+   ],
+   "diff": [
+    [
+     "display",
+     "dim, narrow, bulky",
+     "micro-LED + SiC waveguide, wide-FOV"
+    ],
+    [
+     "manufacturing",
+     "no consumer-grade see-through display",
+     "demonstrated at glasses scale"
+    ],
+    [
+     "electronics weight",
+     "all on the head",
+     "off-board compute puck"
+    ],
+    [
+     "use case",
+     "thin, unclear",
+     "on-device AI assistant"
+    ]
+   ],
+   "source_url": "https://www.meta.com/blog/orion-ar-glasses-augmented-reality/"
   }
  ],
  "signals": [
@@ -2003,5 +2935,5 @@ window.THREADLINE_DATA = {
    ]
   ]
  },
- "generated": "2026-06-13T16:00:59.384123Z"
+ "generated": "2026-06-13T20:58:39.058902Z"
 };
