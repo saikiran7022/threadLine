@@ -960,7 +960,7 @@ window.THREADLINE_DATA = {
    },
    "scores": {
     "extraction_confidence": 0.6,
-    "judge": null
+    "judge": 0.05
    },
    "rationale": "New work in Aerospace advances Material limits \u2014 overlapping the blocker for \u201cSolar Sails\u201d."
   },
@@ -994,7 +994,7 @@ window.THREADLINE_DATA = {
    },
    "scores": {
     "extraction_confidence": 0.6,
-    "judge": null
+    "judge": 0.05
    },
    "rationale": "New work in Aerospace advances Material limits \u2014 overlapping the blocker for \u201cMolten Salt Reactors\u201d."
   },
@@ -1028,7 +1028,7 @@ window.THREADLINE_DATA = {
    },
    "scores": {
     "extraction_confidence": 0.6,
-    "judge": null
+    "judge": 0.05
    },
    "rationale": "New work in Aerospace advances Material limits \u2014 overlapping the blocker for \u201cCargo Airships\u201d."
   },
@@ -1062,7 +1062,7 @@ window.THREADLINE_DATA = {
    },
    "scores": {
     "extraction_confidence": 0.6,
-    "judge": null
+    "judge": 0.1
    },
    "rationale": "New work in Computing & AI advances Energy density \u2014 overlapping the blocker for \u201cThe Electric Car\u201d."
   },
@@ -1096,7 +1096,7 @@ window.THREADLINE_DATA = {
    },
    "scores": {
     "extraction_confidence": 0.6,
-    "judge": null
+    "judge": 0.0
    },
    "rationale": "New work in Computing & AI advances Membrane / interface efficiency \u2014 overlapping the blocker for \u201cOsmotic (Blue) Power\u201d."
   },
@@ -1130,7 +1130,7 @@ window.THREADLINE_DATA = {
    },
    "scores": {
     "extraction_confidence": 0.6,
-    "judge": null
+    "judge": 0.05
    },
    "rationale": "New work in Computing & AI advances Membrane / interface efficiency \u2014 overlapping the blocker for \u201cThermophotovoltaics\u201d."
   },
@@ -1164,7 +1164,7 @@ window.THREADLINE_DATA = {
    },
    "scores": {
     "extraction_confidence": 0.6,
-    "judge": null
+    "judge": 0.0
    },
    "rationale": "New work in Computing & AI advances Compute cost \u2014 overlapping the blocker for \u201cNeural Networks\u201d."
   },
@@ -1198,7 +1198,7 @@ window.THREADLINE_DATA = {
    },
    "scores": {
     "extraction_confidence": 0.6,
-    "judge": null
+    "judge": 0.0
    },
    "rationale": "New work in Computing & AI advances Compute cost \u2014 overlapping the blocker for \u201cQuiet Supersonic Flight\u201d."
   },
@@ -1232,7 +1232,7 @@ window.THREADLINE_DATA = {
    },
    "scores": {
     "extraction_confidence": 0.6,
-    "judge": null
+    "judge": 0.0
    },
    "rationale": "New work in Computing & AI advances Compute cost \u2014 overlapping the blocker for \u201cNeural Networks\u201d."
   },
@@ -1266,7 +1266,7 @@ window.THREADLINE_DATA = {
    },
    "scores": {
     "extraction_confidence": 0.6,
-    "judge": null
+    "judge": 0.0
    },
    "rationale": "New work in Computing & AI advances Compute cost \u2014 overlapping the blocker for \u201cQuiet Supersonic Flight\u201d."
   },
@@ -1300,7 +1300,7 @@ window.THREADLINE_DATA = {
    },
    "scores": {
     "extraction_confidence": 0.6,
-    "judge": null
+    "judge": 0.7
    },
    "rationale": "New work in Earth & Resources advances Drilling & extraction cost \u2014 overlapping the blocker for \u201cEnhanced Geothermal\u201d."
   },
@@ -1335,7 +1335,7 @@ window.THREADLINE_DATA = {
    },
    "scores": {
     "extraction_confidence": 0.6,
-    "judge": null
+    "judge": 0.0
    },
    "rationale": "New work in Earth & Resources advances Compute cost \u2014 overlapping the blocker for \u201cNeural Networks\u201d."
   },
@@ -1370,7 +1370,7 @@ window.THREADLINE_DATA = {
    },
    "scores": {
     "extraction_confidence": 0.6,
-    "judge": null
+    "judge": 0.3
    },
    "rationale": "New work in Earth & Resources advances Drilling & extraction cost \u2014 overlapping the blocker for \u201cEnhanced Geothermal\u201d."
   },
@@ -1405,7 +1405,7 @@ window.THREADLINE_DATA = {
    },
    "scores": {
     "extraction_confidence": 0.6,
-    "judge": null
+    "judge": 0.0
    },
    "rationale": "New work in Earth & Resources advances Compute cost \u2014 overlapping the blocker for \u201cQuiet Supersonic Flight\u201d."
   },
@@ -1440,7 +1440,7 @@ window.THREADLINE_DATA = {
    },
    "scores": {
     "extraction_confidence": 0.6,
-    "judge": null
+    "judge": 0.3
    },
    "rationale": "New work in Earth & Resources advances Drilling & extraction cost \u2014 overlapping the blocker for \u201cEnhanced Geothermal\u201d."
   },
@@ -1475,7 +1475,7 @@ window.THREADLINE_DATA = {
    },
    "scores": {
     "extraction_confidence": 0.6,
-    "judge": null
+    "judge": 0.3
    },
    "rationale": "New work in Earth & Resources advances Drilling & extraction cost \u2014 overlapping the blocker for \u201cEnhanced Geothermal\u201d."
   },
@@ -1509,7 +1509,7 @@ window.THREADLINE_DATA = {
    },
    "scores": {
     "extraction_confidence": 0.6,
-    "judge": null
+    "judge": 0.6
    },
    "rationale": "New work in Earth & Resources advances Drilling & extraction cost \u2014 overlapping the blocker for \u201cEnhanced Geothermal\u201d."
   },
@@ -1543,7 +1543,7 @@ window.THREADLINE_DATA = {
    },
    "scores": {
     "extraction_confidence": 0.6,
-    "judge": null
+    "judge": 0.3
    },
    "rationale": "New work in Materials & Chem advances Material limits \u2014 overlapping the blocker for \u201cSolar Sails\u201d."
   },
@@ -1577,7 +1577,7 @@ window.THREADLINE_DATA = {
    },
    "scores": {
     "extraction_confidence": 0.6,
-    "judge": null
+    "judge": 0.1
    },
    "rationale": "New work in Materials & Chem advances Material limits \u2014 overlapping the blocker for \u201cMolten Salt Reactors\u201d."
   },
@@ -1611,7 +1611,7 @@ window.THREADLINE_DATA = {
    },
    "scores": {
     "extraction_confidence": 0.6,
-    "judge": null
+    "judge": 0.1
    },
    "rationale": "New work in Materials & Chem advances Material limits \u2014 overlapping the blocker for \u201cCargo Airships\u201d."
   },
@@ -1645,7 +1645,7 @@ window.THREADLINE_DATA = {
    },
    "scores": {
     "extraction_confidence": 0.6,
-    "judge": null
+    "judge": 0.0
    },
    "rationale": "New work in Materials & Chem advances Compute cost \u2014 overlapping the blocker for \u201cNeural Networks\u201d."
   },
@@ -1679,7 +1679,7 @@ window.THREADLINE_DATA = {
    },
    "scores": {
     "extraction_confidence": 0.6,
-    "judge": null
+    "judge": 0.05
    },
    "rationale": "New work in Materials & Chem advances Compute cost \u2014 overlapping the blocker for \u201cQuiet Supersonic Flight\u201d."
   },
@@ -1713,7 +1713,7 @@ window.THREADLINE_DATA = {
    },
    "scores": {
     "extraction_confidence": 0.6,
-    "judge": null
+    "judge": 0.0
    },
    "rationale": "New work in Materials & Chem advances Compute cost \u2014 overlapping the blocker for \u201cNeural Networks\u201d."
   },
@@ -1747,7 +1747,7 @@ window.THREADLINE_DATA = {
    },
    "scores": {
     "extraction_confidence": 0.6,
-    "judge": null
+    "judge": 0.0
    },
    "rationale": "New work in Materials & Chem advances Compute cost \u2014 overlapping the blocker for \u201cQuiet Supersonic Flight\u201d."
   },
@@ -1781,7 +1781,7 @@ window.THREADLINE_DATA = {
    },
    "scores": {
     "extraction_confidence": 0.6,
-    "judge": null
+    "judge": 0.05
    },
    "rationale": "New work in Materials & Chem advances Membrane / interface efficiency \u2014 overlapping the blocker for \u201cOsmotic (Blue) Power\u201d."
   },
@@ -1815,7 +1815,7 @@ window.THREADLINE_DATA = {
    },
    "scores": {
     "extraction_confidence": 0.6,
-    "judge": null
+    "judge": 0.3
    },
    "rationale": "New work in Materials & Chem advances Membrane / interface efficiency \u2014 overlapping the blocker for \u201cThermophotovoltaics\u201d."
   },
@@ -2003,5 +2003,5 @@ window.THREADLINE_DATA = {
    ]
   ]
  },
- "generated": "2026-06-13T14:43:24.511566Z"
+ "generated": "2026-06-13T16:00:59.384123Z"
 };

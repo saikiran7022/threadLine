@@ -1,4 +1,4 @@
-.PHONY: install demo demo-reset site live live-small cases review week help
+.PHONY: install demo demo-reset site live live-small cases review week rejudge help
 
 help:
 	@echo "make install     — pip install -r requirements.txt"
@@ -10,6 +10,7 @@ help:
 	@echo "make cases       — mine stalled-case candidates from Wikipedia (LLM)"
 	@echo "make review      — interactive review of mined case candidates"
 	@echo "make week        — weekly refresh: small arXiv pass + judge, then case mining"
+	@echo "make rejudge     — backfill judge scores for pipeline signals missing them"
 
 install:
 	python3 -m pip install -r requirements.txt
@@ -38,3 +39,7 @@ review:
 week:
 	python3 -m pipeline.run --judge --extract-limit 25
 	python3 -m pipeline.ingest_cases --max-pages 15
+
+rejudge:
+	python3 -m pipeline.rejudge
+	python3 -m pipeline.build_site
