@@ -223,3 +223,9 @@ is green and that Settings → Pages still points to "GitHub Actions".
   `_validate`/taxonomy, rejects + keeps original on failure). 7 new tests
   (105 total, all green). Ran Phase E discover-only + `make site` checks.
   Commits `92b73cf`, `08e845a`, `9bc41d0`.
+- 2026-06-13 (Cursor): `site/index.html` UX — Bridge Map moved above hero/feed;
+  Newly Unblocked feed shows top 6 signals + “Show all” expander; deep links
+  `#case=<id>` open the drawer (hash sync on open/close/back); `stalled` status
+  + filter + legend (fixes JS crash on mined cases); arc tap previews only
+  (open via button); Correlation Explorer + nav “Correlate”; matcher case
+  links use `<button data-case>` + click delegation (fixes dead `#` links).

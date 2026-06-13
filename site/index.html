@@ -112,6 +112,9 @@ section{max-width:1080px;margin:0 auto;padding:3rem 1.4rem}
 .sig-why summary::-webkit-details-marker{display:none}
 .sig-why .ids{font-family:'IBM Plex Mono';font-size:.68rem;color:var(--muted);margin-top:.25rem}
 .feed-empty{color:var(--muted);font-size:.9rem;font-style:italic;padding:1rem 0}
+.feed-toggle-wrap{margin-top:.85rem;text-align:center}
+.feed-toggle-wrap button{cursor:pointer}
+.feed-rest.feed-collapsed{display:none}
 #methodology{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.2rem;margin-top:1rem}
 #methodology h3{font-size:1rem;margin-bottom:.5rem;color:var(--signal)}
 #methodology p{color:var(--muted);font-size:.88rem;margin-bottom:.5rem}
@@ -130,6 +133,7 @@ section{max-width:1080px;margin:0 auto;padding:3rem 1.4rem}
 .legend .l-rev::before{background:var(--modern)}
 .legend .l-mot::before{background:var(--signal)}
 .legend .l-watch::before{background:var(--past)}
+.legend .l-stall::before{background:var(--muted)}
 .arc{fill:none;stroke-width:2;opacity:.45;cursor:pointer;transition:opacity .2s,stroke-width .2s}
 .arc:hover,.arc.active{opacity:1;stroke-width:3.5}
 .fnode circle{fill:var(--panel-2);stroke:var(--line);stroke-width:1.5;transition:stroke .2s}
@@ -178,7 +182,13 @@ section{max-width:1080px;margin:0 auto;padding:3rem 1.4rem}
 .b-revived{color:var(--modern);border-color:var(--modern)}
 .b-motion{color:var(--signal);border-color:var(--signal)}
 .b-watch{color:var(--past);border-color:var(--past)}
+.b-stalled{color:var(--muted);border-color:var(--muted)}
 .b-pending{color:var(--muted);border-color:var(--muted)}
+.case-link{
+  background:none;border:none;padding:0;margin:0;font:inherit;cursor:pointer;
+  color:var(--signal);text-decoration:underline;text-underline-offset:2px;
+}
+.case-link:hover{color:var(--modern)}
 .scorebar{margin-top:.85rem}
 .scorebar .lab{display:flex;justify-content:space-between;font-family:'IBM Plex Mono';font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 .scorebar .track{height:5px;background:var(--surface-subtle);border-radius:3px;margin-top:.3rem;overflow:hidden}
@@ -323,14 +333,32 @@ footer .mono{color:var(--past)}
       <span class="theme-icon" aria-hidden="true"></span>
       <span class="sr-only">Theme: auto (follows system)</span>
     </button>
-    <a href="#feed">Feed</a>
     <a href="#map">Map</a>
+    <a href="#feed">Feed</a>
     <a href="#cases">Cases</a>
-    <a href="#matcher">Matcher</a>
+    <a href="#matcher">Correlate</a>
     <a href="#ledger">Ledger</a>
     <a href="#submit">Submit</a>
   </div>
 </nav>
+
+<!-- ============ BRIDGE MAP (first — main exploration surface) ============ -->
+<section id="map">
+  <div class="sec-head"><span class="sec-tag">00 / explore</span><h2>The Bridge Map</h2></div>
+  <p class="sec-desc">Each arc is a revival: it starts at the field where a project stalled and lands on the field that produced (or is producing) the unlock — sometimes the same field, often a surprising one. Tap an arc or a field node, then use <strong>open case file</strong> for the full dossier. Share a case with <span class="mono">#case=&lt;id&gt;</span> in the URL.</p>
+  <div class="net-wrap">
+    <div class="net-panel">
+      <svg id="netsvg" viewBox="0 0 560 560" role="img" aria-label="Cross-field bridge network"></svg>
+      <div class="legend">
+        <span class="l-rev">revived</span><span class="l-mot">in motion</span><span class="l-watch">watchlist</span><span class="l-stall">stalled</span>
+      </div>
+    </div>
+    <div class="net-side" id="net-side">
+      <h3>Select a bridge</h3>
+      <p class="hint">Hover or tap any arc on the map. The story of the stalled project, its blocker, and the unlock will appear here. Use <strong>open case file →</strong> to open the full case (or copy the page URL once the drawer is open).</p>
+    </div>
+  </div>
+</section>
 
 <header>
   <div class="eyebrow">threadline · revival &amp; correlation engine — v1.0</div>
@@ -371,31 +399,16 @@ footer .mono{color:var(--past)}
 
 <!-- ============ SIGNALS FEED ============ -->
 <section id="feed">
-  <div class="sec-head"><span class="sec-tag">00 / live</span><h2>Newly Unblocked</h2></div>
-  <p class="sec-desc">Fresh signals — papers, patents, pilots, rule changes — that just moved a revival score. In the full product this feed updates automatically from the ingestion pipeline; tap any signal to open the affected case.</p>
+  <div class="sec-head"><span class="sec-tag">01 / live</span><h2>Newly Unblocked</h2></div>
+  <p class="sec-desc">Fresh signals — papers, patents, pilots, rule changes — that just moved a revival score. In the full product this feed updates automatically from the ingestion pipeline; tap any signal to open the affected case. Use <strong>Show all</strong> to list every correlation.</p>
   <div class="feed" id="feed-list"></div>
+  <div class="feed-toggle-wrap" id="feed-toggle-wrap" hidden>
+    <button type="button" class="chip" id="feed-toggle" aria-expanded="false"></button>
+  </div>
   <div id="methodology">
     <h3>How signals are assigned</h3>
     <p>ThreadLine matches new papers to stalled cases when their capability tags overlap the case’s blocker class in our taxonomy. A cheap LLM gate filters papers; an optional judge scores fit. Machine-assigned links can be wrong — verify against the primary source.</p>
     <p>Corrections and new cases are edited in git (<code>data/cases.json</code>, <code>data/signals.json</code>). Pre-schema seed signals may lack taxonomy trace; pipeline signals include full overlap metadata.</p>
-  </div>
-</section>
-
-<!-- ============ BRIDGE MAP ============ -->
-<section id="map">
-  <div class="sec-head"><span class="sec-tag">01 / explore</span><h2>The Bridge Map</h2></div>
-  <p class="sec-desc">Each arc is a revival: it starts at the field where a project stalled and lands on the field that produced (or is producing) the unlock — sometimes the same field, often a surprising one. Tap an arc or a field.</p>
-  <div class="net-wrap">
-    <div class="net-panel">
-      <svg id="netsvg" viewBox="0 0 560 560" role="img" aria-label="Cross-field bridge network"></svg>
-      <div class="legend">
-        <span class="l-rev">revived</span><span class="l-mot">in motion</span><span class="l-watch">watchlist</span>
-      </div>
-    </div>
-    <div class="net-side" id="net-side">
-      <h3>Select a bridge</h3>
-      <p class="hint">Hover or tap any arc on the map. The story of the stalled project, its blocker, and the unlock will appear here. Tap again to open the full case file.</p>
-    </div>
   </div>
 </section>
 
@@ -408,6 +421,7 @@ footer .mono{color:var(--past)}
     <button class="chip" data-f="revived">revived</button>
     <button class="chip" data-f="motion">in motion</button>
     <button class="chip" data-f="watch">watchlist</button>
+    <button class="chip" data-f="stalled">stalled</button>
     <input id="search" type="search" placeholder="search cases, fields, blockers…">
   </div>
   <div class="cards" id="cards"></div>
@@ -415,8 +429,8 @@ footer .mono{color:var(--past)}
 
 <!-- ============ MATCHER ============ -->
 <section id="matcher">
-  <div class="sec-head"><span class="sec-tag">03 / correlate</span><h2>Unlock Matcher</h2></div>
-  <p class="sec-desc">The heart of ThreadLine: blockers and capabilities are extracted from papers, patents, and project post-mortems into one shared taxonomy, then matched within and across fields. Pick a blocker class to run the correlation.</p>
+  <div class="sec-head"><span class="sec-tag">03 / correlate</span><h2>Correlation Explorer</h2></div>
+  <p class="sec-desc">Blockers and capabilities share one taxonomy, so matches surface within a field and across fields. Pick a blocker class to see which capability threads correlate with stalled revival cases — then open a case for the full story.</p>
   <div class="matcher">
     <div class="mono" style="font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--danger)">select a blocker class</div>
     <div class="blockers" id="blockers"></div>
@@ -657,7 +671,11 @@ const CASES = TL.cases || [
  }
 ];
 
-const STATUS = {revived:{c:"#54D6BE",l:"revived",b:"b-revived"},motion:{c:"#FFAE42",l:"in motion",b:"b-motion"},watch:{c:"#C9B79C",l:"watchlist",b:"b-watch"}};
+const STATUS = {revived:{c:"#54D6BE",l:"revived",b:"b-revived"},motion:{c:"#FFAE42",l:"in motion",b:"b-motion"},watch:{c:"#C9B79C",l:"watchlist",b:"b-watch"},stalled:{c:"#8FA3BC",l:"stalled",b:"b-stalled"}};
+function caseStatusMeta(st){
+  if (st && STATUS[st]) return STATUS[st];
+  return {c:"#6B7A8F",l:String(st || "unknown"),b:"b-pending"};
+}
 
 /* ================= THEME ================= */
 const THEME_KEY = "threadline-theme";
@@ -751,26 +769,67 @@ document.getElementById("st-fields").textContent = FIELDS.length;
 document.getElementById("st-signals").textContent = SIGNALS.length;
 
 /* ================= SIGNALS FEED ================= */
+const FEED_PREVIEW = 6;
+const MONTH_ORDER = {JAN:0,FEB:1,MAR:2,APR:3,MAY:4,JUN:5,JUL:6,AUG:7,SEP:8,OCT:9,NOV:10,DEC:11};
+function signalSortKey(s){
+  const parts = (s.date || "").trim().split(/\s+/);
+  const mon = MONTH_ORDER[(parts[0] || "").toUpperCase()];
+  const day = parseInt(parts[1], 10) || 0;
+  if (mon == null) return -1;
+  return mon * 32 + day;
+}
+function buildSignalRow(s){
+  const cid = signalCaseId(s);
+  const c = CASES.find(x=>x.id===cid) || {title: cid};
+  const row = document.createElement("div");
+  row.className = "sig";
+  row.onclick = ()=>openCase(cid);
+  const [m,d] = (s.date||"").split(" ");
+  const delta = signalDelta(s);
+  row.innerHTML = `
+    <div class="date"><b>${d||""}</b>${m||""}</div>
+    <div class="what">
+      <span class="src">${s.channel||"signal"}</span>${s.headline} → <span class="case-ref">${c.title}</span>
+      ${renderSignalTrust(s)}
+    </div>
+    <div class="delta ${delta>=0?"up":"dn"}">${delta>=0?"+":""}${delta}<small>revival score</small></div>`;
+  return row;
+}
+
 const feedEl = document.getElementById("feed-list");
+const feedToggleWrap = document.getElementById("feed-toggle-wrap");
+const feedToggle = document.getElementById("feed-toggle");
 if (!SIGNALS.length) {
   feedEl.innerHTML = '<p class="feed-empty">No signals yet. Run the pipeline or reset the demo to populate this feed.</p>';
 } else {
-  SIGNALS.forEach(s=>{
-    const cid = signalCaseId(s);
-    const c = CASES.find(x=>x.id===cid) || {title: cid};
-    const row = document.createElement("div");
-    row.className="sig"; row.onclick=()=>openCase(cid);
-    const [m,d] = (s.date||"").split(" ");
-    const delta = signalDelta(s);
-    row.innerHTML = `
-      <div class="date"><b>${d||""}</b>${m||""}</div>
-      <div class="what">
-        <span class="src">${s.channel||"signal"}</span>${s.headline} → <span class="case-ref">${c.title}</span>
-        ${renderSignalTrust(s)}
-      </div>
-      <div class="delta ${delta>=0?"up":"dn"}">${delta>=0?"+":""}${delta}<small>revival score</small></div>`;
-    feedEl.appendChild(row);
+  const sorted = SIGNALS.slice().sort((a,b)=>{
+    const ka = signalSortKey(a), kb = signalSortKey(b);
+    if (kb !== ka) return kb - ka;
+    return SIGNALS.indexOf(b) - SIGNALS.indexOf(a);
   });
+  const restWrap = document.createElement("div");
+  restWrap.id = "feed-rest";
+  restWrap.className = "feed-rest feed-collapsed";
+  sorted.forEach((s, i)=>{
+    const row = buildSignalRow(s);
+    if (i < FEED_PREVIEW) feedEl.appendChild(row);
+    else restWrap.appendChild(row);
+  });
+  if (restWrap.children.length) {
+    feedEl.appendChild(restWrap);
+    feedToggleWrap.hidden = false;
+    let feedExpanded = false;
+    feedToggle.setAttribute("aria-expanded", "false");
+    feedToggle.textContent = `Show all ${sorted.length} paper correlations`;
+    feedToggle.addEventListener("click", ()=>{
+      feedExpanded = !feedExpanded;
+      restWrap.classList.toggle("feed-collapsed", !feedExpanded);
+      feedToggle.setAttribute("aria-expanded", String(feedExpanded));
+      feedToggle.textContent = feedExpanded
+        ? `Show fewer (top ${FEED_PREVIEW})`
+        : `Show all ${sorted.length} paper correlations`;
+    });
+  }
 }
 
 /* ================= BRIDGE MAP ================= */
@@ -792,10 +851,10 @@ CASES.forEach(c=>{
     const path = document.createElementNS(NS,"path");
     path.setAttribute("d",`M ${p1.x} ${p1.y} Q ${cx2} ${cy2} ${p2.x} ${p2.y}`);
     path.setAttribute("class","arc");
-    path.setAttribute("stroke",STATUS[c.status].c);
+    path.setAttribute("stroke",caseStatusMeta(c.status).c);
     path.dataset.case=c.id; path.dataset.from=c.from; path.dataset.to=u;
-    path.addEventListener("mouseenter",()=>previewCase(c,false));
-    path.addEventListener("click",()=>previewCase(c,true));
+    path.addEventListener("mouseenter",()=>previewCase(c));
+    path.addEventListener("click",()=>previewCase(c));
     arcsLayer.appendChild(path);
   });
 });
@@ -824,11 +883,14 @@ function highlightField(f){
   side.innerHTML = `<h3>${f}</h3>
     <p class="hint">${related.length} bridge${related.length!==1?"s":""} touch this field:</p>
     <div style="display:flex;flex-direction:column;gap:.5rem;margin-top:.7rem">` +
-    related.map(c=>`<button class="chip" style="text-align:left" onclick="openCase('${c.id}')">${c.title} — <span style="color:${STATUS[c.status].c}">${STATUS[c.status].l}</span></button>`).join("") +
+    related.map(c=>{
+      const sm = caseStatusMeta(c.status);
+      return `<button type="button" class="chip" style="text-align:left" onclick="openCase('${c.id}')">${c.title} — <span style="color:${sm.c}">${sm.l}</span></button>`;
+    }).join("") +
     `</div>`;
 }
 
-function previewCase(c,open){
+function previewCase(c){
   document.querySelectorAll(".arc").forEach(a=>a.classList.toggle("active",a.dataset.case===c.id));
   document.querySelectorAll(".fnode").forEach(n=>n.classList.toggle("lit",n.dataset.field===c.from||c.unlocks.includes(n.dataset.field)));
   const side=document.getElementById("net-side");
@@ -837,8 +899,7 @@ function previewCase(c,open){
     <h3>${c.title}</h3>
     <div class="mono" style="font-size:.72rem;margin:.3rem 0 .7rem;color:var(--muted)">${c.from} <span style="color:var(--signal)">→</span> <span style="color:var(--modern)">${c.unlocks.join(" + ")}</span></div>
     <p class="hint">${c.blurb}</p>
-    <button class="chip on" style="margin-top:.9rem" onclick="openCase('${c.id}')">open case file →</button>`;
-  if(open) openCase(c.id);
+    <button type="button" class="chip on" style="margin-top:.9rem" onclick="openCase('${c.id}')">open case file →</button>`;
 }
 
 /* ================= CARDS ================= */
@@ -854,7 +915,7 @@ function renderCards(){
     const d=document.createElement("div");
     d.className="card"; d.onclick=()=>openCase(c.id);
     d.innerHTML=`
-      <span class="badge ${STATUS[c.status].b}">${STATUS[c.status].l}</span>
+      <span class="badge ${caseStatusMeta(c.status).b}">${caseStatusMeta(c.status).l}</span>
       <div class="era">${c.era}</div>
       <h3>${c.title}</h3>
       <div class="route">${c.from} <span style="color:var(--signal)">→</span> <b>${c.unlocks.join(" + ")}</b></div>
@@ -876,18 +937,31 @@ document.getElementById("filters").addEventListener("click",e=>{
 document.getElementById("search").addEventListener("input",e=>{q=e.target.value.toLowerCase();renderCards();});
 renderCards();
 
-/* ================= DRAWER ================= */
+/* ================= DRAWER + deep links (#case=id) ================= */
 const drawer=document.getElementById("drawer"), overlay=document.getElementById("overlay");
+let currentDrawerCase = null;
+
+function parseCaseFromHash(){
+  const raw = (location.hash || "").replace(/^#/,"");
+  if (!raw) return null;
+  if (raw.startsWith("case=")) return decodeURIComponent(raw.slice(5));
+  return null;
+}
 function srcHost(url){
   try{ return new URL(url).hostname.replace(/^www\./,""); }
   catch(e){ return "source"; }
 }
-function openCase(id){
-  const c=CASES.find(x=>x.id===id); if(!c) return;
+function openCase(id, opts){
+  opts = opts || {};
+  const c=CASES.find(x=>x.id===id);
+  if(!c) return;
+  if(opts.fromHash && currentDrawerCase===id && drawer.classList.contains("show")) return;
+  currentDrawerCase = id;
+  const sm = caseStatusMeta(c.status);
   const sigRows = SIGNALS.filter(s=>signalCaseId(s)===id);
   drawer.innerHTML=`
     <button class="close" onclick="closeDrawer()" aria-label="Close">&times;</button>
-    <div class="d-era">${c.era} · <span style="color:${STATUS[c.status].c}">${STATUS[c.status].l}</span></div>
+    <div class="d-era">${c.era} · <span style="color:${sm.c}">${sm.l}</span></div>
     <h2>${c.title}</h2>
     ${c.source_url?`<a class="case-src" href="${c.source_url}" target="_blank" rel="noopener">source: ${srcHost(c.source_url)} ↗</a>`:""}
     <div class="d-sub" style="margin-top:.4rem">fields</div>
@@ -920,10 +994,28 @@ function openCase(id){
     <div class="scorebar"><div class="lab"><span>blocker coverage × maturity × impact</span><span>${c.score}/100</span></div>
     <div class="track"><div class="fill" style="width:${c.score}%"></div></div></div>`;
   drawer.classList.add("show"); overlay.classList.add("show");
+  if(!opts.fromHash){
+    const h = "case=" + encodeURIComponent(id);
+    if(location.hash.slice(1) !== h) location.hash = h;
+  }
 }
-function closeDrawer(){drawer.classList.remove("show");overlay.classList.remove("show");}
+function closeDrawerInternal(){
+  drawer.classList.remove("show");
+  overlay.classList.remove("show");
+  currentDrawerCase = null;
+}
+function closeDrawer(){
+  closeDrawerInternal();
+  if(/^case=/.test((location.hash||"").slice(1)))
+    history.replaceState(null, document.title, location.pathname + location.search);
+}
 overlay.addEventListener("click",closeDrawer);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer();});
+window.addEventListener("hashchange",()=>{
+  const hid = parseCaseFromHash();
+  if(hid) openCase(hid,{fromHash:true});
+  else closeDrawerInternal();
+});
 
 /* ================= MATCHER ================= */
 const CAPS = TL.caps || {
@@ -966,11 +1058,21 @@ Object.keys(CAPS).forEach(k=>{
         <div class="match-row">
           <div class="from">${field} →</div>
           <div class="what">${what}<br>
-            <span class="links-to">unblocks: ${ids.map(id=>{const c=CASES.find(x=>x.id===id);return `<a href="#" style="color:var(--signal)" onclick="openCase('${id}');return false;">${c.title}</a>`}).join(" · ")}</span>
+            <span class="links-to">unblocks: ${ids.map(id=>{
+              const cc=CASES.find(x=>x.id===id);
+              const label = cc ? cc.title : id;
+              return `<button type="button" class="case-link" data-case="${id}">${label}</button>`;
+            }).join(" · ")}</span>
           </div>
         </div>`).join("");
   };
   bkWrap.appendChild(b);
+});
+document.getElementById("matcher").addEventListener("click",(e)=>{
+  const btn = e.target.closest("[data-case]");
+  if(!btn || !btn.dataset.case) return;
+  e.preventDefault();
+  openCase(btn.dataset.case);
 });
 
 /* ================= LEDGER ================= */
@@ -988,13 +1090,14 @@ const sigSum = SIGNALS.reduce((s,x)=>s+signalDelta(x),0);
   ledStats.appendChild(d);
 });
 const sb=document.getElementById("status-bars");
-["revived","motion","watch"].forEach(st=>{
+["revived","motion","watch","stalled"].forEach(st=>{
   const n=CASES.filter(c=>c.status===st).length;
-  const pct=Math.round(100*n/CASES.length);
+  const pct=CASES.length ? Math.round(100*n/CASES.length) : 0;
   const row=document.createElement("div"); row.className="sbar";
-  row.innerHTML=`<div class="n">${STATUS[st].l}</div>
-    <div class="tr"><div class="fl" style="width:${pct}%;background:${STATUS[st].c}"></div></div>
-    <div class="c" style="color:${STATUS[st].c}">${n}</div>`;
+  const sm = caseStatusMeta(st);
+  row.innerHTML=`<div class="n">${sm.l}</div>
+    <div class="tr"><div class="fl" style="width:${pct}%;background:${sm.c}"></div></div>
+    <div class="c" style="color:${sm.c}">${n}</div>`;
   sb.appendChild(row);
 });
 const moversEl=document.getElementById("movers");
@@ -1002,6 +1105,7 @@ const byCase={};
 SIGNALS.forEach(s=>{const id=signalCaseId(s);byCase[id]=(byCase[id]||0)+signalDelta(s);});
 Object.entries(byCase).sort((a,b)=>b[1]-a[1]).slice(0,5).forEach(([id,d])=>{
   const c=CASES.find(x=>x.id===id);
+  if(!c) return;
   const row=document.createElement("div"); row.className="mover"; row.onclick=()=>openCase(id);
   row.innerHTML=`<span class="mt">${c.title} <span class="mono" style="font-size:.66rem;color:var(--muted)">· ${c.from}</span></span><span class="md">+${d} pts</span>`;
   moversEl.appendChild(row);
@@ -1035,6 +1139,12 @@ document.getElementById("thread-form").addEventListener("submit",e=>{
   toast.classList.add("show");
   setTimeout(()=>toast.classList.remove("show"),2600);
 });
+
+/* Open case from URL hash on first paint (e.g. shared link index.html#case=geo) */
+(function initCaseFromUrl(){
+  const hid = parseCaseFromHash();
+  if(hid) openCase(hid,{fromHash:true});
+})();
 </script>
 </body>
 </html>
