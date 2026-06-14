@@ -158,6 +158,26 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
 - **Next:** run `make review` (human task) to accept/reject 2 mined candidates. Enable Pages in GitHub Settings → Pages → Source: GitHub Actions.
 - **Rejudge tool:** `pipeline/rejudge.py` + `make rejudge` — backfills judge scores for pipeline signals missing them. Run after any extract-without-judge to clean up "not-judge-scored" labels in the UI.
 
+## Current State (2026-06-14 — 630 cases, API-free seed converter)
+- **630 cases in `data/cases.json`** (up from 25 original). All 10 blocker
+  classes covered; clean label format throughout (no dot-key inconsistencies).
+  Distribution: Manufacturing precision (206), Material limits (91), Regulation
+  (82), Sensing (77), Energy density (71), Autonomy (56), Interface (25),
+  Forecasting (8), Compute (7), Extraction (7).
+- **11 curated seed files** in `data/seed_*.json` covering: space missions,
+  energy advanced, transport megaprojects, computing/hardware, industrial/
+  environmental, biotech/medical, materials/manufacturing, robotics/automation,
+  cancelled programs, biotech/agriculture, advanced materials (~302 total entries).
+- **`scripts/seed_to_cases.py`** — API-free converter: reads all `seed_*.json`,
+  deduplicates against `data/cases.json`, generates full case schema via
+  templates (no LLM needed). Run anytime to absorb new seed files:
+  `python3 scripts/seed_to_cases.py`
+- **Site rebuilt**: `site/data.js` (1.27 MB, 630 cases, 48 signals).
+- **Committed**: `5811702`. Needs `git push` from your machine.
+- **To grow toward 1000 cases**: add more entries to any `data/seed_*.json`
+  and re-run `python3 scripts/seed_to_cases.py && make site`. Or run
+  `make auto` with an API key to mine Wikipedia + auto-accept + correlate.
+
 ## Current State (2026-06-14 — prod-ready: SQLite + FastAPI)
 - **SQLite data store added** (`pipeline/db.py`): tables for cases, papers,
   capabilities, signals, runs. WAL mode, FTS5 full-text search on cases,
@@ -322,6 +342,11 @@ is green and that Settings → Pages still points to "GitHub Actions".
   `--accept-all`/`--case-sources` flags on `pipeline/run.py`, `make auto` +
   `make auto-full` Makefile targets, CLAUDE.md + HANDOFF.md updated. No human
   steps required from case discovery through correlation and site rebuild.
+- 2026-06-14 (Cowork/Claude): Expanded to 630 cases — 7 new seed files (transport,
+  computing/hardware, industrial/environmental, biotech/medical, materials/manufacturing,
+  robotics/automation + existing 4 absorbed), fixed all blockerType inconsistencies
+  (dot-keys → labels), built scripts/seed_to_cases.py (API-free template converter),
+  rebuilt site/data.js (1.27 MB). Committed 5811702 (needs git push from local).
 - 2026-06-14 (Cowork/Claude): Expanded case sourcing — brainstorm + implementation
   of all medium/high-effort case sources and structural pipeline improvements:
   · Wikipedia SEED_CATEGORIES expanded from 11 → 35 seeds (new: rocket engines,
