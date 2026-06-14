@@ -36,8 +36,12 @@ SIGNALS = DATA / "signals.json"
 PROCESSED = DATA / "processed_capabilities.json"
 
 # Cosine-similarity threshold for the semantic recall path (Phase 3).
-# Tunable via THREADLINE_SEMANTIC_TAU; tune against pipeline/eval_matcher.py F1.
-SEMANTIC_TAU = float(os.environ.get("THREADLINE_SEMANTIC_TAU", "0.72"))
+# Tunable via THREADLINE_SEMANTIC_TAU; tuned against the golden eval set via
+# scripts/sweep_thresholds.py. 0.45 + judge threshold 0.40 gave P=1.00 R=0.94
+# F1=0.97 (vs 0.72/0.50 baseline P=1.00 R=0.50). Low tau widens the candidate
+# net (more judge calls); the judge is the precision guard. Raise tau to ~0.55
+# to cut judge-call volume at the cost of a few cross-field recalls.
+SEMANTIC_TAU = float(os.environ.get("THREADLINE_SEMANTIC_TAU", "0.45"))
 
 # Per-case cap on emitted signals after dedupe (Phase 4).
 # Tunable via THREADLINE_TOPN_PER_CASE; clamped to >= 1.
@@ -208,7 +212,7 @@ def _build_semantic_vectors(caps: list[dict], cases: list[dict]) -> tuple[dict, 
     return case_vecs, cap_vecs
 
 
-def run(use_judge: bool, accept_threshold: float = 0.5, use_semantic: bool = False) -> None:
+def run(use_judge: bool, accept_threshold: float = 0.4, use_semantic: bool = False) -> None:
     tax = json.loads((ROOT / "taxonomy.json").read_text())
     caps = json.loads(CAPS_IN.read_text()) if CAPS_IN.exists() else []
     cases = json.loads(CASES.read_text())
@@ -375,7 +379,7 @@ def run(use_judge: bool, accept_threshold: float = 0.5, use_semantic: bool = Fal
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--judge", action="store_true", help="LLM relevance judging before accept")
-    p.add_argument("--threshold", type=float, default=0.5)
+    p.add_argument("--threshold", type=float, default=0.4)
     p.add_argument("--semantic", action="store_true",
                     help="enable embedding-based semantic recall (Phase 3); "
                          "degrades to taxonomy-only if the embedding provider fails")

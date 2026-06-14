@@ -1,0 +1,212 @@
+[
+ {
+  "case_id": "ev",
+  "label": true,
+  "tax_hit": true,
+  "cosine": 0.6533819605472269,
+  "judge_score": 0.87
+ },
+ {
+  "case_id": "haps",
+  "label": true,
+  "tax_hit": true,
+  "cosine": 0.7243945999347637,
+  "judge_score": 0.95
+ },
+ {
+  "case_id": "nn",
+  "label": true,
+  "tax_hit": true,
+  "cosine": 0.559596041518021,
+  "judge_score": 0.72
+ },
+ {
+  "case_id": "sparc",
+  "label": true,
+  "tax_hit": true,
+  "cosine": 0.7678129595192869,
+  "judge_score": 0.93
+ },
+ {
+  "case_id": "geo",
+  "label": true,
+  "tax_hit": true,
+  "cosine": 0.5732718777332982,
+  "judge_score": 0.72
+ },
+ {
+  "case_id": "osmo",
+  "label": true,
+  "tax_hit": true,
+  "cosine": 0.519025269716546,
+  "judge_score": 0.93
+ },
+ {
+  "case_id": "tpv",
+  "label": true,
+  "tax_hit": true,
+  "cosine": 0.6305520314373986,
+  "judge_score": 0.97
+ },
+ {
+  "case_id": "ifr",
+  "label": true,
+  "tax_hit": true,
+  "cosine": 0.6855053458217006,
+  "judge_score": 0.88
+ },
+ {
+  "case_id": "prt",
+  "label": true,
+  "tax_hit": true,
+  "cosine": 0.624406738685488,
+  "judge_score": 0.91
+ },
+ {
+  "case_id": "stormfury",
+  "label": true,
+  "tax_hit": true,
+  "cosine": 0.6148752866342786,
+  "judge_score": 0.62
+ },
+ {
+  "case_id": "nn",
+  "label": false,
+  "tax_hit": true,
+  "cosine": 0.4281309618779652,
+  "judge_score": 0.02
+ },
+ {
+  "case_id": "ss",
+  "label": false,
+  "tax_hit": true,
+  "cosine": 0.45158224801814867,
+  "judge_score": 0.25
+ },
+ {
+  "case_id": "sail",
+  "label": false,
+  "tax_hit": true,
+  "cosine": 0.49995999372786304,
+  "judge_score": 0.03
+ },
+ {
+  "case_id": "msr",
+  "label": false,
+  "tax_hit": true,
+  "cosine": 0.48646088153798595,
+  "judge_score": 0.03
+ },
+ {
+  "case_id": "wave",
+  "label": false,
+  "tax_hit": true,
+  "cosine": 0.546870964296631,
+  "judge_score": 0.1
+ },
+ {
+  "case_id": "desertec",
+  "label": false,
+  "tax_hit": true,
+  "cosine": 0.5141494565201565,
+  "judge_score": 0.04
+ },
+ {
+  "case_id": "zwentendorf",
+  "label": false,
+  "tax_hit": true,
+  "cosine": 0.6012258675537975,
+  "judge_score": 0.05
+ },
+ {
+  "case_id": "turbine",
+  "label": false,
+  "tax_hit": true,
+  "cosine": 0.575322082845576,
+  "judge_score": 0.07
+ },
+ {
+  "case_id": "ates",
+  "label": false,
+  "tax_hit": true,
+  "cosine": 0.49414167255446917,
+  "judge_score": 0.03
+ },
+ {
+  "case_id": "skylon",
+  "label": false,
+  "tax_hit": true,
+  "cosine": 0.5436234405686995,
+  "judge_score": 0.03
+ },
+ {
+  "case_id": "osmo",
+  "label": true,
+  "tax_hit": false,
+  "cosine": 0.47063880153422577,
+  "judge_score": 0.42
+ },
+ {
+  "case_id": "artphoto",
+  "label": true,
+  "tax_hit": false,
+  "cosine": 0.6381647231573802,
+  "judge_score": 0.88
+ },
+ {
+  "case_id": "asteroid",
+  "label": true,
+  "tax_hit": false,
+  "cosine": 0.6312960874107206,
+  "judge_score": 0.87
+ },
+ {
+  "case_id": "air",
+  "label": true,
+  "tax_hit": false,
+  "cosine": 0.5828307571619172,
+  "judge_score": 0.72
+ },
+ {
+  "case_id": "nerva",
+  "label": true,
+  "tax_hit": false,
+  "cosine": 0.6343705743483232,
+  "judge_score": 0.92
+ },
+ {
+  "case_id": "ss",
+  "label": true,
+  "tax_hit": false,
+  "cosine": 0.6019930070694675,
+  "judge_score": 0.55
+ },
+ {
+  "case_id": "arglass",
+  "label": true,
+  "tax_hit": false,
+  "cosine": 0.523230504194396,
+  "judge_score": 0.12
+ },
+ {
+  "case_id": "msr",
+  "label": true,
+  "tax_hit": false,
+  "cosine": 0.6929845587299042,
+  "judge_score": 0.88
+ },
+ {
+  "case_id": "ev",
+  "label": false,
+  "tax_hit": false,
+  "cosine": 0.5839362806734423,
+  "judge_score": 0.05
+ },
+ {
+  "case_id": "ates",
+  "label": false,
+  "tax_hit": false,
+  "cosine": 0.44501111831626705,
+  "judge_score": 0.04
+ }
+]

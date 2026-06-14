@@ -8,3 +8,6 @@ pipeline/llm_config.json
 
 # Loop driver logs
 scripts/_run_loop.log
+
+# Embedding vector cache (large, regenerated on demand)
+data/embeddings_cache.json
