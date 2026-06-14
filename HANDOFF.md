@@ -158,6 +158,21 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
 - **Next:** run `make review` (human task) to accept/reject 2 mined candidates. Enable Pages in GitHub Settings → Pages → Source: GitHub Actions.
 - **Rejudge tool:** `pipeline/rejudge.py` + `make rejudge` — backfills judge scores for pipeline signals missing them. Run after any extract-without-judge to clean up "not-judge-scored" labels in the UI.
 
+## Current State (2026-06-14 — 1013 cases, 26 seed files)
+- **1013 cases** in `data/cases.json`. Zero schema errors, zero duplicate IDs.
+  All 10 blocker classes, 8 fields, clean label format throughout.
+- **26 seed files** covering: nuclear energy, agriculture/food, pharma/drug,
+  civil infrastructure, telecom/networking, space exploration, climate/clean tech,
+  AI/ML frontier, ocean/marine, social/urban tech, defense/security, energy
+  storage, public health, education, fintech — plus original 11 domain seeds.
+- **Field coverage**: Computing & AI (219), Energy (217), Aerospace (181),
+  Materials & Chem (111), Earth & Resources (102), Transport (91),
+  Manufacturing (57), Consumer Tech (35).
+- **Committed**: `18c6a0a` on branch `feat/ui-pagination-status`. Needs merge +
+  push from your machine.
+- **To add more**: drop entries into any `data/seed_*.json` and run:
+  `python3 scripts/seed_to_cases.py && make site`
+
 ## Current State (2026-06-14 — 630 cases, API-free seed converter)
 - **630 cases in `data/cases.json`** (up from 25 original). All 10 blocker
   classes covered; clean label format throughout (no dot-key inconsistencies).
