@@ -12,6 +12,12 @@ run.py — orchestrate the full ThreadLine pipeline end to end.
     python -m pipeline.run --cases-github --no-ingest --seed-workers 4
     python -m pipeline.run --extract-workers 8         # parallel extract (default 5)
     python -m pipeline.run --judge --judge-workers 8   # parallel judge (default 5)
+
+Fully automated (no human involvement):
+    python -m pipeline.run --auto                      # mine cases → auto-accept → ingest → correlate+judge → site
+    python -m pipeline.run --auto --auto-threshold 0.7 # stricter acceptance bar
+    python -m pipeline.run --auto --accept-all         # accept every validated candidate
+    python -m pipeline.run --auto --case-sources       # also pull from ClinicalTrials/SBIR/Patents APIs
 """
 from __future__ import annotations
 
@@ -19,7 +25,7 @@ import argparse
 import os
 from pathlib import Path
 
-from . import ingest, ingest_cases, extract, correlate, build_site
+from . import ingest, ingest_cases, extract, correlate, build_site, auto_accept as _auto_accept
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
@@ -94,6 +100,32 @@ def main() -> None:
         help="with --judge: parallel judge LLM workers (default THREADLINE_JUDGE_WORKERS or 5)",
     )
     p.add_argument(
+        "--auto",
+        action="store_true",
+        help=(
+            "Fully automated end-to-end run: mine cases (Wikipedia + all seed files) "
+            "→ auto-accept candidates above threshold → ingest papers → extract → "
+            "correlate+judge → rebuild site. No human steps required."
+        ),
+    )
+    p.add_argument(
+        "--auto-threshold",
+        type=float,
+        default=0.65,
+        metavar="F",
+        help="with --auto: min candidate confidence for auto-acceptance (default: 0.65)",
+    )
+    p.add_argument(
+        "--accept-all",
+        action="store_true",
+        help="with --auto: accept every validated candidate regardless of confidence",
+    )
+    p.add_argument(
+        "--case-sources",
+        action="store_true",
+        help="with --auto: also fetch case seeds from external APIs (ClinicalTrials, SBIR, Patents)",
+    )
+    p.add_argument(
         "--verify-llm-clis",
         action="store_true",
         help=(
@@ -112,6 +144,11 @@ def main() -> None:
     sources_filter = None
     if a.source:
         sources_filter = [s.strip() for s in a.source.split(",") if s.strip()]
+
+    if a.auto and not a.dry_run:
+        _run_auto(a, sources_filter)
+        return
+
     if not a.no_ingest:
         ingest.run(days=a.days, max_per_cat=25, dry_run=a.dry_run,
                    sources_filter=sources_filter, config_path=a.sources_config)
@@ -127,6 +164,66 @@ def main() -> None:
             seed_workers=a.seed_workers,
         )
     print("=== done — open site/index.html ===")
+
+
+def _run_auto(a, sources_filter) -> None:
+    """Fully automated pipeline — no human steps.
+
+    Stage order:
+      1. Mine cases: Wikipedia BFS + all curated seed files
+      2. (optional) External API seeds: ClinicalTrials, SBIR, Patents
+      3. Auto-accept candidates above --auto-threshold
+      4. Ingest new papers from all configured sources
+      5. Extract capabilities (gate + JSON)
+      6. Correlate + judge
+      7. Rebuild site
+    """
+    print("\n--- [auto] Stage 1: case mining (Wikipedia) ---")
+    ingest_cases.run(max_pages=a.cases_max_pages)
+
+    print("\n--- [auto] Stage 1b: case mining (curated seed files) ---")
+    seed_files = [
+        DATA_DIR / "seed_cancelled_programs.json",
+        DATA_DIR / "seed_vc_deeptech.json",
+        DATA_DIR / "seed_esa_cancelled.json",
+        DATA_DIR / "seed_gao_failures.json",
+        DATA_DIR / "seed_kickstarter_hardware.json",
+        DATA_DIR / "seed_retraction_research.json",
+        DATA_DIR / "seed_academic_gaps.json",
+    ]
+    for sf in seed_files:
+        if sf.exists():
+            print(f"[auto] seeding from {sf.name}")
+            ingest_cases.run_from_seed(str(sf), seed_workers=a.seed_workers)
+        else:
+            print(f"[auto] seed file not found, skipping: {sf.name}")
+
+    if a.case_sources:
+        print("\n--- [auto] Stage 1c: case mining (external APIs) ---")
+        ingest_cases.run_from_case_sources(seed_workers=a.seed_workers)
+
+    print("\n--- [auto] Stage 2: auto-accept candidates ---")
+    _auto_accept.run(
+        threshold=a.auto_threshold,
+        accept_all=a.accept_all,
+        rebuild_site=False,  # site rebuilt at end of stage 6
+    )
+
+    print("\n--- [auto] Stage 3: paper ingest ---")
+    ingest.run(days=a.days, max_per_cat=25, dry_run=False,
+               sources_filter=sources_filter, config_path=a.sources_config)
+
+    print("\n--- [auto] Stage 4: extract capabilities ---")
+    extract.run(dry_run=False, limit=a.extract_limit, min_confidence=a.min_confidence,
+                extract_workers=a.extract_workers)
+
+    print("\n--- [auto] Stage 5: correlate + judge ---")
+    correlate.run(use_judge=True, judge_workers=a.judge_workers)
+
+    print("\n--- [auto] Stage 6: rebuild site ---")
+    build_site.run()
+
+    print("=== auto done — open site/index.html ===")
 
 
 if __name__ == "__main__":

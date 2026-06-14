@@ -11,10 +11,39 @@ Python pipeline + single static `site/index.html` that maps **stalled “cases�
 
 | Goal | Command |
 |------|---------|
+| **Fully automated (no human)** | `make auto` or `python -m pipeline.run --auto --judge` |
+| **Auto + external APIs** | `make auto-full` or `python -m pipeline.run --auto --judge --case-sources` |
 | Offline demo | `make demo` or `python -m pipeline.run --dry-run` |
 | Rebuild JS only | `make site` or `python -m pipeline.build_site` |
 | Live + judge | `make live` or `python -m pipeline.run --judge` |
 | Chunked extract | `python -m pipeline.run --extract-limit 25` |
+
+## Automated pipeline (`--auto`)
+
+`python -m pipeline.run --auto` runs every stage end-to-end with no human steps:
+
+1. **Case mining** — Wikipedia BFS (`ingest_cases.run`) + all curated seed files
+2. **Auto-accept** — `pipeline/auto_accept.py` promotes validated candidates with  
+   `confidence ≥ THRESHOLD` (default **0.65**) straight to `data/cases.json`.  
+   Below-threshold candidates stay in `data/case_candidates.json` for optional manual review.
+3. **Paper ingest** — arXiv + configured sources
+4. **Extract** — Haiku gate + Sonnet JSON capability extraction
+5. **Correlate + judge** — semantic recall + LLM judge scoring
+6. **Rebuild site** — `site/data.js` updated
+
+Key flags:
+| Flag | Default | Purpose |
+|---|---|---|
+| `--auto-threshold F` | `0.65` | Min confidence for auto-acceptance |
+| `--accept-all` | off | Accept every validated candidate (ignore confidence) |
+| `--case-sources` | off | Also pull from ClinicalTrials/SBIR/Patents APIs |
+
+Auto-accept can also run standalone:
+```bash
+python -m pipeline.auto_accept                  # default threshold 0.65
+python -m pipeline.auto_accept --threshold 0.70
+python -m pipeline.auto_accept --accept-all      # accept all valid candidates
+```
 
 ## LLM backends (`pipeline/llm.py`)
 
