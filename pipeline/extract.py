@@ -19,7 +19,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
+import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 from . import llm
@@ -139,7 +142,17 @@ def _heuristic_extract(item: dict, tax: dict) -> dict | None:
     }
 
 
-def run(dry_run: bool, limit: int | None = None, min_confidence: float = 0.0) -> list[dict]:
+def _resolve_extract_workers(workers: int | None) -> int:
+    """Parallel gate/extract LLM workers (I/O-bound; default 5, max 32)."""
+    if workers is not None:
+        n = int(workers)
+    else:
+        n = int(os.environ.get("THREADLINE_EXTRACT_WORKERS", "5"))
+    return max(1, min(n, 32))
+
+
+def run(dry_run: bool, limit: int | None = None, min_confidence: float = 0.0,
+        extract_workers: int | None = None) -> list[dict]:
     tax = json.loads((ROOT / "taxonomy.json").read_text())
     # Full snapshot so --dry-run never mutates the real harvest queue on disk.
     inbox_full = json.loads(INBOX.read_text()) if INBOX.exists() else []
@@ -149,84 +162,115 @@ def run(dry_run: bool, limit: int | None = None, min_confidence: float = 0.0) ->
     else:
         work_slice, rest_after_work = inbox_full, []
 
-    if not dry_run:
-        print(f"[extract] LLM backend: {llm.backend()}")
     tax_text = _taxonomy_text(tax)
     kept = skipped = low_confidence = 0
     source_stats: dict[str, dict] = {}
-    pending = list(work_slice)
-    total = len(pending)
+    total = len(work_slice)
 
-    def _flush(pend: list[dict]) -> None:
-        CAPS_OUT.write_text(json.dumps(out, indent=1))
-        if dry_run:
+    if dry_run:
+        pending = list(work_slice)
+
+        def _flush(pend: list[dict]) -> None:
+            CAPS_OUT.write_text(json.dumps(out, indent=1))
             INBOX.write_text(json.dumps(inbox_full, indent=1))
-        else:
-            INBOX.write_text(json.dumps(pend + rest_after_work, indent=1))
 
-    while pending:
-        item = pending[0]
-        source_type = item.get("source", "unknown")
-        source_stats.setdefault(source_type, {"gated": 0, "kept": 0, "skipped_confidence": 0})
-        if dry_run:
+        while pending:
+            item = pending[0]
+            source_type = item.get("source", "unknown")
+            source_stats.setdefault(source_type, {"gated": 0, "kept": 0, "skipped_confidence": 0})
             rec = _heuristic_extract(item, tax)
             if rec is None:
                 skipped += 1
                 source_stats[source_type]["gated"] += 1
                 pending.pop(0)
                 continue
-        else:
-            try:
-                gate_prompt = _gate_prompt(source_type, tax_text, item)
-                gate = llm.ask_role("gate", gate_prompt, 5)
-                if not gate.upper().startswith("Y"):
-                    skipped += 1
-                    source_stats[source_type]["gated"] += 1
-                    pending.pop(0)
-                    _flush(pending)
-                    continue
-                raw = llm.ask_role("extract",
-                              EXTRACT_PROMPT.format(taxonomy=tax_text, fields=", ".join(tax["fields"]),
-                                                    title=item["title"], abstract=item["abstract"][:3000]))
-            except Exception as e:
-                # Persist queue; failed item stays at front for retry.
-                _flush(pending)
-                done = total - len(pending)
-                print(f"[extract] ABORT after {done}/{total} processed: {e}")
-                print(f"[extract] progress saved — kept {kept}, {len(pending)} items remain in inbox; rerun to resume")
-                raise SystemExit(1)
+
+            if min_confidence > 0.0 and rec.get("confidence", 0) < min_confidence:
+                low_confidence += 1
+                source_stats[source_type]["skipped_confidence"] += 1
+                pending.pop(0)
+                continue
+
+            rec.update({"source_id": item["id"], "source_url": item.get("url", ""),
+                        "source_title": item["title"], "published": item.get("published", ""),
+                        "source": source_type})
+            out.append(rec)
+            kept += 1
+            source_stats[source_type]["kept"] += 1
+            pending.pop(0)
+
+        _flush(pending)
+    else:
+        print(f"[extract] LLM backend: {llm.backend()}")
+        n_workers = _resolve_extract_workers(extract_workers)
+        print(f"[extract] parallel extract: {n_workers} workers for {total} items")
+
+        def _process_item(item: dict) -> tuple[dict, str, str, dict | None]:
+            """Runs in worker thread — gate + extract LLM calls only."""
+            source_type = item.get("source", "unknown")
+            gate_prompt = _gate_prompt(source_type, tax_text, item)
+            gate = llm.ask_role("gate", gate_prompt, 5)
+            if not gate.upper().startswith("Y"):
+                return item, source_type, "gated", None
+            raw = llm.ask_role("extract",
+                          EXTRACT_PROMPT.format(taxonomy=tax_text, fields=", ".join(tax["fields"]),
+                                                title=item["title"], abstract=item["abstract"][:3000]))
             raw = re.sub(r"^```(json)?|```$", "", raw, flags=re.M).strip()
             try:
                 rec = json.loads(raw)
             except json.JSONDecodeError:
-                print(f"[extract] WARN unparsable JSON for {item['id']}, skipping")
-                skipped += 1
-                source_stats[source_type]["gated"] += 1
-                pending.pop(0)
-                _flush(pending)
-                continue
+                return item, source_type, "unparsable", None
+            return item, source_type, "ok", rec
 
-        # Confidence threshold filtering.
-        if min_confidence > 0.0 and rec.get("confidence", 0) < min_confidence:
-            low_confidence += 1
-            source_stats[source_type]["skipped_confidence"] += 1
-            pending.pop(0)
-            _flush(pending)
-            continue
+        done_ids: set = set()
+        lock = threading.Lock()
 
-        rec.update({"source_id": item["id"], "source_url": item.get("url", ""),
-                    "source_title": item["title"], "published": item.get("published", ""),
-                    "source": source_type})
-        out.append(rec)
-        kept += 1
-        source_stats[source_type]["kept"] += 1
-        pending.pop(0)
-        if not dry_run:
-            done = total - len(pending)
-            print(f"[extract] {done}/{total} kept: {rec.get('capability', '')[:80]}")
-            _flush(pending)
+        def _flush_locked() -> None:
+            pend = [it for it in work_slice if it["id"] not in done_ids]
+            CAPS_OUT.write_text(json.dumps(out, indent=1))
+            INBOX.write_text(json.dumps(pend + rest_after_work, indent=1))
 
-    _flush(pending)
+        with ThreadPoolExecutor(max_workers=n_workers) as pool:
+            futures = {pool.submit(_process_item, item): item for item in work_slice}
+            for fut in as_completed(futures):
+                item = futures[fut]
+                source_type = item.get("source", "unknown")
+                try:
+                    _, _, status, rec = fut.result()
+                except Exception as e:
+                    with lock:
+                        _flush_locked()
+                    done = len(done_ids)
+                    print(f"[extract] ABORT after {done}/{total} processed: {e}")
+                    print(f"[extract] progress saved — kept {kept}, {total - done} items remain in inbox; rerun to resume")
+                    raise SystemExit(1)
+
+                with lock:
+                    source_stats.setdefault(source_type, {"gated": 0, "kept": 0, "skipped_confidence": 0})
+                    kept_this = False
+                    if status == "gated":
+                        skipped += 1
+                        source_stats[source_type]["gated"] += 1
+                    elif status == "unparsable":
+                        print(f"[extract] WARN unparsable JSON for {item['id']}, skipping")
+                        skipped += 1
+                        source_stats[source_type]["gated"] += 1
+                    elif min_confidence > 0.0 and rec.get("confidence", 0) < min_confidence:
+                        low_confidence += 1
+                        source_stats[source_type]["skipped_confidence"] += 1
+                    else:
+                        rec.update({"source_id": item["id"], "source_url": item.get("url", ""),
+                                    "source_title": item["title"], "published": item.get("published", ""),
+                                    "source": source_type})
+                        out.append(rec)
+                        kept += 1
+                        source_stats[source_type]["kept"] += 1
+                        kept_this = True
+                    done_ids.add(item["id"])
+                    if kept_this:
+                        print(f"[extract] {len(done_ids)}/{total} kept: {rec.get('capability', '')[:80]}")
+                    _flush_locked()
+
     mode = "heuristic" if dry_run else "LLM"
     print(f"[extract] ({mode}) kept {kept}, gated out {skipped}, low-confidence skipped {low_confidence} -> {CAPS_OUT.name} ({len(out)} total)")
     if source_stats:
@@ -246,5 +290,7 @@ if __name__ == "__main__":
     p.add_argument("--dry-run", action="store_true", help="keyword heuristic, no API calls")
     p.add_argument("--limit", type=int, default=None, help="process at most N inbox items")
     p.add_argument("--min-confidence", type=float, default=0.0, help="skip capabilities below confidence threshold (0.0-1.0)")
+    p.add_argument("--extract-workers", type=int, default=None,
+                   help="parallel gate/extract LLM workers (default THREADLINE_EXTRACT_WORKERS or 5)")
     a = p.parse_args()
-    run(a.dry_run, a.limit, a.min_confidence)
+    run(a.dry_run, a.limit, a.min_confidence, a.extract_workers)

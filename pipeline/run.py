@@ -10,6 +10,8 @@ run.py — orchestrate the full ThreadLine pipeline end to end.
     python -m pipeline.run --source arxiv,semantic_scholar  # filter sources
     python -m pipeline.run --cases-github --no-ingest  # mine cases from seed data
     python -m pipeline.run --cases-github --no-ingest --seed-workers 4
+    python -m pipeline.run --extract-workers 8         # parallel extract (default 5)
+    python -m pipeline.run --judge --judge-workers 8   # parallel judge (default 5)
 """
 from __future__ import annotations
 
@@ -78,6 +80,20 @@ def main() -> None:
         "(default THREADLINE_SEED_WORKERS or 4)",
     )
     p.add_argument(
+        "--extract-workers",
+        type=int,
+        default=None,
+        metavar="N",
+        help="parallel gate/extract LLM workers (default THREADLINE_EXTRACT_WORKERS or 5)",
+    )
+    p.add_argument(
+        "--judge-workers",
+        type=int,
+        default=None,
+        metavar="N",
+        help="with --judge: parallel judge LLM workers (default THREADLINE_JUDGE_WORKERS or 5)",
+    )
+    p.add_argument(
         "--verify-llm-clis",
         action="store_true",
         help=(
@@ -99,8 +115,9 @@ def main() -> None:
     if not a.no_ingest:
         ingest.run(days=a.days, max_per_cat=25, dry_run=a.dry_run,
                    sources_filter=sources_filter, config_path=a.sources_config)
-    extract.run(dry_run=a.dry_run, limit=a.extract_limit, min_confidence=a.min_confidence)
-    correlate.run(use_judge=a.judge and not a.dry_run)
+    extract.run(dry_run=a.dry_run, limit=a.extract_limit, min_confidence=a.min_confidence,
+                extract_workers=a.extract_workers)
+    correlate.run(use_judge=a.judge and not a.dry_run, judge_workers=a.judge_workers)
     build_site.run()
     if a.cases and not a.dry_run:
         ingest_cases.run(max_pages=a.cases_max_pages)

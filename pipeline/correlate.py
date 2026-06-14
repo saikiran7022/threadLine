@@ -22,6 +22,7 @@ import difflib
 import json
 import os
 import re
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -54,6 +55,15 @@ def _topn_per_case() -> int:
     except ValueError:
         n = 3
     return max(1, n)
+
+
+def _resolve_judge_workers(workers: int | None) -> int:
+    """Parallel judge LLM workers (I/O-bound; default 5, max 32)."""
+    if workers is not None:
+        n = int(workers)
+    else:
+        n = int(os.environ.get("THREADLINE_JUDGE_WORKERS", "5"))
+    return max(1, min(n, 32))
 
 
 def _norm(s: str) -> str:
@@ -212,7 +222,8 @@ def _build_semantic_vectors(caps: list[dict], cases: list[dict]) -> tuple[dict, 
     return case_vecs, cap_vecs
 
 
-def run(use_judge: bool, accept_threshold: float = 0.4, use_semantic: bool = False) -> None:
+def run(use_judge: bool, accept_threshold: float = 0.4, use_semantic: bool = False,
+        judge_workers: int | None = None) -> None:
     tax = json.loads((ROOT / "taxonomy.json").read_text())
     caps = json.loads(CAPS_IN.read_text()) if CAPS_IN.exists() else []
     cases = json.loads(CASES.read_text())
@@ -243,6 +254,9 @@ def run(use_judge: bool, accept_threshold: float = 0.4, use_semantic: bool = Fal
     # Each entry carries everything needed to build a signal later.
     by_case: dict[str, list[dict]] = {}
 
+    # Pass 1 (gate, no LLM): collect every (cap, case) pair that clears the
+    # taxonomy and/or semantic recall gate.
+    pre_candidates: list[dict] = []
     for cap in caps:
         cap_classes = set(cap.get("blocker_classes", []))
         cap_vec = cap_vecs.get(id(cap))
@@ -268,55 +282,80 @@ def run(use_judge: bool, accept_threshold: float = 0.4, use_semantic: bool = Fal
             else:
                 match_source = "semantic"
 
-            # Relevance scoring:
-            #  - judge mode: judge_score is the only relevance number for ALL
-            #    candidates (taxonomy, semantic, or both) — embeddings widen
-            #    recall, the judge guards precision.
-            #  - non-judge taxonomy/both candidates: keep the existing
-            #    heuristic, extraction confidence as relevance.
-            #  - non-judge semantic-only candidates: there is no taxonomy
-            #    agreement and no judge to vouch for them, so use the cosine
-            #    similarity itself as relevance rather than handing out a
-            #    free `confidence` (~0.5) pass.
-            if use_judge:
-                relevance = None  # computed below via _judge
-            elif match_source == "semantic":
-                relevance = similarity
-            else:
-                relevance = cap.get("confidence", 0.5)
-
-            rationale = None
-            mechanism = ""
-            if use_judge:
-                judge_result = _judge(case, cap)
-                relevance = judge_result["score"]
-                rationale = judge_result["rationale"]
-                mechanism = judge_result["mechanism"]
-            if relevance < accept_threshold:
-                continue
-
-            delta = max(1, min(5, round(cap.get("maturity", 2) * relevance)))
-            cross = cap["field"] != case["from"]
-            headline = (f"{cap['capability']}"
-                        f"{' (cross-field: ' + cap['field'] + ')' if cross else ''}")
-            judge_score = relevance if use_judge else None
-            score = judge_score if use_judge else relevance
-
-            by_case.setdefault(case["id"], []).append({
+            pre_candidates.append({
                 "cap": cap,
                 "case": case,
-                "case_class_ids": list(case_ids),
-                "score": score,
-                "delta": delta,
+                "case_ids": case_ids,
                 "match_source": match_source,
-                "headline": headline,
-                "rationale": rationale,
-                "mechanism": mechanism,
-                "judge_score": judge_score,
-                "cross": cross,
+                "similarity": similarity,
             })
 
         processed.append(cap)
+
+    # Pass 2 (judge, LLM): each (cap, case) pair is judged independently, so
+    # fan them out across a thread pool — same pattern as ingest_cases'
+    # seed-extract workers. Order is preserved via map().
+    if use_judge and pre_candidates:
+        n_workers = _resolve_judge_workers(judge_workers)
+        print(f"[correlate] judge: {n_workers} workers for {len(pre_candidates)} candidate pairs")
+        with ThreadPoolExecutor(max_workers=n_workers) as pool:
+            judge_results = list(pool.map(
+                lambda pc: _judge(pc["case"], pc["cap"]), pre_candidates))
+        for pc, judge_result in zip(pre_candidates, judge_results):
+            pc["judge_result"] = judge_result
+
+    # Pass 3 (build, no LLM): score, threshold, and group into by_case.
+    for pc in pre_candidates:
+        cap = pc["cap"]
+        case = pc["case"]
+        case_ids = pc["case_ids"]
+        match_source = pc["match_source"]
+
+        # Relevance scoring:
+        #  - judge mode: judge_score is the only relevance number for ALL
+        #    candidates (taxonomy, semantic, or both) — embeddings widen
+        #    recall, the judge guards precision.
+        #  - non-judge taxonomy/both candidates: keep the existing
+        #    heuristic, extraction confidence as relevance.
+        #  - non-judge semantic-only candidates: there is no taxonomy
+        #    agreement and no judge to vouch for them, so use the cosine
+        #    similarity itself as relevance rather than handing out a
+        #    free `confidence` (~0.5) pass.
+        rationale = None
+        mechanism = ""
+        if use_judge:
+            judge_result = pc["judge_result"]
+            relevance = judge_result["score"]
+            rationale = judge_result["rationale"]
+            mechanism = judge_result["mechanism"]
+        elif match_source == "semantic":
+            relevance = pc["similarity"]
+        else:
+            relevance = cap.get("confidence", 0.5)
+
+        if relevance < accept_threshold:
+            continue
+
+        delta = max(1, min(5, round(cap.get("maturity", 2) * relevance)))
+        cross = cap["field"] != case["from"]
+        headline = (f"{cap['capability']}"
+                    f"{' (cross-field: ' + cap['field'] + ')' if cross else ''}")
+        judge_score = relevance if use_judge else None
+        score = judge_score if use_judge else relevance
+
+        by_case.setdefault(case["id"], []).append({
+            "cap": cap,
+            "case": case,
+            "case_class_ids": list(case_ids),
+            "score": score,
+            "delta": delta,
+            "match_source": match_source,
+            "headline": headline,
+            "rationale": rationale,
+            "mechanism": mechanism,
+            "judge_score": judge_score,
+            "cross": cross,
+        })
 
     # Per-case: sort by score desc, dedupe near-identical capability
     # headlines, then keep only the top-N.
@@ -383,5 +422,7 @@ if __name__ == "__main__":
     p.add_argument("--semantic", action="store_true",
                     help="enable embedding-based semantic recall (Phase 3); "
                          "degrades to taxonomy-only if the embedding provider fails")
+    p.add_argument("--judge-workers", type=int, default=None,
+                   help="parallel judge LLM workers (default THREADLINE_JUDGE_WORKERS or 5)")
     a = p.parse_args()
-    run(a.judge, a.threshold, a.semantic)
+    run(a.judge, a.threshold, a.semantic, a.judge_workers)
