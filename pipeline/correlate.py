@@ -407,6 +407,11 @@ def run(use_judge: bool, accept_threshold: float = 0.4, use_semantic: bool = Fal
             print(f"[correlate]   {case_id}: kept {len(kept)}, "
                   f"dropped {dropped_dup} near-dup, {dropped_topn} over top-{topn}")
 
+    # Derive status from final revival score (overrides ingest default of "stalled")
+    for case in cases:
+        s = case.get("score", 0)
+        case["status"] = "revived" if s >= 80 else "motion" if s >= 50 else "watch" if s >= 25 else "stalled"
+
     CASES.write_text(json.dumps(cases, indent=1))
     SIGNALS.write_text(json.dumps(signals, indent=1))
     PROCESSED.write_text(json.dumps(processed, indent=1))
