@@ -9,7 +9,7 @@ them with new capabilities, from the same field or a completely different one,
 that can dissolve the original blocker today.*
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-green)](LICENSE)
 [![GitHub Pages](https://img.shields.io/badge/site-GitHub%20Pages-orange?logo=github)](https://saikiran7022.github.io/threadLine)
 [![Pipeline](https://img.shields.io/badge/pipeline-arXiv%20→%20LLM%20→%20taxonomy-blueviolet)](#pipeline-overview)
 
@@ -363,5 +363,5 @@ PR describing the mismatch.
 ---
 
 <div align="center">
-<sub>Built by AI agents, supervised by humans. MIT License.</sub>
+<sub>Built by AI agents, supervised by humans. Apache 2.0.</sub>
 </div>
