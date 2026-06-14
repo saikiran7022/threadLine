@@ -164,6 +164,13 @@ section{max-width:1080px;margin:0 auto;padding:3rem 1.4rem}
   font-family:'IBM Plex Sans';
 }
 #search:focus{border-color:var(--modern)}
+#field-filter{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:999px;color:var(--text);padding:.38rem 1rem;font-size:.85rem;outline:none;
+  font-family:'IBM Plex Sans';cursor:pointer;
+}
+#field-filter:focus{border-color:var(--modern)}
+#field-filter option{background:var(--panel)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1rem}
 .card{
   background:var(--panel);border:1px solid var(--line);border-radius:14px;
@@ -454,6 +461,9 @@ footer .mono{color:var(--past)}
     <button class="chip" data-f="watch" title="Watchlist — unlock exists in theory but economics or deployment are unproven">watchlist</button>
     <button class="chip" data-f="stalled" title="Stalled — no active push; blocker persists or revival attempt has not yet started">stalled</button>
     <input id="search" type="search" placeholder="search cases, fields, blockers…">
+    <select id="field-filter" title="Filter by field">
+      <option value="">all fields</option>
+    </select>
   </div>
   <div class="status-legend">
     <span class="sl-item"><span class="sl-dot" style="background:var(--modern)"></span><b>revived</b> — blocker dissolved, project live</span>
@@ -1024,7 +1034,15 @@ function previewCase(c){
 const cardsEl=document.getElementById("cards");
 const pagEl=document.getElementById("cards-pagination");
 const CARDS_PER_PAGE=4;
-let activeFilter="all", q="", currentPage=1;
+let activeFilter="all", q="", activeField="", currentPage=1;
+
+// Populate field dropdown from FIELDS constant
+const caseFieldSel=document.getElementById("field-filter");
+FIELDS.forEach(f=>{
+  const opt=document.createElement("option");
+  opt.value=f; opt.textContent=f; caseFieldSel.appendChild(opt);
+});
+caseFieldSel.addEventListener("change",()=>{activeField=caseFieldSel.value;currentPage=1;renderCards();});
 
 function renderPagination(total, totalPages){
   pagEl.innerHTML="";
@@ -1060,8 +1078,9 @@ function renderPagination(total, totalPages){
 function renderCards(){
   const filtered=CASES.filter(c=>{
     const okF=activeFilter==="all"||c.status===activeFilter;
+    const okField=!activeField||(c.from===activeField||c.unlocks.includes(activeField));
     const hay=(c.title+c.from+c.unlocks.join()+c.blocker+c.blockerType+c.blurb).toLowerCase();
-    return okF&&hay.includes(q);
+    return okF&&okField&&hay.includes(q);
   });
   const totalPages=Math.max(1,Math.ceil(filtered.length/CARDS_PER_PAGE));
   if(currentPage>totalPages) currentPage=1;
