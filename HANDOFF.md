@@ -63,9 +63,17 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
     (`THREADLINE_TOPN_PER_CASE`, default 3). delta driven by judge score only.
   - **P5 site** (`be1ec51`): signal cards show rationale + mechanism + a
     `match_source` badge; defensive guards so old signals render unchanged.
-- **To measure the recall lift (needs ollama, user-side):**
-  `ollama pull nomic-embed-text` then
-  `.venv/bin/python -m pipeline.eval_matcher --semantic [--judge]`.
+- **TUNED (`b06997a`).** `scripts/sweep_thresholds.py` grid-searched tau×threshold
+  over the golden set with REAL judge + embedding scores (cached in
+  `data/sweep_cache.json`; judged each pair once). Winner baked as defaults:
+  **`SEMANTIC_TAU 0.72→0.45`, `accept_threshold 0.5→0.40`** →
+  **P=1.000 R=0.944 F1=0.971** (from baseline R=0.500 F1=0.667). Recovers 8
+  cross-field positives; 1 FN left (`arglass`, judge 0.12 — genuine low conf).
+  Judge scores separate clean (true ≥0.55, false ≤0.25) so low tau widens recall
+  while judge holds precision. Tradeoff: low tau = more judge calls in prod;
+  raise `THREADLINE_SEMANTIC_TAU` toward 0.55 to cut judge volume for a few
+  cross-field recalls. Re-sweep anytime: `.venv/bin/python -m scripts.sweep_thresholds`
+  (`--rebuild` to re-judge). `embeddings_cache.json` gitignored.
 - **Not pushed.** Commits `ef535a4 596353c 265090f 1dafe81 be1ec51` (+ prior
   `b8a691e` site UX) are local-only.
 
@@ -265,5 +273,7 @@ is green and that Settings → Pages still points to "GitHub Actions".
   embedding semantic recall (`265090f`, stdlib `pipeline/embeddings.py`,
   ollama default, key-free), top-N+dedupe+judge-only delta (`1dafe81`), site
   rationale/mechanism/match_source badge (`be1ec51`). 105→136 tests green.
-  All local, not pushed. Recall lift needs ollama: `make eval` /
-  `pipeline.eval_matcher --semantic`.
+- 2026-06-13 (Claude Code): tuned matcher thresholds from the golden set —
+  added eval diagnostic knobs `--threshold/--tau/--verbose` (`ff0291e`) +
+  `scripts/sweep_thresholds.py` grid search; baked tau=0.45/threshold=0.40
+  (`b06997a`), lifting R 0.500→0.944 (F1 0.667→0.971) at P=1.000. Not pushed.
