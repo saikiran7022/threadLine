@@ -1,0 +1,182 @@
+[
+  {
+    "name": "NERVA Nuclear Thermal Rocket",
+    "era": "1955-1973",
+    "field": "Aerospace",
+    "blocker_reason": "Regulation & public trust",
+    "why_stalled": "NERVA achieved 825s specific impulse (2\u00d7 chemical) but program cancelled by Nixon 1972 due to anti-nuclear public sentiment and NASA budget cuts; no radiation safety framework existed for nuclear rocket testing beyond Nevada test site",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/NERVA",
+    "notes": "DRACO programme revived 2023; BWXT advanced nuclear fuel qualification; NTR could halve Mars transit time"
+  },
+  {
+    "name": "X-33 VentureStar Reusable Launch Vehicle",
+    "era": "1996-2001",
+    "field": "Aerospace",
+    "blocker_reason": "Manufacturing precision & scale",
+    "why_stalled": "Composite LH2 tank failed during proof pressure testing 2000 \u2014 graphite fibre/epoxy matrix delaminated at cryogenic temperatures; tank wall thermal gradient 200\u00b0C over 5mm caused matrix microcracking at 50,000 loading cycles; no composite repair procedure existed for cryogenic service; program cancelled after $912M spent",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/X-33",
+    "notes": "SpaceX carbon composite Starship tank; composite cryogenic qualification now standard"
+  },
+  {
+    "name": "Terrestrial Planet Finder (TPF)",
+    "era": "1996-2007",
+    "field": "Aerospace",
+    "blocker_reason": "Manufacturing precision & scale",
+    "why_stalled": "TPF coronagraph required 10^-10 starlight suppression at 100 mas separation \u2014 deformable mirror with 10,000 actuators at sub-nanometre stroke needed; thermomechanical stability of 1pm over 1 hour in L2 thermal environment not demonstrated; NASA budget cuts 2007 cancelled before Phase B",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Terrestrial_Planet_Finder",
+    "notes": "Roman Space Telescope coronagraph technology; Habitable Worlds Observatory concept study underway"
+  },
+  {
+    "name": "Jupiter Icy Moons Orbiter (JIMO)",
+    "era": "2003-2005",
+    "field": "Aerospace",
+    "blocker_reason": "Energy density",
+    "why_stalled": "JIMO needed 100 kWe nuclear electric propulsion for Jupiter orbit insertion and three moon orbits; no space-rated nuclear reactor above 5 kWe existed; JUNO fission reactor design at 100 kWe required 400kg shielding; Prometheus NR program cancelled 2005 when reactor mass exceeded payload capacity",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Jupiter_Icy_Moons_Orbiter",
+    "notes": "Kilopower KRUSTY reactor demonstrated 10 kWe; fission surface power for Moon/Mars restarting NR technology"
+  },
+  {
+    "name": "Pluto Kuiper Express",
+    "era": "1990-2000",
+    "field": "Aerospace",
+    "blocker_reason": "Energy density",
+    "why_stalled": "Pluto Kuiper Express cancelled 2000 when cost grew to $1.4B due to RTG power constraints \u2014 spacecraft needed 25W at Pluto (40 AU, sunlight 1/1600 Earth); GPHS-RTG design required 11kg Pu-238 per unit and only 4 units available from DOE stockpile; launch window closure drove schedule pressure",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/New_Horizons",
+    "notes": "New Horizons flew Pluto 2015 with single RTG; MMRTG for Mars 2020; DOE restarting Pu-238 production"
+  },
+  {
+    "name": "Constellation Program (Ares I/V + Orion)",
+    "era": "2005-2010",
+    "field": "Aerospace",
+    "blocker_reason": "Regulation & public trust",
+    "why_stalled": "Constellation cancelled by Obama 2010 as Augustine Commission found insufficient funding for 2020 Moon return \u2014 Ares I thrust oscillation at 12 Hz caused 0.25g vibration to crew; Ares V required shuttle infrastructure with no budget for new facilities; STS retirement left 5-year crew access gap",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Constellation_program",
+    "notes": "SLS/Orion Artemis missions proceeding; commercial crew (SpaceX Dragon) closed gap; Ares I vibration solution was isolation system"
+  },
+  {
+    "name": "LISA Gravitational Wave Space Observatory",
+    "era": "1993-2011",
+    "field": "Aerospace",
+    "blocker_reason": "Sensing & observability",
+    "why_stalled": "ESA/NASA LISA required 5 million km arm length free-fall test masses maintained drag-free to 3 fm/\u221aHz acceleration \u2014 spacecraft thruster noise exceeded spec; NASA withdrew 2011 due to James Webb overruns; LISA Pathfinder demonstrated residual acceleration 5\u00d7 better than required in 2016",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Laser_Interferometer_Space_Antenna",
+    "notes": "ESA LISA selected as L3 mission; launch 2035; Pathfinder validated drag-free technology"
+  },
+  {
+    "name": "National Aerospace Plane (NASP X-30)",
+    "era": "1986-1993",
+    "field": "Aerospace",
+    "blocker_reason": "Material limits",
+    "why_stalled": "NASP required Mach 25 scramjet-powered single-stage-to-orbit; titanium aluminide TPS needed to withstand 1650\u00b0C for 30 minutes \u2014 no TPS survived 10 thermal cycles at that temperature; hydrogen-cooled leading edges required 0.1mm cooling channel precision machined in refractory alloy not achievable at scale; program cancelled 1993 after $1.7B spent",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/National_Aero-Space_Plane",
+    "notes": "X-51A Waverider demonstrated Mach 5.1; UHTC ceramic TPS advancing; DARPA XS-1 reviving SSTO concept"
+  },
+  {
+    "name": "Europa Clipper Lander (cancelled)",
+    "era": "2015-2018",
+    "field": "Aerospace",
+    "blocker_reason": "Regulation & public trust",
+    "why_stalled": "Europa Lander concept required planetary protection Category V \u2014 all hardware must achieve bioburden <300 spores total requiring dry heat microbial reduction of all components; titanium electronics boxes could not be baked above 125\u00b0C without solder reflow; cost estimate $4.5B caused cancellation before Phase A",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Europa_lander",
+    "notes": "Europa Clipper flyby mission proceeding; sample return planetary protection framework being developed"
+  },
+  {
+    "name": "Solar Power Satellite (NASA 1979 reference design)",
+    "era": "1973-1980",
+    "field": "Energy",
+    "blocker_reason": "Manufacturing precision & scale",
+    "why_stalled": "NASA 1979 SPS required 50 km\u00b2 photovoltaic array in GEO assembled by 2400 construction workers \u2014 no in-space assembly capability for km-scale structures existed; launch cost at $1400/kg (1979) required 100,000 tonnes to orbit = $140B launch cost alone; microwave beam rectenna 10km diameter on Earth required land zoning of city-size area",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Space-based_solar_power",
+    "notes": "Caltech SSPP 2023 on-orbit wireless power transmission; SpaceX Starship targeting $100/kg reducing economics; robotics enabling autonomous assembly"
+  },
+  {
+    "name": "Prometheus Nuclear Reactor (NASA)",
+    "era": "2003-2005",
+    "field": "Aerospace",
+    "blocker_reason": "Regulation & public trust",
+    "why_stalled": "Project Prometheus for space nuclear power; NRC jurisdiction over space reactors unclear \u2014 DOE/NRC disagreed on which agency licensed space fission reactors for launch; Environmental Impact Statement required for all RTG/fission launches adding 3 years; public opposition to nuclear launch risk halted Prometheus before detailed design",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Project_Prometheus",
+    "notes": "KRUSTY/Kilopower demonstrated 1 kWe; NASA DRACO nuclear thermal propulsion; FAA/DOE space nuclear power policy being formalized"
+  },
+  {
+    "name": "Space Shuttle Main Engine Advanced Turbopump",
+    "era": "1985-1995",
+    "field": "Aerospace",
+    "blocker_reason": "Manufacturing precision & scale",
+    "why_stalled": "SSME High Pressure Fuel Turbopump operated at 37,000 RPM at -253\u00b0C liquid hydrogen \u2014 liquid hydrogen/oxygen impeller clearances required 0.05mm over 30cm diameter maintained through 200\u00b0C temperature swing; fatigue cracking in turbine blade fir-tree root required replacement every 8 missions; titanium alloy was incompatible with liquid oxygen causing ignition if chip contacted oxygen",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Space_Shuttle_Main_Engine",
+    "notes": "RS-25 evolved engine; SpaceX Raptor full-flow staged combustion; additive manufacturing turbopump components reducing cost"
+  },
+  {
+    "name": "Hypersonic Cruise Missile (DARPA FALCON HTV-2)",
+    "era": "2003-2011",
+    "field": "Aerospace",
+    "blocker_reason": "Material limits",
+    "why_stalled": "HTV-2 flew Mach 20 but both flights 2010 and 2011 lost control after ~3 minutes \u2014 plasma sheath from reentry heating caused communication blackout and aerodynamic instability; carbon-carbon TPS eroded 12cm at leading edge in 3 minutes causing control surface stall; no material survived Mach 20 sustained flight with acceptable ablation rate",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Hypersonic_Technology_Vehicle_2",
+    "notes": "UHTC HfC/TaC demonstrated 3400\u00b0C; US, China, Russia operational hypersonic glide vehicles; active cooling for leading edges advancing"
+  },
+  {
+    "name": "Mars Ascent Vehicle (cancelled design)",
+    "era": "2018-2022",
+    "field": "Aerospace",
+    "blocker_reason": "Manufacturing precision & scale",
+    "why_stalled": "Mars Sample Return MAV required smallest ever planetary launch vehicle \u2014 single stage to Mars orbit with 0.5kg sample container; liquid propulsion in Mars atmosphere -80\u00b0C required propellant heating; solid propellant grains at cold soak were too brittle; mass margin 3% was below NASA 30% uncertainty requirement; redesign in 2022 added 180kg pushing lander mass beyond Atlas V capability",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Mars_Ascent_Vehicle",
+    "notes": "NASA/ESA Mars Sample Return replanning 2024; commercial launch options being evaluated; SRM grain formulation for cold start advancing"
+  },
+  {
+    "name": "Lunar Surface Access Module (LSAM pre-Altair)",
+    "era": "2005-2008",
+    "field": "Aerospace",
+    "blocker_reason": "Energy density",
+    "why_stalled": "Constellation LSAM required 7-day sortie and 180-day outpost capability from single ascent stage; LH2/LOX ascent stage required propellant conditioning at -253\u00b0C for 6 months on lunar surface \u2014 no cryogenic storage demonstrated for >30 days on lunar surface; passive cooling required 30mm MLI blanket adding 200kg to ascent stage mass exceeding Ares I payload",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Altair_(spacecraft)",
+    "notes": "Blue Origin Blue Moon; SpaceX Starship HLS; NASA awarded HLS to SpaceX 2021; methane propellant preferred over cryogenic LH2 for long surface stay"
+  },
+  {
+    "name": "X-37B Successor Crewed Spaceplane",
+    "era": "2004-2007",
+    "field": "Aerospace",
+    "blocker_reason": "Regulation & public trust",
+    "why_stalled": "DARPA/USAF X-37B demonstrated autonomous orbital operations for classified payloads; crewed version proposed required USAF/FAA/NASA jurisdiction agreement \u2014 military space crew operations required DOD medical certification incompatible with NASA crew training requirements; USAF funding for X-37C eliminated when ISS crew rotation went to commercial partners",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Boeing_X-37",
+    "notes": "X-37B operational for classified DoD missions; Dream Chaser cargo; Sierra Space pursuing X-37 crewed follow-on"
+  },
+  {
+    "name": "Pegasus XL Successor Small Launcher",
+    "era": "2010-2018",
+    "field": "Aerospace",
+    "blocker_reason": "Manufacturing precision & scale",
+    "why_stalled": "Air-launched small satellite vehicle successor to Orbital ATK Pegasus XL; wing-and-tail structural qualification required 3\u00d7 load factor static test \u2014 carbon composite wing spar failed at 2.1\u00d7 design limit in 2012 test; bonded joint between carbon spar and titanium fitting was stress concentration point requiring new joining method; market shifted to rideshare on Falcon 9 eliminating business case",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Pegasus_(rocket)",
+    "notes": "Virgin Orbit LauncherOne (bankrupt 2023); Rocket Lab Electron fills small launch; DARPA ALASA air-launched concept abandoned"
+  },
+  {
+    "name": "Titan IV Replacement Heavy Launcher",
+    "era": "2001-2006",
+    "field": "Aerospace",
+    "blocker_reason": "Regulation & public trust",
+    "why_stalled": "USAF Evolved Expendable Launch Vehicle (EELV) required dual-source competition \u2014 Boeing Delta IV and Lockheed Atlas V; ULA monopoly formed 2006 increasing launch cost to $400M/mission; Russian RD-180 engine dependency for Atlas V created national security concern requiring redesign; Congress mandated US-sourced engine requiring 10-year development",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Evolved_Expendable_Launch_Vehicle",
+    "notes": "SpaceX Falcon 9 broke ULA monopoly; BE-4 engine for Vulcan; Rocket Lab Neutron competing"
+  },
+  {
+    "name": "Daedalus Interstellar Probe (BIS)",
+    "era": "1973-1978",
+    "field": "Aerospace",
+    "blocker_reason": "Energy density",
+    "why_stalled": "BIS Project Daedalus proposed He-3 fusion pulse rocket for Barnard's Star in 50 years; He-3 mining from Jupiter atmosphere required 20 years of extraction at 3000 tonnes/year \u2014 no atmospheric mining technology existed; inertial confinement fusion driver requiring 250 TW peak power not achievable; mission required 3.5% light speed from deuterium/He-3 pellet detonation",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Project_Daedalus",
+    "notes": "Breakthrough Starshot laser sail for Alpha Centauri; He-3 lunar extraction for fusion now being studied; NIF ignition 2022 restarting ICF interest"
+  },
+  {
+    "name": "Advanced Re-Entry Vehicle (ARV NASA)",
+    "era": "2010-2015",
+    "field": "Aerospace",
+    "blocker_reason": "Manufacturing precision & scale",
+    "why_stalled": "NASA Advanced Re-entry Vehicle for crew and cargo beyond ISS; biconic shape requiring aeroshell tile placement to 2mm accuracy over 6m vehicle \u2014 tiles applied to metallic substructure by hand, thermal expansion mismatch caused tile cracking at tile-to-substructure interface during reentry heating; manufacturing yield for hand-laid tile 70% requiring rework adding 6 months per vehicle",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/NASA",
+    "notes": "SpaceX Dragon capsule succeeded; Dream Chaser aeroshell; Orion capsule for deep space; conformal TPS bonding advancing tile yield"
+  }
+]

@@ -1,0 +1,137 @@
+[
+  {
+    "name": "Inertial Confinement Fusion (NIF ignition scale-up)",
+    "era": "1972-present",
+    "field": "Energy",
+    "blocker_reason": "Manufacturing precision & scale",
+    "why_stalled": "NIF achieved ignition 2022 but energy gain Q=1.5 vs wall-plug Q<0.01 \u2014 laser driver efficiency 1%; 192 laser beams required \u00b110ps timing synchronisation across 192 amplifier chains; hohlraum target fabrication required 2mm precision beryllium shell with 0.1\u03bcm surface finish; target cost $100,000 each requiring mass production at $0.01 for commercial viability",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Inertial_confinement_fusion",
+    "notes": "NIF ignition 2022 proved physics; diode-pumped laser at 20% efficiency target; Commonwealth Fusion SPARC tokamak aiming for Q=2 by 2025"
+  },
+  {
+    "name": "Liquid Fluoride Thorium Reactor (LFTR)",
+    "era": "1965-1977",
+    "field": "Energy",
+    "blocker_reason": "Regulation & public trust",
+    "why_stalled": "ORNL MSRE proved molten salt reactor works with thorium fuel; U-233 separated from thorium breeding contains U-232 producing 2.6 MeV gammas \u2014 all fuel processing requires remote hot-cell operations; NRC had no regulatory framework for fluoride salt reactors; Hastelloy N corrosion by tellurium fission product caused cracking after 30,000 hours \u2014 material not approved for nuclear service",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Liquid_fluoride_thorium_reactor",
+    "notes": "Copenhagen Atomics and Terrestrial Energy MSR development; Flibe Energy LFTR design; IAEA thorium fuel cycle safety guidelines"
+  },
+  {
+    "name": "Integral Fast Reactor (IFR)",
+    "era": "1984-1994",
+    "field": "Energy",
+    "blocker_reason": "Regulation & public trust",
+    "why_stalled": "Argonne IFR used metallic uranium-plutonium-zirconium fuel with pyroprocessing to close fuel cycle; DOE cancelled 1994 by Congress citing proliferation concerns \u2014 separated plutonium in pyroprocessing violated non-proliferation policy; 40 nations signed NPT creating diplomatic pressure; EBR-II demonstrated passive safety in 1986 but could not overcome political opposition",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Integral_fast_reactor",
+    "notes": "TerraPower Natrium sodium fast reactor NRC review; GE-Hitachi PRISM design; Bill Gates funding demonstration plant"
+  },
+  {
+    "name": "Ocean Thermal Energy Conversion (OTEC)",
+    "era": "1930-2000",
+    "field": "Energy",
+    "blocker_reason": "Energy density",
+    "why_stalled": "OTEC uses 20\u00b0C ocean temperature differential; Carnot efficiency limited to 6.7% requiring massive heat exchangers \u2014 1 MW OTEC required 8000m\u00b2 titanium plate heat exchangers; cold water pipe 1000m long 10m diameter weighed 2000 tonnes; net efficiency after parasitic pumping losses fell to 2-3% making LCOE $0.80/kWh vs $0.05 fossil",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Ocean_thermal_energy_conversion",
+    "notes": "Makai Ocean Engineering 100kW net OTEC Hawaii 2015; aluminium heat exchanger replacing titanium; offshore OTEC for island communities"
+  },
+  {
+    "name": "Enhanced Geothermal System Fracking (EGS AltaRock)",
+    "era": "2009-2012",
+    "field": "Energy",
+    "blocker_reason": "Sensing & observability",
+    "why_stalled": "EGS at Newberry Volcano required hydraulic fracture mapping \u2014 microseismic monitoring above M2.0 triggered automatic shutdown under Oregon regulations; fracture network extent unverifiable after shutdown; public concern about induced seismicity terminated Basel Switzerland EGS project 2006 after M3.4 event causing $9M property damage",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Enhanced_geothermal_system",
+    "notes": "Fervo Energy EGS in Nevada operational 2023; Quaise Energy microwave rock vaporisation; traffic light protocol standard"
+  },
+  {
+    "name": "Wave Energy Pelamis",
+    "era": "1998-2014",
+    "field": "Energy",
+    "blocker_reason": "Material limits",
+    "why_stalled": "Pelamis P2 wave energy device used hydraulic pump joints between ocean segments; hydraulic hose fatigue failed at 10^6 load cycles; stainless seal grooves corroded 0.3mm in 18 months causing hydraulic leak; offshore maintenance window <5% of year; Pelamis Wave Power liquidated 2014",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Pelamis_Wave_Energy_Converter",
+    "notes": "CorPower Ocean C4 using phase control; Mocean Energy Blue X; CETO wave energy using submerged buoy"
+  },
+  {
+    "name": "Hydrogen Economy (distributed production)",
+    "era": "1970-2010",
+    "field": "Energy",
+    "blocker_reason": "Manufacturing precision & scale",
+    "why_stalled": "Distributed hydrogen production from electrolysis required 60 kWh/kg hydrogen at $0.06/kWh = $3.60/kg electrolyser power alone; PEM electrolyser membrane (Nafion) cost $500/m\u00b2 at 2010 prices; compression to 700 bar required $2/kg energy; hydrogen embrittlement of steel piping required stainless or polymer lining; leakage detection at 4ppm LEL required continuous monitoring",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Hydrogen_economy",
+    "notes": "Green hydrogen below $2/kg target for 2030; AEM electrolyser replacing Nafion; IEA hydrogen roadmap; H2Global tenders"
+  },
+  {
+    "name": "Vanadium Redox Flow Battery (grid scale)",
+    "era": "1986-2010",
+    "field": "Energy",
+    "blocker_reason": "Manufacturing precision & scale",
+    "why_stalled": "Vanadium redox flow battery for grid storage; Nafion membrane separator at $800/m\u00b2 dominated cost; vanadium electrolyte at $30/kg with 25 kg/kWh = $750/kWh electrolyte cost alone; membrane fouling by vanadium species crossover reduced Coulombic efficiency from 98% to 85% in 1000 cycles requiring electrolyte rebalancing; temperature sensitivity required active thermal management consuming 3% of stored energy",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Vanadium_redox_battery",
+    "notes": "Invinity Energy Systems VSun commercial; vanadium price volatility driving iron-chromium alternatives; Dalian VRFB 200 MWh operational China"
+  },
+  {
+    "name": "Small Modular Reactor NuScale (pre-approval)",
+    "era": "2007-2023",
+    "field": "Energy",
+    "blocker_reason": "Regulation & public trust",
+    "why_stalled": "NuScale SMR received NRC design certification 2022 after 12-year review \u2014 FOAK regulatory review required resolving 2000+ RAIs (requests for additional information); Utah Associated Municipal Power Systems cancelled Carbon Free Power Project 2023 when cost estimate rose from $58/MWh to $119/MWh; FOAK construction cost uncertainty required owner's contingency 30% making financing impossible",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/NuScale_Power",
+    "notes": "NRC SMR design certification precedent set; Rolls-Royce SMR for UK; Last Energy micro-reactor commercial deployment"
+  },
+  {
+    "name": "Pebble Bed Modular Reactor (PBMR South Africa)",
+    "era": "1993-2010",
+    "field": "Energy",
+    "blocker_reason": "Regulation & public trust",
+    "why_stalled": "PBMR used helium coolant and ceramic-coated fuel pebbles for inherently safe design; NRC required full safety analysis as standard nuclear plant despite passive safety features \u2014 PBMR's safety case was fundamentally different from existing LWR models so NRC had no framework; ESKOM budget collapse 2010 cancelled $1.8B programme after $800M spent; graphite dust handling regulation unresolved",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Pebble_bed_reactor",
+    "notes": "HTR-PM Shidaowan China operational 2023; X-energy pebble bed Xe-100; Kairos Power FHR using pebble fuel"
+  },
+  {
+    "name": "FutureGen Carbon Capture Coal Plant",
+    "era": "2003-2015",
+    "field": "Energy",
+    "blocker_reason": "Regulation & public trust",
+    "why_stalled": "FutureGen near-zero CO2 coal plant integrated IGCC with CCS; DOE withdrew funding 2008 due to cost overruns then reinstated 2010 under Waxman-Markey push; Illinois location required state pipeline right-of-way legislation 3 years; sequestration site required EPA Class VI UIC well permit averaging 5 years; FutureGen Alliance dissolved 2015 when DOE withdrew funding second time",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/FutureGen",
+    "notes": "Boundary Dam 3 CCS Canada operational; Allam-Fetvedt cycle for natural gas CCS; commercial CCUS projects multiplying post-IRA"
+  },
+  {
+    "name": "Compressed Air Energy Storage (CAES diabatic)",
+    "era": "1978-2010",
+    "field": "Energy",
+    "blocker_reason": "Energy density",
+    "why_stalled": "CAES McIntosh Alabama used natural gas combustion during expansion \u2014 not pure storage; true adiabatic CAES (A-CAES) required storing compression heat in thermal storage medium at 600\u00b0C then re-using it; no solid thermal storage survived 10,000 charge/discharge cycles at 600\u00b0C without degradation; compressed air leakage through geological formation required real-time flow monitoring not available in 1980s",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Compressed-air_energy_storage",
+    "notes": "Hydrostor A-CAES commercial scale; Malta molten salt TES at 500\u00b0C; Highview Power cryogenic LAES"
+  },
+  {
+    "name": "Sodium-Sulfur Battery Utility Storage",
+    "era": "1970-2010",
+    "field": "Energy",
+    "blocker_reason": "Manufacturing precision & scale",
+    "why_stalled": "NAS sodium-sulfur battery at 300\u00b0C; ceramic beta-alumina electrolyte sintered to 99.7% theoretical density required \u2014 defects caused Na-S short circuit fires; Tsurumi substation fire 2011 Japan destroyed 2000 cells from contaminated beta-alumina batch; no non-destructive inspection method detected sub-surface ceramic defects before assembly; temperature control failure during discharge caused thermal runaway",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Sodium%E2%80%93sulfur_battery",
+    "notes": "NGK TEPCO NAS batteries resumed after safety improvements; room-temperature Na-S batteries emerging; CATL sodium-ion at room temperature reducing fire risk"
+  },
+  {
+    "name": "Algal Biofuel Commercial (open pond)",
+    "era": "2008-2014",
+    "field": "Energy",
+    "blocker_reason": "Energy density",
+    "why_stalled": "Open raceway pond algae for biodiesel; contamination by wild cyanobacteria crashed ponds 80% of summer season; actual lipid productivity 5-10 t/ha/year vs theoretical 40 t/ha/year due to light limitation and gas transfer; harvesting cost $500/tonne dry biomass by centrifuge vs $50/tonne needed; DOE NAABB programme concluded algal biofuel not competitive at <$5/gallon crude oil price",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Algae_fuel",
+    "notes": "Algae as specialty chemical (astaxanthin, omega-3) viable; wastewater algae bioremediation+fuel dual revenue; genetic engineering increasing lipid content 40%"
+  },
+  {
+    "name": "Superconducting Magnetic Energy Storage (SMES)",
+    "era": "1971-2000",
+    "field": "Energy",
+    "blocker_reason": "Energy density",
+    "why_stalled": "SMES stores energy in superconducting coil magnetic field; LTS (NbTi) coil required liquid helium at 4K \u2014 helium boiloff rate 1%/day in unrefrigerated storage; large coil (1 GWh) would be 800m diameter storing 200 Tesla generating 2 GPa mechanical stress \u2014 no structural material tolerated that stress; coil quench from single fault deposited full stored energy as heat instantaneously causing explosion",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Superconducting_magnetic_energy_storage",
+    "notes": "HTS (REBCO) small SMES for power quality; Conduent/Bruker HTS coil; hybrid SMES+battery for fast response"
+  }
+]
