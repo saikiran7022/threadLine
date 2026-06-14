@@ -1,4 +1,4 @@
-.PHONY: install demo demo-reset site live live-small cases review auto auto-full week rejudge ingest cases-mine cases-github cases-seeds cases-sources reverse-caps reverse-signals sources eval help
+.PHONY: install demo demo-reset site live live-small cases review auto auto-full week rejudge ingest cases-mine cases-github cases-seeds cases-sources reverse-caps reverse-signals sources eval migrate api help
 
 help:
 	@echo "make install          — pip install -r requirements.txt"
@@ -22,6 +22,8 @@ help:
 	@echo "make week             — weekly refresh: small arXiv pass + judge, then case mining"
 	@echo "make rejudge          — backfill judge scores for pipeline signals missing them"
 	@echo "make eval             — run golden-set matcher precision/recall"
+	@echo "make migrate          — import existing JSON data into SQLite (run once)"
+	@echo "make api              — start FastAPI server locally on port 8000"
 
 install:
 	python3 -m pip install -r requirements.txt
@@ -99,3 +101,10 @@ reverse-signals:
 
 eval:
 	python3 -m pipeline.eval_matcher
+
+# Database
+migrate:
+	python3 -m pipeline.migrate
+
+api:
+	uvicorn api.main:app --reload --port 8000

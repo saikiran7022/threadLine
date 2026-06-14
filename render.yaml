@@ -1,0 +1,29 @@
+# render.yaml — one-click deploy to Render.com
+# https://render.com/docs/render-yaml-spec
+#
+# Deploy steps:
+#   1. Push this repo to GitHub
+#   2. Go to https://dashboard.render.com → New → Blueprint → connect repo
+#   3. Render reads this file and creates the web service automatically
+#   4. Set THREADLINE_API_BASE in site/index.html to your Render URL
+#      e.g.  window.THREADLINE_API_BASE = "https://threadline.onrender.com";
+#
+# The DB (data/threadline.db) is stored on a persistent disk mounted at /app/data.
+# Run `python -m pipeline.migrate` once via the Render shell to import existing JSON.
+
+services:
+  - type: web
+    name: threadline-api
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m pipeline.db && uvicorn api.main:app --host 0.0.0.0 --port $PORT
+    plan: free            # upgrade to starter ($7/mo) for persistent disk
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11"
+      - key: ANTHROPIC_API_KEY
+        sync: false       # set in Render dashboard → Environment
+    disk:
+      name: threadline-data
+      mountPath: /app/data
+      sizeGB: 1

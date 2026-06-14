@@ -24,6 +24,7 @@ from pathlib import Path
 
 from . import build_site
 from .ingest_cases import CASE_KEYS, _validate
+from .db import DB_PATH, conn_ctx, init_db, upsert_case
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -89,6 +90,7 @@ def run(
 
         published = {k: rec[k] for k in CASE_KEYS if k in rec}
         published["source_url"] = rec.get("source_url", "")
+        published["confidence"] = conf
         cases.append(published)
         used_ids.add(rec["id"])
 
@@ -111,6 +113,17 @@ def run(
         f"[auto-accept] done: {accepted} accepted, {low_conf} low-conf, "
         f"{invalid} invalid → {len(cases)} total cases, {len(kept)} candidates remain"
     )
+
+    # Sync accepted cases to SQLite
+    if accepted:
+        try:
+            init_db()
+            with conn_ctx() as conn:
+                for case in cases:
+                    upsert_case(conn, case)
+            print(f"[auto-accept] synced {accepted} cases → SQLite")
+        except Exception as e:
+            print(f"[auto-accept] WARN SQLite sync failed (non-fatal): {e}")
 
     if accepted and rebuild_site:
         build_site.run()

@@ -11,3 +11,8 @@ scripts/_run_loop.log
 
 # Embedding vector cache (large, regenerated on demand)
 data/embeddings_cache.json
+
+# SQLite database (local runtime artifact; populated by `make migrate`)
+data/threadline.db
+data/threadline.db-shm
+data/threadline.db-wal

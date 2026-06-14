@@ -516,14 +516,21 @@ footer .mono{color:var(--past)}
 
 <script src="data.js" onerror="void 0"></script>
 <script>
-/* ================= DATA (pipeline data.js overrides inline fallback) ================= */
+/* ================= API CONFIG =====================================================
+   Set API_BASE to your deployed FastAPI URL (e.g. https://threadline.onrender.com).
+   Leave empty ("") to use only the static data.js bundle.
+   When set, the API takes priority; data.js is the offline fallback.
+   ================================================================================ */
+const API_BASE = window.THREADLINE_API_BASE || "";
+
+/* ================= DATA (API → data.js → inline fallback) ======================== */
 const TL = window.THREADLINE_DATA || {};
 const FIELDS = TL.fields || [
   "Energy","Transport","Aerospace","Computing & AI",
   "Materials & Chem","Manufacturing","Consumer Tech","Earth & Resources"
 ];
 
-const CASES = TL.cases || [
+let CASES = TL.cases || [
  {
   id:"ev", title:"The Electric Car", era:"1899 / GM EV1 · 1996", status:"revived", score:95,
   from:"Transport", unlocks:["Consumer Tech"],
@@ -738,7 +745,71 @@ if (typeof systemTheme.addEventListener === "function") {
 }
 
 /* signals feed — object schema v1 (see meta.schema_version in data.js) */
-const SIGNALS = TL.signals || [];
+let SIGNALS = TL.signals || [];
+
+/* ================= API LOADER =====================================================
+   Fetches live paginated data from the FastAPI backend when API_BASE is set.
+   Falls back to static data.js bundle seamlessly.
+   ================================================================================ */
+let _apiCasesLoaded = false;
+let _apiSignalsLoaded = false;
+
+async function _fetchAllPages(endpoint, key) {
+  const items = [];
+  let page = 1;
+  while (true) {
+    const resp = await fetch(`${API_BASE}${endpoint}?page=${page}&per_page=200`);
+    if (!resp.ok) throw new Error(`${endpoint} HTTP ${resp.status}`);
+    const data = await resp.json();
+    items.push(...(data[key] || data.items || []));
+    if (page >= (data.pages || 1)) break;
+    page++;
+  }
+  return items;
+}
+
+async function loadFromAPI() {
+  if (!API_BASE) return false;
+  try {
+    const [casesResp, signalsResp] = await Promise.all([
+      _fetchAllPages("/cases", "items"),
+      _fetchAllPages("/signals", "items"),
+    ]);
+    // Reshape API responses to match frontend schema
+    casesResp.forEach(c => {
+      if (!c.blockerType && c.blocker_type) c.blockerType = c.blocker_type;
+      if (!c.from && c.from_field) c.from = c.from_field;
+      if (!c.then && c.then_text) c.then = c.then_text;
+    });
+    signalsResp.forEach(s => {
+      if (!s.caseId && s.case_id) s.caseId = s.case_id;
+      if (!s.date && s.date_label) s.date = s.date_label;
+      if (!s.scores && (s.judge_score != null || s.extraction_confidence != null)) {
+        s.scores = { judge: s.judge_score, extraction_confidence: s.extraction_confidence };
+      }
+      if (!s.taxonomy && s.taxonomy_json) s.taxonomy = s.taxonomy_json;
+      if (!s.sources && s.sources_json) s.sources = s.sources_json;
+    });
+    // Replace static arrays with live data
+    CASES.length = 0; CASES.push(...casesResp);
+    SIGNALS.length = 0; SIGNALS.push(...signalsResp);
+    _apiCasesLoaded = true;
+    _apiSignalsLoaded = true;
+    console.log(`[ThreadLine] API loaded: ${CASES.length} cases, ${SIGNALS.length} signals`);
+    return true;
+  } catch (e) {
+    console.warn("[ThreadLine] API unavailable, using static data:", e.message);
+    return false;
+  }
+}
+
+// Kick off API load; re-render when ready (non-blocking).
+// renderCards() is defined later in this script — called after API load resolves.
+if (API_BASE) {
+  loadFromAPI().then(ok => {
+    if (ok && typeof renderCards === "function") renderCards();
+  });
+}
 
 function signalCaseId(s){ return s.caseId; }
 function signalDelta(s){ return s.delta; }

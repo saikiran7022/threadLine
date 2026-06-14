@@ -158,6 +158,31 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
 - **Next:** run `make review` (human task) to accept/reject 2 mined candidates. Enable Pages in GitHub Settings → Pages → Source: GitHub Actions.
 - **Rejudge tool:** `pipeline/rejudge.py` + `make rejudge` — backfills judge scores for pipeline signals missing them. Run after any extract-without-judge to clean up "not-judge-scored" labels in the UI.
 
+## Current State (2026-06-14 — prod-ready: SQLite + FastAPI)
+- **SQLite data store added** (`pipeline/db.py`): tables for cases, papers,
+  capabilities, signals, runs. WAL mode, FTS5 full-text search on cases,
+  foreign keys enforced. `init_db()` is idempotent — called on every pipeline start.
+- **Migration tool** (`pipeline/migrate.py` / `make migrate`): imports all
+  existing JSON into SQLite. Run once; safe to rerun (upserts). Tested: 40 cases,
+  48 signals, FTS search working.
+- **FastAPI server** (`api/main.py` / `make api`): endpoints `/cases`, `/cases/{id}`,
+  `/signals`, `/stats`, `/taxonomy`, `/runs`. Pagination, field/blocker-type/FTS
+  filtering, judge-score ordering. CORS open. Deploy via `render.yaml` (Render.com)
+  or `Dockerfile`.
+- **Pipeline stages write to SQLite** alongside JSON (non-fatal fallback):
+  `ingest.py` syncs papers, `correlate.py` syncs signals + cases, `auto_accept.py`
+  syncs accepted cases.
+- **Frontend** (`site/index.html`) fetches from API when `API_BASE` is set;
+  falls back to `data.js` bundle seamlessly. Set `window.THREADLINE_API_BASE`
+  in index.html or via a `<script>` tag after deploy.
+- **Deploy configs**: `Dockerfile`, `render.yaml` (persistent disk for DB),
+  `requirements.txt` += fastapi + uvicorn.
+- **`.gitignore`** excludes `data/threadline.db` (local runtime artifact).
+- **Scale projection**: SQLite handles 100K+ cases/signals; `data.js` bundle
+  approach would hit 8+ MB at 20K signals — API pagination solves this.
+- **Next**: `make migrate` to populate DB; `make api` to run locally; deploy
+  to Render via `render.yaml`; set `THREADLINE_API_BASE` in `site/index.html`.
+
 ## Current State (2026-06-14 — fully automated pipeline)
 - **`--auto` flag added to `pipeline/run.py`** — single command runs the entire
   pipeline without human involvement: case mining (Wikipedia + all 6 seed files)

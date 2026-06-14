@@ -157,6 +157,19 @@ def run(days: int, max_per_cat: int, dry_run: bool,
     LEDGER.write_text(json.dumps(sorted(seen), indent=1))
     INBOX.write_text(json.dumps(inbox, indent=1))
     print(f"[ingest] {len(fresh)} new items -> inbox ({len(inbox)} pending extraction)")
+
+    # Sync new papers to SQLite (non-fatal)
+    if fresh:
+        try:
+            from .db import conn_ctx, init_db, upsert_paper
+            init_db()
+            with conn_ctx() as conn:
+                for item in fresh:
+                    upsert_paper(conn, item)
+            print(f"[ingest] synced {len(fresh)} papers → SQLite")
+        except Exception as _e:
+            print(f"[ingest] WARN SQLite sync failed (non-fatal): {_e}")
+
     return fresh
 
 

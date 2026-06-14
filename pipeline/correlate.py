@@ -414,6 +414,25 @@ def run(use_judge: bool, accept_threshold: float = 0.4, use_semantic: bool = Fal
     print(f"[correlate] emitted {new_signals} signals; scores updated; "
           f"{len(processed)} capabilities archived")
 
+    # Sync to SQLite (non-fatal if DB not initialized yet)
+    try:
+        from .db import conn_ctx, init_db, upsert_case, upsert_signal
+        init_db()
+        with conn_ctx() as conn:
+            for case in cases:
+                upsert_case(conn, case)
+            # Sync only the newly emitted signals (last new_signals entries)
+            for sig in signals[-new_signals:] if new_signals else []:
+                paper_id = None
+                srcs = sig.get("sources", [])
+                if srcs:
+                    paper_id = srcs[0].get("arxiv_id") or srcs[0].get("url") or None
+                upsert_signal(conn, sig, paper_id=paper_id)
+        if new_signals:
+            print(f"[correlate] synced {new_signals} signals → SQLite")
+    except Exception as _e:
+        print(f"[correlate] WARN SQLite sync failed (non-fatal): {_e}")
+
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
