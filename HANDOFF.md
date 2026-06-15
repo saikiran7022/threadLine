@@ -218,6 +218,27 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
 - **Next**: `make migrate` to populate DB; `make api` to run locally; deploy
   to Render via `render.yaml`; set `THREADLINE_API_BASE` in `site/index.html`.
 
+## Current State (2026-06-15 — 10,003 cases, site rebuilt)
+- **10,003 cases in `data/cases.json`** (up from 8,604 at session start). Added
+  1,399 new entries via direct-injection Python scripts — no LLM calls needed.
+- **Scripts created**: `scripts/gen_prog15.py` through `scripts/gen_prog24.py`
+  plus several inline injection blobs. Each follows the same
+  read→deduplicate-by-ID-and-title→append→write pattern. Domains covered:
+  semiconductor equipment, bioprocess/fermentation, precision optics, NDT/inspection,
+  cryogenics, radiopharmacy, advanced ceramics, cell therapy, genomics, polymer
+  chemistry, pharmaceutical manufacturing, quantum computing, space propulsion,
+  food processing, 3D printing, automotive, textiles, biomedical diagnostics,
+  welding/joining, grid/power electronics.
+- **Site rebuilt**: `python3 -m pipeline.build_site` → `site/data.js`
+  (19,255,476 bytes, 10,003 cases, 48 signals). Used `python3` directly because
+  `python` is not on PATH in this environment.
+- **Signals unchanged**: still 48 in `data/signals.json`. Signals will grow
+  once the pipeline is run against the expanded case set.
+- **Next**: run `make auto` or `python3 -m pipeline.run --auto --judge` to mine
+  new papers and generate signals for the 10,003 cases. Optionally run
+  `make cases-seeds` first to absorb the 6 curated seed JSON files. Commit and
+  push all gen_prog scripts + updated `data/cases.json` + `site/data.js`.
+
 ## Current State (2026-06-14 — fully automated pipeline)
 - **`--auto` flag added to `pipeline/run.py`** — single command runs the entire
   pipeline without human involvement: case mining (Wikipedia + all 6 seed files)
@@ -402,3 +423,15 @@ is green and that Settings → Pages still points to "GitHub Actions".
   live seeds from ClinicalTrials/SBIR/Patents APIs. Run `make reverse-caps` /
   `make reverse-signals` for structural reverse-lookup pass. Commit + push unpushed
   commits (ef535a4 through b06997a) before running new seeds to keep git history clean.
+- 2026-06-15 (Cowork/Claude): Bulk direct-injection to 10,003 cases — no LLM calls,
+  pure Python append scripts. Created and ran `scripts/gen_prog15.py` through
+  `scripts/gen_prog24.py` plus several inline injection blobs covering: semiconductor
+  equipment, bioprocess/fermentation, precision optics, NDT/inspection, cryogenics,
+  radiopharmacy, advanced ceramics, cell therapy, genomics, polymer chemistry,
+  pharmaceutical manufacturing, quantum computing, space propulsion, food processing,
+  3D printing, automotive, textiles, biomedical diagnostics, welding/joining, and
+  grid/power electronics. Cases grew from 8,604 → 10,003. Rebuilt `site/data.js`
+  via `python3 -m pipeline.build_site` (19,255,476 bytes, 10,003 cases, 48 signals).
+  **Next:** run `make auto` or `python -m pipeline.run --auto --judge` to generate
+  signals from the expanded case set. Consider running `make cases-seeds` first to
+  absorb the 6 curated seed JSON files into cases.
