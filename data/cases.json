@@ -1690,7 +1690,7 @@
   "title": "Virgin Hyperloop Passenger Pod System",
   "era": "2014\u20132023",
   "status": "watch",
-  "score": 33,
+  "score": 35,
   "from": "Transport",
   "unlocks": [
    "Manufacturing",
@@ -2529,7 +2529,7 @@
   "title": "Crew Exploration Vehicle (early CEV)",
   "era": "2004-2006",
   "status": "motion",
-  "score": 50,
+  "score": 52,
   "from": "Aerospace",
   "unlocks": [],
   "blurb": "Pre-Orion CEV designs for lunar/Mars transit required autonomous rendezvous and docking algorithms that had never been demonstrated in deep space where 3\u201320 \u2026",
@@ -2681,7 +2681,7 @@
   "title": "Space Infrared Telescope Facility (SIRTF pre-2003)",
   "era": "1979-2003",
   "status": "motion",
-  "score": 50,
+  "score": 52,
   "from": "Aerospace",
   "unlocks": [],
   "blurb": "Original SIRTF concept as large cryogenic space telescope required 2,000L of liquid helium launched to L2; mirror figure and cryogenic dewar manufacturing fo\u2026",
@@ -3175,7 +3175,7 @@
   "title": "Robotic Asteroid Redirect Mission",
   "era": "2013-2017",
   "status": "motion",
-  "score": 50,
+  "score": 52,
   "from": "Aerospace",
   "unlocks": [],
   "blurb": "NASA plan to robotically grab a boulder from asteroid and redirect to lunar orbit for crew visit; autonomous grappling of tumbling boulder of unknown surface\u2026",
@@ -3441,7 +3441,7 @@
   "title": "Global Earthquake Satellite (GEOS)",
   "era": "2003-2007",
   "status": "motion",
-  "score": 50,
+  "score": 52,
   "from": "Aerospace",
   "unlocks": [],
   "blurb": "Proposed constellation to detect ionospheric precursors to earthquakes; 15 years of ground + satellite data showed earthquake precursor signatures indistingu\u2026",
@@ -3555,7 +3555,7 @@
   "title": "Quantum Communication Satellite (early DARPA)",
   "era": "2003-2007",
   "status": "motion",
-  "score": 50,
+  "score": 52,
   "from": "Aerospace",
   "unlocks": [],
   "blurb": "Early DARPA quantum key distribution satellite concept; single-photon detectors operating at 4K cryogenic temperature in space with >10^9 photon/second count\u2026",
@@ -3707,7 +3707,7 @@
   "title": "Autonomous Space Transport Robotic Operations (ASTRO)",
   "era": "2003-2006",
   "status": "motion",
-  "score": 50,
+  "score": 52,
   "from": "Aerospace",
   "unlocks": [],
   "blurb": "DARPA servicing satellite to autonomously refuel and repair GEO satellites; autonomous tool engagement with a non-cooperative satellite valve required 3D pos\u2026",
@@ -4334,7 +4334,7 @@
   "title": "Hot Rock Geothermal (Cooper Basin)",
   "era": "2003-2013",
   "status": "motion",
-  "score": 50,
+  "score": 53,
   "from": "Energy",
   "unlocks": [],
   "blurb": "Geodynamics Cooper Basin EGS in Australian granite; induced seismicity during reservoir creation triggered M3.7 event felt at surface \u2014 permitting suspended;\u2026",
@@ -5189,7 +5189,7 @@
   "title": "Autonomous Underground Mining (hard rock)",
   "era": "2014-2020",
   "status": "motion",
-  "score": 50,
+  "score": 55,
   "from": "Transport",
   "unlocks": [],
   "blurb": "Sandvik and Epiroc autonomous drilling rigs in underground mines; GPS unavailable underground; LiDAR point cloud mapping failed in dust-laden tunnel environm\u2026",
@@ -5911,7 +5911,7 @@
   "title": "Quantum Dot Cellular Automata (QCA)",
   "era": "1993-2010",
   "status": "motion",
-  "score": 50,
+  "score": 52,
   "from": "Computing & AI",
   "unlocks": [],
   "blurb": "QCA encodes binary in charge configuration of quantum dot cells; cell-to-cell coupling requires dots <5nm apart positioned to \u00b10.3nm \u2014 no e-beam or ion-beam \u2026",
@@ -5930,7 +5930,7 @@
   "title": "Light Peak (Thunderbolt optical cable)",
   "era": "2009-2013",
   "status": "motion",
-  "score": 50,
+  "score": 52,
   "from": "Computing & AI",
   "unlocks": [],
   "blurb": "Intel Light Peak optical Thunderbolt cable with integrated VCSEL and photodetector in connector; VCSEL to multimode fibre coupling in RJ45-sized connector re\u2026",
@@ -7735,7 +7735,7 @@
   "title": "ESA ARES Mars Scout Airplane",
   "era": "2002-2003",
   "status": "motion",
-  "score": 50,
+  "score": 51,
   "from": "Aerospace",
   "unlocks": [],
   "blurb": "ARES was a Scout-class proposal to deploy a folded aircraft from an aeroshell during Mars atmospheric entry, unfurl it at 5 km altitude, and fly for ~60 minu\u2026",
@@ -8362,7 +8362,7 @@
   "title": "MIT Micro Gas Turbine (Micro-Engine Project)",
   "era": "1995-2010",
   "status": "motion",
-  "score": 50,
+  "score": 52,
   "from": "Energy",
   "unlocks": [],
   "blurb": "MIT's Gas Turbine Lab developed millimeter-scale centrifugal compressors and turbines (6-8 mm diameter) etched in silicon using MEMS processes \u2014 targeting 10\u2026",
@@ -18415,7 +18415,7 @@
   "title": "General-Purpose Humanoid Robot",
   "era": "2000s-present",
   "status": "motion",
-  "score": 55,
+  "score": 58,
   "from": "Computing & AI",
   "unlocks": [
    "Transport"
@@ -18467,7 +18467,7 @@
   "title": "Surgical Robot Full Autonomy",
   "era": "1990s-present",
   "status": "motion",
-  "score": 55,
+  "score": 56,
   "from": "Computing & AI",
   "unlocks": [
    "Transport"
@@ -18623,7 +18623,7 @@
   "title": "Autonomous Underwater Vehicle Survey Fleet",
   "era": "2000s-present",
   "status": "motion",
-  "score": 55,
+  "score": 57,
   "from": "Earth & Resources",
   "unlocks": [
    "Computing & AI",
@@ -21463,7 +21463,7 @@
   "title": "Ekranoplan Ground Effect Vehicle",
   "era": "1960s-1991",
   "status": "motion",
-  "score": 55,
+  "score": 56,
   "from": "Transport",
   "unlocks": [
    "Computing & AI"
@@ -21620,7 +21620,7 @@
   "title": "Concorde 2 / Son of Concorde",
   "era": "2000s-present",
   "status": "motion",
-  "score": 60,
+  "score": 61,
   "from": "Aerospace",
   "unlocks": [
    "Materials & Chem",
@@ -25298,7 +25298,7 @@
   "title": "AI Evaluation Benchmarks (Beyond Human Performance)",
   "era": "2023-present",
   "status": "stalled",
-  "score": 28,
+  "score": 31,
   "from": "Computing & AI",
   "unlocks": [
    "Earth & Resources"
@@ -109090,7 +109090,7 @@
   "title": "Silicon Photonics Quantum Integrated Circuit",
   "era": "2022-present",
   "status": "stalled",
-  "score": 35,
+  "score": 37,
   "from": "Computing & AI",
   "unlocks": [
    "Manufacturing"
@@ -113174,7 +113174,7 @@
   "title": "Scanning Helium Microscopy SHeM Surface",
   "era": "2022-present",
   "status": "watch",
-  "score": 49,
+  "score": 51,
   "from": "Computing & AI",
   "unlocks": [
    "Earth & Resources"
@@ -179406,7 +179406,7 @@
   "title": "Optical Phased Array Beam Steering",
   "era": "2022-present",
   "status": "stalled",
-  "score": 35,
+  "score": 36,
   "from": "Computing & AI",
   "unlocks": [
    "Manufacturing"
@@ -296959,7 +296959,7 @@
   "title": "CAR-T for Solid Tumors",
   "era": "2020s",
   "status": "watch",
-  "score": 56,
+  "score": 57,
   "from": "Manufacturing",
   "unlocks": [
    "Computing & AI",
@@ -297280,7 +297280,7 @@
   "title": "Engineered Gut Microbiome Therapeutics",
   "era": "2020s",
   "status": "watch",
-  "score": 48,
+  "score": 50,
   "from": "Manufacturing",
   "unlocks": [
    "Computing & AI",
@@ -298884,7 +298884,7 @@
   "title": "Peatland Restoration Carbon Credits",
   "era": "2020s",
   "status": "stalled",
-  "score": 33,
+  "score": 35,
   "from": "Earth & Resources",
   "unlocks": [
    "Computing & AI"
@@ -299895,7 +299895,7 @@
   "title": "Optical DRAM Light-Addressable Memory",
   "era": "2020s",
   "status": "watch",
-  "score": 48,
+  "score": 49,
   "from": "Computing & AI",
   "unlocks": [
    "Manufacturing"
@@ -300216,7 +300216,7 @@
   "title": "ESA Hera Planetary Defense Mission",
   "era": "2020s",
   "status": "stalled",
-  "score": 26,
+  "score": 28,
   "from": "Aerospace",
   "unlocks": [
    "Computing & AI",
@@ -303224,7 +303224,7 @@
   "title": "DRDO AMCA Fighter AESA Radar",
   "era": "2020s",
   "status": "stalled",
-  "score": 30,
+  "score": 31,
   "from": "Computing & AI",
   "unlocks": [
    "Manufacturing"
@@ -305678,7 +305678,7 @@
   "title": "Wearable 12-Lead ECG Patch",
   "era": "2020s",
   "status": "watch",
-  "score": 46,
+  "score": 48,
   "from": "Computing & AI",
   "unlocks": [
    "Earth & Resources"
@@ -311419,7 +311419,7 @@
   "title": "DARPA Persistent Close Air Support",
   "era": "2010s",
   "status": "watch",
-  "score": 52,
+  "score": 54,
   "from": "Aerospace",
   "unlocks": [
    "Computing & AI",
@@ -316600,7 +316600,7 @@
   "title": "Neoantigen Peptide Vaccine Lung Cancer",
   "era": "2020s",
   "status": "stalled",
-  "score": 28,
+  "score": 29,
   "from": "Manufacturing",
   "unlocks": [
    "Computing & AI"
@@ -316974,7 +316974,7 @@
   "title": "Photonic Quantum Computer Boson Sampling",
   "era": "2020s",
   "status": "watch",
-  "score": 50,
+  "score": 51,
   "from": "Computing & AI",
   "unlocks": [
    "Manufacturing"
@@ -318412,7 +318412,7 @@
   "title": "Collaborative Robot Force Compliance ISO",
   "era": "2020s",
   "status": "stalled",
-  "score": 41,
+  "score": 43,
   "from": "Computing & AI",
   "unlocks": [
    "Manufacturing",
@@ -325469,7 +325469,7 @@
   "title": "Carbon Credit Permanence Insurance Product",
   "era": "2020s",
   "status": "stalled",
-  "score": 40,
+  "score": 45,
   "from": "Computing & AI",
   "unlocks": [
    "Earth & Resources"
@@ -339088,7 +339088,7 @@
   "title": "LiDAR on Chip Silicon Photonic FMCW",
   "era": "2020s",
   "status": "stalled",
-  "score": 38,
+  "score": 39,
   "from": "Computing & AI",
   "unlocks": [
    "Manufacturing"
@@ -341534,7 +341534,7 @@
   "impactScore": 55,
   "why_stalled": "YSZ electrolyte thin film deposition uniformity at 10\u03bcm thickness on corrugated metal interconnect fell below 99% dense layer",
   "maturity": 55.0,
-  "score": 57
+  "score": 58
  },
  {
   "id": "anion-exchange-membrane-electrolyzer-sta",
@@ -345062,7 +345062,7 @@
   "impactScore": 50,
   "why_stalled": "In-line ptychographic X-ray CDI for chip overlay metrology required 2h reconstruction per site exceeding HVM throughput target",
   "maturity": 50.0,
-  "score": 37
+  "score": 39
  },
  {
   "id": "permafrost-foundation-passive-cooling-pi",
@@ -346646,7 +346646,7 @@
   "impactScore": 60,
   "why_stalled": "PRO membrane power density at 5 W/m2 required to compete with MWh benchmark fell to <2 W/m2 from concentration polarization",
   "maturity": 60.0,
-  "score": 38
+  "score": 40
  },
  {
   "id": "in-stream-hydrokinetic-river-turbine",
@@ -346988,7 +346988,7 @@
   "impactScore": 45,
   "why_stalled": "Ambulatory dry EEG seizure detection specificity fell below 90% from artifact contamination outside controlled hospital setting",
   "maturity": 45.0,
-  "score": 38
+  "score": 41
  },
  {
   "id": "pulse-oximeter-accuracy-dark-skin-pigmen",
@@ -348500,7 +348500,7 @@
   "impactScore": 45,
   "why_stalled": "Microwave ablation antenna pattern monitoring in real-time by fiber-optic temperature probe array fell below 5\u00b0C accuracy at 1cm from antenna",
   "maturity": 45.0,
-  "score": 56
+  "score": 57
  },
  {
   "id": "focused-ultrasound-hifu-liver-ablation",
@@ -348536,7 +348536,7 @@
   "impactScore": 45,
   "why_stalled": "Interstitial fiber-optic fluence rate monitoring for PDT dose in oral cavity tumor fell below 10% of prescribed dose accuracy",
   "maturity": 45.0,
-  "score": 48
+  "score": 50
  },
  {
   "id": "cryoablation-probe-ice-ball-monitoring",
@@ -349094,7 +349094,7 @@
   "impactScore": 55,
   "why_stalled": "Anodic fluorination of organic substrate electrode current density uniformity fell below 95% selectivity at >5 F/mol scale",
   "maturity": 55.0,
-  "score": 61
+  "score": 62
  },
  {
   "id": "photocatalytic-asymmetric-synthesis-chir",
@@ -352532,7 +352532,7 @@
   "impactScore": 55,
   "why_stalled": "InAs/GaAs QD single-photon indistinguishability at 93% fell below 99% threshold for linear optical quantum computing Bell state measurement",
   "maturity": 55.0,
-  "score": 62
+  "score": 63
  },
  {
   "id": "topological-qubit-majorana-zero-mode",
@@ -354800,7 +354800,7 @@
   "impactScore": 60,
   "why_stalled": "CsPbBr3 perovskite LED EQE at 20% fell below 1000h stability from ion migration and moisture degradation for display application",
   "maturity": 60.0,
-  "score": 46
+  "score": 48
  },
  {
   "id": "carbon-dot-bioimaging-fluorescence-yield",
@@ -358364,7 +358364,7 @@
   "impactScore": 60,
   "why_stalled": "Pressure retarded osmosis TFC membrane power density at 3 W/m2 fell below 5 W/m2 commercial viability from concentration polarization",
   "maturity": 60.0,
-  "score": 66
+  "score": 68
  },
  {
   "id": "reverse-electrodialysis-blue-energy-salt",
@@ -360326,7 +360326,7 @@
   "impactScore": 55,
   "why_stalled": "Boston Dynamics Atlas dexterous manipulation tool use grasping novelty transfer fell below 80% from sim-to-real gap in contact dynamics",
   "maturity": 55.0,
-  "score": 51
+  "score": 56
  },
  {
   "id": "autonomous-tractor-gps-rtk-field-edge",
@@ -368390,7 +368390,7 @@
   "impactScore": 45,
   "why_stalled": "In-line Raman API polymorph detection limit at 2% w/w fell outside PAT endpoint control for crystallization real-time Form II monitoring",
   "maturity": 45.0,
-  "score": 47
+  "score": 49
  },
  {
   "id": "acoustic-emission-ae-bearing-fault-predi",
@@ -382105,7 +382105,7 @@
   "impactScore": 55,
   "why_stalled": "CIGS thin-film module Na diffusion from soda-lime glass fell outside spatial uniformity at 1\u03c3=2% from process temperature gradient on carrier",
   "maturity": 55.0,
-  "score": 47
+  "score": 49
  },
  {
   "id": "cdte-module-backcontact-tellurium-oxide",
@@ -390492,7 +390492,7 @@
   "impactScore": 45,
   "why_stalled": "DIC full-field strain localization necking fell outside ISO 6892-1 L\u00fcders band portevin le chatelier accuracy from pattern quality at fracture",
   "maturity": 45.0,
-  "score": 43
+  "score": 44
  },
  {
   "id": "creep-larson-miller-parameter-turbine-al",
@@ -397080,7 +397080,7 @@
   "impactScore": 55,
   "why_stalled": "Hf0.5Zr0.5O2 FE capacitor remnant polarization at 20 \u03bcC/cm2 fell outside FERAM non-volatile memory specification from wake-up cycles and imprint",
   "maturity": 55.0,
-  "score": 59
+  "score": 60
  },
  {
   "id": "epitaxial-gan-mocvd-dislocation-density-",
@@ -398988,7 +398988,7 @@
   "impactScore": 60,
   "why_stalled": "RED stack IEM seawater/river water power density at 2 W/m2 fell outside economic breakeven threshold from Na/Cl crossover selectivity at high salinity",
   "maturity": 60.0,
-  "score": 53
+  "score": 55
  },
  {
   "id": "piezoelectric-actuator-thunder-high-disp",

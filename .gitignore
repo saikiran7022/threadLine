@@ -16,3 +16,8 @@ data/embeddings_cache.json
 data/threadline.db
 data/threadline.db-shm
 data/threadline.db-wal
+
+# transient re-correlation artifacts
+data/signals.backup.json
+data/recorrelate_*.json
+data/recorrelate_*.jsonl

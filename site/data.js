@@ -1704,7 +1704,7 @@ window.THREADLINE_DATA = {
    "title": "Virgin Hyperloop Passenger Pod System",
    "era": "2014\u20132023",
    "status": "watch",
-   "score": 33,
+   "score": 35,
    "from": "Transport",
    "unlocks": [
     "Manufacturing",
@@ -2543,7 +2543,7 @@ window.THREADLINE_DATA = {
    "title": "Crew Exploration Vehicle (early CEV)",
    "era": "2004-2006",
    "status": "motion",
-   "score": 50,
+   "score": 52,
    "from": "Aerospace",
    "unlocks": [],
    "blurb": "Pre-Orion CEV designs for lunar/Mars transit required autonomous rendezvous and docking algorithms that had never been demonstrated in deep space where 3\u201320 \u2026",
@@ -2695,7 +2695,7 @@ window.THREADLINE_DATA = {
    "title": "Space Infrared Telescope Facility (SIRTF pre-2003)",
    "era": "1979-2003",
    "status": "motion",
-   "score": 50,
+   "score": 52,
    "from": "Aerospace",
    "unlocks": [],
    "blurb": "Original SIRTF concept as large cryogenic space telescope required 2,000L of liquid helium launched to L2; mirror figure and cryogenic dewar manufacturing fo\u2026",
@@ -3189,7 +3189,7 @@ window.THREADLINE_DATA = {
    "title": "Robotic Asteroid Redirect Mission",
    "era": "2013-2017",
    "status": "motion",
-   "score": 50,
+   "score": 52,
    "from": "Aerospace",
    "unlocks": [],
    "blurb": "NASA plan to robotically grab a boulder from asteroid and redirect to lunar orbit for crew visit; autonomous grappling of tumbling boulder of unknown surface\u2026",
@@ -3455,7 +3455,7 @@ window.THREADLINE_DATA = {
    "title": "Global Earthquake Satellite (GEOS)",
    "era": "2003-2007",
    "status": "motion",
-   "score": 50,
+   "score": 52,
    "from": "Aerospace",
    "unlocks": [],
    "blurb": "Proposed constellation to detect ionospheric precursors to earthquakes; 15 years of ground + satellite data showed earthquake precursor signatures indistingu\u2026",
@@ -3569,7 +3569,7 @@ window.THREADLINE_DATA = {
    "title": "Quantum Communication Satellite (early DARPA)",
    "era": "2003-2007",
    "status": "motion",
-   "score": 50,
+   "score": 52,
    "from": "Aerospace",
    "unlocks": [],
    "blurb": "Early DARPA quantum key distribution satellite concept; single-photon detectors operating at 4K cryogenic temperature in space with >10^9 photon/second count\u2026",
@@ -3721,7 +3721,7 @@ window.THREADLINE_DATA = {
    "title": "Autonomous Space Transport Robotic Operations (ASTRO)",
    "era": "2003-2006",
    "status": "motion",
-   "score": 50,
+   "score": 52,
    "from": "Aerospace",
    "unlocks": [],
    "blurb": "DARPA servicing satellite to autonomously refuel and repair GEO satellites; autonomous tool engagement with a non-cooperative satellite valve required 3D pos\u2026",
@@ -4348,7 +4348,7 @@ window.THREADLINE_DATA = {
    "title": "Hot Rock Geothermal (Cooper Basin)",
    "era": "2003-2013",
    "status": "motion",
-   "score": 50,
+   "score": 53,
    "from": "Energy",
    "unlocks": [],
    "blurb": "Geodynamics Cooper Basin EGS in Australian granite; induced seismicity during reservoir creation triggered M3.7 event felt at surface \u2014 permitting suspended;\u2026",
@@ -5203,7 +5203,7 @@ window.THREADLINE_DATA = {
    "title": "Autonomous Underground Mining (hard rock)",
    "era": "2014-2020",
    "status": "motion",
-   "score": 50,
+   "score": 55,
    "from": "Transport",
    "unlocks": [],
    "blurb": "Sandvik and Epiroc autonomous drilling rigs in underground mines; GPS unavailable underground; LiDAR point cloud mapping failed in dust-laden tunnel environm\u2026",
@@ -5925,7 +5925,7 @@ window.THREADLINE_DATA = {
    "title": "Quantum Dot Cellular Automata (QCA)",
    "era": "1993-2010",
    "status": "motion",
-   "score": 50,
+   "score": 52,
    "from": "Computing & AI",
    "unlocks": [],
    "blurb": "QCA encodes binary in charge configuration of quantum dot cells; cell-to-cell coupling requires dots <5nm apart positioned to \u00b10.3nm \u2014 no e-beam or ion-beam \u2026",
@@ -5944,7 +5944,7 @@ window.THREADLINE_DATA = {
    "title": "Light Peak (Thunderbolt optical cable)",
    "era": "2009-2013",
    "status": "motion",
-   "score": 50,
+   "score": 52,
    "from": "Computing & AI",
    "unlocks": [],
    "blurb": "Intel Light Peak optical Thunderbolt cable with integrated VCSEL and photodetector in connector; VCSEL to multimode fibre coupling in RJ45-sized connector re\u2026",
@@ -7749,7 +7749,7 @@ window.THREADLINE_DATA = {
    "title": "ESA ARES Mars Scout Airplane",
    "era": "2002-2003",
    "status": "motion",
-   "score": 50,
+   "score": 51,
    "from": "Aerospace",
    "unlocks": [],
    "blurb": "ARES was a Scout-class proposal to deploy a folded aircraft from an aeroshell during Mars atmospheric entry, unfurl it at 5 km altitude, and fly for ~60 minu\u2026",
@@ -8376,7 +8376,7 @@ window.THREADLINE_DATA = {
    "title": "MIT Micro Gas Turbine (Micro-Engine Project)",
    "era": "1995-2010",
    "status": "motion",
-   "score": 50,
+   "score": 52,
    "from": "Energy",
    "unlocks": [],
    "blurb": "MIT's Gas Turbine Lab developed millimeter-scale centrifugal compressors and turbines (6-8 mm diameter) etched in silicon using MEMS processes \u2014 targeting 10\u2026",
@@ -18429,7 +18429,7 @@ window.THREADLINE_DATA = {
    "title": "General-Purpose Humanoid Robot",
    "era": "2000s-present",
    "status": "motion",
-   "score": 55,
+   "score": 58,
    "from": "Computing & AI",
    "unlocks": [
     "Transport"
@@ -18481,7 +18481,7 @@ window.THREADLINE_DATA = {
    "title": "Surgical Robot Full Autonomy",
    "era": "1990s-present",
    "status": "motion",
-   "score": 55,
+   "score": 56,
    "from": "Computing & AI",
    "unlocks": [
     "Transport"
@@ -18637,7 +18637,7 @@ window.THREADLINE_DATA = {
    "title": "Autonomous Underwater Vehicle Survey Fleet",
    "era": "2000s-present",
    "status": "motion",
-   "score": 55,
+   "score": 57,
    "from": "Earth & Resources",
    "unlocks": [
     "Computing & AI",
@@ -21477,7 +21477,7 @@ window.THREADLINE_DATA = {
    "title": "Ekranoplan Ground Effect Vehicle",
    "era": "1960s-1991",
    "status": "motion",
-   "score": 55,
+   "score": 56,
    "from": "Transport",
    "unlocks": [
     "Computing & AI"
@@ -21634,7 +21634,7 @@ window.THREADLINE_DATA = {
    "title": "Concorde 2 / Son of Concorde",
    "era": "2000s-present",
    "status": "motion",
-   "score": 60,
+   "score": 61,
    "from": "Aerospace",
    "unlocks": [
     "Materials & Chem",
@@ -25312,7 +25312,7 @@ window.THREADLINE_DATA = {
    "title": "AI Evaluation Benchmarks (Beyond Human Performance)",
    "era": "2023-present",
    "status": "stalled",
-   "score": 28,
+   "score": 31,
    "from": "Computing & AI",
    "unlocks": [
     "Earth & Resources"
@@ -109104,7 +109104,7 @@ window.THREADLINE_DATA = {
    "title": "Silicon Photonics Quantum Integrated Circuit",
    "era": "2022-present",
    "status": "stalled",
-   "score": 35,
+   "score": 37,
    "from": "Computing & AI",
    "unlocks": [
     "Manufacturing"
@@ -113188,7 +113188,7 @@ window.THREADLINE_DATA = {
    "title": "Scanning Helium Microscopy SHeM Surface",
    "era": "2022-present",
    "status": "watch",
-   "score": 49,
+   "score": 51,
    "from": "Computing & AI",
    "unlocks": [
     "Earth & Resources"
@@ -179420,7 +179420,7 @@ window.THREADLINE_DATA = {
    "title": "Optical Phased Array Beam Steering",
    "era": "2022-present",
    "status": "stalled",
-   "score": 35,
+   "score": 36,
    "from": "Computing & AI",
    "unlocks": [
     "Manufacturing"
@@ -296973,7 +296973,7 @@ window.THREADLINE_DATA = {
    "title": "CAR-T for Solid Tumors",
    "era": "2020s",
    "status": "watch",
-   "score": 56,
+   "score": 57,
    "from": "Manufacturing",
    "unlocks": [
     "Computing & AI",
@@ -297294,7 +297294,7 @@ window.THREADLINE_DATA = {
    "title": "Engineered Gut Microbiome Therapeutics",
    "era": "2020s",
    "status": "watch",
-   "score": 48,
+   "score": 50,
    "from": "Manufacturing",
    "unlocks": [
     "Computing & AI",
@@ -298898,7 +298898,7 @@ window.THREADLINE_DATA = {
    "title": "Peatland Restoration Carbon Credits",
    "era": "2020s",
    "status": "stalled",
-   "score": 33,
+   "score": 35,
    "from": "Earth & Resources",
    "unlocks": [
     "Computing & AI"
@@ -299909,7 +299909,7 @@ window.THREADLINE_DATA = {
    "title": "Optical DRAM Light-Addressable Memory",
    "era": "2020s",
    "status": "watch",
-   "score": 48,
+   "score": 49,
    "from": "Computing & AI",
    "unlocks": [
     "Manufacturing"
@@ -300230,7 +300230,7 @@ window.THREADLINE_DATA = {
    "title": "ESA Hera Planetary Defense Mission",
    "era": "2020s",
    "status": "stalled",
-   "score": 26,
+   "score": 28,
    "from": "Aerospace",
    "unlocks": [
     "Computing & AI",
@@ -303238,7 +303238,7 @@ window.THREADLINE_DATA = {
    "title": "DRDO AMCA Fighter AESA Radar",
    "era": "2020s",
    "status": "stalled",
-   "score": 30,
+   "score": 31,
    "from": "Computing & AI",
    "unlocks": [
     "Manufacturing"
@@ -305692,7 +305692,7 @@ window.THREADLINE_DATA = {
    "title": "Wearable 12-Lead ECG Patch",
    "era": "2020s",
    "status": "watch",
-   "score": 46,
+   "score": 48,
    "from": "Computing & AI",
    "unlocks": [
     "Earth & Resources"
@@ -311433,7 +311433,7 @@ window.THREADLINE_DATA = {
    "title": "DARPA Persistent Close Air Support",
    "era": "2010s",
    "status": "watch",
-   "score": 52,
+   "score": 54,
    "from": "Aerospace",
    "unlocks": [
     "Computing & AI",
@@ -316614,7 +316614,7 @@ window.THREADLINE_DATA = {
    "title": "Neoantigen Peptide Vaccine Lung Cancer",
    "era": "2020s",
    "status": "stalled",
-   "score": 28,
+   "score": 29,
    "from": "Manufacturing",
    "unlocks": [
     "Computing & AI"
@@ -316988,7 +316988,7 @@ window.THREADLINE_DATA = {
    "title": "Photonic Quantum Computer Boson Sampling",
    "era": "2020s",
    "status": "watch",
-   "score": 50,
+   "score": 51,
    "from": "Computing & AI",
    "unlocks": [
     "Manufacturing"
@@ -318426,7 +318426,7 @@ window.THREADLINE_DATA = {
    "title": "Collaborative Robot Force Compliance ISO",
    "era": "2020s",
    "status": "stalled",
-   "score": 41,
+   "score": 43,
    "from": "Computing & AI",
    "unlocks": [
     "Manufacturing",
@@ -325483,7 +325483,7 @@ window.THREADLINE_DATA = {
    "title": "Carbon Credit Permanence Insurance Product",
    "era": "2020s",
    "status": "stalled",
-   "score": 40,
+   "score": 45,
    "from": "Computing & AI",
    "unlocks": [
     "Earth & Resources"
@@ -339102,7 +339102,7 @@ window.THREADLINE_DATA = {
    "title": "LiDAR on Chip Silicon Photonic FMCW",
    "era": "2020s",
    "status": "stalled",
-   "score": 38,
+   "score": 39,
    "from": "Computing & AI",
    "unlocks": [
     "Manufacturing"
@@ -341548,7 +341548,7 @@ window.THREADLINE_DATA = {
    "impactScore": 55,
    "why_stalled": "YSZ electrolyte thin film deposition uniformity at 10\u03bcm thickness on corrugated metal interconnect fell below 99% dense layer",
    "maturity": 55.0,
-   "score": 57
+   "score": 58
   },
   {
    "id": "anion-exchange-membrane-electrolyzer-sta",
@@ -345076,7 +345076,7 @@ window.THREADLINE_DATA = {
    "impactScore": 50,
    "why_stalled": "In-line ptychographic X-ray CDI for chip overlay metrology required 2h reconstruction per site exceeding HVM throughput target",
    "maturity": 50.0,
-   "score": 37
+   "score": 39
   },
   {
    "id": "permafrost-foundation-passive-cooling-pi",
@@ -346660,7 +346660,7 @@ window.THREADLINE_DATA = {
    "impactScore": 60,
    "why_stalled": "PRO membrane power density at 5 W/m2 required to compete with MWh benchmark fell to <2 W/m2 from concentration polarization",
    "maturity": 60.0,
-   "score": 38
+   "score": 40
   },
   {
    "id": "in-stream-hydrokinetic-river-turbine",
@@ -347002,7 +347002,7 @@ window.THREADLINE_DATA = {
    "impactScore": 45,
    "why_stalled": "Ambulatory dry EEG seizure detection specificity fell below 90% from artifact contamination outside controlled hospital setting",
    "maturity": 45.0,
-   "score": 38
+   "score": 41
   },
   {
    "id": "pulse-oximeter-accuracy-dark-skin-pigmen",
@@ -348514,7 +348514,7 @@ window.THREADLINE_DATA = {
    "impactScore": 45,
    "why_stalled": "Microwave ablation antenna pattern monitoring in real-time by fiber-optic temperature probe array fell below 5\u00b0C accuracy at 1cm from antenna",
    "maturity": 45.0,
-   "score": 56
+   "score": 57
   },
   {
    "id": "focused-ultrasound-hifu-liver-ablation",
@@ -348550,7 +348550,7 @@ window.THREADLINE_DATA = {
    "impactScore": 45,
    "why_stalled": "Interstitial fiber-optic fluence rate monitoring for PDT dose in oral cavity tumor fell below 10% of prescribed dose accuracy",
    "maturity": 45.0,
-   "score": 48
+   "score": 50
   },
   {
    "id": "cryoablation-probe-ice-ball-monitoring",
@@ -349108,7 +349108,7 @@ window.THREADLINE_DATA = {
    "impactScore": 55,
    "why_stalled": "Anodic fluorination of organic substrate electrode current density uniformity fell below 95% selectivity at >5 F/mol scale",
    "maturity": 55.0,
-   "score": 61
+   "score": 62
   },
   {
    "id": "photocatalytic-asymmetric-synthesis-chir",
@@ -352546,7 +352546,7 @@ window.THREADLINE_DATA = {
    "impactScore": 55,
    "why_stalled": "InAs/GaAs QD single-photon indistinguishability at 93% fell below 99% threshold for linear optical quantum computing Bell state measurement",
    "maturity": 55.0,
-   "score": 62
+   "score": 63
   },
   {
    "id": "topological-qubit-majorana-zero-mode",
@@ -354814,7 +354814,7 @@ window.THREADLINE_DATA = {
    "impactScore": 60,
    "why_stalled": "CsPbBr3 perovskite LED EQE at 20% fell below 1000h stability from ion migration and moisture degradation for display application",
    "maturity": 60.0,
-   "score": 46
+   "score": 48
   },
   {
    "id": "carbon-dot-bioimaging-fluorescence-yield",
@@ -358378,7 +358378,7 @@ window.THREADLINE_DATA = {
    "impactScore": 60,
    "why_stalled": "Pressure retarded osmosis TFC membrane power density at 3 W/m2 fell below 5 W/m2 commercial viability from concentration polarization",
    "maturity": 60.0,
-   "score": 66
+   "score": 68
   },
   {
    "id": "reverse-electrodialysis-blue-energy-salt",
@@ -360340,7 +360340,7 @@ window.THREADLINE_DATA = {
    "impactScore": 55,
    "why_stalled": "Boston Dynamics Atlas dexterous manipulation tool use grasping novelty transfer fell below 80% from sim-to-real gap in contact dynamics",
    "maturity": 55.0,
-   "score": 51
+   "score": 56
   },
   {
    "id": "autonomous-tractor-gps-rtk-field-edge",
@@ -368404,7 +368404,7 @@ window.THREADLINE_DATA = {
    "impactScore": 45,
    "why_stalled": "In-line Raman API polymorph detection limit at 2% w/w fell outside PAT endpoint control for crystallization real-time Form II monitoring",
    "maturity": 45.0,
-   "score": 47
+   "score": 49
   },
   {
    "id": "acoustic-emission-ae-bearing-fault-predi",
@@ -382119,7 +382119,7 @@ window.THREADLINE_DATA = {
    "impactScore": 55,
    "why_stalled": "CIGS thin-film module Na diffusion from soda-lime glass fell outside spatial uniformity at 1\u03c3=2% from process temperature gradient on carrier",
    "maturity": 55.0,
-   "score": 47
+   "score": 49
   },
   {
    "id": "cdte-module-backcontact-tellurium-oxide",
@@ -390506,7 +390506,7 @@ window.THREADLINE_DATA = {
    "impactScore": 45,
    "why_stalled": "DIC full-field strain localization necking fell outside ISO 6892-1 L\u00fcders band portevin le chatelier accuracy from pattern quality at fracture",
    "maturity": 45.0,
-   "score": 43
+   "score": 44
   },
   {
    "id": "creep-larson-miller-parameter-turbine-al",
@@ -397094,7 +397094,7 @@ window.THREADLINE_DATA = {
    "impactScore": 55,
    "why_stalled": "Hf0.5Zr0.5O2 FE capacitor remnant polarization at 20 \u03bcC/cm2 fell outside FERAM non-volatile memory specification from wake-up cycles and imprint",
    "maturity": 55.0,
-   "score": 59
+   "score": 60
   },
   {
    "id": "epitaxial-gan-mocvd-dislocation-density-",
@@ -399002,7 +399002,7 @@ window.THREADLINE_DATA = {
    "impactScore": 60,
    "why_stalled": "RED stack IEM seawater/river water power density at 2 W/m2 fell outside economic breakeven threshold from Na/Cl crossover selectivity at high salinity",
    "maturity": 60.0,
-   "score": 53
+   "score": 55
   },
   {
    "id": "piezoelectric-actuator-thunder-high-disp",
@@ -404645,6 +404645,2079 @@ window.THREADLINE_DATA = {
     "judge": 0.6
    },
    "rationale": "New work in Earth & Resources advances Drilling & extraction cost \u2014 overlapping the blocker for \u201cEnhanced Geothermal\u201d."
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density (cross-field: Materials & Chem)",
+   "caseId": "osmotic-power-salinity-gradient-pro",
+   "delta": 2,
+   "sources": [
+    {
+     "url": "https://example.org/fix.0001",
+     "title": "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density",
+     "arxiv_id": "fix.0001"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "material.limits"
+    ],
+    "intersection_labels": [
+     "Material limits"
+    ],
+    "capability_classes": [
+     "energy.density",
+     "interface.efficiency",
+     "manufacturing.precision",
+     "material.limits"
+    ],
+    "case_classes": [
+     "material.limits"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.6,
+    "judge": 0.8
+   },
+   "rationale": "Direct technical fit to membrane power density issue.",
+   "mechanism": "Nanofluidic membranes increase salinity-gradient power densities substantially.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Distributed fiber-optic sensing for real-time fracture mapping in hard-rock drilling (cross-field: Earth & Resources)",
+   "caseId": "microwave-ablation-tumor-antenna-pattern",
+   "delta": 1,
+   "sources": [
+    {
+     "url": "https://example.org/fix.0002",
+     "title": "Distributed fiber-optic sensing for real-time fracture mapping in hard-rock drilling",
+     "arxiv_id": "fix.0002"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "sensing.observability"
+    ],
+    "intersection_labels": [
+     "Sensing & observability"
+    ],
+    "capability_classes": [
+     "compute.cost",
+     "extraction.cost",
+     "sensing.observability"
+    ],
+    "case_classes": [
+     "sensing.observability"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.6,
+    "judge": 0.7
+   },
+   "rationale": "New sensing technology directly addresses accuracy issues.",
+   "mechanism": "Utilizing distributed fiber-optic sensors improves real-time monitoring and temperature measurement precision.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Makes it possible to compute and characterize all feedback Nash equilibria in discounted multi-player linear-quadratic control games, and to distinguish equilibria that stabilize the system from those that do not. (cross-field: Computing & AI)",
+   "caseId": "car-t-for-solid-tumors",
+   "delta": 1,
+   "sources": [
+    {
+     "url": "http://arxiv.org/abs/2606.13087v1",
+     "title": "Characterization and Computation of Feedback Nash Equilibria in Scalar Discounted N-Player Linear Quadratic Games",
+     "arxiv_id": "2606.13087v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "autonomy.control"
+    ],
+    "intersection_labels": [
+     "Autonomy & control"
+    ],
+    "capability_classes": [
+     "autonomy.control",
+     "compute.cost"
+    ],
+    "case_classes": [
+     "autonomy.control"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.82,
+    "judge": 0.8
+   },
+   "rationale": "Computational advancements can optimize CAR-T therapy design and delivery.",
+   "mechanism": "Improved modeling could enhance T-cell trafficking algorithms.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "This enables high-throughput measurement of biexciton emission efficiency across large ensembles of colloidal quantum shells, making particle-to-particle heterogeneity in multi-photon emission observable at scale. (cross-field: Materials & Chem)",
+   "caseId": "peatland-restoration-carbon-credits",
+   "delta": 2,
+   "sources": [
+    {
+     "url": "https://arxiv.org/abs/2606.12398v1",
+     "title": "Quantifying the Distribution of Biexciton Emission Efficiencies in Colloidal Quantum Shells",
+     "arxiv_id": "2606.12398v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "sensing.observability"
+    ],
+    "intersection_labels": [
+     "Sensing & observability"
+    ],
+    "capability_classes": [
+     "sensing.observability"
+    ],
+    "case_classes": [
+     "sensing.observability"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.95,
+    "judge": 0.8
+   },
+   "rationale": "Direct technical fit but different domain.",
+   "mechanism": "",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Distributed fiber-optic sensing for real-time fracture mapping in hard-rock drilling (cross-field: Earth & Resources)",
+   "caseId": "photodynamic-therapy-light-dose-monitori",
+   "delta": 2,
+   "sources": [
+    {
+     "url": "https://example.org/fix.0002",
+     "title": "Distributed fiber-optic sensing for real-time fracture mapping in hard-rock drilling",
+     "arxiv_id": "fix.0002"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "sensing.observability"
+    ],
+    "intersection_labels": [
+     "Sensing & observability"
+    ],
+    "capability_classes": [
+     "compute.cost",
+     "extraction.cost",
+     "sensing.observability"
+    ],
+    "case_classes": [
+     "sensing.observability"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.6,
+    "judge": 0.8
+   },
+   "rationale": "Distributed fiber-optic sensing offers high precision, suitable for monitoring photodynamic therapy dosages.",
+   "mechanism": "Advances in distributed sensors can provide accurate dose mapping similar to what's needed.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Distributed fiber-optic sensing for real-time fracture mapping in hard-rock drilling (cross-field: Earth & Resources)",
+   "caseId": "autonomous-underground-mining-hard",
+   "delta": 2,
+   "sources": [
+    {
+     "url": "https://example.org/fix.0002",
+     "title": "Distributed fiber-optic sensing for real-time fracture mapping in hard-rock drilling",
+     "arxiv_id": "fix.0002"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "sensing.observability"
+    ],
+    "intersection_labels": [
+     "Sensing & observability"
+    ],
+    "capability_classes": [
+     "compute.cost",
+     "extraction.cost",
+     "sensing.observability"
+    ],
+    "case_classes": [
+     "sensing.observability"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.6,
+    "judge": 0.9
+   },
+   "rationale": "Distributed fiber-optic sensing provides high precision measurements.",
+   "mechanism": "It can effectively map fractures with real-time data, overcoming GPS and LiDAR limitations.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density (cross-field: Materials & Chem)",
+   "caseId": "salinity-gradient-osmotic-power-pro",
+   "delta": 2,
+   "sources": [
+    {
+     "url": "https://example.org/fix.0001",
+     "title": "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density",
+     "arxiv_id": "fix.0001"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "material.limits"
+    ],
+    "intersection_labels": [
+     "Material limits"
+    ],
+    "capability_classes": [
+     "energy.density",
+     "interface.efficiency",
+     "manufacturing.precision",
+     "material.limits"
+    ],
+    "case_classes": [
+     "material.limits"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.6,
+    "judge": 0.8
+   },
+   "rationale": "Significant potential to address concentration polarization issue.",
+   "mechanism": "Scalable nanofluidic membranes could enhance TFC membrane power density by reducing salinity gradient limitation.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Distributed fiber-optic sensing for real-time fracture mapping in hard-rock drilling (cross-field: Earth & Resources)",
+   "caseId": "raman-spectroscopy-in-line-api-crystalli",
+   "delta": 2,
+   "sources": [
+    {
+     "url": "https://example.org/fix.0002",
+     "title": "Distributed fiber-optic sensing for real-time fracture mapping in hard-rock drilling",
+     "arxiv_id": "fix.0002"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "sensing.observability"
+    ],
+    "intersection_labels": [
+     "Sensing & observability"
+    ],
+    "capability_classes": [
+     "compute.cost",
+     "extraction.cost",
+     "sensing.observability"
+    ],
+    "case_classes": [
+     "sensing.observability"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.6,
+    "judge": 0.8
+   },
+   "rationale": "New sensing technology aligns with Raman Spectroscopy's need for real-time monitoring.",
+   "mechanism": "Distributed fiber-optic sensing can provide continuous, high-resolution data critical to overcoming current detection limits.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Enables autonomous vehicles to merge and adapt motion decisions in real time when neighboring agents' intentions are unknown, using formally safety-guaranteed control that embeds opinion dynamics in the sensorimotor loop. (cross-field: Transport)",
+   "caseId": "surgical-robot-full-autonomy",
+   "delta": 1,
+   "sources": [
+    {
+     "url": "http://arxiv.org/abs/2606.13465v1",
+     "title": "Embodied Opinion Dynamics for Safety-Critical Motion Control in Dynamic Environments",
+     "arxiv_id": "2606.13465v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "autonomy.control"
+    ],
+    "intersection_labels": [
+     "Autonomy & control"
+    ],
+    "capability_classes": [
+     "autonomy.control",
+     "forecasting.uncertainty"
+    ],
+    "case_classes": [
+     "autonomy.control"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.82,
+    "judge": 0.7
+   },
+   "rationale": "The new technology offers a different approach to autonomy.",
+   "mechanism": "By enabling real-time adaptation of motion decisions in vehicles, it indirectly contributes to advancements that can be leveraged for surgical robots' decision-making processes.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "This makes it possible to compute guaranteed upper and lower bounds on groundwater model parameters and states even when sparse observations make the model non-identifiable, without relying on sampling-based ensembles. (cross-field: Earth & Resources)",
+   "caseId": "carbon-credit-permanence-insurance-produ",
+   "delta": 1,
+   "sources": [
+    {
+     "url": "https://arxiv.org/abs/2606.10836v1",
+     "title": "Bounding the Null Space: Interval-Based Uncertainty Quantification for Non-Identifiable Groundwater Models",
+     "arxiv_id": "2606.10836v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "forecasting.uncertainty"
+    ],
+    "intersection_labels": [
+     "Forecasting & uncertainty"
+    ],
+    "capability_classes": [
+     "forecasting.uncertainty",
+     "sensing.observability"
+    ],
+    "case_classes": [
+     "forecasting.uncertainty"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.91,
+    "judge": 0.6
+   },
+   "rationale": "Improved forecasting could help address uncertainty in risk pricing.",
+   "mechanism": "Computing guaranteed bounds helps manage uncertainties related to non-identifiability.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Enables autonomous vehicles to merge and adapt motion decisions in real time when neighboring agents' intentions are unknown, using formally safety-guaranteed control that embeds opinion dynamics in the sensorimotor loop. (cross-field: Transport)",
+   "caseId": "crew-exploration-vehicle-early",
+   "delta": 2,
+   "sources": [
+    {
+     "url": "http://arxiv.org/abs/2606.13465v1",
+     "title": "Embodied Opinion Dynamics for Safety-Critical Motion Control in Dynamic Environments",
+     "arxiv_id": "2606.13465v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "autonomy.control"
+    ],
+    "intersection_labels": [
+     "Autonomy & control"
+    ],
+    "capability_classes": [
+     "autonomy.control",
+     "forecasting.uncertainty"
+    ],
+    "case_classes": [
+     "autonomy.control"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.82,
+    "judge": 0.9
+   },
+   "rationale": "Directly addresses real-time control issue in deep space.",
+   "mechanism": "Enables autonomous rendezvous and docking without needing immediate ground intervention.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Tuning microcavity size to match cavity and molecular linewidths maximizes robustness of strong light-matter coupling in soft optical cavities (cross-field: Materials & Chem)",
+   "caseId": "optical-dram-light-addressable-memory",
+   "delta": 1,
+   "sources": [
+    {
+     "url": "http://arxiv.org/abs/2606.11730v1",
+     "title": "Tailoring soft cavities for robust molecular strong coupling",
+     "arxiv_id": "2606.11730v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "manufacturing.precision"
+    ],
+    "intersection_labels": [
+     "Manufacturing precision & scale"
+    ],
+    "capability_classes": [
+     "interface.efficiency",
+     "manufacturing.precision"
+    ],
+    "case_classes": [
+     "manufacturing.precision"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.6,
+    "judge": 0.7
+   },
+   "rationale": "New material chemistry directly addresses photonic DRAM refresh latency by optimizing strong light-matter coupling.",
+   "mechanism": "By tuning microcavity size, we can significantly reduce optical crosstalk and improve signal clarity.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Enables seizure detection from low-density behind-the-ear EEG, making wearable, patient-independent monitoring more practical despite reduced electrode coverage. (cross-field: Consumer Tech)",
+   "caseId": "wearable-eeg-seizure-detection-outpatien",
+   "delta": 3,
+   "sources": [
+    {
+     "url": "https://arxiv.org/abs/2606.11970v1",
+     "title": "Low-Density EEG for Seizure Detection: Evaluating CNN-RNN Architectures on a Behind-the-Ear Montage Setup",
+     "arxiv_id": "2606.11970v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "sensing.observability"
+    ],
+    "intersection_labels": [
+     "Sensing & observability"
+    ],
+    "capability_classes": [
+     "sensing.observability"
+    ],
+    "case_classes": [
+     "sensing.observability"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.93,
+    "judge": 0.85
+   },
+   "rationale": "New sensing technology directly addresses artifact contamination issue.",
+   "mechanism": "Low-density EEG reduces artifacts from movement, improving specificity outside controlled settings.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Detect when a model's chain-of-thought has effectively finished and early-exit, cutting reasoning compute up to 55% with no accuracy loss (cross-field: Computing & AI)",
+   "caseId": "neoantigen-peptide-vaccine-lung-cancer",
+   "delta": 1,
+   "sources": [
+    {
+     "url": "http://arxiv.org/abs/2606.13603v1",
+     "title": "Beyond the Commitment Boundary: Probing Epiphenomenal Chain-of-Thought in Large Reasoning Models",
+     "arxiv_id": "2606.13603v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "compute.cost"
+    ],
+    "intersection_labels": [
+     "Compute cost"
+    ],
+    "capability_classes": [
+     "compute.cost"
+    ],
+    "case_classes": [
+     "compute.cost"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.8,
+    "judge": 0.7
+   },
+   "rationale": "Early-exit in reasoning models could significantly reduce compute costs.",
+   "mechanism": "Cutting down on unnecessary computation by allowing early exits can save time and resources.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "This makes it possible to separate and measure weak high-order nonlinear spectroscopic signals that overlap with dominant lower-order responses, enabling direct study of higher-order quantum-coherence dynamics. (cross-field: Materials & Chem)",
+   "caseId": "engineered-gut-microbiome-therapeutics",
+   "delta": 2,
+   "sources": [
+    {
+     "url": "https://arxiv.org/abs/2606.12794v1",
+     "title": "Beyond-Third-Order Quantum Coherence in Two-Dimensional Spectroscopy via Order-Selective Isolation",
+     "arxiv_id": "2606.12794v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "sensing.observability"
+    ],
+    "intersection_labels": [
+     "Sensing & observability"
+    ],
+    "capability_classes": [
+     "sensing.observability"
+    ],
+    "case_classes": [
+     "sensing.observability"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.93,
+    "judge": 0.8
+   },
+   "rationale": "New spectroscopic techniques can improve monitoring capabilities.",
+   "mechanism": "Enhanced observability through higher-order quantum-coherence dynamics could resolve engraftment and competitive exclusion challenges.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Predicting thin-film drainage and thickness singularities at saddle points on curved surfaces, enabling accurate modeling of coating accumulation and thinning on complex topographies. (cross-field: Manufacturing)",
+   "caseId": "solid-oxide-electrolyzer-hydrogen-produc",
+   "delta": 1,
+   "sources": [
+    {
+     "url": "http://arxiv.org/abs/2606.11881v1",
+     "title": "Thin-film drainage becomes singular at saddles",
+     "arxiv_id": "2606.11881v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "manufacturing.precision"
+    ],
+    "intersection_labels": [
+     "Manufacturing precision & scale"
+    ],
+    "capability_classes": [
+     "manufacturing.precision"
+    ],
+    "case_classes": [
+     "manufacturing.precision"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.82,
+    "judge": 0.9
+   },
+   "rationale": "Predictive modeling of thin-film behavior directly addresses deposition uniformity issues.",
+   "mechanism": "Accurate predictions enable targeted adjustments to improve YSZ electrolyte thickness on corrugated metal surfaces.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Field-deployable seismic monitoring systems can now track induced seismicity and reservoir evolution across geothermal sites, enabling better risk management and reservoir control. (cross-field: Earth & Resources)",
+   "caseId": "hot-rock-geothermal-cooper",
+   "delta": 3,
+   "sources": [
+    {
+     "url": "https://arxiv.org/abs/2606.13231v1",
+     "title": "Historical Seismic Monitoring of EGS and Conventional Geothermal Fields: LBNL Efforts and Lessons Learned",
+     "arxiv_id": "2606.13231v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "sensing.observability"
+    ],
+    "intersection_labels": [
+     "Sensing & observability"
+    ],
+    "capability_classes": [
+     "forecasting.uncertainty",
+     "sensing.observability"
+    ],
+    "case_classes": [
+     "sensing.observability"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.96,
+    "judge": 0.8
+   },
+   "rationale": "New seismic monitoring systems can directly track induced seismicity and reservoir evolution.",
+   "mechanism": "Enables better risk management by providing real-time data to prevent suspension.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Deterministically fabricate spatially controlled arrays of room-temperature single-photon emitters in hexagonal boron nitride for on-chip quantum photonics. (cross-field: Materials & Chem)",
+   "caseId": "quantum-dot-cellular-automata",
+   "delta": 2,
+   "sources": [
+    {
+     "url": "https://arxiv.org/abs/2606.12304v1",
+     "title": "Deterministic Single-Photon Emitter Arrays in Hexagonal Boron Nitride by Carbon-Assisted Focused Ion Beam Engineering",
+     "arxiv_id": "2606.12304v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "manufacturing.precision"
+    ],
+    "intersection_labels": [
+     "Manufacturing precision & scale"
+    ],
+    "capability_classes": [
+     "manufacturing.precision"
+    ],
+    "case_classes": [
+     "manufacturing.precision"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.95,
+    "judge": 0.8
+   },
+   "rationale": "Direct technical fit with QCA's need for precision.",
+   "mechanism": "Focused ion beam engineering can achieve precise placement required by quantum dot cellular automata.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Fe-doped GaSe crystals create stable, magnetically-tunable defect states usable as single-photon or spin-photon emitters for quantum photonic devices. (cross-field: Materials & Chem)",
+   "caseId": "quantum-dot-single-photon-indistinguisha",
+   "delta": 1,
+   "sources": [
+    {
+     "url": "http://arxiv.org/abs/2606.13424v1",
+     "title": "Dopant-induced modifications of the optical properties of GaSe",
+     "arxiv_id": "2606.13424v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "manufacturing.precision"
+    ],
+    "intersection_labels": [
+     "Manufacturing precision & scale"
+    ],
+    "capability_classes": [
+     "manufacturing.precision",
+     "material.limits"
+    ],
+    "case_classes": [
+     "manufacturing.precision"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.6,
+    "judge": 0.8
+   },
+   "rationale": "Directly applicable to photon emitters",
+   "mechanism": "Fe-doped GaSe crystals can replace InAs/GaAs QDs with stable defect states for single-photon emission",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Non-contact infrared technique measures thermal conductivity of bulk materials and thin layered structures across a huge range (1 to 2000+ W/m/K) without needing smooth surfaces or transducer coatings. (cross-field: Materials & Chem)",
+   "caseId": "hyperloopone",
+   "delta": 2,
+   "sources": [
+    {
+     "url": "http://arxiv.org/abs/2606.12625v1",
+     "title": "Lock-In Infrared Thermography: Phase Analysis for Rapid, Wide-Range Thermal Conductivity Measurements",
+     "arxiv_id": "2606.12625v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "manufacturing.precision"
+    ],
+    "intersection_labels": [
+     "Manufacturing precision & scale"
+    ],
+    "capability_classes": [
+     "manufacturing.precision",
+     "material.limits",
+     "sensing.observability"
+    ],
+    "case_classes": [
+     "manufacturing.precision"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.8,
+    "judge": 0.9
+   },
+   "rationale": "Directly addresses material performance under extreme conditions.",
+   "mechanism": "Non-contact infrared technique could rapidly measure thermal conductivity of advanced seal materials across a wide temperature range, enabling development and validation.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Lets autonomous vehicles re-derive their control rules on the fly from natural-language instructions and social context, like yielding to an emergency vehicle. (cross-field: Computing & AI)",
+   "caseId": "esa-ares-mars-scout",
+   "delta": 1,
+   "sources": [
+    {
+     "url": "http://arxiv.org/abs/2606.12774v1",
+     "title": "Agentic MPC for Semantic Control System Resynthesis",
+     "arxiv_id": "2606.12774v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "autonomy.control"
+    ],
+    "intersection_labels": [
+     "Autonomy & control"
+    ],
+    "capability_classes": [
+     "autonomy.control",
+     "regulation.trust"
+    ],
+    "case_classes": [
+     "autonomy.control"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.7,
+    "judge": 0.7
+   },
+   "rationale": "This new AI capability directly addresses autonomous control challenges faced by ARES.",
+   "mechanism": "It enables real-time adaptation of flight rules to handle uncertainties and improve autonomy.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Enables decentralized robot or drone swarms to keep satisfying complex timed coordination goals by automatically shifting tasks to agents that stay connected as the communication network changes. (cross-field: Computing & AI)",
+   "caseId": "autonomous-underwater-vehicle-survey-fle",
+   "delta": 2,
+   "sources": [
+    {
+     "url": "http://arxiv.org/abs/2606.13479v1",
+     "title": "A Reactive Redistribution Mechanism for STL Tasks in Multi-Agent Systems Under Time-Varying Communication",
+     "arxiv_id": "2606.13479v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "autonomy.control"
+    ],
+    "intersection_labels": [
+     "Autonomy & control"
+    ],
+    "capability_classes": [
+     "autonomy.control"
+    ],
+    "case_classes": [
+     "autonomy.control"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.86,
+    "judge": 0.7
+   },
+   "rationale": "The decentralized approach directly addresses real-time coordination challenges.",
+   "mechanism": "Allows autonomous AUVs to adaptively coordinate tasks without relying on limited acoustic bandwidth.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "A robot can use one tactile foundation policy to perform contact-rich manipulation across different tactile sensor types and robot embodiments, including previously unseen sensor setups. (cross-field: Manufacturing)",
+   "caseId": "general-purpose-humanoid-robot",
+   "delta": 2,
+   "sources": [
+    {
+     "url": "https://arxiv.org/abs/2606.13102v1",
+     "title": "FTP-1: A Generalist Foundation Tactile Policy Across Tactile Sensors for Contact-Rich Manipulation",
+     "arxiv_id": "2606.13102v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "autonomy.control"
+    ],
+    "intersection_labels": [
+     "Autonomy & control"
+    ],
+    "capability_classes": [
+     "autonomy.control",
+     "sensing.observability"
+    ],
+    "case_classes": [
+     "autonomy.control"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.92,
+    "judge": 0.75
+   },
+   "rationale": "The new tactile foundation policy directly addresses autonomy and control barriers in unstructured environments.",
+   "mechanism": "By enabling versatile manipulation across different sensor setups, it enhances real-world interaction for humanoid robots.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Non-contact infrared technique measures thermal conductivity of bulk materials and thin layered structures across a huge range (1 to 2000+ W/m/K) without needing smooth surfaces or transducer coatings. (cross-field: Materials & Chem)",
+   "caseId": "mit-micro-gas-turbine",
+   "delta": 2,
+   "sources": [
+    {
+     "url": "http://arxiv.org/abs/2606.12625v1",
+     "title": "Lock-In Infrared Thermography: Phase Analysis for Rapid, Wide-Range Thermal Conductivity Measurements",
+     "arxiv_id": "2606.12625v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "manufacturing.precision"
+    ],
+    "intersection_labels": [
+     "Manufacturing precision & scale"
+    ],
+    "capability_classes": [
+     "manufacturing.precision",
+     "material.limits",
+     "sensing.observability"
+    ],
+    "case_classes": [
+     "manufacturing.precision"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.8,
+    "judge": 0.8
+   },
+   "rationale": "Directly addresses precision manufacturing for thermal stability.",
+   "mechanism": "Non-contact infrared technique provides accurate temperature measurements to ensure MEMS components withstand high temperatures without degrading.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Dexterous robotic grasping and in-hand manipulation with far fewer active control dimensions by embedding human hand tendon, ligament, and extensor-hood anatomy as mechanical structural priors that pre-shape grasps and modulate fingertip forces after contact. (cross-field: Manufacturing)",
+   "caseId": "humanoid-robot-tool-use-dexterous-hand",
+   "delta": 2,
+   "sources": [
+    {
+     "url": "http://arxiv.org/abs/2606.13601v1",
+     "title": "MCR-Bionic Hand: Anatomical Structural Priors for Dexterous Manipulation",
+     "arxiv_id": "2606.13601v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "autonomy.control"
+    ],
+    "intersection_labels": [
+     "Autonomy & control"
+    ],
+    "capability_classes": [
+     "autonomy.control",
+     "compute.cost"
+    ],
+    "case_classes": [
+     "autonomy.control"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.86,
+    "judge": 0.75
+   },
+   "rationale": "The new technology addresses a major gap in contact dynamics.",
+   "mechanism": "By incorporating anatomical priors, it reduces active control dimensions needed for dexterous manipulation.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "A robot can use one tactile foundation policy to perform contact-rich manipulation across different tactile sensor types and robot embodiments, including previously unseen sensor setups. (cross-field: Manufacturing)",
+   "caseId": "humanoid-robot-tool-use-dexterous-hand",
+   "delta": 3,
+   "sources": [
+    {
+     "url": "https://arxiv.org/abs/2606.13102v1",
+     "title": "FTP-1: A Generalist Foundation Tactile Policy Across Tactile Sensors for Contact-Rich Manipulation",
+     "arxiv_id": "2606.13102v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "autonomy.control"
+    ],
+    "intersection_labels": [
+     "Autonomy & control"
+    ],
+    "capability_classes": [
+     "autonomy.control",
+     "sensing.observability"
+    ],
+    "case_classes": [
+     "autonomy.control"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.92,
+    "judge": 0.85
+   },
+   "rationale": "This new capability directly addresses sensor integration for improved tactile feedback.",
+   "mechanism": "Integrating diverse sensory inputs can bridge gaps in contact dynamics by providing comprehensive data.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "It makes it possible to train and compare AI models on a shared benchmark for subsurface imaging tasks, improving automated interpretation of seismic data and uncertainty-aware geological modeling. (cross-field: Earth & Resources)",
+   "caseId": "ai-evaluation-benchmarks-beyond-human-pe",
+   "delta": 3,
+   "sources": [
+    {
+     "url": "https://arxiv.org/abs/2606.09094v1",
+     "title": "CIG-Bench: A Comprehensive Survey and Benchmark for AI-Driven Subsurface Imaging Understanding",
+     "arxiv_id": "2606.09094v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "sensing.observability"
+    ],
+    "intersection_labels": [
+     "Sensing & observability"
+    ],
+    "capability_classes": [
+     "sensing.observability"
+    ],
+    "case_classes": [
+     "sensing.observability"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.91,
+    "judge": 0.85
+   },
+   "rationale": "The specific nature of CIG-Bench addresses benchmark contamination through focused subsurface imaging tasks.",
+   "mechanism": "CIG-Bench offers a specialized and less saturated benchmarking environment, potentially mitigating Goodhart's Law effects.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density (cross-field: Materials & Chem)",
+   "caseId": "salinity-gradient-blue-energy-reverse-el",
+   "delta": 2,
+   "sources": [
+    {
+     "url": "https://example.org/fix.0001",
+     "title": "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density",
+     "arxiv_id": "fix.0001"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "material.limits"
+    ],
+    "intersection_labels": [
+     "Material limits"
+    ],
+    "capability_classes": [
+     "energy.density",
+     "interface.efficiency",
+     "manufacturing.precision",
+     "material.limits"
+    ],
+    "case_classes": [
+     "material.limits"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.6,
+    "judge": 0.8
+   },
+   "rationale": "Scalable nanofluidic membranes directly address material limitations in RED stack.",
+   "mechanism": "Improved membrane technology can enhance Na/Cl crossover selectivity at high salinity, thus achieving economic breakeven.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Roll-to-roll nanofluidic membranes enable economically viable osmotic (salinity-gradient) power generation at estuary scale. (cross-field: Energy)",
+   "caseId": "electrochemical-fluorination-selectivity",
+   "delta": 1,
+   "sources": [
+    {
+     "url": "https://example.org/fix.0001",
+     "title": "Scalable nanofluidic membranes with order-of-magnitude gains in salinity-gradient power density",
+     "arxiv_id": "fix.0001"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "manufacturing.precision"
+    ],
+    "intersection_labels": [
+     "Manufacturing precision & scale"
+    ],
+    "capability_classes": [
+     "energy.density",
+     "interface.efficiency",
+     "manufacturing.precision"
+    ],
+    "case_classes": [
+     "manufacturing.precision"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.75,
+    "judge": 0.7
+   },
+   "rationale": "Advances in manufacturing technology could indirectly benefit from scalable nanofluidic membranes.",
+   "mechanism": "Scalable production of advanced materials, potentially reducing costs and improving precision.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Room-temperature, solution-processable single-photon emitters with near-blinking-free, polarization-controlled output at scale (cross-field: Computing & AI)",
+   "caseId": "quantum-communication-satellite-early",
+   "delta": 2,
+   "sources": [
+    {
+     "url": "http://arxiv.org/abs/2606.13365v1",
+     "title": "Bandedge-state-limited single-photon emission from volumetric quantum design of 2D colloidal quantum wells",
+     "arxiv_id": "2606.13365v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "manufacturing.precision"
+    ],
+    "intersection_labels": [
+     "Manufacturing precision & scale"
+    ],
+    "capability_classes": [
+     "manufacturing.precision",
+     "material.limits"
+    ],
+    "case_classes": [
+     "manufacturing.precision"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.8,
+    "judge": 0.85
+   },
+   "rationale": "New emitters could enable passive cooling, reducing power requirements.",
+   "mechanism": "Room-temperature emission eliminates need for cryogenic temperatures and active coolers.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Boron co-alloying enables ferroelectric AlScBN films with lower coercive field and better cycling endurance for non-volatile memory, using less scarce scandium. (cross-field: Materials & Chem)",
+   "caseId": "hafnium-oxide-ferroelectric-hfo2-hzo-cap",
+   "delta": 1,
+   "sources": [
+    {
+     "url": "http://arxiv.org/abs/2606.11954v1",
+     "title": "Boron Co-Alloying in AlScN Wurtzite Ferroelectrics: Insights from an 850-Sample Combinatorial Study",
+     "arxiv_id": "2606.11954v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "manufacturing.precision"
+    ],
+    "intersection_labels": [
+     "Manufacturing precision & scale"
+    ],
+    "capability_classes": [
+     "manufacturing.precision",
+     "material.limits"
+    ],
+    "case_classes": [
+     "manufacturing.precision"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.85,
+    "judge": 0.7
+   },
+   "rationale": "Directly applicable to improving ferroelectric properties in HfO2 materials.",
+   "mechanism": "Boron co-alloying could enhance coercive field and cycling endurance, potentially addressing manufacturing precision constraints.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Enables reliable long-distance LCC-HVDC bulk power transmission on weak AC grids by showing that a modestly sized grid-forming converter can restore small-signal stability through proper sizing and control. (cross-field: Energy)",
+   "caseId": "ekranoplan-ground-effect-vehicle",
+   "delta": 1,
+   "sources": [
+    {
+     "url": "http://arxiv.org/abs/2606.13358v1",
+     "title": "Sizing of a grid-forming power converter to improve the small-signal stability of an LCC-HVDC system connected to a weak grid",
+     "arxiv_id": "2606.13358v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "autonomy.control"
+    ],
+    "intersection_labels": [
+     "Autonomy & control"
+    ],
+    "capability_classes": [
+     "autonomy.control"
+    ],
+    "case_classes": [
+     "autonomy.control"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.88,
+    "judge": 0.85
+   },
+   "rationale": "The new energy technology does not directly address control systems for stability in waves and confined waters.",
+   "mechanism": "While enhancing grid-forming converter capabilities, it doesn't tackle marine vehicle autonomy or active wave/water control.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Bubble-aware modeling of laser-liquid interaction enables predictive design of LIFT printing for precise deposition of hard-to-nozzle functional materials (cross-field: Manufacturing)",
+   "caseId": "space-infrared-telescope-facility",
+   "delta": 2,
+   "sources": [
+    {
+     "url": "http://arxiv.org/abs/2606.12308v1",
+     "title": "Laser-Liquid Interaction in Laser-Induced Forward Transfer (LIFT) Printing: A Multiscale Perspective on Bubble Dynamics and Material Ejection",
+     "arxiv_id": "2606.12308v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "manufacturing.precision"
+    ],
+    "intersection_labels": [
+     "Manufacturing precision & scale"
+    ],
+    "capability_classes": [
+     "manufacturing.precision",
+     "sensing.observability"
+    ],
+    "case_classes": [
+     "manufacturing.precision"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.7,
+    "judge": 0.8
+   },
+   "rationale": "Bubble-aware modeling directly addresses complex fluid dynamics in manufacturing processes.",
+   "mechanism": "This could enable more precise control over materials deposited during LIFT printing, improving efficiency and reducing costs for cryogenic systems.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Detect when a model's chain-of-thought has effectively finished and early-exit, cutting reasoning compute up to 55% with no accuracy loss (cross-field: Computing & AI)",
+   "caseId": "esa-hera-planetary-defense-mission",
+   "delta": 2,
+   "sources": [
+    {
+     "url": "http://arxiv.org/abs/2606.13603v1",
+     "title": "Beyond the Commitment Boundary: Probing Epiphenomenal Chain-of-Thought in Large Reasoning Models",
+     "arxiv_id": "2606.13603v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "compute.cost"
+    ],
+    "intersection_labels": [
+     "Compute cost"
+    ],
+    "capability_classes": [
+     "compute.cost"
+    ],
+    "case_classes": [
+     "compute.cost"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.8,
+    "judge": 0.95
+   },
+   "rationale": "Directly addresses compute efficiency, which was a major barrier.",
+   "mechanism": "Early-exit reduces real-time computational needs.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "It makes it practical to read very high-impedance sensor signals, such as dry-electrode ECG, without the amplifier loading and weakening the source. (cross-field: Consumer Tech)",
+   "caseId": "wearable-12-lead-ecg-patch",
+   "delta": 2,
+   "sources": [
+    {
+     "url": "https://arxiv.org/abs/2606.13129v1",
+     "title": "A High Input Impedance Chopper Stabilized Amplifier Based On Charge Conservation",
+     "arxiv_id": "2606.13129v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "sensing.observability"
+    ],
+    "intersection_labels": [
+     "Sensing & observability"
+    ],
+    "capability_classes": [
+     "interface.efficiency",
+     "sensing.observability"
+    ],
+    "case_classes": [
+     "sensing.observability"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.93,
+    "judge": 0.75
+   },
+   "rationale": "Potential to improve ECG signal quality by reducing sensor loading.",
+   "mechanism": "High input impedance amplifier reduces interference from dry electrode motion artifacts.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Enables more accurate near-field localization of angle and distance from multi-band SIMO signals at lower SNR by providing CRB bounds, efficient estimators, and threshold-SNR guidance. (cross-field: Computing & AI)",
+   "caseId": "tensile-test-dic-strain-measurement-loca",
+   "delta": 1,
+   "sources": [
+    {
+     "url": "https://arxiv.org/abs/2606.12314v1",
+     "title": "Near Field Multi-Band Localization: CRB, Efficient Estimator, and Threshold SNR",
+     "arxiv_id": "2606.12314v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "sensing.observability"
+    ],
+    "intersection_labels": [
+     "Sensing & observability"
+    ],
+    "capability_classes": [
+     "sensing.observability"
+    ],
+    "case_classes": [
+     "sensing.observability"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.94,
+    "judge": 0.9
+   },
+   "rationale": "New sensing technology fits well with DIC strain measurement needs.",
+   "mechanism": "Efficient estimators and CRB bounds provide accurate localization.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Deterministically fabricate spatially controlled arrays of room-temperature single-photon emitters in hexagonal boron nitride for on-chip quantum photonics. (cross-field: Materials & Chem)",
+   "caseId": "silicon-photonics-quantum-integrated-cir",
+   "delta": 2,
+   "sources": [
+    {
+     "url": "https://arxiv.org/abs/2606.12304v1",
+     "title": "Deterministic Single-Photon Emitter Arrays in Hexagonal Boron Nitride by Carbon-Assisted Focused Ion Beam Engineering",
+     "arxiv_id": "2606.12304v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "manufacturing.precision"
+    ],
+    "intersection_labels": [
+     "Manufacturing precision & scale"
+    ],
+    "capability_classes": [
+     "manufacturing.precision"
+    ],
+    "case_classes": [
+     "manufacturing.precision"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.95,
+    "judge": 0.8
+   },
+   "rationale": "Directly addresses precision & scale manufacturing issues.",
+   "mechanism": "Facilitates precise, scalable fabrication of on-chip quantum photonic devices.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "It makes it possible to quickly predict how per-element gain, phase, and delay errors will change phased-array sidelobe performance, so designers can explore tolerances and yield without running large Monte Carlo sweeps. (cross-field: Aerospace)",
+   "caseId": "drdo-amca-fighter-aesa-radar",
+   "delta": 1,
+   "sources": [
+    {
+     "url": "https://arxiv.org/abs/2606.13378v1",
+     "title": "The Influence of Gain and Phase Mismatches on Beam Patterns in Phased Arrays",
+     "arxiv_id": "2606.13378v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "manufacturing.precision"
+    ],
+    "intersection_labels": [
+     "Manufacturing precision & scale"
+    ],
+    "capability_classes": [
+     "compute.cost",
+     "manufacturing.precision"
+    ],
+    "case_classes": [
+     "manufacturing.precision"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.92,
+    "judge": 0.8
+   },
+   "rationale": "Directly addresses yield optimization issue.",
+   "mechanism": "Predictive modelling reduces need for extensive physical testing.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Fe-doped GaSe crystals create stable, magnetically-tunable defect states usable as single-photon or spin-photon emitters for quantum photonic devices. (cross-field: Materials & Chem)",
+   "caseId": "photonic-quantum-computer-boson-sampling",
+   "delta": 1,
+   "sources": [
+    {
+     "url": "http://arxiv.org/abs/2606.13424v1",
+     "title": "Dopant-induced modifications of the optical properties of GaSe",
+     "arxiv_id": "2606.13424v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "manufacturing.precision"
+    ],
+    "intersection_labels": [
+     "Manufacturing precision & scale"
+    ],
+    "capability_classes": [
+     "manufacturing.precision",
+     "material.limits"
+    ],
+    "case_classes": [
+     "manufacturing.precision"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.6,
+    "judge": 0.85
+   },
+   "rationale": "Directly addresses detector efficiency and dark count rate issues",
+   "mechanism": "Fe-doped GaSe crystals can improve single-photon detection due to their stable, magnetically-tunable defect states.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Enables industrial robots to work safely alongside people while dynamically adjusting speed to maintain ISO 10218-compliant separation without unnecessary stoppages. (cross-field: Manufacturing)",
+   "caseId": "darpa-persistent-close-air-support",
+   "delta": 2,
+   "sources": [
+    {
+     "url": "https://arxiv.org/abs/2606.13203v1",
+     "title": "Embedding ISO 10218 Safety Compliance in Robots via Control Barrier Functions for Human-Robot Collaboration",
+     "arxiv_id": "2606.13203v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "autonomy.control"
+    ],
+    "intersection_labels": [
+     "Autonomy & control"
+    ],
+    "capability_classes": [
+     "autonomy.control",
+     "regulation.trust"
+    ],
+    "case_classes": [
+     "autonomy.control"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.95,
+    "judge": 0.8
+   },
+   "rationale": "Focuses entirely within AI safety protocols rather than autonomy in airstrikes.",
+   "mechanism": "Enhances industrial robot collaboration, not direct impact on DARPA project's rules of engagement.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "It makes it possible to quickly predict how per-element gain, phase, and delay errors will change phased-array sidelobe performance, so designers can explore tolerances and yield without running large Monte Carlo sweeps. (cross-field: Aerospace)",
+   "caseId": "optical-phased-array-beam-steering",
+   "delta": 1,
+   "sources": [
+    {
+     "url": "https://arxiv.org/abs/2606.13378v1",
+     "title": "The Influence of Gain and Phase Mismatches on Beam Patterns in Phased Arrays",
+     "arxiv_id": "2606.13378v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "manufacturing.precision"
+    ],
+    "intersection_labels": [
+     "Manufacturing precision & scale"
+    ],
+    "capability_classes": [
+     "compute.cost",
+     "manufacturing.precision"
+    ],
+    "case_classes": [
+     "manufacturing.precision"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.92,
+    "judge": 0.7
+   },
+   "rationale": "Directly addresses manufacturing precision & scale barrier.",
+   "mechanism": "Allows designers to predict tolerances and yields without extensive simulations.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "This enables sub-8-nm hard X-ray ptychographic imaging with achromatic mirror optics, making broadband, energy-scan nanoscale 3D spectroscopic imaging practical in complex environments. (cross-field: Materials & Chem)",
+   "caseId": "x-ray-ptychography-semiconductor-in-line",
+   "delta": 2,
+   "sources": [
+    {
+     "url": "https://arxiv.org/abs/2606.13130v1",
+     "title": "Sub-8-nm resolution AKB-mirror-based hard X-ray ptychography via generalized Wirtinger projections",
+     "arxiv_id": "2606.13130v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "compute.cost"
+    ],
+    "intersection_labels": [
+     "Compute cost"
+    ],
+    "capability_classes": [
+     "compute.cost",
+     "sensing.observability"
+    ],
+    "case_classes": [
+     "compute.cost"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.93,
+    "judge": 0.9
+   },
+   "rationale": "Directly addresses compute cost by enabling faster reconstruction",
+   "mechanism": "New optics technology significantly speeds up X-ray ptychography processes",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "It becomes possible to perform fast, non-destructive thermal characterization with scanning photothermal radiometry using far fewer measurements, making high-resolution inspection of sparse materials more practical. (cross-field: Materials & Chem)",
+   "caseId": "scanning-helium-microscopy-shem-surface",
+   "delta": 2,
+   "sources": [
+    {
+     "url": "https://arxiv.org/abs/2606.13046v1",
+     "title": "Thermal characterisation by Scanning Photothermal Radiometry using a random undersampled measurement scheme",
+     "arxiv_id": "2606.13046v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "sensing.observability"
+    ],
+    "intersection_labels": [
+     "Sensing & observability"
+    ],
+    "capability_classes": [
+     "sensing.observability"
+    ],
+    "case_classes": [
+     "sensing.observability"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.9,
+    "judge": 0.8
+   },
+   "rationale": "The new technique offers a practical approach to fast, non-destructive thermal characterization.",
+   "mechanism": "Scanning photothermal radiometry's ability for rapid and sparse measurement could enhance SHeM observability by providing quicker data on surface properties.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Bubble-aware modeling of laser-liquid interaction enables predictive design of LIFT printing for precise deposition of hard-to-nozzle functional materials (cross-field: Manufacturing)",
+   "caseId": "lidar-on-chip-silicon-photonic-fmcw",
+   "delta": 1,
+   "sources": [
+    {
+     "url": "http://arxiv.org/abs/2606.12308v1",
+     "title": "Laser-Liquid Interaction in Laser-Induced Forward Transfer (LIFT) Printing: A Multiscale Perspective on Bubble Dynamics and Material Ejection",
+     "arxiv_id": "2606.12308v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "manufacturing.precision"
+    ],
+    "intersection_labels": [
+     "Manufacturing precision & scale"
+    ],
+    "capability_classes": [
+     "manufacturing.precision",
+     "sensing.observability"
+    ],
+    "case_classes": [
+     "manufacturing.precision"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.7,
+    "judge": 0.7
+   },
+   "rationale": "Bubble-aware modeling could improve precision in LIFT printing.",
+   "mechanism": "Better control over laser-liquid interaction reduces linewidth variability.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Enables ultrathin spacecraft thermal-control surfaces that reflect most sunlight while radiating heat efficiently in the infrared. (cross-field: Materials & Chem)",
+   "caseId": "concorde-2-son-of-concorde",
+   "delta": 1,
+   "sources": [
+    {
+     "url": "https://arxiv.org/abs/2606.12957v1",
+     "title": "Design and optimization of an AZO-based plasmonic metasurface-driven optical solar reflector for thermal management",
+     "arxiv_id": "2606.12957v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "material.limits"
+    ],
+    "intersection_labels": [
+     "Material limits"
+    ],
+    "capability_classes": [
+     "manufacturing.precision",
+     "material.limits"
+    ],
+    "case_classes": [
+     "material.limits"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.92,
+    "judge": 0.7
+   },
+   "rationale": "Material advances can contribute to addressing thermal fatigue issues.",
+   "mechanism": "The new AZO-based plasmonic metasurface-driven optical solar reflector for enhanced infrared radiation improves heat dissipation.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Enables industrial robots to work safely alongside people while dynamically adjusting speed to maintain ISO 10218-compliant separation without unnecessary stoppages. (cross-field: Manufacturing)",
+   "caseId": "collaborative-robot-force-compliance-iso",
+   "delta": 2,
+   "sources": [
+    {
+     "url": "https://arxiv.org/abs/2606.13203v1",
+     "title": "Embedding ISO 10218 Safety Compliance in Robots via Control Barrier Functions for Human-Robot Collaboration",
+     "arxiv_id": "2606.13203v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "regulation.trust"
+    ],
+    "intersection_labels": [
+     "Regulation & public trust"
+    ],
+    "capability_classes": [
+     "autonomy.control",
+     "regulation.trust"
+    ],
+    "case_classes": [
+     "regulation.trust"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.95,
+    "judge": 0.75
+   },
+   "rationale": "New safety compliance aligns with existing regulations, directly addressing trust concerns.",
+   "mechanism": "Ensures robots comply dynamically without stopping for human presence.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Tuning microcavity size to match cavity and molecular linewidths maximizes robustness of strong light-matter coupling in soft optical cavities (cross-field: Materials & Chem)",
+   "caseId": "light-peak-thunderbolt-optical",
+   "delta": 2,
+   "sources": [
+    {
+     "url": "http://arxiv.org/abs/2606.11730v1",
+     "title": "Tailoring soft cavities for robust molecular strong coupling",
+     "arxiv_id": "2606.11730v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "manufacturing.precision"
+    ],
+    "intersection_labels": [
+     "Manufacturing precision & scale"
+    ],
+    "capability_classes": [
+     "interface.efficiency",
+     "manufacturing.precision"
+    ],
+    "case_classes": [
+     "manufacturing.precision"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.6,
+    "judge": 0.8
+   },
+   "rationale": "The new microcavity tuning directly addresses precision alignment issues.",
+   "mechanism": "Tuning cavity size to molecular linewidths enhances VCSEL-photodetector coupling accuracy in connectors.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Provides a publicly available, geographically realistic synthetic model of the Korean power grid for power flow, planning, and decarbonization research without needing access to restricted real grid data. (cross-field: Energy)",
+   "caseId": "carbon-credit-permanence-insurance-produ",
+   "delta": 2,
+   "sources": [
+    {
+     "url": "http://arxiv.org/abs/2606.12791v1",
+     "title": "The GIST 2064-Bus Test System: A Public-Data Synthetic Model of the Korean Power Grid",
+     "arxiv_id": "2606.12791v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "forecasting.uncertainty"
+    ],
+    "intersection_labels": [
+     "Forecasting & uncertainty"
+    ],
+    "capability_classes": [
+     "forecasting.uncertainty",
+     "sensing.observability"
+    ],
+    "case_classes": [
+     "forecasting.uncertainty"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.75,
+    "judge": 0.85
+   },
+   "rationale": "The new synthetic model could indirectly aid in reducing forecasting uncertainty.",
+   "mechanism": "Provides a realistic framework for testing algorithms that can predict wildfire and drought impacts.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Lets humanoid robots sense and regulate contact forces during whole-body manipulation of bulky/deformable/shared-load objects by training on combined human-demonstration and teleoperation tactile data. (cross-field: Manufacturing)",
+   "caseId": "general-purpose-humanoid-robot",
+   "delta": 1,
+   "sources": [
+    {
+     "url": "http://arxiv.org/abs/2606.13232v1",
+     "title": "WT-UMI: Tactile-based Whole-Body Manipulation via Force-Supervised Contact-Aware Planning",
+     "arxiv_id": "2606.13232v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "autonomy.control"
+    ],
+    "intersection_labels": [
+     "Autonomy & control"
+    ],
+    "capability_classes": [
+     "autonomy.control",
+     "sensing.observability"
+    ],
+    "case_classes": [
+     "autonomy.control"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.8,
+    "judge": 0.7
+   },
+   "rationale": "Addresses autonomy & control barrier by improving whole-body manipulation.",
+   "mechanism": "Incorporates tactile data to enhance force regulation, bridging sim-to-real transfer gap.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "It enables a robot or multi-agent assistant to monitor a user\u2019s real-time cognitive load with a consumer EEG headset and defer interruptions until the user is less mentally engaged. (cross-field: Computing & AI)",
+   "caseId": "autonomous-space-transport-robotic",
+   "delta": 2,
+   "sources": [
+    {
+     "url": "https://arxiv.org/abs/2606.13190v1",
+     "title": "Multi-Modal Multi-Agent Robotic Cognitive Alignment enabled by Non-Invasive Consumer Brain Computer Interfaces: A Proof of Concept Exploration",
+     "arxiv_id": "2606.13190v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "autonomy.control"
+    ],
+    "intersection_labels": [
+     "Autonomy & control"
+    ],
+    "capability_classes": [
+     "autonomy.control",
+     "sensing.observability"
+    ],
+    "case_classes": [
+     "autonomy.control"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.86,
+    "judge": 0.9
+   },
+   "rationale": "Direct application of cognitive load monitoring to manage real-time tasks.",
+   "mechanism": "Cognitive load management could prioritize computational resources for critical processes like point cloud registration.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Enables autonomous systems to reliably recognize and re-localize their position over long periods in unstructured, repetitive outdoor environments by fusing heterogeneous LiDAR sensors and re-ranking place matches at inference time. (cross-field: Computing & AI)",
+   "caseId": "autonomous-underground-mining-hard",
+   "delta": 3,
+   "sources": [
+    {
+     "url": "http://arxiv.org/abs/2606.13503v1",
+     "title": "Heterogeneous LiDAR Early Fusion and Learned Re-Ranking Strategy for Robust Long-Term Place Recognition in Unstructured Environments",
+     "arxiv_id": "2606.13503v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "sensing.observability"
+    ],
+    "intersection_labels": [
+     "Sensing & observability"
+    ],
+    "capability_classes": [
+     "autonomy.control",
+     "forecasting.uncertainty",
+     "sensing.observability"
+    ],
+    "case_classes": [
+     "sensing.observability"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.88,
+    "judge": 0.85
+   },
+   "rationale": "New LiDAR fusion strategy addresses range and accuracy issues.",
+   "mechanism": "Enables reliable position recognition in environments with reduced sensor effectiveness.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "It makes it easier to train reinforcement-learning policies that produce smooth, robust robot motions and transfer better from simulation to real hardware. (cross-field: Computing & AI)",
+   "caseId": "robotic-asteroid-redirect-mission",
+   "delta": 2,
+   "sources": [
+    {
+     "url": "https://arxiv.org/abs/2606.13169v1",
+     "title": "Redesigning Regularization for Effective Policy Smoothing",
+     "arxiv_id": "2606.13169v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "autonomy.control"
+    ],
+    "intersection_labels": [
+     "Autonomy & control"
+    ],
+    "capability_classes": [
+     "autonomy.control"
+    ],
+    "case_classes": [
+     "autonomy.control"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.88,
+    "judge": 0.8
+   },
+   "rationale": "Computational advancements can improve \u0394v calculations.",
+   "mechanism": "Reinforcement learning aids in precise motion planning for grappling maneuvers.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Thin-film morphology engineering enables lateral electrical devices from chiral 2D perovskites, unlocking in-plane magnetotransport measurements for spintronic device integration. (cross-field: Materials & Chem)",
+   "caseId": "cigs-solar-module-sodium-diffusion-barri",
+   "delta": 2,
+   "sources": [
+    {
+     "url": "http://arxiv.org/abs/2606.13664v1",
+     "title": "Morphology control and low-temperature magnetotransport in chiral 2D perovskite R-(MBA)$_2$PbI$_4$",
+     "arxiv_id": "2606.13664v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "manufacturing.precision"
+    ],
+    "intersection_labels": [
+     "Manufacturing precision & scale"
+    ],
+    "capability_classes": [
+     "manufacturing.precision",
+     "material.limits"
+    ],
+    "case_classes": [
+     "manufacturing.precision"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.75,
+    "judge": 0.8
+   },
+   "rationale": "High relevance due to manufacturing precision requirement.",
+   "mechanism": "Thin-film morphology engineering could enhance uniformity in Na diffusion.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "Predict long-term degradation of perovskite solar materials from short accelerated-aging tests using physics-informed ML, cutting stability-screening time (cross-field: Materials & Chem)",
+   "caseId": "perovskite-led-green-emitter-stability",
+   "delta": 2,
+   "sources": [
+    {
+     "url": "http://arxiv.org/abs/2606.13414v1",
+     "title": "Physics-informed time-series forecasting of perovskite photoluminescence stability",
+     "arxiv_id": "2606.13414v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "material.limits"
+    ],
+    "intersection_labels": [
+     "Material limits"
+    ],
+    "capability_classes": [
+     "compute.cost",
+     "material.limits",
+     "sensing.observability"
+    ],
+    "case_classes": [
+     "material.limits"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.85,
+    "judge": 0.8
+   },
+   "rationale": "Directly applicable to improving stability of perovskite materials.",
+   "mechanism": "Predicting long-term degradation allows for targeted material enhancements.",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "It makes it possible to infer geologically realistic subsurface flow models from sparse well data using latent-space Monte Carlo data assimilation with reliable uncertainty estimates. (cross-field: Earth & Resources)",
+   "caseId": "carbon-credit-permanence-insurance-produ",
+   "delta": 2,
+   "sources": [
+    {
+     "url": "https://arxiv.org/abs/2606.11140v1",
+     "title": "Data assimilation for subsurface flow using latent diffusion model parameterization: performance of ensemble-Kalman and Monte Carlo techniques",
+     "arxiv_id": "2606.11140v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "forecasting.uncertainty"
+    ],
+    "intersection_labels": [
+     "Forecasting & uncertainty"
+    ],
+    "capability_classes": [
+     "compute.cost",
+     "forecasting.uncertainty"
+    ],
+    "case_classes": [
+     "forecasting.uncertainty"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.88,
+    "judge": 0.8
+   },
+   "rationale": "Direct technical fit for addressing uncertainty in geological modeling",
+   "mechanism": "Can improve reliability of subsurface flow models, indirectly enhancing carbon permanence forecasts",
+   "match_source": "taxonomy"
+  },
+  {
+   "date": "JUN 15",
+   "channel": "paper",
+   "headline": "It makes it possible to infer geologically realistic subsurface flow models from sparse well data using latent-space Monte Carlo data assimilation with reliable uncertainty estimates. (cross-field: Earth & Resources)",
+   "caseId": "global-earthquake-satellite-geos",
+   "delta": 2,
+   "sources": [
+    {
+     "url": "https://arxiv.org/abs/2606.11140v1",
+     "title": "Data assimilation for subsurface flow using latent diffusion model parameterization: performance of ensemble-Kalman and Monte Carlo techniques",
+     "arxiv_id": "2606.11140v1"
+    }
+   ],
+   "provenance": "pipeline",
+   "taxonomy": {
+    "intersection_ids": [
+     "forecasting.uncertainty"
+    ],
+    "intersection_labels": [
+     "Forecasting & uncertainty"
+    ],
+    "capability_classes": [
+     "compute.cost",
+     "forecasting.uncertainty"
+    ],
+    "case_classes": [
+     "forecasting.uncertainty"
+    ]
+   },
+   "scores": {
+    "extraction_confidence": 0.88,
+    "judge": 0.8
+   },
+   "rationale": "Direct technical fit with new data assimilation technique.",
+   "mechanism": "This approach reduces uncertainty in subsurface flow models, potentially enabling better detection of ionospheric precursors to earthquakes.",
+   "match_source": "taxonomy"
   }
  ],
  "caps": {
@@ -404758,5 +406831,5 @@ window.THREADLINE_DATA = {
    ]
   ]
  },
- "generated": "2026-06-15T12:28:17.668013Z"
+ "generated": "2026-06-15T13:35:39.761816Z"
 };

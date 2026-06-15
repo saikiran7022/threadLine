@@ -42,6 +42,44 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
   automatically — no human review required. Candidates below threshold remain in
   `data/case_candidates.json` for optional manual `make review`.
 
+## Current State (2026-06-15 — re-correlation: two matcher bugs fixed + judged loop)
+- **Two real correlation bugs found & fixed in `pipeline/correlate.py`:**
+  1. **Label-mismatch gate** — `_label_to_ids` matched case `blockerType` to
+     taxonomy labels by exact string. The 06-15 bulk injection to 10,003 cases
+     reintroduced label variants (`Manufacturing precision`, `Regulation &
+     trust`, `Forecasting uncertainty`, `Extraction cost`), so **2,012 valid
+     cases matched nothing and were silently dropped** from correlation. Fix:
+     `_label_to_ids` now also registers `_norm(label)` and `_norm(id)`
+     (`manufacturing.precision` → "manufacturing precision"), and new
+     `_case_class_ids(case, label_map)` resolves raw-then-normalized. Cases
+     clearing the gate: **7,980 → 9,992** (only the 11 genuine "Technical
+     barrier" catch-alls remain unmatched). `eval_matcher.py` updated to match.
+     Eval baseline unchanged (P=0.500 R=0.556 structural — golden set uses
+     canonical labels).
+  2. **Schema mismatch** — bulk cases use `field`/`why_stalled`/`unlock`;
+     correlate only read the curated `from`/`blocker`/`then`/`now`, so ~9k bulk
+     cases gave the judge an empty blocker and `from=None` (every match falsely
+     flagged cross-field). New `_normalize_case()` (mirrors the site's
+     `normalizeCase()`) fills the blanks in place; called on load in `run()`.
+- **Judged re-correlation loop (real local inference, no fabricated scores).**
+  No ANTHROPIC/OPENAI key in this env, but `ollama` is up — used
+  `THREADLINE_JUDGE=ollama:phi4-mini:3.8b` (~8s/call, clean JSON). New
+  `scripts/recorrelate_loop.py`: builds a lexically-ranked pool of CROSS-FIELD
+  candidate pairs (cap.field ≠ case.from, share a blocker class), judges each
+  with the real judge, resumable + time-boxed in ~27s chunks (the sandbox kills
+  bg processes between shell calls and caps bash at 45s, so chunking is required).
+  **Judged 80 cross-field pairs → 56 validated (≥0.60).** Scores are decisively
+  bimodal (24 ≤0.4, 56 ≥0.6, ~0 in the 0.45–0.6 band), so re-judging the same
+  pairs across loops surfaces nothing new — the productive "loop" was expanding
+  exploration (40→80 pairs), which lifted validated correlations 27→56.
+- **Output:** merged 56 new signals → `data/signals.json` **48 → 104** (deduped;
+  backup at `data/signals.backup.json`); bumped the 56 matched-case scores;
+  rebuilt `site/data.js` (10,003 cases, 104 signals, 0 orphan/malformed,
+  93 cross-field). Findings recorded in `data/recorrelate_findings.json`.
+- **Tests:** 134 passed / 2 failed; the 2 failures are environmental
+  (`test_verify_llm_clis` — no `codex` binary in this sandbox), not from these
+  changes. All 70 correlate/eval/signal/ingest tests green.
+
 ## Current State (2026-06-13 — Better Matches: retrieve-then-rank + eval)
 - **Matcher rebuilt as retrieve-then-rank, measured.** 5 phases, all committed,
   136 tests green. Plan: `~/.claude/plans/zany-sniffing-shell.md`.
@@ -487,3 +525,18 @@ is green and that Settings → Pages still points to "GitHub Actions".
   `score`/`impactScore`. Rebuilt `site/data.js`; verified headlessly (jsdom),
   zero JS errors. **Next:** `make auto --judge` for real signals; tweak
   `derive_status.py` weights/thresholds to reshape the funnel if desired.
+- 2026-06-15 (Cowork/Claude): Re-ran correlation against the full 10,003-case
+  set; fixed two real matcher bugs in `pipeline/correlate.py` that were silently
+  losing correlations (exact-label gate dropping 2,012 cases → normalized
+  `_label_to_ids`/`_case_class_ids`; curated-only schema reads → `_normalize_case`
+  shim for bulk `field`/`why_stalled`/`unlock` cases). Built
+  `scripts/recorrelate_loop.py` (resumable, time-boxed) and ran a real local
+  judge (`ollama:phi4-mini:3.8b`) over cross-field candidate pairs: 80 judged,
+  56 validated ≥0.60. Judge scores are bimodal (no 0.45–0.6 band) so re-judging
+  loops add nothing — exploration breadth is what finds new links. Merged 56 new
+  signals (signals.json 48→104, backup kept), bumped matched-case scores, rebuilt
+  `site/data.js`. 134/136 tests pass (2 env-only codex failures).
+  **Next:** widen the candidate pool past 80 and/or run with a stronger judge
+  (Claude/Codex/Cursor when a key/CLI is available) to lift precision on the
+  looser local-model matches; consider same-field correlation too (this pass was
+  cross-field only). Unpushed — commit then `git push`.
