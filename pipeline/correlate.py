@@ -407,9 +407,14 @@ def run(use_judge: bool, accept_threshold: float = 0.4, use_semantic: bool = Fal
             print(f"[correlate]   {case_id}: kept {len(kept)}, "
                   f"dropped {dropped_dup} near-dup, {dropped_topn} over top-{topn}")
 
-    # Derive status from final revival score (overrides ingest default of "stalled")
+    # Derive status from final revival score (overrides ingest default of "stalled").
+    # Unify the curated `score` and mined `impactScore` so neither schema is ignored.
+    # Cases with no matched capability are left for pipeline.derive_status (Stage 4.5),
+    # which scores the bulk seed corpus that never reaches correlate.
     for case in cases:
-        s = case.get("score", 0)
+        s = case.get("score")
+        if s is None:
+            s = case.get("impactScore", 0)
         case["status"] = "revived" if s >= 80 else "motion" if s >= 50 else "watch" if s >= 25 else "stalled"
 
     CASES.write_text(json.dumps(cases, indent=1))

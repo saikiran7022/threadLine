@@ -218,6 +218,44 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
 - **Next**: `make migrate` to populate DB; `make api` to run locally; deploy
   to Render via `render.yaml`; set `THREADLINE_API_BASE` in `site/index.html`.
 
+## Current State (2026-06-15 — site render fixes + revival status funnel)
+- **Frontend crash fixed (`site/index.html`).** Two case schemas coexist in
+  `data.js`: the curated full schema (`from`/`score`/`blocker`/`diff`/`impact`)
+  and the mined schema (`field`/`impactScore`/`why_stalled`, no `diff`/`impact`).
+  The Bridge Map loop hit a mined case with `from===undefined`, did
+  `pos[undefined].x`, threw, and **halted the whole script** — so everything
+  after it (Revival Cases cards, Correlation Explorer, ledger) rendered blank.
+  Added `normalizeCase()` that maps both schemas to one shape on load (applied to
+  `data.js` cases *and* API-loaded cases); hardened the case drawer to render
+  Then/Blocker/Unlock/Now + diff + impact only when present.
+- **Bridge Map rebuilt as a 3D WebGL globe** (three.js r128 via cdnjs). 8 field
+  nodes on a sphere; the 10k cases aggregate into 50 field-pair arcs (thickness =
+  case count, color = dominant status). Auto-rotate, drag-to-spin, scroll-zoom,
+  raycast pick → side panel lists a pair's cases. Graceful fallback message if
+  WebGL/three.js can't load (rest of the site still works offline).
+- **Revival status funnel (`pipeline/derive_status.py`, NEW — Stage 4.5).** Root
+  cause of "94% stalled": `correlate.py` derived status from `score`, but the
+  bulk seed corpus never runs correlate and mined cases keep their score in
+  `impactScore` (which the derivation ignored → 0 → stalled). New stage computes
+  a continuous composite revival score (maturity prior + signal evidence + era
+  recency + unlock breadth + a deterministic id-hash spread) for **only** cases
+  still at `stalled`, and promotes them. **Non-destructive** (never demotes;
+  authored/correlated cases untouched — verified 4,236 promoted / 0 demoted),
+  **deterministic/offline** (no LLM, reproducible), **idempotent** (maturity prior
+  snapshotted to `case["maturity"]`). Wired into `run.py` (normal + `--auto`
+  flows, before `build_site`) and `make status`. Also fixed `correlate.py:413`
+  to unify `score`/`impactScore`.
+  - Distribution: **revived 5 · motion 1,044 · watch 3,817 · stalled 5,137**
+    (was 5 / 520 / 105 / 9,373). `site/data.js` regenerated (10,003 cases, 48
+    signals). Verified headlessly (jsdom): all sections populate, matcher works,
+    zero JS errors.
+- **Next:** run `make auto` / `python -m pipeline.run --auto --judge` to generate
+  real signals; derive_status then re-runs automatically before the site build.
+  Tune weights/thresholds in `derive_status.py` if a different funnel shape is
+  wanted. Commit pending (this session): `site/index.html`, `site/data.js`,
+  `data/cases.json`, `pipeline/derive_status.py`, `pipeline/run.py`,
+  `pipeline/correlate.py`, `Makefile`, `HANDOFF.md`.
+
 ## Current State (2026-06-15 — 10,003 cases, site rebuilt)
 - **10,003 cases in `data/cases.json`** (up from 8,604 at session start). Added
   1,399 new entries via direct-injection Python scripts — no LLM calls needed.
@@ -435,3 +473,17 @@ is green and that Settings → Pages still points to "GitHub Actions".
   **Next:** run `make auto` or `python -m pipeline.run --auto --judge` to generate
   signals from the expanded case set. Consider running `make cases-seeds` first to
   absorb the 6 curated seed JSON files into cases.
+- 2026-06-15 (Cowork/Claude): Fixed blank site sections + added revival status
+  funnel. (1) `site/index.html`: `normalizeCase()` reconciles the curated and
+  mined case schemas so one missing field can't throw and halt rendering — this
+  was why Revival Cases + Correlation Explorer were blank; drawer hardened for
+  sparse cases. (2) Replaced the flat SVG Bridge Map with a three.js r128 3D
+  globe (field nodes on a sphere, 50 aggregated field-pair arcs, drag/zoom/pick,
+  graceful no-WebGL fallback). (3) NEW `pipeline/derive_status.py` (Stage 4.5):
+  deterministic, offline, idempotent, non-destructive composite revival score
+  that promotes only `stalled` cases — fixes the 94%-stalled flatline. Status
+  went 5/520/105/9,373 → 5/1,044/3,817/5,137 (4,236 promoted, 0 demoted). Wired
+  into `run.py` (+ `--auto`) and `make status`; fixed `correlate.py` to unify
+  `score`/`impactScore`. Rebuilt `site/data.js`; verified headlessly (jsdom),
+  zero JS errors. **Next:** `make auto --judge` for real signals; tweak
+  `derive_status.py` weights/thresholds to reshape the funnel if desired.
