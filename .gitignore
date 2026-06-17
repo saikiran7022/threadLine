@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 .env
+.env.profiles
 .venv/
 
 # Local per-role LLM provider config (copy from llm_config.example.json)

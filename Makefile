@@ -1,4 +1,4 @@
-.PHONY: install demo demo-reset site live live-small cases review auto auto-full week rejudge ingest cases-mine cases-github cases-seeds cases-sources reverse-caps reverse-signals sources eval migrate api help
+.PHONY: install demo demo-reset site live live-small cases review auto auto-full week rejudge ingest cases-mine cases-github cases-seeds cases-sources reverse-caps reverse-signals sources eval migrate api switch help
 
 help:
 	@echo "make install          — pip install -r requirements.txt"
@@ -24,6 +24,8 @@ help:
 	@echo "make eval             — run golden-set matcher precision/recall"
 	@echo "make migrate          — import existing JSON data into SQLite (run once)"
 	@echo "make api              — start FastAPI server locally on port 8000"
+	@echo "make switch           — show LLM provider profiles + current chains"
+	@echo "  source scripts/switch.sh <profile>  — activate a profile (claude|claude2|cursor|cursor2|codex|auto|reset)"
 
 install:
 	python3 -m pip install -r requirements.txt
@@ -114,3 +116,8 @@ migrate:
 
 api:
 	uvicorn api.main:app --reload --port 8000
+
+# Show available provider profiles and current active chains.
+# To actually switch: source scripts/switch.sh <profile>
+switch:
+	@bash scripts/switch.sh list
