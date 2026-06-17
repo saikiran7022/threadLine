@@ -42,6 +42,41 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
   automatically — no human review required. Candidates below threshold remain in
   `data/case_candidates.json` for optional manual `make review`.
 
+## Current State (2026-06-16 — +1,001 everyday cross-domain unlock cases → 11,004)
+
+- **Dataset 10,003 → 11,004 cases (+1,001).** New theme set: "everyday-life
+  solutions unlocked by a capability from another field" (the EV/Li-ion hero
+  pattern), spanning all 8 fields. Blend of `revived` success stories (781) +
+  forward-looking `motion`/`watch`/`stalled` opportunities (220). Tagged
+  `source: "everyday-unlocks"`, `wave: 1..17` for traceability.
+- **New tooling (reusable):**
+  - `scripts/everyday_unlocks_lib.py` — `C()` rich-case constructor + canonical
+    field/blocker/status asserts.
+  - `scripts/gen_everyday_unlocks.py` + `…_w2.py … _w17.py` — the case content,
+    authored in 17 waves (each a thematic batch).
+  - `scripts/merge_everyday_unlocks.py --gen <file> --wave N` — backs up
+    `cases.json`, dedupes by id + normalized title, writes in repo format
+    (`indent=1, ensure_ascii=False`), rebuilds the site.
+- **Integrity:** 0 duplicate ids/titles across all 11,004; every new case
+  schema-valid (canonical `from`/`blockerType`/`status`, impact/diff shapes);
+  `site/data.js` rebuilt (11,004 cases).
+- **Verification:** two adversarial subagent fact-checks (waves 1–4, then 5–17,
+  ~640 entries read in full + 40 load-bearing claims web-checked) — zero
+  factual corrections on the final pass; only 2 minor wording fixes total
+  (super-glue jet-canopy origin; nylon = first *fully synthetic* fiber), applied.
+  Status discipline verified: emerging tech is `watch`/`motion`, never `revived`.
+- **Correlation re-run:** `scripts/recorrelate_loop.py` with
+  `THREADLINE_JUDGE=ollama:phi4-mini:3.8b` over the expanded case set — 80
+  cross-field pairs judged, **58 validated** (26 involving new cases) →
+  `data/recorrelate_findings.json`. Findings-only; `cases.json` scores and
+  `signals.json` untouched. The local 3.8B judge is lenient (58/80) so these are
+  review candidates — re-run with `claude:claude-sonnet-4-6` (host has the CLI)
+  for a clean set, then promote into `signals.json` + `make site`.
+- **Env note:** the Cowork shell runs in an isolated sandbox (no `claude` CLI,
+  no `ANTHROPIC_API_KEY`, broken host `.venv`, no git push creds) — only
+  `ollama`/`cursor` are local. A worktree switch auto-stashed this session
+  mid-flight; recovered intact from `stash@{0}`. Push must be done from the host.
+
 ## Current State (2026-06-15 — re-correlation: two matcher bugs fixed + judged loop)
 - **Two real correlation bugs found & fixed in `pipeline/correlate.py`:**
   1. **Label-mismatch gate** — `_label_to_ids` matched case `blockerType` to
