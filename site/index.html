@@ -315,29 +315,6 @@ section{max-width:1080px;margin:0 auto;padding:3rem 1.4rem}
 .mover .mt{transition:color .15s}
 .mover .md{font-family:'Chakra Petch';color:var(--modern);white-space:nowrap}
 
-/* ---------- status legend ---------- */
-.status-legend{
-  display:flex;gap:1.2rem;flex-wrap:wrap;margin-bottom:1.4rem;
-  font-size:.75rem;color:var(--muted);
-}
-.sl-item{display:flex;align-items:center;gap:.35rem}
-.sl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
-.status-legend b{color:var(--text);font-weight:500}
-
-/* ---------- cards pagination ---------- */
-.cards-pagination{
-  display:flex;gap:.4rem;flex-wrap:wrap;margin-top:1.2rem;justify-content:center;align-items:center;
-}
-.pg-btn{
-  font-family:'IBM Plex Mono';font-size:.72rem;letter-spacing:.06em;
-  border:1px solid var(--line);border-radius:6px;background:transparent;
-  color:var(--muted);padding:.35rem .7rem;cursor:pointer;transition:all .18s;min-width:2.2rem;
-}
-.pg-btn:hover:not(:disabled){border-color:var(--signal);color:var(--text)}
-.pg-btn.active{background:var(--signal);border-color:var(--signal);color:#1a1206;font-weight:500}
-.pg-btn:disabled{opacity:.35;cursor:default;pointer-events:none}
-.pg-info{font-family:'IBM Plex Mono';font-size:.68rem;color:var(--muted);margin-left:.5rem}
-
 /* ---------- submit ---------- */
 .submit-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;align-items:start}
 @media(max-width:860px){.submit-grid{grid-template-columns:1fr}}
@@ -485,14 +462,7 @@ footer .mono{color:var(--past)}
       <option value="">all fields</option>
     </select>
   </div>
-  <div class="status-legend">
-    <span class="sl-item"><span class="sl-dot" style="background:var(--modern)"></span><b>revived</b> — blocker dissolved, project live</span>
-    <span class="sl-item"><span class="sl-dot" style="background:var(--signal)"></span><b>in motion</b> — active pilots, blocker partially lifted</span>
-    <span class="sl-item"><span class="sl-dot" style="background:var(--past)"></span><b>watchlist</b> — unlock exists, economics unproven</span>
-    <span class="sl-item"><span class="sl-dot" style="background:var(--muted)"></span><b>stalled</b> — no active revival push</span>
-  </div>
   <div class="cards" id="cards"></div>
-  <div class="cards-pagination" id="cards-pagination"></div>
 </section>
 
 <!-- ============ MATCHER ============ -->
@@ -1239,9 +1209,8 @@ if (!SIGNALS.length) {
 
 /* ================= CARDS ================= */
 const cardsEl=document.getElementById("cards");
-const pagEl=document.getElementById("cards-pagination");
-const CARDS_PER_PAGE=4;
-let activeFilter="all", q="", activeField="", currentPage=1;
+const CARDS_LIMIT=50;
+let activeFilter="all", q="", activeField="";
 
 // Populate field dropdown from FIELDS constant
 const caseFieldSel=document.getElementById("field-filter");
@@ -1249,38 +1218,7 @@ FIELDS.forEach(f=>{
   const opt=document.createElement("option");
   opt.value=f; opt.textContent=f; caseFieldSel.appendChild(opt);
 });
-caseFieldSel.addEventListener("change",()=>{activeField=caseFieldSel.value;currentPage=1;renderCards();});
-
-function renderPagination(total, totalPages){
-  pagEl.innerHTML="";
-  if(totalPages<=1) return;
-  const addBtn=(label, pg, active, disabled)=>{
-    const btn=document.createElement("button");
-    btn.className="pg-btn"+(active?" active":"");
-    btn.textContent=label; btn.disabled=!!disabled;
-    if(!disabled) btn.onclick=()=>{currentPage=pg;renderCards();};
-    pagEl.appendChild(btn);
-  };
-  const addEllipsis=()=>{
-    const sp=document.createElement("span");
-    sp.className="pg-info"; sp.textContent="…"; pagEl.appendChild(sp);
-  };
-  addBtn("←", currentPage-1, false, currentPage===1);
-  // windowed: always show first, last, and up to 3 around current
-  const WING=2;
-  const lo=Math.max(2,currentPage-WING), hi=Math.min(totalPages-1,currentPage+WING);
-  addBtn(1, 1, currentPage===1);
-  if(lo>2) addEllipsis();
-  for(let i=lo;i<=hi;i++) addBtn(i,i,i===currentPage);
-  if(hi<totalPages-1) addEllipsis();
-  if(totalPages>1) addBtn(totalPages,totalPages,currentPage===totalPages);
-  addBtn("→", currentPage+1, false, currentPage===totalPages);
-  const info=document.createElement("span");
-  info.className="pg-info";
-  const s=(currentPage-1)*CARDS_PER_PAGE+1, e=Math.min(currentPage*CARDS_PER_PAGE,total);
-  info.textContent=`${s}–${e} of ${total}`;
-  pagEl.appendChild(info);
-}
+caseFieldSel.addEventListener("change",()=>{activeField=caseFieldSel.value;renderCards();});
 
 function renderCards(){
   const filtered=CASES.filter(c=>{
@@ -1289,11 +1227,9 @@ function renderCards(){
     const hay=(c.title+c.from+c.unlocks.join()+c.blocker+c.blockerType+c.blurb).toLowerCase();
     return okF&&okField&&hay.includes(q);
   });
-  const totalPages=Math.max(1,Math.ceil(filtered.length/CARDS_PER_PAGE));
-  if(currentPage>totalPages) currentPage=1;
-  const pageItems=filtered.slice((currentPage-1)*CARDS_PER_PAGE, currentPage*CARDS_PER_PAGE);
+  const shown=filtered.slice(0,CARDS_LIMIT);
   cardsEl.innerHTML="";
-  pageItems.forEach(c=>{
+  shown.forEach(c=>{
     const d=document.createElement("div");
     d.className="card"; d.onclick=()=>openCase(c.id);
     d.innerHTML=`
@@ -1308,16 +1244,21 @@ function renderCards(){
       </div>`;
     cardsEl.appendChild(d);
   });
-  if(!cardsEl.children.length) cardsEl.innerHTML='<p class="match-empty">No cases match. Try a different filter or search term.</p>';
-  renderPagination(filtered.length, totalPages);
+  if(!shown.length) cardsEl.innerHTML='<p class="match-empty">No cases match. Try a different filter or search term.</p>';
+  else if(filtered.length>CARDS_LIMIT){
+    const note=document.createElement("p");
+    note.className="match-empty"; note.style.marginTop=".8rem";
+    note.textContent=`Showing ${CARDS_LIMIT} of ${filtered.length} — use search to narrow.`;
+    cardsEl.appendChild(note);
+  }
 }
 document.getElementById("filters").addEventListener("click",e=>{
   if(!e.target.dataset.f) return;
   document.querySelectorAll("#filters .chip").forEach(x=>x.classList.remove("on"));
   e.target.classList.add("on");
-  activeFilter=e.target.dataset.f; currentPage=1; renderCards();
+  activeFilter=e.target.dataset.f; renderCards();
 });
-document.getElementById("search").addEventListener("input",e=>{q=e.target.value.toLowerCase();currentPage=1;renderCards();});
+document.getElementById("search").addEventListener("input",e=>{q=e.target.value.toLowerCase();renderCards();});
 renderCards();
 
 /* ================= DRAWER + deep links (#case=id) ================= */
