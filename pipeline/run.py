@@ -25,7 +25,7 @@ import argparse
 import os
 from pathlib import Path
 
-from . import ingest, ingest_cases, extract, correlate, build_site, auto_accept as _auto_accept
+from . import ingest, ingest_cases, extract, correlate, build_site, derive_status, auto_accept as _auto_accept
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
@@ -155,6 +155,7 @@ def main() -> None:
     extract.run(dry_run=a.dry_run, limit=a.extract_limit, min_confidence=a.min_confidence,
                 extract_workers=a.extract_workers)
     correlate.run(use_judge=a.judge and not a.dry_run, judge_workers=a.judge_workers)
+    derive_status.run(dry_run=a.dry_run)
     build_site.run()
     if a.cases and not a.dry_run:
         ingest_cases.run(max_pages=a.cases_max_pages)
@@ -219,6 +220,9 @@ def _run_auto(a, sources_filter) -> None:
 
     print("\n--- [auto] Stage 5: correlate + judge ---")
     correlate.run(use_judge=True, judge_workers=a.judge_workers)
+
+    print("\n--- [auto] Stage 5.5: derive revival score + status ---")
+    derive_status.run()
 
     print("\n--- [auto] Stage 6: rebuild site ---")
     build_site.run()

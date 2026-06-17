@@ -32,7 +32,8 @@ from pathlib import Path
 
 try:
     from . import embeddings
-    from .correlate import SEMANTIC_TAU, _cap_text, _case_blocker_text, _judge, _label_to_ids
+    from .correlate import (SEMANTIC_TAU, _cap_text, _case_blocker_text,
+                            _case_class_ids, _judge, _label_to_ids)
 except ImportError:  # pragma: no cover - fallback if relative import unavailable
     embeddings = None  # type: ignore[assignment]
     SEMANTIC_TAU = 0.72
@@ -42,6 +43,9 @@ except ImportError:  # pragma: no cover - fallback if relative import unavailabl
         for bid, meta in tax["blocker_classes"].items():
             m.setdefault(meta["label"], []).append(bid)
         return m
+
+    def _case_class_ids(case: dict, label_map: dict) -> list[str]:  # pragma: no cover
+        return label_map.get(case.get("blockerType", ""), [])
 
     def _judge(case: dict, cap: dict) -> dict:  # pragma: no cover - fallback
         return {"score": 0.0, "rationale": "", "mechanism": ""}
@@ -61,7 +65,7 @@ TAXONOMY = ROOT / "taxonomy.json"
 
 def predict(cap: dict, case: dict, label_map: dict[str, list[str]]) -> bool:
     cap_classes = set(cap.get("blocker_classes", []))
-    case_ids = set(label_map.get(case["blockerType"], []))
+    case_ids = set(_case_class_ids(case, label_map))
     return bool(cap_classes & case_ids)
 
 

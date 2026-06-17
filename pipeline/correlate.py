@@ -89,11 +89,34 @@ shape:
 
 
 def _label_to_ids(tax: dict) -> dict[str, list[str]]:
-    """case blockerType label -> taxonomy ids (a label may map to one id)."""
+    """case blockerType label -> taxonomy ids (a label may map to one id).
+
+    Registers, for each class, the exact label plus normalized forms of both
+    the label and the dotted id. Bulk-injected cases use label variants
+    ("Manufacturing precision" vs canonical "Manufacturing precision & scale",
+    "Regulation & trust" vs "Regulation & public trust", "Forecasting
+    uncertainty", "Extraction cost"). Normalizing the dotted id
+    (manufacturing.precision -> "manufacturing precision") recovers those
+    variants without a hand-maintained alias table, so they are no longer
+    silently dropped from correlation. Lookup uses _case_class_ids().
+    """
     m: dict[str, list[str]] = {}
     for bid, meta in tax["blocker_classes"].items():
-        m.setdefault(meta["label"], []).append(bid)
+        for key in (meta["label"], _norm(meta["label"]), _norm(bid)):
+            ids = m.setdefault(key, [])
+            if bid not in ids:
+                ids.append(bid)
     return m
+
+
+def _case_class_ids(case: dict, label_map: dict) -> list[str]:
+    """Resolve a case's blockerType to taxonomy ids, tolerant of label variants.
+
+    Tries the raw blockerType first (exact match, preserves prior behavior),
+    then falls back to its normalized form so reworded labels still resolve.
+    """
+    bt = case.get("blockerType", "")
+    return label_map.get(bt) or label_map.get(_norm(bt), [])
 
 
 def _clamp01(x: float) -> float:
@@ -187,6 +210,26 @@ def _judge(case: dict, cap: dict) -> dict:
     return _parse_judge_reply(txt)
 
 
+def _normalize_case(case: dict) -> dict:
+    """Reconcile the two case schemas in place, filling missing fields only.
+
+    Curated cases carry from/blocker/then/now; bulk-injected cases carry
+    field/why_stalled/unlock instead. correlate (cross-field detection, the
+    judge prompt, embedding text) reads the curated keys, so without this shim
+    ~9k bulk cases present from=None (every match falsely flagged cross-field)
+    and an empty blocker (the judge sees nothing). Mirrors the site's
+    normalizeCase(). Only fills blanks — never overwrites curated values.
+    """
+    if not case.get("from"):
+        case["from"] = case.get("field") or case.get("from") or ""
+    if not case.get("blocker"):
+        case["blocker"] = case.get("why_stalled") or case.get("unlock") or ""
+    if not case.get("now"):
+        case["now"] = case.get("unlock") or ""
+    case.setdefault("then", "")
+    return case
+
+
 def _case_blocker_text(case: dict) -> str:
     """Text representation of a case's blocker, for embedding."""
     title = case.get("title", "")
@@ -227,6 +270,8 @@ def run(use_judge: bool, accept_threshold: float = 0.4, use_semantic: bool = Fal
     tax = json.loads((ROOT / "taxonomy.json").read_text())
     caps = json.loads(CAPS_IN.read_text()) if CAPS_IN.exists() else []
     cases = json.loads(CASES.read_text())
+    for _c in cases:
+        _normalize_case(_c)
     signals = json.loads(SIGNALS.read_text()) if SIGNALS.exists() else []
     processed = json.loads(PROCESSED.read_text()) if PROCESSED.exists() else []
     label_map = _label_to_ids(tax)
@@ -261,7 +306,7 @@ def run(use_judge: bool, accept_threshold: float = 0.4, use_semantic: bool = Fal
         cap_classes = set(cap.get("blocker_classes", []))
         cap_vec = cap_vecs.get(id(cap))
         for case in cases:
-            case_ids = set(label_map.get(case["blockerType"], []))
+            case_ids = set(_case_class_ids(case, label_map))
             taxonomy_match = bool(cap_classes & case_ids)
 
             semantic_match = False
@@ -407,9 +452,14 @@ def run(use_judge: bool, accept_threshold: float = 0.4, use_semantic: bool = Fal
             print(f"[correlate]   {case_id}: kept {len(kept)}, "
                   f"dropped {dropped_dup} near-dup, {dropped_topn} over top-{topn}")
 
-    # Derive status from final revival score (overrides ingest default of "stalled")
+    # Derive status from final revival score (overrides ingest default of "stalled").
+    # Unify the curated `score` and mined `impactScore` so neither schema is ignored.
+    # Cases with no matched capability are left for pipeline.derive_status (Stage 4.5),
+    # which scores the bulk seed corpus that never reaches correlate.
     for case in cases:
-        s = case.get("score", 0)
+        s = case.get("score")
+        if s is None:
+            s = case.get("impactScore", 0)
         case["status"] = "revived" if s >= 80 else "motion" if s >= 50 else "watch" if s >= 25 else "stalled"
 
     CASES.write_text(json.dumps(cases, indent=1))

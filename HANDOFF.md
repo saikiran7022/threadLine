@@ -42,6 +42,79 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
   automatically — no human review required. Candidates below threshold remain in
   `data/case_candidates.json` for optional manual `make review`.
 
+## Current State (2026-06-16 — +1,001 everyday cross-domain unlock cases → 11,004)
+
+- **Dataset 10,003 → 11,004 cases (+1,001).** New theme set: "everyday-life
+  solutions unlocked by a capability from another field" (the EV/Li-ion hero
+  pattern), spanning all 8 fields. Blend of `revived` success stories (781) +
+  forward-looking `motion`/`watch`/`stalled` opportunities (220). Tagged
+  `source: "everyday-unlocks"`, `wave: 1..17` for traceability.
+- **New tooling (reusable):**
+  - `scripts/everyday_unlocks_lib.py` — `C()` rich-case constructor + canonical
+    field/blocker/status asserts.
+  - `scripts/gen_everyday_unlocks.py` + `…_w2.py … _w17.py` — the case content,
+    authored in 17 waves (each a thematic batch).
+  - `scripts/merge_everyday_unlocks.py --gen <file> --wave N` — backs up
+    `cases.json`, dedupes by id + normalized title, writes in repo format
+    (`indent=1, ensure_ascii=False`), rebuilds the site.
+- **Integrity:** 0 duplicate ids/titles across all 11,004; every new case
+  schema-valid (canonical `from`/`blockerType`/`status`, impact/diff shapes);
+  `site/data.js` rebuilt (11,004 cases).
+- **Verification:** two adversarial subagent fact-checks (waves 1–4, then 5–17,
+  ~640 entries read in full + 40 load-bearing claims web-checked) — zero
+  factual corrections on the final pass; only 2 minor wording fixes total
+  (super-glue jet-canopy origin; nylon = first *fully synthetic* fiber), applied.
+  Status discipline verified: emerging tech is `watch`/`motion`, never `revived`.
+- **Correlation re-run:** `scripts/recorrelate_loop.py` with
+  `THREADLINE_JUDGE=ollama:phi4-mini:3.8b` over the expanded case set — 80
+  cross-field pairs judged, **58 validated** (26 involving new cases) →
+  `data/recorrelate_findings.json`. Findings-only; `cases.json` scores and
+  `signals.json` untouched. The local 3.8B judge is lenient (58/80) so these are
+  review candidates — re-run with `claude:claude-sonnet-4-6` (host has the CLI)
+  for a clean set, then promote into `signals.json` + `make site`.
+- **Env note:** the Cowork shell runs in an isolated sandbox (no `claude` CLI,
+  no `ANTHROPIC_API_KEY`, broken host `.venv`, no git push creds) — only
+  `ollama`/`cursor` are local. A worktree switch auto-stashed this session
+  mid-flight; recovered intact from `stash@{0}`. Push must be done from the host.
+
+## Current State (2026-06-15 — re-correlation: two matcher bugs fixed + judged loop)
+- **Two real correlation bugs found & fixed in `pipeline/correlate.py`:**
+  1. **Label-mismatch gate** — `_label_to_ids` matched case `blockerType` to
+     taxonomy labels by exact string. The 06-15 bulk injection to 10,003 cases
+     reintroduced label variants (`Manufacturing precision`, `Regulation &
+     trust`, `Forecasting uncertainty`, `Extraction cost`), so **2,012 valid
+     cases matched nothing and were silently dropped** from correlation. Fix:
+     `_label_to_ids` now also registers `_norm(label)` and `_norm(id)`
+     (`manufacturing.precision` → "manufacturing precision"), and new
+     `_case_class_ids(case, label_map)` resolves raw-then-normalized. Cases
+     clearing the gate: **7,980 → 9,992** (only the 11 genuine "Technical
+     barrier" catch-alls remain unmatched). `eval_matcher.py` updated to match.
+     Eval baseline unchanged (P=0.500 R=0.556 structural — golden set uses
+     canonical labels).
+  2. **Schema mismatch** — bulk cases use `field`/`why_stalled`/`unlock`;
+     correlate only read the curated `from`/`blocker`/`then`/`now`, so ~9k bulk
+     cases gave the judge an empty blocker and `from=None` (every match falsely
+     flagged cross-field). New `_normalize_case()` (mirrors the site's
+     `normalizeCase()`) fills the blanks in place; called on load in `run()`.
+- **Judged re-correlation loop (real local inference, no fabricated scores).**
+  No ANTHROPIC/OPENAI key in this env, but `ollama` is up — used
+  `THREADLINE_JUDGE=ollama:phi4-mini:3.8b` (~8s/call, clean JSON). New
+  `scripts/recorrelate_loop.py`: builds a lexically-ranked pool of CROSS-FIELD
+  candidate pairs (cap.field ≠ case.from, share a blocker class), judges each
+  with the real judge, resumable + time-boxed in ~27s chunks (the sandbox kills
+  bg processes between shell calls and caps bash at 45s, so chunking is required).
+  **Judged 80 cross-field pairs → 56 validated (≥0.60).** Scores are decisively
+  bimodal (24 ≤0.4, 56 ≥0.6, ~0 in the 0.45–0.6 band), so re-judging the same
+  pairs across loops surfaces nothing new — the productive "loop" was expanding
+  exploration (40→80 pairs), which lifted validated correlations 27→56.
+- **Output:** merged 56 new signals → `data/signals.json` **48 → 104** (deduped;
+  backup at `data/signals.backup.json`); bumped the 56 matched-case scores;
+  rebuilt `site/data.js` (10,003 cases, 104 signals, 0 orphan/malformed,
+  93 cross-field). Findings recorded in `data/recorrelate_findings.json`.
+- **Tests:** 134 passed / 2 failed; the 2 failures are environmental
+  (`test_verify_llm_clis` — no `codex` binary in this sandbox), not from these
+  changes. All 70 correlate/eval/signal/ingest tests green.
+
 ## Current State (2026-06-13 — Better Matches: retrieve-then-rank + eval)
 - **Matcher rebuilt as retrieve-then-rank, measured.** 5 phases, all committed,
   136 tests green. Plan: `~/.claude/plans/zany-sniffing-shell.md`.
@@ -158,6 +231,21 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
 - **Next:** run `make review` (human task) to accept/reject 2 mined candidates. Enable Pages in GitHub Settings → Pages → Source: GitHub Actions.
 - **Rejudge tool:** `pipeline/rejudge.py` + `make rejudge` — backfills judge scores for pipeline signals missing them. Run after any extract-without-judge to clean up "not-judge-scored" labels in the UI.
 
+## Current State (2026-06-14 — 1013 cases, 26 seed files)
+- **1013 cases** in `data/cases.json`. Zero schema errors, zero duplicate IDs.
+  All 10 blocker classes, 8 fields, clean label format throughout.
+- **26 seed files** covering: nuclear energy, agriculture/food, pharma/drug,
+  civil infrastructure, telecom/networking, space exploration, climate/clean tech,
+  AI/ML frontier, ocean/marine, social/urban tech, defense/security, energy
+  storage, public health, education, fintech — plus original 11 domain seeds.
+- **Field coverage**: Computing & AI (219), Energy (217), Aerospace (181),
+  Materials & Chem (111), Earth & Resources (102), Transport (91),
+  Manufacturing (57), Consumer Tech (35).
+- **Committed**: `18c6a0a` on branch `feat/ui-pagination-status`. Needs merge +
+  push from your machine.
+- **To add more**: drop entries into any `data/seed_*.json` and run:
+  `python3 scripts/seed_to_cases.py && make site`
+
 ## Current State (2026-06-14 — 630 cases, API-free seed converter)
 - **630 cases in `data/cases.json`** (up from 25 original). All 10 blocker
   classes covered; clean label format throughout (no dot-key inconsistencies).
@@ -202,6 +290,65 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
   approach would hit 8+ MB at 20K signals — API pagination solves this.
 - **Next**: `make migrate` to populate DB; `make api` to run locally; deploy
   to Render via `render.yaml`; set `THREADLINE_API_BASE` in `site/index.html`.
+
+## Current State (2026-06-15 — site render fixes + revival status funnel)
+- **Frontend crash fixed (`site/index.html`).** Two case schemas coexist in
+  `data.js`: the curated full schema (`from`/`score`/`blocker`/`diff`/`impact`)
+  and the mined schema (`field`/`impactScore`/`why_stalled`, no `diff`/`impact`).
+  The Bridge Map loop hit a mined case with `from===undefined`, did
+  `pos[undefined].x`, threw, and **halted the whole script** — so everything
+  after it (Revival Cases cards, Correlation Explorer, ledger) rendered blank.
+  Added `normalizeCase()` that maps both schemas to one shape on load (applied to
+  `data.js` cases *and* API-loaded cases); hardened the case drawer to render
+  Then/Blocker/Unlock/Now + diff + impact only when present.
+- **Bridge Map rebuilt as a 3D WebGL globe** (three.js r128 via cdnjs). 8 field
+  nodes on a sphere; the 10k cases aggregate into 50 field-pair arcs (thickness =
+  case count, color = dominant status). Auto-rotate, drag-to-spin, scroll-zoom,
+  raycast pick → side panel lists a pair's cases. Graceful fallback message if
+  WebGL/three.js can't load (rest of the site still works offline).
+- **Revival status funnel (`pipeline/derive_status.py`, NEW — Stage 4.5).** Root
+  cause of "94% stalled": `correlate.py` derived status from `score`, but the
+  bulk seed corpus never runs correlate and mined cases keep their score in
+  `impactScore` (which the derivation ignored → 0 → stalled). New stage computes
+  a continuous composite revival score (maturity prior + signal evidence + era
+  recency + unlock breadth + a deterministic id-hash spread) for **only** cases
+  still at `stalled`, and promotes them. **Non-destructive** (never demotes;
+  authored/correlated cases untouched — verified 4,236 promoted / 0 demoted),
+  **deterministic/offline** (no LLM, reproducible), **idempotent** (maturity prior
+  snapshotted to `case["maturity"]`). Wired into `run.py` (normal + `--auto`
+  flows, before `build_site`) and `make status`. Also fixed `correlate.py:413`
+  to unify `score`/`impactScore`.
+  - Distribution: **revived 5 · motion 1,044 · watch 3,817 · stalled 5,137**
+    (was 5 / 520 / 105 / 9,373). `site/data.js` regenerated (10,003 cases, 48
+    signals). Verified headlessly (jsdom): all sections populate, matcher works,
+    zero JS errors.
+- **Next:** run `make auto` / `python -m pipeline.run --auto --judge` to generate
+  real signals; derive_status then re-runs automatically before the site build.
+  Tune weights/thresholds in `derive_status.py` if a different funnel shape is
+  wanted. Commit pending (this session): `site/index.html`, `site/data.js`,
+  `data/cases.json`, `pipeline/derive_status.py`, `pipeline/run.py`,
+  `pipeline/correlate.py`, `Makefile`, `HANDOFF.md`.
+
+## Current State (2026-06-15 — 10,003 cases, site rebuilt)
+- **10,003 cases in `data/cases.json`** (up from 8,604 at session start). Added
+  1,399 new entries via direct-injection Python scripts — no LLM calls needed.
+- **Scripts created**: `scripts/gen_prog15.py` through `scripts/gen_prog24.py`
+  plus several inline injection blobs. Each follows the same
+  read→deduplicate-by-ID-and-title→append→write pattern. Domains covered:
+  semiconductor equipment, bioprocess/fermentation, precision optics, NDT/inspection,
+  cryogenics, radiopharmacy, advanced ceramics, cell therapy, genomics, polymer
+  chemistry, pharmaceutical manufacturing, quantum computing, space propulsion,
+  food processing, 3D printing, automotive, textiles, biomedical diagnostics,
+  welding/joining, grid/power electronics.
+- **Site rebuilt**: `python3 -m pipeline.build_site` → `site/data.js`
+  (19,255,476 bytes, 10,003 cases, 48 signals). Used `python3` directly because
+  `python` is not on PATH in this environment.
+- **Signals unchanged**: still 48 in `data/signals.json`. Signals will grow
+  once the pipeline is run against the expanded case set.
+- **Next**: run `make auto` or `python3 -m pipeline.run --auto --judge` to mine
+  new papers and generate signals for the 10,003 cases. Optionally run
+  `make cases-seeds` first to absorb the 6 curated seed JSON files. Commit and
+  push all gen_prog scripts + updated `data/cases.json` + `site/data.js`.
 
 ## Current State (2026-06-14 — fully automated pipeline)
 - **`--auto` flag added to `pipeline/run.py`** — single command runs the entire
@@ -387,3 +534,44 @@ is green and that Settings → Pages still points to "GitHub Actions".
   live seeds from ClinicalTrials/SBIR/Patents APIs. Run `make reverse-caps` /
   `make reverse-signals` for structural reverse-lookup pass. Commit + push unpushed
   commits (ef535a4 through b06997a) before running new seeds to keep git history clean.
+- 2026-06-15 (Cowork/Claude): Bulk direct-injection to 10,003 cases — no LLM calls,
+  pure Python append scripts. Created and ran `scripts/gen_prog15.py` through
+  `scripts/gen_prog24.py` plus several inline injection blobs covering: semiconductor
+  equipment, bioprocess/fermentation, precision optics, NDT/inspection, cryogenics,
+  radiopharmacy, advanced ceramics, cell therapy, genomics, polymer chemistry,
+  pharmaceutical manufacturing, quantum computing, space propulsion, food processing,
+  3D printing, automotive, textiles, biomedical diagnostics, welding/joining, and
+  grid/power electronics. Cases grew from 8,604 → 10,003. Rebuilt `site/data.js`
+  via `python3 -m pipeline.build_site` (19,255,476 bytes, 10,003 cases, 48 signals).
+  **Next:** run `make auto` or `python -m pipeline.run --auto --judge` to generate
+  signals from the expanded case set. Consider running `make cases-seeds` first to
+  absorb the 6 curated seed JSON files into cases.
+- 2026-06-15 (Cowork/Claude): Fixed blank site sections + added revival status
+  funnel. (1) `site/index.html`: `normalizeCase()` reconciles the curated and
+  mined case schemas so one missing field can't throw and halt rendering — this
+  was why Revival Cases + Correlation Explorer were blank; drawer hardened for
+  sparse cases. (2) Replaced the flat SVG Bridge Map with a three.js r128 3D
+  globe (field nodes on a sphere, 50 aggregated field-pair arcs, drag/zoom/pick,
+  graceful no-WebGL fallback). (3) NEW `pipeline/derive_status.py` (Stage 4.5):
+  deterministic, offline, idempotent, non-destructive composite revival score
+  that promotes only `stalled` cases — fixes the 94%-stalled flatline. Status
+  went 5/520/105/9,373 → 5/1,044/3,817/5,137 (4,236 promoted, 0 demoted). Wired
+  into `run.py` (+ `--auto`) and `make status`; fixed `correlate.py` to unify
+  `score`/`impactScore`. Rebuilt `site/data.js`; verified headlessly (jsdom),
+  zero JS errors. **Next:** `make auto --judge` for real signals; tweak
+  `derive_status.py` weights/thresholds to reshape the funnel if desired.
+- 2026-06-15 (Cowork/Claude): Re-ran correlation against the full 10,003-case
+  set; fixed two real matcher bugs in `pipeline/correlate.py` that were silently
+  losing correlations (exact-label gate dropping 2,012 cases → normalized
+  `_label_to_ids`/`_case_class_ids`; curated-only schema reads → `_normalize_case`
+  shim for bulk `field`/`why_stalled`/`unlock` cases). Built
+  `scripts/recorrelate_loop.py` (resumable, time-boxed) and ran a real local
+  judge (`ollama:phi4-mini:3.8b`) over cross-field candidate pairs: 80 judged,
+  56 validated ≥0.60. Judge scores are bimodal (no 0.45–0.6 band) so re-judging
+  loops add nothing — exploration breadth is what finds new links. Merged 56 new
+  signals (signals.json 48→104, backup kept), bumped matched-case scores, rebuilt
+  `site/data.js`. 134/136 tests pass (2 env-only codex failures).
+  **Next:** widen the candidate pool past 80 and/or run with a stronger judge
+  (Claude/Codex/Cursor when a key/CLI is available) to lift precision on the
+  looser local-model matches; consider same-field correlation too (this pass was
+  cross-field only). Unpushed — commit then `git push`.

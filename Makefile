@@ -37,6 +37,12 @@ demo: demo-reset
 site:
 	python3 -m pipeline.build_site
 
+# Derive revival score + status for the stalled seed corpus, then rebuild the site.
+# Deterministic and offline — no LLM calls. Safe to re-run (idempotent, never demotes).
+status:
+	python3 -m pipeline.derive_status
+	python3 -m pipeline.build_site
+
 live:
 	python3 -m pipeline.run --judge
 
