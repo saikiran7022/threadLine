@@ -208,6 +208,39 @@ class TestCasesGetById:
         r = client.get("/cases/does-not-exist")
         assert r.status_code == 404
 
+    def test_embedded_signal_shape_matches_signals_endpoint(self, client):
+        """Signals embedded in GET /cases/{id} must be reshaped identically to
+        the objects returned by GET /signals (same keys, no leftover raw DB
+        column names)."""
+        case_body = client.get("/cases/case-alpha").json()
+        assert len(case_body["signals"]) > 0
+        embedded = case_body["signals"][0]
+
+        list_body = client.get("/signals", params={"case_id": "case-alpha"}).json()
+        assert len(list_body["items"]) > 0
+        listed = list_body["items"][0]
+
+        # /signals additionally denormalizes case_title/blocker_type via its
+        # JOIN on cases, which /cases/{id} doesn't need (the parent object
+        # already has that data) -- so compare the reshaped signal keys
+        # rather than requiring an exact key-set match.
+        assert set(embedded.keys()) - {"case_title", "blocker_type"} == set(listed.keys()) - {
+            "case_title",
+            "blocker_type",
+        }
+        assert "caseId" in embedded
+        assert "scores" in embedded
+        assert "judge" in embedded["scores"]
+        assert "extraction_confidence" in embedded["scores"]
+        assert "date" in embedded
+        assert "taxonomy" in embedded
+        assert "sources" in embedded
+
+        # No leftover raw DB column names on either shape.
+        for leftover in ("case_id", "date_label", "judge_score", "taxonomy_json", "sources_json"):
+            assert leftover not in embedded
+            assert leftover not in listed
+
 
 # --------------------------------------------------------------------------- #
 # /cases?q=... — FTS5 crash regression tests
@@ -242,6 +275,60 @@ class TestCasesSearch:
         body = r.json()
         assert body["items"] == []
         assert body["total"] == 0
+
+
+class TestCasesSearchPaginationBeyondFtsCap:
+    """Regression test: a search term matching >1000 cases must report the
+    true total (not capped at 1000) and still return correct results for
+    pages beyond the old flat 1000-row FTS grab."""
+
+    N_MATCHING = 1050
+
+    @pytest.fixture
+    def client_many_matches(self, tmp_path, monkeypatch):
+        db_path = tmp_path / "test_many.db"
+        monkeypatch.setattr(api_main, "DB_PATH", db_path)
+        db.init_db(db_path)
+        with db.conn_ctx(db_path) as conn:
+            for i in range(self.N_MATCHING):
+                db.upsert_case(conn, {
+                    "id": f"case-many-{i:05d}",
+                    "title": f"Common Token Case {i}",
+                    "era": "2000s",
+                    "status": "stalled",
+                    "score": i,  # distinct scores -> deterministic ORDER BY c.score DESC, c.id
+                    "from": "physics",
+                    "unlocks": [],
+                    "blurb": "commontoken blurb text",
+                    "then": "then",
+                    "blocker": "some blocker",
+                    "blockerType": "compute",
+                    "unlock": "",
+                    "now": "",
+                    "impact": [],
+                    "diff": [],
+                    "source_url": "",
+                    "confidence": 0.5,
+                })
+        return TestClient(api_main.app)
+
+    def test_total_reflects_true_count_beyond_1000(self, client_many_matches):
+        r = client_many_matches.get("/cases", params={"q": "commontoken", "per_page": 50})
+        assert r.status_code == 200
+        body = r.json()
+        assert body["total"] == self.N_MATCHING
+
+    def test_page_beyond_position_1000_returns_correct_results(self, client_many_matches):
+        # per_page=50 -> page 21 covers offset 1000-1049, entirely beyond the
+        # old flat LIMIT 1000 FTS cap.
+        r = client_many_matches.get(
+            "/cases", params={"q": "commontoken", "per_page": 50, "page": 21}
+        )
+        assert r.status_code == 200
+        body = r.json()
+        assert body["total"] == self.N_MATCHING
+        assert len(body["items"]) == 50
+        assert all(item["id"].startswith("case-many-") for item in body["items"])
 
 
 # --------------------------------------------------------------------------- #

@@ -341490,7 +341490,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Nickel mesh cathode coating delamination after 40000h at 80°C caused Faradaic efficiency drop below .",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Nickel mesh cathode coating delamination after 40000h at 80°C caused Faradaic efficiency drop below 80% at industrial scale.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -341508,7 +341508,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: In-situ Nafion pinhole formation detection lacked sensitivity below 10 μm diameter causing undetecte.",
+  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: In-situ Nafion pinhole formation detection lacked sensitivity below 10 μm diameter causing undetected cell crossover.",
   "unlocks": [
    "Computing & AI",
    "Earth & Resources"
@@ -341526,7 +341526,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: YSZ electrolyte thin film deposition uniformity at 10μm thickness on corrugated metal interconnect f.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: YSZ electrolyte thin film deposition uniformity at 10μm thickness on corrugated metal interconnect fell below 99% dense layer.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -341544,7 +341544,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in material technology could overcome the material limits constraint: AEM hydroxide conductivity and alkaline chemical stability at >80°C operation fell below target afte.",
+  "unlock": "Advances in material technology could overcome the material limits constraint: AEM hydroxide conductivity and alkaline chemical stability at >80°C operation fell below target after 2000h.",
   "unlocks": [
    "Materials & Chem",
    "Manufacturing"
@@ -341562,7 +341562,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in material technology could overcome the material limits constraint: API 5L X70 steel hydrogen embrittlement susceptibility at 100 bar H2 pressure required pipeline wall.",
+  "unlock": "Advances in material technology could overcome the material limits constraint: API 5L X70 steel hydrogen embrittlement susceptibility at 100 bar H2 pressure required pipeline wall thickness increase exceeding cost target.",
   "unlocks": [
    "Materials & Chem",
    "Manufacturing"
@@ -341580,7 +341580,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Dibenzyltoluene LOHC dehydrogenation catalyst platinum loading degradation at 300°C fell below 95% c.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Dibenzyltoluene LOHC dehydrogenation catalyst platinum loading degradation at 300°C fell below 95% conversion after 500h.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -341598,7 +341598,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Ru/CNT catalyst ammonia decomposition activity at 450°C fell below 99.5% conversion needed for PEM f.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Ru/CNT catalyst ammonia decomposition activity at 450°C fell below 99.5% conversion needed for PEM fuel cell feed purity.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -341616,7 +341616,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: High-pressure diaphragm compressor stainless steel membrane fatigue life at 1000 bar H2 fell below 1.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: High-pressure diaphragm compressor stainless steel membrane fatigue life at 1000 bar H2 fell below 10^8 cycle design target.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -341634,7 +341634,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: CFRP overwrap thickness variability on HDPE liner caused burst pressure scatter exceeding ISO 11119-.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: CFRP overwrap thickness variability on HDPE liner caused burst pressure scatter exceeding ISO 11119-3 proof factor.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -341652,7 +341652,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in material technology could overcome the material limits constraint: Stainless-steel Swagelok-type fitting hydrogen permeation rate at 350 bar exceeded SAE J2600 station.",
+  "unlock": "Advances in material technology could overcome the material limits constraint: Stainless-steel Swagelok-type fitting hydrogen permeation rate at 350 bar exceeded SAE J2600 station protocol leak threshold.",
   "unlocks": [
    "Materials & Chem",
    "Manufacturing"
@@ -341670,7 +341670,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in material technology could overcome the material limits constraint: Lithium metal anode solid-electrolyte interphase stability over 500 cycles caused short-circuit risk.",
+  "unlock": "Advances in material technology could overcome the material limits constraint: Lithium metal anode solid-electrolyte interphase stability over 500 cycles caused short-circuit risk in 5% of cells.",
   "unlocks": [
    "Materials & Chem",
    "Manufacturing"
@@ -341688,7 +341688,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Si-C composite anode 300% volume expansion caused electrode delamination from current collector afte.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Si-C composite anode 300% volume expansion caused electrode delamination from current collector after 100 cycles.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -341706,7 +341706,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in material technology could overcome the material limits constraint: Polysulfide shuttle through Celgard separator caused capacity fade of 0.5%/cycle exceeding EV range .",
+  "unlock": "Advances in material technology could overcome the material limits constraint: Polysulfide shuttle through Celgard separator caused capacity fade of 0.5%/cycle exceeding EV range target degradation budget.",
   "unlocks": [
    "Materials & Chem",
    "Manufacturing"
@@ -341724,7 +341724,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "motion",
-  "unlock": "Advances in material technology could overcome the material limits constraint: O3-type NaNi0.5Mn0.5O2 capacity retention at 80% depth of discharge fell below 80% after 500 cycles .",
+  "unlock": "Advances in material technology could overcome the material limits constraint: O3-type NaNi0.5Mn0.5O2 capacity retention at 80% depth of discharge fell below 80% after 500 cycles from Jahn-Teller distortion.",
   "unlocks": [
    "Materials & Chem",
    "Manufacturing"
@@ -341742,7 +341742,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: AlCl4 anion intercalation graphite cathode exfoliation at 100 mA/cm2 caused 30% capacity loss after .",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: AlCl4 anion intercalation graphite cathode exfoliation at 100 mA/cm2 caused 30% capacity loss after 300 cycles.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -341760,7 +341760,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in material technology could overcome the material limits constraint: MnO2 cathode dissolution in mild zinc sulfate electrolyte caused Mn^2+ crossover poisoning zinc anod.",
+  "unlock": "Advances in material technology could overcome the material limits constraint: MnO2 cathode dissolution in mild zinc sulfate electrolyte caused Mn^2+ crossover poisoning zinc anode at 500 cycles.",
   "unlocks": [
    "Materials & Chem",
    "Manufacturing"
@@ -341778,7 +341778,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "motion",
-  "unlock": "Advances in material technology could overcome the material limits constraint: KFSI-based electrolyte graphite intercalation caused co-intercalation solvation sheath expansion and.",
+  "unlock": "Advances in material technology could overcome the material limits constraint: KFSI-based electrolyte graphite intercalation caused co-intercalation solvation sheath expansion and irreversible capacity loss.",
   "unlocks": [
    "Materials & Chem",
    "Manufacturing"
@@ -341796,7 +341796,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Li6PS5Cl argyrodite sulfide electrolyte-cathode interfacial impedance rose 10x after 50 charge-disch.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Li6PS5Cl argyrodite sulfide electrolyte-cathode interfacial impedance rose 10x after 50 charge-discharge cycles at 1C.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -341814,7 +341814,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Lead-acid carbon additive electrode surface area uniformity at production scale fell below 100 m2/g .",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Lead-acid carbon additive electrode surface area uniformity at production scale fell below 100 m2/g needed for capacitive benefit.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -341832,7 +341832,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "motion",
-  "unlock": "Advances in material technology could overcome the material limits constraint: Nafion 117 vanadium ion crossover at 50mM concentration per day caused electrolyte imbalance exceedi.",
+  "unlock": "Advances in material technology could overcome the material limits constraint: Nafion 117 vanadium ion crossover at 50mM concentration per day caused electrolyte imbalance exceeding 5% capacity per week.",
   "unlocks": [
    "Materials & Chem",
    "Manufacturing"
@@ -341850,7 +341850,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Perovskite/silicon tandem two-terminal cell current matching at 1.68/1.12 eV bandgap caused 3% misma.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Perovskite/silicon tandem two-terminal cell current matching at 1.68/1.12 eV bandgap caused 3% mismatch loss at AM1.5G.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -341868,7 +341868,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "motion",
-  "unlock": "Advances in material technology could overcome the material limits constraint: Cu2ZnSnS4 absorber layer open circuit voltage deficit from SnZn antisite disorder reached 400mV belo.",
+  "unlock": "Advances in material technology could overcome the material limits constraint: Cu2ZnSnS4 absorber layer open circuit voltage deficit from SnZn antisite disorder reached 400mV below Shockley-Queisser limit.",
   "unlocks": [
    "Materials & Chem",
    "Manufacturing"
@@ -341886,7 +341886,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "motion",
-  "unlock": "Advances in material technology could overcome the material limits constraint: PM6:Y6 blend morphology thermal stability at 85°C caused PCE drop from 15% to <10% within 200h under.",
+  "unlock": "Advances in material technology could overcome the material limits constraint: PM6:Y6 blend morphology thermal stability at 85°C caused PCE drop from 15% to <10% within 200h under ISOS-L-1.",
   "unlocks": [
    "Materials & Chem",
    "Manufacturing"
@@ -341904,7 +341904,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: InGaP/GaAs/Ge 3J cell lattice mismatch threading dislocation density at 1000x concentration fell bel.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: InGaP/GaAs/Ge 3J cell lattice mismatch threading dislocation density at 1000x concentration fell below 40% efficiency goal.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -341922,7 +341922,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Rear irradiance non-uniformity sensing across bifacial module at 30% albedo caused soiling-corrected.",
+  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Rear irradiance non-uniformity sensing across bifacial module at 30% albedo caused soiling-corrected yield model error of 8%.",
   "unlocks": [
    "Computing & AI",
    "Earth & Resources"
@@ -341940,7 +341940,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in material technology could overcome the material limits constraint: 1.2eV narrow-bandgap Sn-Pb perovskite Sn^2+ oxidation to Sn^4+ caused carrier recombination limiting.",
+  "unlock": "Advances in material technology could overcome the material limits constraint: 1.2eV narrow-bandgap Sn-Pb perovskite Sn^2+ oxidation to Sn^4+ caused carrier recombination limiting PCE to 20%.",
   "unlocks": [
    "Materials & Chem",
    "Manufacturing"
@@ -341958,7 +341958,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: PbS quantum dot film multi-layer deposition ligand exchange uniformity fell below 95% passivation re.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: PbS quantum dot film multi-layer deposition ligand exchange uniformity fell below 95% passivation required for infrared PCE.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -341976,7 +341976,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in material technology could overcome the material limits constraint: Co(bpy)3 redox mediator in quasi-solid DSSC caused Nernst potential shift limiting photovoltage at 0.",
+  "unlock": "Advances in material technology could overcome the material limits constraint: Co(bpy)3 redox mediator in quasi-solid DSSC caused Nernst potential shift limiting photovoltage at 0.8V below N719 target.",
   "unlocks": [
    "Materials & Chem",
    "Manufacturing"
@@ -341994,7 +341994,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: GaSb TPV cell antireflection coating adhesion at 1500K emitter radiative heat cycling fell below 25%.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: GaSb TPV cell antireflection coating adhesion at 1500K emitter radiative heat cycling fell below 25% conversion efficiency.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342012,7 +342012,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: ITO/a-Si:H(p) hole contact resistivity in HJT cell at large-area screen print exceeded 0.5 Ω·cm2 ser.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: ITO/a-Si:H(p) hole contact resistivity in HJT cell at large-area screen print exceeded 0.5 Ω·cm2 series resistance target.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342030,7 +342030,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: RDE detonation wave mode locking at continuous rotation required fuel-oxidizer injector uniformity b.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: RDE detonation wave mode locking at continuous rotation required fuel-oxidizer injector uniformity below current fabrication spec.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342048,7 +342048,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Linear aerospike base pressure recirculation cooling at sea-level Mach 0 fell below TF30 turbine end.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Linear aerospike base pressure recirculation cooling at sea-level Mach 0 fell below TF30 turbine endurance spec at Isp target.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342066,7 +342066,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in material technology could overcome the material limits constraint: LOX/CH4 engine regenerative cooling channel coking deposition at 600K wall temperature exceeded allo.",
+  "unlock": "Advances in material technology could overcome the material limits constraint: LOX/CH4 engine regenerative cooling channel coking deposition at 600K wall temperature exceeded allowable pressure drop margin.",
   "unlocks": [
    "Materials & Chem",
    "Manufacturing"
@@ -342084,7 +342084,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: MW-class Hall thruster cathode electron emitter barium tungstate depletion rate fell below 10000h mi.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: MW-class Hall thruster cathode electron emitter barium tungstate depletion rate fell below 10000h mission life requirement.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342102,7 +342102,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Molybdenum accel grid sputter erosion from charge-exchange ions caused grid aperture enlargement bey.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Molybdenum accel grid sputter erosion from charge-exchange ions caused grid aperture enlargement beyond Isp decay limit.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342120,7 +342120,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: 25kW Hall thruster power processing unit (PPU) switching frequency caused EMI exceeding spacecraft b.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: 25kW Hall thruster power processing unit (PPU) switching frequency caused EMI exceeding spacecraft bus MIL-STD-461F limit.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342138,7 +342138,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in autonomy technology could overcome the autonomy & control constraint: Scramjet unstart detection and recovery at Mach 7 via forebody inlet variable ramp required control .",
+  "unlock": "Advances in autonomy technology could overcome the autonomy & control constraint: Scramjet unstart detection and recovery at Mach 7 via forebody inlet variable ramp required control bandwidth not achievable.",
   "unlocks": [
    "Computing & AI",
    "Transport"
@@ -342156,7 +342156,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: SiC/SiC ceramic heat exchanger pressure drop and structural integrity at 1200°C LP compressor bleed .",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: SiC/SiC ceramic heat exchanger pressure drop and structural integrity at 1200°C LP compressor bleed fell below cycle efficiency target.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342174,7 +342174,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "motion",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: LOX/HTPB hybrid oxidizer injector regression rate uniformity at 90mm port diameter fell below specif.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: LOX/HTPB hybrid oxidizer injector regression rate uniformity at 90mm port diameter fell below specific impulse target at scale.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342192,7 +342192,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in material technology could overcome the material limits constraint: Tungsten-coated graphite composite NTR fuel element hydrogen corrosion rate at 2800K fell below 10-h.",
+  "unlock": "Advances in material technology could overcome the material limits constraint: Tungsten-coated graphite composite NTR fuel element hydrogen corrosion rate at 2800K fell below 10-hour full-thrust mission life.",
   "unlocks": [
    "Materials & Chem",
    "Manufacturing"
@@ -342210,7 +342210,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: SPAD array fill factor at 10μm pitch fell below 25% required for automotive LiDAR SNR at 150m range .",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: SPAD array fill factor at 10μm pitch fell below 25% required for automotive LiDAR SNR at 150m range in daylight.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342228,7 +342228,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: CVD graphene Hall bar mobility at wafer-scale uniformity fell below 10000 cm2/V·s required for fT se.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: CVD graphene Hall bar mobility at wafer-scale uniformity fell below 10000 cm2/V·s required for fT sensitivity at room temperature.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342246,7 +342246,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Resonant photoacoustic cell acoustic noise floor at 1 Pa/√Hz fell above sub-ppb methane detection li.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Resonant photoacoustic cell acoustic noise floor at 1 Pa/√Hz fell above sub-ppb methane detection limit in ambient pressure.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342264,7 +342264,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: QCL mid-IR spectrometer thermo-electric cooler power in field-deployable unit fell below operating t.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: QCL mid-IR spectrometer thermo-electric cooler power in field-deployable unit fell below operating temperature at 50°C ambient.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342282,7 +342282,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: MEMS microphone array phase matching tolerance across 64 elements caused beamforming null depth belo.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: MEMS microphone array phase matching tolerance across 64 elements caused beamforming null depth below -30dB sidelobe spec.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342300,7 +342300,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Sagnac coil reciprocity error from fiber birefringence in tactical FOG caused bias instability above.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Sagnac coil reciprocity error from fiber birefringence in tactical FOG caused bias instability above 0.01°/h specification.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342318,7 +342318,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Room-temperature THz microbolometer NEP at 300GHz fell above 10 pW/√Hz required for 1m standoff conc.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Room-temperature THz microbolometer NEP at 300GHz fell above 10 pW/√Hz required for 1m standoff concealed object imaging.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342336,7 +342336,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: 1024-channel Utah array ASIC power density caused brain temperature rise above 1°C IEEE P11073 neura.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: 1024-channel Utah array ASIC power density caused brain temperature rise above 1°C IEEE P11073 neural implant safety limit.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342354,7 +342354,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: 905nm time-of-flight LiDAR false return rate from snow backscatter exceeded 0.1% causing phantom obs.",
+  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: 905nm time-of-flight LiDAR false return rate from snow backscatter exceeded 0.1% causing phantom obstacle detection in AEB.",
   "unlocks": [
    "Computing & AI",
    "Earth & Resources"
@@ -342372,7 +342372,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: 2D matrix ultrasound transducer element yield at 128x128 grid with <2% dead element rate fell below .",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: 2D matrix ultrasound transducer element yield at 128x128 grid with <2% dead element rate fell below acceptable imaging standard.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342390,7 +342390,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Limb radiance measurement sensitivity for 0.1 ppb tropospheric ozone change fell below GCOS Essentia.",
+  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Limb radiance measurement sensitivity for 0.1 ppb tropospheric ozone change fell below GCOS Essential Climate Variable threshold.",
   "unlocks": [
    "Computing & AI",
    "Earth & Resources"
@@ -342408,7 +342408,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Isostatic rebound correction from GPS-leveled tide gauge fell below 0.1mm/year precision needed for .",
+  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Isostatic rebound correction from GPS-leveled tide gauge fell below 0.1mm/year precision needed for ice mass balance closure.",
   "unlocks": [
    "Computing & AI",
    "Earth & Resources"
@@ -342426,7 +342426,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: GRACE-FO accelerometer noise floor caused gravity recovery uncertainty exceeding 5mm water equivalen.",
+  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: GRACE-FO accelerometer noise floor caused gravity recovery uncertainty exceeding 5mm water equivalent for small mountain glaciers.",
   "unlocks": [
    "Computing & AI",
    "Earth & Resources"
@@ -342444,7 +342444,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in autonomy technology could overcome the autonomy & control constraint: Uncrewed aircraft atmospheric river cross-section profiling in 30m/s jet core wind fell outside endu.",
+  "unlock": "Advances in autonomy technology could overcome the autonomy & control constraint: Uncrewed aircraft atmospheric river cross-section profiling in 30m/s jet core wind fell outside endurance and control authority.",
   "unlocks": [
    "Computing & AI",
    "Transport"
@@ -342462,7 +342462,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "motion",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Robotic 3m soil carbon coring device sample integrity during wet clay extraction fell below USDA SOC.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Robotic 3m soil carbon coring device sample integrity during wet clay extraction fell below USDA SOC analytical standard.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342480,7 +342480,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "motion",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Seafloor geodetic transponder absolute position drift at 200m depth exceeded 1mm/year coupling requi.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Seafloor geodetic transponder absolute position drift at 200m depth exceeded 1mm/year coupling required for plate locking model.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342498,7 +342498,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: TROPOMI SO2 small emission source detection at <500 tonne/day fell below EPA VOCS mass flux monitori.",
+  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: TROPOMI SO2 small emission source detection at <500 tonne/day fell below EPA VOCS mass flux monitoring threshold.",
   "unlocks": [
    "Computing & AI",
    "Earth & Resources"
@@ -342516,7 +342516,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Thermal IR drone survey at 0.1m GSD fell below 0.5°C surface temperature resolution for cool roof po.",
+  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Thermal IR drone survey at 0.1m GSD fell below 0.5°C surface temperature resolution for cool roof policy verification.",
   "unlocks": [
    "Computing & AI",
    "Earth & Resources"
@@ -342534,7 +342534,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Differential absorption lidar ozone profile vertical resolution at 1km fell below WMO NDACC standard.",
+  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Differential absorption lidar ozone profile vertical resolution at 1km fell below WMO NDACC standard for 18-22km polar vortex.",
   "unlocks": [
    "Computing & AI",
    "Earth & Resources"
@@ -342552,7 +342552,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: GPS scintillation index S4 spatial correlation scale fell below 5km required for precise point posit.",
+  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: GPS scintillation index S4 spatial correlation scale fell below 5km required for precise point positioning degradation forecasting.",
   "unlocks": [
    "Computing & AI",
    "Earth & Resources"
@@ -342570,7 +342570,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Ti3C2 MXene film oxidation in air humidity caused shielding effectiveness drop from 80 to 30 dB with.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Ti3C2 MXene film oxidation in air humidity caused shielding effectiveness drop from 80 to 30 dB within 30 days.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342588,7 +342588,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: UiO-66-NH2 MOF crystal growth on polyester fiber showed non-uniform coverage causing chemical warfar.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: UiO-66-NH2 MOF crystal growth on polyester fiber showed non-uniform coverage causing chemical warfare agent breakthrough.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342606,7 +342606,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: BNNT alignment and dispersion in PEEK matrix at 10 vol% loading fell below 30% tensile strength impr.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: BNNT alignment and dispersion in PEEK matrix at 10 vol% loading fell below 30% tensile strength improvement threshold.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342624,7 +342624,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Yb14MnSb11 hot-press sintering grain boundary segregation at 1200°C caused electrical resistivity va.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Yb14MnSb11 hot-press sintering grain boundary segregation at 1200°C caused electrical resistivity variance above ZT optimization.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342642,7 +342642,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in material technology could overcome the material limits constraint: BaZr0.8Y0.2O3-δ proton conductivity at intermediate temperature 300-600°C fell below 10 mS/cm requir.",
+  "unlock": "Advances in material technology could overcome the material limits constraint: BaZr0.8Y0.2O3-δ proton conductivity at intermediate temperature 300-600°C fell below 10 mS/cm required for PCFC commercial interest.",
   "unlocks": [
    "Materials & Chem",
    "Manufacturing"
@@ -342660,7 +342660,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: CTF membrane CO2/N2 selectivity at industrially relevant flue gas humidity of 80% fell 50% from wate.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: CTF membrane CO2/N2 selectivity at industrially relevant flue gas humidity of 80% fell 50% from water competitive adsorption.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342678,7 +342678,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "motion",
-  "unlock": "Advances in material technology could overcome the material limits constraint: Li3OCl antiperovskite ionic conductivity at room temperature fell below 0.1 mS/cm target due to grai.",
+  "unlock": "Advances in material technology could overcome the material limits constraint: Li3OCl antiperovskite ionic conductivity at room temperature fell below 0.1 mS/cm target due to grain boundary resistance.",
   "unlocks": [
    "Materials & Chem",
    "Manufacturing"
@@ -342696,7 +342696,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: (TiZrHfNbTa)C UHTC thermal spray coating porosity at 10% exceeded NASA TBC maximum for hypersonic sh.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: (TiZrHfNbTa)C UHTC thermal spray coating porosity at 10% exceeded NASA TBC maximum for hypersonic sharp leading edge.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342714,7 +342714,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in material technology could overcome the material limits constraint: P(VDF-TrFE-CFE) terpolymer electrocaloric strength at 50 MV/m electric field fell below 10K temperat.",
+  "unlock": "Advances in material technology could overcome the material limits constraint: P(VDF-TrFE-CFE) terpolymer electrocaloric strength at 50 MV/m electric field fell below 10K temperature change for solid-state cooling.",
   "unlocks": [
    "Materials & Chem",
    "Manufacturing"
@@ -342732,7 +342732,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: 6T SRAM cell variation at 3nm node caused compute-in-memory multiply-accumulate output variance exce.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: 6T SRAM cell variation at 3nm node caused compute-in-memory multiply-accumulate output variance exceeding 8-bit precision.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342750,7 +342750,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "motion",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Oscillator-based Ising machine CMOS ring oscillator injection locking uniformity across 1000-spin ar.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Oscillator-based Ising machine CMOS ring oscillator injection locking uniformity across 1000-spin array fell below annealing spec.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342768,7 +342768,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: CNT-based FPGA logic cell density at 10^10 cm^-2 metallic tube contamination caused stuck-at fault r.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: CNT-based FPGA logic cell density at 10^10 cm^-2 metallic tube contamination caused stuck-at fault rate above 1% per cell.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342786,7 +342786,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Mach-Zehnder interferometer mesh phase error accumulation at 64x64 matrix scale caused output fideli.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Mach-Zehnder interferometer mesh phase error accumulation at 64x64 matrix scale caused output fidelity below 8-bit equivalent.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342804,7 +342804,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: HfO2 RRAM multi-level cell programming precision at 4 bits per cell fell below gradient update accur.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: HfO2 RRAM multi-level cell programming precision at 4 bits per cell fell below gradient update accuracy for ResNet-50 inference.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342822,7 +342822,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: p-bit thermal fluctuation rate at room temperature required sub-1ns free layer switching not achieve.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: p-bit thermal fluctuation rate at room temperature required sub-1ns free layer switching not achieved with current MgO barrier.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342840,7 +342840,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Ternary-valued CMOS cell with NMOS/PMOS level shifter fell below 3-valued noise margin in 5nm node d.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Ternary-valued CMOS cell with NMOS/PMOS level shifter fell below 3-valued noise margin in 5nm node drive current variability.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342858,7 +342858,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in autonomy technology could overcome the autonomy & control constraint: Approximate adder error probability bound in neural network inference fell outside provable safety e.",
+  "unlock": "Advances in autonomy technology could overcome the autonomy & control constraint: Approximate adder error probability bound in neural network inference fell outside provable safety envelope for safety-critical AI.",
   "unlocks": [
    "Computing & AI",
    "Transport"
@@ -342876,7 +342876,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in compute technology could overcome the compute cost constraint: Surrogate gradient backpropagation through time for 10-layer SNN training convergence required 100x .",
+  "unlock": "Advances in compute technology could overcome the compute cost constraint: Surrogate gradient backpropagation through time for 10-layer SNN training convergence required 100x compute vs ANN equivalent.",
   "unlocks": [
    "Computing & AI",
    "Manufacturing"
@@ -342894,7 +342894,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Reversible gate quantum dot cellular automata switching energy fell above Landauer limit kT ln2 due .",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Reversible gate quantum dot cellular automata switching energy fell above Landauer limit kT ln2 due to non-adiabatic operation.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -342912,7 +342912,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "motion",
-  "unlock": "Advances in compute technology could overcome the compute cost constraint: Generative molecular docking scoring function calibration against FEP required 10^5 GPU-hours per ta.",
+  "unlock": "Advances in compute technology could overcome the compute cost constraint: Generative molecular docking scoring function calibration against FEP required 10^5 GPU-hours per target above CADD budget.",
   "unlocks": [
    "Computing & AI",
    "Manufacturing"
@@ -342930,7 +342930,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in compute technology could overcome the compute cost constraint: CTF correction and particle picking for 500kDa protein at 1.5Å resolution required 10^6 particle ima.",
+  "unlock": "Advances in compute technology could overcome the compute cost constraint: CTF correction and particle picking for 500kDa protein at 1.5Å resolution required 10^6 particle images exceeding storage pipeline.",
   "unlocks": [
    "Computing & AI",
    "Manufacturing"
@@ -342948,7 +342948,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in compute technology could overcome the compute cost constraint: DIA-MS spectral library matching for single-cell proteome coverage at 5000 proteins required 3h GPU .",
+  "unlock": "Advances in compute technology could overcome the compute cost constraint: DIA-MS spectral library matching for single-cell proteome coverage at 5000 proteins required 3h GPU compute per sample.",
   "unlocks": [
    "Computing & AI",
    "Manufacturing"
@@ -342966,7 +342966,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in compute technology could overcome the compute cost constraint: 100M compound DEL selection count data ML model training for off-target deconvolution exceeded cloud.",
+  "unlock": "Advances in compute technology could overcome the compute cost constraint: 100M compound DEL selection count data ML model training for off-target deconvolution exceeded cloud compute budget per cycle.",
   "unlocks": [
    "Computing & AI",
    "Manufacturing"
@@ -342984,7 +342984,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Synchrotron beamline crystal soaking automation for 1000-fragment screen at 0.3mM fell below 50% cry.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Synchrotron beamline crystal soaking automation for 1000-fragment screen at 0.3mM fell below 50% crystal hit rate threshold.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -343002,7 +343002,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: PROTAC ternary complex cooperativity between E3 ligase and target POI required linker conformational.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: PROTAC ternary complex cooperativity between E3 ligase and target POI required linker conformational sampling not predictable by MD.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -343020,7 +343020,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: ADC DAR uniformity via THIOMAB site-specific conjugation fell below DAR 2.0 ±0.2 specification for c.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: ADC DAR uniformity via THIOMAB site-specific conjugation fell below DAR 2.0 ±0.2 specification for clinical batch release.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -343038,7 +343038,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Chloroacetamide covalent fragment reactivity half-life in plasma fell below 2h required for target e.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Chloroacetamide covalent fragment reactivity half-life in plasma fell below 2h required for target engagement in cell assay.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -343056,7 +343056,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Affimer library phage display panning against membrane receptor in detergent fell below nanomolar Kd.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Affimer library phage display panning against membrane receptor in detergent fell below nanomolar Kd selection frequency.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -343074,7 +343074,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "motion",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Bispecific IgG knobs-into-holes chain mispairing during CHO co-expression fell below 90% homodimer-f.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Bispecific IgG knobs-into-holes chain mispairing during CHO co-expression fell below 90% homodimer-free purity target.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -343092,7 +343092,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: AE sensor array discriminated stress corrosion cracking from traffic noise at SNR below 3dB in live-.",
+  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: AE sensor array discriminated stress corrosion cracking from traffic noise at SNR below 3dB in live-load bridge steel.",
   "unlocks": [
    "Computing & AI",
    "Earth & Resources"
@@ -343110,7 +343110,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Ultrasonic in-line inspection tool wall thickness measurement at <5mm resolution in 30-inch diameter.",
+  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Ultrasonic in-line inspection tool wall thickness measurement at <5mm resolution in 30-inch diameter gas pipeline geofencing data.",
   "unlocks": [
    "Computing & AI",
    "Earth & Resources"
@@ -343128,7 +343128,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Embedded MEMS strain sensor ASIC drift under concrete alkaline environment exceeded 100μstrain calib.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Embedded MEMS strain sensor ASIC drift under concrete alkaline environment exceeded 100μstrain calibration accuracy after 5 years.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -343146,7 +343146,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Road surface anomaly classification from dashcam at 60km/h in rain fell below 90% F1 score required .",
+  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Road surface anomaly classification from dashcam at 60km/h in rain fell below 90% F1 score required for maintenance trigger.",
   "unlocks": [
    "Computing & AI",
    "Earth & Resources"
@@ -343164,7 +343164,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Millimeter wave radar foreign object debris detection at 5cm^2 RCS fell below FAA AC 150/5220-24 rel.",
+  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Millimeter wave radar foreign object debris detection at 5cm^2 RCS fell below FAA AC 150/5220-24 reliability standard in crosswind.",
   "unlocks": [
    "Computing & AI",
    "Earth & Resources"
@@ -343182,7 +343182,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Wireless MEMS inclinometer drift in road tunnel at 95% humidity caused settlement alarm false positi.",
+  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Wireless MEMS inclinometer drift in road tunnel at 95% humidity caused settlement alarm false positive above 1/month threshold.",
   "unlocks": [
    "Computing & AI",
    "Earth & Resources"
@@ -343200,7 +343200,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Vibrating wire piezometer temperature correction accuracy in concrete dam seepage zone fell below 0..",
+  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Vibrating wire piezometer temperature correction accuracy in concrete dam seepage zone fell below 0.1m head dam safety threshold.",
   "unlocks": [
    "Computing & AI",
    "Earth & Resources"
@@ -343218,7 +343218,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Ground microphone leak correlation in polyethylene pipe at 200m fell below 0.5m location accuracy re.",
+  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Ground microphone leak correlation in polyethylene pipe at 200m fell below 0.5m location accuracy required for NRW reduction.",
   "unlocks": [
    "Computing & AI",
    "Earth & Resources"
@@ -343236,7 +343236,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Online DGA photoacoustic H2 sensor detection limit fell above 5 ppm threshold for IEC 60599 incipien.",
+  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Online DGA photoacoustic H2 sensor detection limit fell above 5 ppm threshold for IEC 60599 incipient fault classification.",
   "unlocks": [
    "Computing & AI",
    "Earth & Resources"
@@ -343254,7 +343254,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Inertial track geometry measurement at 200km/h alignment accuracy fell below EN 13848-2 wavelength b.",
+  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Inertial track geometry measurement at 200km/h alignment accuracy fell below EN 13848-2 wavelength band B isolation specification.",
   "unlocks": [
    "Computing & AI",
    "Earth & Resources"
@@ -343272,7 +343272,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: N2 reduction reaction electrochemical cell Faradaic efficiency at ambient pressure fell below 10% du.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: N2 reduction reaction electrochemical cell Faradaic efficiency at ambient pressure fell below 10% due to HER competition.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -343290,7 +343290,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Structured catalyst Ni/Al2O3 Sabatier reactor CO2 conversion at 95% target required outlet temperatu.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Structured catalyst Ni/Al2O3 Sabatier reactor CO2 conversion at 95% target required outlet temperature control below ±5°C.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -343308,7 +343308,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Compost biocover methane oxidation efficiency at >500 g CH4/m2/day landfill emission fell below 90% .",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Compost biocover methane oxidation efficiency at >500 g CH4/m2/day landfill emission fell below 90% LFG capture equivalency.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -343326,7 +343326,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Nannochloropsis flat-panel PBR lipid productivity at 1g/L/day fell below economic breakeven at 5000L.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Nannochloropsis flat-panel PBR lipid productivity at 1g/L/day fell below economic breakeven at 5000L outdoor module scale.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -343344,7 +343344,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: MES cathode Sporomusa ovata acetate production rate at -0.8V vs SHE fell below 1g/L/day required for.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: MES cathode Sporomusa ovata acetate production rate at -0.8V vs SHE fell below 1g/L/day required for economic carbon capture.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -343362,7 +343362,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "motion",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: EDR stack current efficiency at 95% target fell below spec due to co-ion transport at high NaCl conc.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: EDR stack current efficiency at 95% target fell below spec due to co-ion transport at high NaCl concentration above 150g/L.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -343380,7 +343380,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Chlamydomonas reinhardtii sulfur-deprivation H2 yield at 200mL/L/h fell below 10-fold requirement fo.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Chlamydomonas reinhardtii sulfur-deprivation H2 yield at 200mL/L/h fell below 10-fold requirement for competitive solar H2 cost.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -343398,7 +343398,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Poplar endophyte TCE degradation rate in saturated zone fell below 10 mg/kg/day needed for 5-year re.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Poplar endophyte TCE degradation rate in saturated zone fell below 10 mg/kg/day needed for 5-year remediation target.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -343416,7 +343416,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Eisenia fetida red worm throughput at >2 kg organic waste/kg worm/week fell below SITA MSW diversion.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Eisenia fetida red worm throughput at >2 kg organic waste/kg worm/week fell below SITA MSW diversion cost equivalency.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -343434,7 +343434,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Horizontal ground loop glycol heat transfer coefficient at -15°C soil temperature caused COP below 2.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Horizontal ground loop glycol heat transfer coefficient at -15°C soil temperature caused COP below 2.5 in Nordic winter.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -343452,7 +343452,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "motion",
-  "unlock": "Advances in autonomy technology could overcome the autonomy & control constraint: SOFA-based sepsis prediction AI alert rate fell below 80% sensitivity at 4h advance warning without .",
+  "unlock": "Advances in autonomy technology could overcome the autonomy & control constraint: SOFA-based sepsis prediction AI alert rate fell below 80% sensitivity at 4h advance warning without exceeding 30% alarm fatigue.",
   "unlocks": [
    "Computing & AI",
    "Transport"
@@ -343470,7 +343470,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: CNN chest X-ray pneumonia detection AUC fell below 0.90 for portable AP views in ICU at image qualit.",
+  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: CNN chest X-ray pneumonia detection AUC fell below 0.90 for portable AP views in ICU at image quality below diagnostic standard.",
   "unlocks": [
    "Computing & AI",
    "Earth & Resources"
@@ -343488,7 +343488,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "motion",
-  "unlock": "Advances in autonomy technology could overcome the autonomy & control constraint: Intraoperative instrument tracking AI failed to maintain 95% visibility in smoke-obscured laparoscop.",
+  "unlock": "Advances in autonomy technology could overcome the autonomy & control constraint: Intraoperative instrument tracking AI failed to maintain 95% visibility in smoke-obscured laparoscopic field at 30fps.",
   "unlocks": [
    "Computing & AI",
    "Transport"
@@ -343506,7 +343506,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in autonomy technology could overcome the autonomy & control constraint: Population PK model Bayesian dose adaptation for pediatric sepsis vancomycin fell outside 10-40 mg/L.",
+  "unlock": "Advances in autonomy technology could overcome the autonomy & control constraint: Population PK model Bayesian dose adaptation for pediatric sepsis vancomycin fell outside 10-40 mg/L AUC/MIC target in 20%.",
   "unlocks": [
    "Computing & AI",
    "Transport"
@@ -343524,7 +343524,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in autonomy technology could overcome the autonomy & control constraint: NLP ICD-10-CM code assignment from clinical notes fell below 90% F1 on rare diagnosis codes outside .",
+  "unlock": "Advances in autonomy technology could overcome the autonomy & control constraint: NLP ICD-10-CM code assignment from clinical notes fell below 90% F1 on rare diagnosis codes outside training distribution.",
   "unlocks": [
    "Computing & AI",
    "Transport"
@@ -343542,7 +343542,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Non-mydriatic fundus photo grading AI for referable DR fell below 90% sensitivity in cataract-affect.",
+  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Non-mydriatic fundus photo grading AI for referable DR fell below 90% sensitivity in cataract-affected images in rural India.",
   "unlocks": [
    "Computing & AI",
    "Earth & Resources"
@@ -343560,7 +343560,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Smartwatch PPG-to-ECG AI AF detection fell below 98% specificity from motion artifact at wrist site .",
+  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Smartwatch PPG-to-ECG AI AF detection fell below 98% specificity from motion artifact at wrist site during exercise.",
   "unlocks": [
    "Computing & AI",
    "Earth & Resources"
@@ -343578,7 +343578,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Whole slide Ki-67 nuclear positivity counting AI fell below 5% interobserver variability equivalent .",
+  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Whole slide Ki-67 nuclear positivity counting AI fell below 5% interobserver variability equivalent on HER2-equivocal cases.",
   "unlocks": [
    "Computing & AI",
    "Earth & Resources"
@@ -343596,7 +343596,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in autonomy technology could overcome the autonomy & control constraint: In-hospital vital sign deterioration prediction model alert specificity fell below 80% causing workf.",
+  "unlock": "Advances in autonomy technology could overcome the autonomy & control constraint: In-hospital vital sign deterioration prediction model alert specificity fell below 80% causing workflow disruption per Joint Commission.",
   "unlocks": [
    "Computing & AI",
    "Transport"
@@ -343614,7 +343614,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Dermoscopy CNN melanoma sensitivity fell below dermatologist benchmark on acral lentiginous melanoma.",
+  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: Dermoscopy CNN melanoma sensitivity fell below dermatologist benchmark on acral lentiginous melanoma in pigmented skin.",
   "unlocks": [
    "Computing & AI",
    "Earth & Resources"
@@ -343632,7 +343632,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: 800V SiC inverter gate driver isolation thermal resistance in EV high-power charging caused IGBT jun.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: 800V SiC inverter gate driver isolation thermal resistance in EV high-power charging caused IGBT junction temperature overshoot.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -343650,7 +343650,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in regulation technology could overcome the regulation & trust constraint: Federal Bridge Gross Weight Formula waiver for BEV truck exceeding 80,000 lb due to battery pack wei.",
+  "unlock": "Advances in regulation technology could overcome the regulation & trust constraint: Federal Bridge Gross Weight Formula waiver for BEV truck exceeding 80,000 lb due to battery pack weight required FHWA rulemaking.",
   "unlocks": [
    "Manufacturing",
    "Transport"
@@ -343668,7 +343668,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in regulation technology could overcome the regulation & trust constraint: OCPP 2.0.1 smart charging implementation variance between EVSE vendors caused CPO ISO 15118-2 PnC in.",
+  "unlock": "Advances in regulation technology could overcome the regulation & trust constraint: OCPP 2.0.1 smart charging implementation variance between EVSE vendors caused CPO ISO 15118-2 PnC interoperability failure.",
   "unlocks": [
    "Manufacturing",
    "Transport"
@@ -343686,7 +343686,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Urban delivery EV depot overnight charging load peak caused transformer kVA overload requiring utili.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Urban delivery EV depot overnight charging load peak caused transformer kVA overload requiring utility upgrade exceeding fleet ROI.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -343704,7 +343704,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "stalled",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Strain gauge bottom bracket torque sensor calibration drift at 10% humidity variation caused assist .",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Strain gauge bottom bracket torque sensor calibration drift at 10% humidity variation caused assist level classification error.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -343722,7 +343722,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: In-pack gas sensor detection of thermal runaway precursor gases fell below 60s advance warning requi.",
+  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: In-pack gas sensor detection of thermal runaway precursor gases fell below 60s advance warning required for active safety response.",
   "unlocks": [
    "Computing & AI",
    "Earth & Resources"
@@ -343740,7 +343740,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: State of health estimation for second-life Li-ion pack from heterogeneous EV model fleet fell below .",
+  "unlock": "Advances in sensing technology could overcome the sensing & observability constraint: State of health estimation for second-life Li-ion pack from heterogeneous EV model fleet fell below ±5% SOH accuracy for grid bidding.",
   "unlocks": [
    "Computing & AI",
    "Earth & Resources"
@@ -343758,7 +343758,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: 200kW dynamic wireless charging coil alignment accuracy at 100mm air gap fell below 85% efficiency a.",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: 200kW dynamic wireless charging coil alignment accuracy at 100mm air gap fell below 85% efficiency at highway vehicle speed.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"
@@ -343776,7 +343776,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in regulation technology could overcome the regulation & trust constraint: EU Battery Regulation 2023/1542 digital passport data traceability for cobalt supply chain required .",
+  "unlock": "Advances in regulation technology could overcome the regulation & trust constraint: EU Battery Regulation 2023/1542 digital passport data traceability for cobalt supply chain required GBA standard not finalized.",
   "unlocks": [
    "Manufacturing",
    "Transport"
@@ -343794,7 +343794,7 @@
   "stalled": "2025",
   "era": "2020s",
   "status": "watch",
-  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Lithium carbonate recovery from NMC811 black mass leach liquor solvent extraction fell below 90% at .",
+  "unlock": "Advances in manufacturing technology could overcome the manufacturing precision constraint: Lithium carbonate recovery from NMC811 black mass leach liquor solvent extraction fell below 90% at 5000t/year pilot scale.",
   "unlocks": [
    "Manufacturing",
    "Computing & AI"

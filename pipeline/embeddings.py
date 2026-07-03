@@ -243,11 +243,18 @@ def cosine(a: list[float], b: list[float]) -> float:
     """Cosine similarity between two vectors, pure python.
 
     Returns 0.0 if either vector has zero norm (instead of dividing by zero).
+
+    Raises ValueError if the vectors have different lengths: callers always
+    compare vectors from the same embedding model/dimension, so a length
+    mismatch signals an upstream bug (stale cache entry from a different
+    model, mixed embedding runs, etc.) rather than something safe to mask by
+    silently truncating to the shorter vector.
     """
     if not a or not b:
         return 0.0
-    n = min(len(a), len(b))
-    dot = sum(a[i] * b[i] for i in range(n))
+    if len(a) != len(b):
+        raise ValueError(f"cosine: vector length mismatch ({len(a)} vs {len(b)})")
+    dot = sum(x * y for x, y in zip(a, b))
     norm_a = math.sqrt(sum(x * x for x in a))
     norm_b = math.sqrt(sum(x * x for x in b))
     if norm_a == 0.0 or norm_b == 0.0:

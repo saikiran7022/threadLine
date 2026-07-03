@@ -93,8 +93,16 @@ def run() -> None:
             choice = "q"
 
         if choice == "a":
+            used_ids = ({c["id"] for c in cases}
+                        | {c["id"] for j, c in enumerate(candidates) if j != i})
+            err = _validate(rec, tax, used_ids)
+            if err:
+                print(f"  !! invalid ({err}); keeping in queue")
+                i += 1
+                continue
             published = {k: rec[k] for k in CASE_KEYS if k in rec}
             published["source_url"] = rec.get("source_url", "")
+            published["confidence"] = rec.get("confidence")
             cases.append(published)
             ledger[rec.get("source_page", rec["title"])] = "published"
             candidates.pop(i)

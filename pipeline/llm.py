@@ -38,6 +38,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -131,9 +132,15 @@ def _load_config() -> dict:
     path = _ROOT / "pipeline" / "llm_config.json"
     if path.is_file():
         try:
-            _config_cache = json.loads(path.read_text())
+            parsed = json.loads(path.read_text())
         except (ValueError, OSError) as e:
             raise SystemExit(f"llm_config.json is invalid: {e}")
+        if not isinstance(parsed, dict):
+            raise SystemExit(
+                f"llm_config.json is invalid: expected a JSON object, "
+                f"got {type(parsed).__name__}"
+            )
+        _config_cache = parsed
     else:
         _config_cache = {}
     return _config_cache
@@ -347,13 +354,20 @@ _PROVIDERS = {
 }
 
 # Substrings marking "out of quota" — don't burn retries, fail over at once.
+# "429" is matched separately (see _is_quota) as an HTTP-status-like token
+# with word boundaries, so an unrelated number containing "429" (a timeout in
+# ms, a trace/request id, etc.) doesn't false-positive into a quota error.
 _QUOTA_MARKERS = ("session limit", "usage limit", "rate limit", "quota",
-                  "429", "insufficient_quota", "overloaded")
+                  "insufficient_quota", "overloaded")
+
+_QUOTA_429_RE = re.compile(r"(?<!\d)429(?!\d)")
 
 
 def _is_quota(msg: str) -> bool:
     m = msg.lower()
-    return any(k in m for k in _QUOTA_MARKERS)
+    if any(k in m for k in _QUOTA_MARKERS):
+        return True
+    return bool(_QUOTA_429_RE.search(m))
 
 
 # --------------------------------------------------------------------------- #

@@ -91,6 +91,23 @@ def _fts_query(q: str) -> str:
     return " ".join('"' + tok.replace('"', '""') + '"' for tok in tokens)
 
 
+def _reshape_signal(d: dict) -> dict:
+    """Reshape a raw signals-row dict (DB column names) into the API-facing
+    signal schema shared by GET /signals and the embedded `signals` list in
+    GET /cases/{id}: caseId, date, scores={judge, extraction_confidence},
+    taxonomy (parsed), sources (parsed). Mutates and returns `d`.
+    """
+    d["caseId"] = d.pop("case_id", None)
+    d["date"] = d.pop("date_label", None)
+    d["scores"] = {
+        "judge": d.pop("judge_score", None),
+        "extraction_confidence": d.pop("extraction_confidence", None),
+    }
+    d["taxonomy"] = d.pop("taxonomy_json", {}) or {}
+    d["sources"] = d.pop("sources_json", []) or []
+    return d
+
+
 def _paginate(total: int, page: int, per_page: int) -> dict:
     return {
         "total": total,
@@ -168,6 +185,8 @@ def list_cases(
             where_clauses.append("c.score >= ?")
             params.append(min_score)
 
+        offset = (page - 1) * per_page
+
         if q:
             # FTS5 search — sanitize to a literal-phrase query so operator-like
             # user input (hyphens, AND/OR/NOT, NEAR(), stray *, unterminated
@@ -176,34 +195,53 @@ def list_cases(
             if not fts_query:
                 return {"items": [], **_paginate(0, page, per_page)}
             try:
-                fts_rows = conn.execute(
-                    "SELECT id FROM cases_fts WHERE cases_fts MATCH ? ORDER BY rank LIMIT 1000",
+                total = conn.execute(
+                    "SELECT COUNT(*) FROM cases_fts WHERE cases_fts MATCH ?",
                     (fts_query,),
+                ).fetchone()[0]
+                if total == 0:
+                    return {"items": [], **_paginate(0, page, per_page)}
+                fts_rows = conn.execute(
+                    "SELECT id FROM cases_fts WHERE cases_fts MATCH ? ORDER BY rank LIMIT ? OFFSET ?",
+                    (fts_query, per_page, offset),
                 ).fetchall()
             except sqlite3.OperationalError:
                 raise HTTPException(status_code=400, detail="invalid search query")
             fts_ids = tuple(r["id"] for r in fts_rows)
             if not fts_ids:
-                return {"items": [], **_paginate(0, page, per_page)}
+                return {"items": [], **_paginate(total, page, per_page)}
             placeholders = ",".join("?" * len(fts_ids))
             where_clauses.append(f"c.id IN ({placeholders})")
             params.extend(fts_ids)
 
-        where_sql = ("WHERE " + " AND ".join(where_clauses)) if where_clauses else ""
+            where_sql = ("WHERE " + " AND ".join(where_clauses)) if where_clauses else ""
 
-        total = conn.execute(
-            f"SELECT COUNT(*) FROM cases c {where_sql}", params
-        ).fetchone()[0]
+            # fts_ids is already the correctly paginated (LIMIT/OFFSET) page of
+            # matching ids in rank order, so no further LIMIT/OFFSET is needed
+            # here — just fetch the full rows for those ids (kept in score
+            # order, consistent with the non-search branch below).
+            rows = conn.execute(
+                f"""SELECT c.*,
+                        (SELECT COUNT(*) FROM signals s WHERE s.case_id = c.id) AS signal_count
+                    FROM cases c {where_sql}
+                    ORDER BY c.score DESC, c.id""",
+                params,
+            ).fetchall()
+        else:
+            where_sql = ("WHERE " + " AND ".join(where_clauses)) if where_clauses else ""
 
-        offset = (page - 1) * per_page
-        rows = conn.execute(
-            f"""SELECT c.*,
-                    (SELECT COUNT(*) FROM signals s WHERE s.case_id = c.id) AS signal_count
-                FROM cases c {where_sql}
-                ORDER BY c.score DESC, c.id
-                LIMIT ? OFFSET ?""",
-            params + [per_page, offset],
-        ).fetchall()
+            total = conn.execute(
+                f"SELECT COUNT(*) FROM cases c {where_sql}", params
+            ).fetchone()[0]
+
+            rows = conn.execute(
+                f"""SELECT c.*,
+                        (SELECT COUNT(*) FROM signals s WHERE s.case_id = c.id) AS signal_count
+                    FROM cases c {where_sql}
+                    ORDER BY c.score DESC, c.id
+                    LIMIT ? OFFSET ?""",
+                params + [per_page, offset],
+            ).fetchall()
 
         items = []
         for row in rows:
@@ -239,7 +277,7 @@ def get_case(case_id: str):
                ORDER BY s.judge_score DESC NULLS LAST, s.id DESC""",
             (case_id,),
         ).fetchall()
-        d["signals"] = [_row_to_dict(s) for s in sigs]
+        d["signals"] = [_reshape_signal(_row_to_dict(s)) for s in sigs]
         return d
     finally:
         conn.close()
@@ -291,19 +329,7 @@ def list_signals(
             params + [per_page, offset],
         ).fetchall()
 
-        items = []
-        for row in rows:
-            d = _row_to_dict(row)
-            # Reshape to match frontend signal schema
-            d["caseId"] = d.pop("case_id", None)
-            d["date"] = d.pop("date_label", None)
-            d["scores"] = {
-                "judge": d.pop("judge_score", None),
-                "extraction_confidence": d.pop("extraction_confidence", None),
-            }
-            d["taxonomy"] = d.pop("taxonomy_json", {}) or {}
-            d["sources"] = d.pop("sources_json", []) or []
-            items.append(d)
+        items = [_reshape_signal(_row_to_dict(row)) for row in rows]
 
         return {"items": items, **_paginate(total, page, per_page)}
     finally:

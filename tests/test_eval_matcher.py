@@ -108,6 +108,75 @@ def test_missing_case_id_is_skipped_not_counted(tmp_path, monkeypatch, capsys):
     assert "WARNING" in out
 
 
+def _bulk_case(case_id: str, blocker_type: str, why_stalled: str) -> dict:
+    """Bulk-schema case: field/why_stalled/unlock instead of from/blocker/now,
+    matching the ~3,433 bulk-injected cases in data/cases.json."""
+    return {
+        "id": case_id,
+        "title": f"Case {case_id}",
+        "blockerType": blocker_type,
+        "field": "Transport",
+        "why_stalled": why_stalled,
+        "unlock": "Some later breakthrough resolved it.",
+        "score": 50,
+    }
+
+
+def test_run_normalizes_bulk_schema_cases_before_semantic_embedding(tmp_path, monkeypatch):
+    """run(use_semantic=True) must call _normalize_case on cases loaded from
+    cases.json before building embedding text, so a bulk-schema case's
+    why_stalled text (not empty) reaches embeddings.embed(). Regression for
+    eval_matcher.run() loading cases.json directly and skipping the
+    correlate._normalize_case shim that correlate.run() applies."""
+    cases = [_bulk_case("bulk-1", "Energy density", "Real blocker text here.")]
+    pairs = [_pair("bulk-1", ["energy.density"], True)]
+    _setup(tmp_path, monkeypatch, cases, pairs)
+
+    captured_texts = []
+
+    class FakeEmbeddings:
+        @staticmethod
+        def embed(texts):
+            captured_texts.append(list(texts))
+            return [[1.0, 0.0] for _ in texts]
+
+        @staticmethod
+        def cosine(a, b):
+            return 1.0
+
+    monkeypatch.setattr(eval_matcher, "embeddings", FakeEmbeddings)
+
+    eval_matcher.run(use_judge=False, use_semantic=True)
+
+    # First embed() call is case texts (see run()'s case_texts / cap_texts order).
+    case_texts = captured_texts[0]
+    assert case_texts == ["Case bulk-1 Real blocker text here."]
+    # Would be just "Case bulk-1" (blocker text dropped) without normalization.
+    assert "Real blocker text here." in case_texts[0]
+
+
+def test_run_normalizes_bulk_schema_cases_before_judge_call(tmp_path, monkeypatch):
+    """run(use_judge=True) must pass the normalized blocker/now/from text
+    (not empty strings) into _judge() for a bulk-schema case."""
+    cases = [_bulk_case("bulk-2", "Energy density", "Another real blocker.")]
+    pairs = [_pair("bulk-2", ["energy.density"], True)]
+    _setup(tmp_path, monkeypatch, cases, pairs)
+
+    captured_cases = []
+
+    def fake_judge(case, cap):
+        captured_cases.append(dict(case))
+        return {"score": 1.0, "rationale": "", "mechanism": ""}
+
+    monkeypatch.setattr(eval_matcher, "_judge", fake_judge)
+
+    eval_matcher.run(use_judge=True, use_semantic=False)
+
+    assert len(captured_cases) == 1
+    assert captured_cases[0]["blocker"] == "Another real blocker."
+    assert captured_cases[0]["from"] == "Transport"
+
+
 def test_predict_uses_label_variant_resolution_like_correlate(tmp_path, monkeypatch):
     """A case with a reworded (variant) blockerType label -- not the exact
     canonical taxonomy label -- must still produce a taxonomy hit via the

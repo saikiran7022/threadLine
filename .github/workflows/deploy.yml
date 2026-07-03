@@ -43,6 +43,15 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Install test dependencies
+        run: pip install pytest
+
+      - name: Run test suite
+        run: python -m pytest -q
+
+      - name: Clean stale detail chunks
+        run: rm -f site/data-detail-*.js
+
       - name: Rebuild site/data.js
         run: python -m pipeline.build_site
 

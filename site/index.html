@@ -728,6 +728,7 @@ function normalizeCase(c){
   o.unlocks     = Array.isArray(o.unlocks) ? o.unlocks.filter(Boolean) : [];
   o.score       = (o.score != null) ? o.score : (o.impactScore != null ? o.impactScore : 0);
   o.blocker     = o.blocker || o.why_stalled || "";
+  o.blockerSnippet = o.blockerSnippet || "";
   o.blockerType = o.blockerType || "";
   o.blurb       = o.blurb || o.why_stalled || o.unlock || "";
   o.then        = o.then || "";
@@ -737,7 +738,23 @@ function normalizeCase(c){
   o.status      = o.status || "stalled";
   o.diff        = Array.isArray(o.diff) ? o.diff : [];
   o.impact      = Array.isArray(o.impact) ? o.impact : [];
+  o._hay        = caseHay(o);
   return o;
+}
+
+/* Search haystack for a case: title/from/unlocks/blockerType/blurb are core
+   fields present for every case from initial load; blocker is detail-only
+   and empty until a drawer is opened (see openCase()'s Object.assign), so
+   fall back to blockerSnippet (a short server-truncated copy of blocker
+   shipped in the core bundle — see CORE_CASE_FIELDS/BLOCKER_SNIPPET_LEN in
+   pipeline/build_site.py) to keep blocker-text search correct and
+   session-independent for the whole corpus, not just cases whose chunk
+   happens to already be loaded. Cached on the case as `_hay` (see
+   normalizeCase() and openCase()'s detail-chunk callback) so renderCards()'s
+   filter doesn't rebuild/lowercase this string for all ~11k cases on every
+   keystroke. */
+function caseHay(c){
+  return (c.title+c.from+c.unlocks.join()+(c.blocker||c.blockerSnippet)+c.blockerType+c.blurb).toLowerCase();
 }
 
 /* Escape free text (case/signal fields from data.js, or raw user input from
@@ -748,6 +765,36 @@ function normalizeCase(c){
    user's own page). */
 function escapeHtml(s){
   return String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+
+/* Only http(s) links are safe to drop into an href — reject javascript:/data:/
+   other schemes that could execute in the context of this page. Returns null
+   (caller should omit the link) if the URL is missing, unparsable, or not
+   http(s). Used for source URLs pulled from data/signals.json, which are
+   pipeline-mined and not fully trusted. */
+function safeHttpUrl(url){
+  if (!url) return null;
+  try {
+    const u = new URL(url, location.href);
+    return (u.protocol === "http:" || u.protocol === "https:") ? u.href : null;
+  } catch (e) { return null; }
+}
+
+/* Make a non-interactive element (card/signal-row/mover — plain <div>s used
+   for their own layout convenience) reachable and operable via keyboard:
+   focusable, announced as a button by assistive tech, and activated by
+   Enter/Space in addition to click — mirrors native <button> behavior for
+   the many `<div onclick=...>` nav surfaces in this file. */
+function makeActivatable(el, handler){
+  el.tabIndex = 0;
+  el.setAttribute("role", "button");
+  el.onclick = handler;
+  el.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+      e.preventDefault();
+      handler(e);
+    }
+  });
 }
 CASES = CASES.map(normalizeCase);
 
@@ -881,8 +928,9 @@ function signalDelta(s){ return s.delta; }
 
 function renderSignalTrust(s){
   const src = (s.sources && s.sources[0]) ? s.sources[0] : null;
-  const srcHtml = src
-    ? `<a href="${src.url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Source</a>`
+  const safeUrl = src ? safeHttpUrl(src.url) : null;
+  const srcHtml = safeUrl
+    ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Source</a>`
     : `<span class="mono" style="font-size:.66rem">No primary link on file</span>`;
   const scores = [];
   if (s.scores && s.scores.extraction_confidence != null)
@@ -892,10 +940,10 @@ function renderSignalTrust(s){
   else if (s.provenance === "pipeline")
     scores.push(`<span class="chip-sc">not judge-scored</span>`);
   const tax = s.taxonomy || {};
-  const labels = (tax.intersection_labels || []).join(", ") || "(none on file — seed signal)";
-  const ids = (tax.intersection_ids || []).join(", ") || "—";
-  const rationale = s.rationale ? `<p style="margin-top:.25rem">${s.rationale}</p>` : "";
-  const mechanism = s.mechanism ? `<p class="mechanism">Mechanism: ${s.mechanism}</p>` : "";
+  const labels = escapeHtml((tax.intersection_labels || []).join(", ") || "(none on file — seed signal)");
+  const ids = escapeHtml((tax.intersection_ids || []).join(", ") || "—");
+  const rationale = s.rationale ? `<p style="margin-top:.25rem">${escapeHtml(s.rationale)}</p>` : "";
+  const mechanism = s.mechanism ? `<p class="mechanism">Mechanism: ${escapeHtml(s.mechanism)}</p>` : "";
   const msMap = {
     semantic: {cls:"ms-semantic", label:"semantic", title:"matched by embedding similarity"},
     taxonomy: {cls:"ms-taxonomy", label:"taxonomy", title:"matched by shared taxonomy blocker class"},
@@ -936,7 +984,7 @@ function buildSignalRow(s){
   const c = CASES.find(x=>x.id===cid) || {title: cid};
   const row = document.createElement("div");
   row.className = "sig";
-  row.onclick = ()=>openCase(cid);
+  makeActivatable(row, ()=>openCase(cid));
   const [m,d] = (s.date||"").split(" ");
   const delta = signalDelta(s);
   row.innerHTML = `
@@ -1126,8 +1174,8 @@ if (!SIGNALS.length) {
       .sort((a,b)=>(b.score||0)-(a.score||0)).slice(0,16);
     sideEl.innerHTML=`
       <div class="mono" style="font-size:.64rem;color:var(--muted);letter-spacing:.14em;text-transform:uppercase">bridge</div>
-      <h3 style="margin:.15rem 0 .5rem">${p.from} <span style="color:var(--signal)">→</span> ${p.to}</h3>
-      <p class="hint"><b style="color:var(--text)">${p.count}</b> stalled case${p.count!==1?'s':''} in <b style="color:var(--past)">${p.from}</b> could be unblocked by capabilities maturing in <b style="color:var(--modern)">${p.to}</b>.</p>
+      <h3 style="margin:.15rem 0 .5rem">${escapeHtml(p.from)} <span style="color:var(--signal)">→</span> ${escapeHtml(p.to)}</h3>
+      <p class="hint"><b style="color:var(--text)">${p.count}</b> stalled case${p.count!==1?'s':''} in <b style="color:var(--past)">${escapeHtml(p.from)}</b> could be unblocked by capabilities maturing in <b style="color:var(--modern)">${escapeHtml(p.to)}</b>.</p>
       <div class="mono" style="font-size:.7rem;margin:.55rem 0 .2rem">${statusChips(p)}</div>
       <div class="d-sub" style="margin-top:.8rem">strongest cases</div>
       <div style="display:flex;flex-direction:column;gap:.4rem;max-height:280px;overflow:auto">${
@@ -1141,11 +1189,11 @@ if (!SIGNALS.length) {
     const total=touching.reduce((s,p)=>s+p.count,0);
     sideEl.innerHTML=`
       <div class="mono" style="font-size:.64rem;color:var(--muted);letter-spacing:.14em;text-transform:uppercase">field</div>
-      <h3 style="margin:.15rem 0 .5rem">${f}</h3>
+      <h3 style="margin:.15rem 0 .5rem">${escapeHtml(f)}</h3>
       <p class="hint"><b style="color:var(--text)">${total}</b> case-bridges touch this field across <b>${touching.length}</b> connections.</p>
       <div class="d-sub" style="margin-top:.8rem">bridges</div>
       <div style="display:flex;flex-direction:column;gap:.4rem;max-height:300px;overflow:auto">${
-        touching.map(p=>`<button type="button" class="chip globe-pair" data-key="${p.from} ||| ${p.to}" style="text-align:left">${p.from===f?'→ '+p.to:p.from+' →'} <span style="color:var(--muted)">· ${p.count}</span></button>`).join('')
+        touching.map(p=>`<button type="button" class="chip globe-pair" data-key="${escapeHtml(p.from)} ||| ${escapeHtml(p.to)}" style="text-align:left">${p.from===f?'→ '+escapeHtml(p.to):escapeHtml(p.from)+' →'} <span style="color:var(--muted)">· ${p.count}</span></button>`).join('')
       }</div>`;
     sideEl.querySelectorAll('.globe-pair').forEach(btn=>{
       btn.addEventListener('click',()=>{ const pp=pairs[btn.dataset.key]; if(pp) showPair(pp); });
@@ -1234,14 +1282,14 @@ function renderCards(){
   const filtered=CASES.filter(c=>{
     const okF=activeFilter==="all"||c.status===activeFilter;
     const okField=!activeField||(c.from===activeField||c.unlocks.includes(activeField));
-    const hay=(c.title+c.from+c.unlocks.join()+c.blocker+c.blockerType+c.blurb).toLowerCase();
-    return okF&&okField&&hay.includes(q);
+    return okF&&okField&&c._hay.includes(q);
   });
   const shown=filtered.slice(0,CARDS_LIMIT);
   cardsEl.innerHTML="";
   shown.forEach(c=>{
     const d=document.createElement("div");
-    d.className="card"; d.onclick=()=>openCase(c.id);
+    d.className="card";
+    makeActivatable(d, ()=>openCase(c.id));
     d.innerHTML=`
       <span class="badge ${caseStatusMeta(c.status).b}">${caseStatusMeta(c.status).l}</span>
       <div class="era">${escapeHtml(c.era)}</div>
@@ -1268,7 +1316,16 @@ document.getElementById("filters").addEventListener("click",e=>{
   e.target.classList.add("on");
   activeFilter=e.target.dataset.f; renderCards();
 });
-document.getElementById("search").addEventListener("input",e=>{q=e.target.value.toLowerCase();renderCards();});
+/* Debounced so typing a query doesn't re-scan+re-render all ~11k cases on
+   every keystroke (the filter alone is ~37ms/call against the full corpus,
+   noticeable lag on low-end/mobile devices) — filtering runs once ~180ms
+   after the user pauses typing instead. */
+let _searchDebounce=null;
+document.getElementById("search").addEventListener("input",e=>{
+  const val=e.target.value.toLowerCase();
+  clearTimeout(_searchDebounce);
+  _searchDebounce=setTimeout(()=>{ q=val; renderCards(); }, 180);
+});
 renderCards();
 
 /* ================= DRAWER + deep links (#case=id) ================= */
@@ -1380,6 +1437,7 @@ function openCase(id, opts){
       const details = window.THREADLINE_DETAILS && window.THREADLINE_DETAILS[id];
       if(details) Object.assign(c, details);
       c._detailLoaded = true;
+      c._hay = caseHay(c);
       if(currentDrawerCase === id) renderCaseDrawer(c, false);
     });
   }
@@ -1491,7 +1549,7 @@ SIGNALS.forEach(s=>{const id=signalCaseId(s);byCase[id]=(byCase[id]||0)+signalDe
 Object.entries(byCase).sort((a,b)=>b[1]-a[1]).slice(0,5).forEach(([id,d])=>{
   const c=CASES.find(x=>x.id===id);
   if(!c) return;
-  const row=document.createElement("div"); row.className="mover"; row.onclick=()=>openCase(id);
+  const row=document.createElement("div"); row.className="mover"; makeActivatable(row, ()=>openCase(id));
   row.innerHTML=`<span class="mt">${escapeHtml(c.title)} <span class="mono" style="font-size:.66rem;color:var(--muted)">· ${escapeHtml(c.from)}</span></span><span class="md">+${d} pts</span>`;
   moversEl.appendChild(row);
 });

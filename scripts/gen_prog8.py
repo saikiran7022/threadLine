@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Twelfth wave - 250 entries for final push to 10k."""
-import argparse, json, pathlib, re, shutil
+import argparse, json, pathlib, shutil
 from datetime import datetime
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -215,9 +215,7 @@ IMPACT_BASE = {
     "regulation.trust":45,"manufacturing.precision":55,"sensing.observability":45,"autonomy.control":55,"forecasting.uncertainty":35,
 }
 
-def name_to_key(name):
-    slug = re.sub(r"[^a-z0-9]+","-",name.lower()).strip("-")
-    return slug[:40]
+from _id_utils import slugify as name_to_key, unique_id
 
 def make_case(name, era, field, blocker_key, why_stalled):
     case_id = name_to_key(name)
@@ -274,10 +272,11 @@ def build_new_cases(existing):
     new_cases = []
     for entry in ENTRIES:
         name, era, field, blocker_key, why_stalled = entry
-        case_id = name_to_key(name)
-        if case_id in existing_ids or name.lower() in existing_titles:
+        if name.lower() in existing_titles:
             continue
+        case_id = unique_id(name, existing_ids)
         case = make_case(name, era, field, blocker_key, why_stalled)
+        case["id"] = case_id
         new_cases.append(case)
         existing_ids.add(case_id)
         existing_titles.add(name.lower())

@@ -27,6 +27,13 @@ DATA = ROOT / "data"
 VALID_STATUSES = {"stalled", "watch", "motion", "revived"}
 URL_RE = re.compile(r"^https?://\S+$")
 
+# Mirrors pipeline/correlate.py run()'s default accept_threshold. Any
+# "pipeline"-provenance signal persisted below this bar means the source
+# data was written by a run that bypassed (or predates) the accept-threshold
+# gate in correlate.py — i.e. the pipeline's own relevance filter, not a
+# policy call this script is re-litigating.
+DEFAULT_ACCEPT_THRESHOLD = 0.4
+
 
 def _norm(s: str) -> str:
     """Normalize text for fuzzy comparison (mirrors pipeline/correlate.py _norm)."""
@@ -75,6 +82,7 @@ def main() -> int:
     bad_from_field = []
     bad_unlocks = []
     unresolved_blocker_types = []
+    truncated_unlock = []
     case_ids: set[str] = set()
 
     for c in cases:
@@ -107,6 +115,23 @@ def main() -> int:
         bt = c.get("blockerType", "")
         if bt not in blocker_label_map and _norm(bt) not in blocker_label_map:
             unresolved_blocker_types.append((cid, bt))
+
+        # Detect hard mid-word truncation of the "<template>: <detail>" form
+        # of `unlock` used by the mined "field"/"why_stalled" case schema
+        # (seen previously when a fixed-width slice of `why_stalled` was
+        # appended without regard to word boundaries, e.g. "...drop below ."
+        # or "...causing undetecte."). Scoped to that schema specifically
+        # (rather than every case's `unlock`) to avoid false positives on
+        # the older then/now/blocker schema, where a bare ":" is often just
+        # prose punctuation or notation (e.g. "H:C ratio").
+        unlock_text = c.get("unlock") or ""
+        if "field" in c and "why_stalled" in c and ":" in unlock_text:
+            detail = unlock_text.split(":", 1)[1].strip()
+            if detail and (
+                re.search(r"\s\.$", unlock_text)
+                or detail[-1] not in ".!?%\")'"
+            ):
+                truncated_unlock.append((cid, unlock_text))
 
     dup_ids = {k: v for k, v in ids_seen.items() if v > 1}
     dup_titles = {k: v for k, v in titles_seen.items() if v > 1}
@@ -162,6 +187,17 @@ def main() -> int:
         for cid, bt in unresolved_blocker_types[:10]:
             print(f"    FAIL {cid!r} blockerType={bt!r} unresolved")
 
+    print(f"  unlock text with likely mid-word truncation: {len(truncated_unlock)}")
+    if truncated_unlock:
+        # Informational: this is a content-quality smell, not a schema
+        # violation, so it doesn't fail the run — but it's worth surfacing
+        # since it has previously indicated real lost/garbled data (see
+        # git history: fixed 129 cases where the colon-suffix detail was a
+        # naive 100-char slice of `why_stalled` cut mid-word).
+        warnings += len(truncated_unlock)
+        for cid, text in truncated_unlock[:10]:
+            print(f"    WARN {cid!r} unlock looks truncated: {text!r}")
+
     # --- data/signals.json --------------------------------------------------
     signals_path = DATA / "signals.json"
     if signals_path.exists():
@@ -169,6 +205,7 @@ def main() -> int:
         print(f"\n=== data/signals.json ({len(signals)} records) ===")
         orphan_case_ids = []
         bad_urls = []
+        sub_threshold = []
         for s in signals:
             cid = s.get("caseId")
             if cid is not None and cid not in case_ids:
@@ -177,6 +214,10 @@ def main() -> int:
                 url = src.get("url", "")
                 if not URL_RE.match(url):
                     bad_urls.append((cid, url))
+            judge = (s.get("scores") or {}).get("judge")
+            if s.get("provenance") == "pipeline" and judge is not None \
+                    and judge < DEFAULT_ACCEPT_THRESHOLD:
+                sub_threshold.append((cid, judge, s.get("headline", "")))
         print(f"  signals with caseId not in cases.json: {len(orphan_case_ids)}")
         if orphan_case_ids:
             hard_failures += len(orphan_case_ids)
@@ -187,6 +228,20 @@ def main() -> int:
             hard_failures += len(bad_urls)
             for cid, url in bad_urls[:10]:
                 print(f"    FAIL caseId={cid!r} bad url {url!r}")
+        print(f"  pipeline signals below correlate.py's default accept_threshold "
+              f"({DEFAULT_ACCEPT_THRESHOLD}): {len(sub_threshold)}")
+        if sub_threshold:
+            # These should be structurally impossible under the current
+            # correlate.py (it drops any candidate with relevance below
+            # accept_threshold before a signal is ever built — see
+            # `if relevance < accept_threshold: continue`), so their
+            # presence means they were written by a run with a different
+            # (or missing) threshold gate. Informational, not a hard
+            # failure, since accept_threshold is a runtime-configurable
+            # policy value, not a schema invariant.
+            warnings += len(sub_threshold)
+            for cid, judge, headline in sub_threshold[:10]:
+                print(f"    WARN caseId={cid!r} judge={judge} headline={headline[:60]!r}")
 
     # --- data/capabilities.json ---------------------------------------------
     caps_path = DATA / "capabilities.json"
@@ -257,6 +312,41 @@ def main() -> int:
             hard_failures += len(bad_field)
             for i, field in bad_field[:10]:
                 print(f"    FAIL pair[{i}] field={field!r}")
+
+    # --- data/processed_capabilities.json ---------------------------------
+    processed_path = DATA / "processed_capabilities.json"
+    if processed_path.exists():
+        processed = _load(processed_path)
+        print(f"\n=== data/processed_capabilities.json ({len(processed)} records) ===")
+        placeholder_rows = []
+        source_ids: dict[str, int] = {}
+        for rec in processed:
+            sid = rec.get("source_id")
+            if sid is not None:
+                source_ids[sid] = source_ids.get(sid, 0) + 1
+            cap = (rec.get("capability") or "").strip()
+            title = (rec.get("source_title") or "").strip()
+            # `pipeline/extract.py`'s `_heuristic_extract()` (the --dry-run
+            # offline path) fills "capability" with a verbatim slice of the
+            # paper title rather than a real generated description. If that
+            # ever reaches processed_capabilities.json (e.g. a --dry-run
+            # invocation whose output got merged into the live file), it's a
+            # content-quality regression of the kind fixed previously (see
+            # git history: "Purge leaked test-fixture rows...").
+            if cap and title and cap == title:
+                placeholder_rows.append((sid, cap))
+        dup_source_ids = {k: v for k, v in source_ids.items() if v > 1}
+        print(f"  capability text identical to source_title (heuristic/dry-run "
+              f"placeholder rows): {len(placeholder_rows)}")
+        if placeholder_rows:
+            warnings += len(placeholder_rows)
+            for sid, cap in placeholder_rows[:10]:
+                print(f"    WARN source_id={sid!r} capability={cap[:70]!r}")
+        print(f"  duplicate source_id (>1 capability extracted per paper, "
+              f"informational): {len(dup_source_ids)}")
+        if dup_source_ids:
+            for sid, n in list(dup_source_ids.items())[:10]:
+                print(f"    INFO source_id={sid!r} appears {n}x")
 
     # --- data/fields.json ------------------------------------------------
     fields_path = DATA / "fields.json"

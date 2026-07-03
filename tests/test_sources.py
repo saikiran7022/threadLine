@@ -385,6 +385,75 @@ class TestGithubArchivedSource:
         assert len(repos) == 1
         assert repos[0]["title"] == "someone/good-repo"
 
+    def test_rate_limit_403_stops_remaining_queries(self, monkeypatch):
+        """A GitHub rate-limit response (HTTP 403/429) will fail identically
+        for every remaining query in the same run, so fetch() should break out
+        early instead of sleeping+retrying through all of them."""
+        monkeypatch.setattr(gha_mod.time, "sleep", lambda s: None)
+        monkeypatch.setattr(gha_mod, "SEARCH_QUERIES", [
+            "archived:true topic:hardware",
+            "archived:true topic:cad",
+            "archived:true topic:3d-printing",
+        ])
+
+        search_call_count = [0]
+
+        def fake_urlopen(req, timeout=30):
+            if "readme" in req.full_url:
+                raise urllib.error.HTTPError(req.full_url, 404, "not found", {}, None)
+            search_call_count[0] += 1
+            raise urllib.error.HTTPError(
+                req.full_url, 403, "rate limited",
+                {"X-RateLimit-Remaining": "0"}, None,
+            )
+
+        monkeypatch.setattr(gha_mod.urllib.request, "urlopen", fake_urlopen)
+
+        source = gha_mod.GitHubArchivedSource()
+        repos = source.fetch({"per_page": 5, "max_results": 5})
+
+        assert repos == []
+        # Must stop after the first rate-limited query, not retry all 3.
+        assert search_call_count[0] == 1
+
+    def test_generic_url_error_still_continues_to_next_query(self, monkeypatch):
+        """Preserve existing tolerance: a one-off transient (non-rate-limit)
+        error must not abort the whole fetch()."""
+        monkeypatch.setattr(gha_mod.time, "sleep", lambda s: None)
+        monkeypatch.setattr(gha_mod, "SEARCH_QUERIES", [
+            "archived:true topic:hardware",
+            "archived:true topic:cad",
+            "archived:true topic:3d-printing",
+        ])
+
+        good_repo = {
+            "id": 3,
+            "full_name": "someone/another-good-repo",
+            "description": "desc",
+            "language": "Python",
+            "pushed_at": "2021-01-01T00:00:00Z",
+            "html_url": "https://example.invalid/someone/another-good-repo",
+        }
+
+        search_call_count = [0]
+
+        def fake_urlopen(req, timeout=30):
+            if "readme" in req.full_url:
+                raise urllib.error.HTTPError(req.full_url, 404, "not found", {}, None)
+            search_call_count[0] += 1
+            if search_call_count[0] == 1:
+                raise urllib.error.URLError("boom")
+            return _json_response({"items": [good_repo]})
+
+        monkeypatch.setattr(gha_mod.urllib.request, "urlopen", fake_urlopen)
+
+        source = gha_mod.GitHubArchivedSource()
+        repos = source.fetch({"per_page": 5, "max_results": 5})
+
+        # All 3 queries attempted — generic errors don't cut the loop short.
+        assert search_call_count[0] == 3
+        assert len(repos) >= 1
+
 
 # --------------------------------------------------------------------------- #
 # arxiv_source

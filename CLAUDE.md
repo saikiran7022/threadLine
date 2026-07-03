@@ -17,6 +17,18 @@ Python pipeline + single static `site/index.html` that maps **stalled “cases�
 | Rebuild JS only | `make site` or `python -m pipeline.build_site` |
 | Live + judge | `make live` or `python -m pipeline.run --judge` |
 | Chunked extract | `python -m pipeline.run --extract-limit 25` |
+| Filter low-confidence caps | `python -m pipeline.run --min-confidence 0.5` |
+| Skip ingest, re-run extract/correlate | `python -m pipeline.run --no-ingest` |
+| Filter ingest sources | `python -m pipeline.run --source arxiv,semantic_scholar` |
+| Custom sources config | `python -m pipeline.run --sources-config PATH` |
+| Mine cases from seed data | `python -m pipeline.run --cases-github --no-ingest` |
+| Derive revival status (offline, safe) | `make status` (`pipeline.derive_status` + `build_site`) |
+| Golden-set matcher precision/recall | `make eval` (`pipeline.eval_matcher`, offline, no LLM by default) |
+
+`make help` lists the full Makefile target set, including `demo-reset`,
+`ingest`, `cases-mine`, `cases-github`, `cases-seeds`, `cases-sources`,
+`reverse-caps`, `reverse-signals`, `sources`, and `rejudge` — see README.md's
+"Make targets" table for the quick-reference version.
 
 ## Automated pipeline (`--auto`)
 
@@ -43,6 +55,27 @@ Auto-accept can also run standalone:
 python -m pipeline.auto_accept                  # default threshold 0.65
 python -m pipeline.auto_accept --threshold 0.70
 python -m pipeline.auto_accept --accept-all      # accept all valid candidates
+```
+
+## Other `pipeline.run` flags
+
+General flags outside `--auto`, mostly for tuning cost/latency/scope of a run:
+
+| Flag | Env var | Default | Purpose |
+|---|---|---|---|
+| `--min-confidence F` | — | `0.0` | Skip extracted capabilities below confidence `F` (0.0-1.0) |
+| `--source SRC,...` | — | all enabled | Comma-separated ingest source names to filter to |
+| `--sources-config PATH` | — | `data/sources_config.json` (or example) | Custom sources config JSON |
+| `--no-ingest` | — | off | Skip the ingest stage (re-run extract/correlate only) |
+| `--cases-github` | — | off | Mine cases from `seed_cancelled_programs.json` instead of Wikipedia |
+| `--seed-workers N` | `THREADLINE_SEED_WORKERS` | `4` | With `--cases-github`: parallel curated-seed LLM extract workers |
+| `--extract-workers N` | `THREADLINE_EXTRACT_WORKERS` | `5` | Parallel gate/extract LLM workers |
+| `--judge-workers N` | `THREADLINE_JUDGE_WORKERS` | `5` | With `--judge`: parallel judge LLM workers |
+
+```bash
+python -m pipeline.run --extract-workers 8         # parallel extract (default 5)
+python -m pipeline.run --judge --judge-workers 8   # parallel judge (default 5)
+python -m pipeline.run --cases-github --no-ingest --seed-workers 4
 ```
 
 ## LLM backends (`pipeline/llm.py`)
@@ -319,7 +352,8 @@ make api         # uvicorn api.main:app --reload --port 8000
 ```
 
 `api/main.py` reads `data/threadline.db` and exposes `/health`, `/stats`,
-`/taxonomy`, `/cases`, `/signals`, and `/runs`. `render.yaml` and `Dockerfile`
+`/taxonomy`, `/fields`, `/cases`, `/cases/{case_id}`, `/signals`, and `/runs`.
+`render.yaml` and `Dockerfile`
 at the repo root deploy this API server (e.g. to Render.com) as an
 alternative or complement to the static-site deploy in "Deploy the static
 site" in README.md — the DB is rebuilt from the same `data/*.json` files, so

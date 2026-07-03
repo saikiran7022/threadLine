@@ -7,11 +7,18 @@ Usage:
   python -m scripts.seed_to_cases [--dry-run] [--threshold 0.75]
 """
 
-import json, re, sys, hashlib, os, glob, argparse
+import json, sys, hashlib, os, glob, argparse, shutil
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
+
+# Support both `python -m scripts.seed_to_cases` (sys.path[0] == cwd) and
+# `python3 scripts/seed_to_cases.py` (sys.path[0] == scripts/) invocation
+# styles by explicitly ensuring scripts/ is importable either way.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _id_utils import unique_id  # noqa: E402
 
 # ── Taxonomy ──────────────────────────────────────────────────────────────────
 TAX = json.load(open(ROOT / "taxonomy.json"))
@@ -46,9 +53,16 @@ def resolve_blocker(raw: str) -> tuple[str, str]:
             return k, lbl
     return "manufacturing.precision", BLOCKER_LABELS["manufacturing.precision"]
 
-def make_id(name: str) -> str:
-    slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
-    return slug[:40]
+def make_id(name: str, existing_ids: set | None = None) -> str:
+    """Collision-safe id: base slug, or a numeric-suffixed variant if the
+    base slug already collides with an id in `existing_ids`. Passing no
+    `existing_ids` returns the bare (possibly-colliding) base slug, kept
+    only for any external callers that don't yet have a `used` set handy;
+    all in-repo call sites below always pass `existing_ids`.
+    """
+    if existing_ids is None:
+        existing_ids = set()
+    return unique_id(name, existing_ids)
 
 def make_score(blocker_key: str, field: str) -> int:
     """Heuristic impact score 25-75."""
@@ -129,10 +143,7 @@ def entry_to_case(entry: dict, existing_ids: set) -> dict | None:
     blocker_key, blocker_label = resolve_blocker(raw_blocker)
     why_stalled = entry.get("why_stalled", entry.get("blocker_reason", "")).strip()
 
-    case_id = make_id(name)
-    # Avoid duplicate IDs
-    if case_id in existing_ids:
-        return None
+    case_id = make_id(name, existing_ids)
 
     unlocks_pool = BLOCKER_TO_UNLOCKS.get(blocker_key, ["Manufacturing"])
     unlocks = [u for u in unlocks_pool if u != field][:2] or [unlocks_pool[0]]
@@ -180,10 +191,6 @@ def main():
             if name.lower() in existing_names:
                 skipped += 1
                 continue
-            case_id = make_id(name)
-            if case_id in existing_ids:
-                skipped += 1
-                continue
             case = entry_to_case(entry, existing_ids)
             if case:
                 new_cases.append(case)
@@ -196,6 +203,11 @@ def main():
     if args.dry_run:
         print("[dry-run] Not writing.")
         return
+
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    backup = DATA / f"cases.backup.{stamp}.json"
+    shutil.copy2(DATA / "cases.json", backup)
+    print(f"Backup written: {backup.name}")
 
     all_cases = existing + new_cases
     with open(DATA / "cases.json", "w") as f:

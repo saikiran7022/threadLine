@@ -272,6 +272,70 @@ def test_label_to_ids_unmapped_label_returns_empty_without_raising():
     assert correlate._case_class_ids({}, label_map) == []
 
 
+def test_normalize_case_unlock_only_does_not_fill_blocker():
+    """A bulk-schema case with 'unlock' but no 'why_stalled'/'blocker' must
+    NOT have its blocker field filled from 'unlock' -- that's the solution
+    text, not the obstacle. Regression: prior code fell back to `unlock`,
+    leaving case['blocker'] == case['now'], both holding the solution text
+    and the actual blocker missing entirely."""
+    case = {
+        "id": "bulk-1",
+        "title": "Bulk Case",
+        "field": "Energy",
+        "unlock": "New catalyst solved the yield problem.",
+    }
+    correlate._normalize_case(case)
+
+    assert case["blocker"] == ""
+    assert case["blocker"] != case["now"]
+    # 'now' still legitimately fills from unlock (that fallback is unaffected).
+    assert case["now"] == "New catalyst solved the yield problem."
+
+
+def test_normalize_case_prefers_why_stalled_over_unlock_for_blocker():
+    """Sanity check the still-supported path: why_stalled (when present)
+    fills blocker, not unlock."""
+    case = {
+        "id": "bulk-2",
+        "title": "Bulk Case 2",
+        "field": "Energy",
+        "why_stalled": "Real blocker text here.",
+        "unlock": "Solution text here.",
+    }
+    correlate._normalize_case(case)
+
+    assert case["blocker"] == "Real blocker text here."
+    assert case["now"] == "Solution text here."
+
+
+def test_resolve_judge_workers_default_is_five():
+    assert correlate._resolve_judge_workers(None) == 5
+
+
+def test_resolve_judge_workers_explicit_arg_wins_over_env(monkeypatch):
+    monkeypatch.setenv("THREADLINE_JUDGE_WORKERS", "10")
+    assert correlate._resolve_judge_workers(7) == 7
+
+
+def test_resolve_judge_workers_env_override(monkeypatch):
+    monkeypatch.setenv("THREADLINE_JUDGE_WORKERS", "8")
+    assert correlate._resolve_judge_workers(None) == 8
+
+
+def test_resolve_judge_workers_malformed_env_falls_back_to_default(monkeypatch):
+    """Malformed/non-numeric THREADLINE_JUDGE_WORKERS (e.g. a stray 'auto' or
+    empty string from a wrapper script) must degrade to the documented
+    default of 5 workers instead of raising ValueError and crashing a live
+    --judge run."""
+    monkeypatch.setenv("THREADLINE_JUDGE_WORKERS", "abc")
+    assert correlate._resolve_judge_workers(None) == 5
+
+
+def test_resolve_judge_workers_clamps_to_max_32(monkeypatch):
+    monkeypatch.setenv("THREADLINE_JUDGE_WORKERS", "100")
+    assert correlate._resolve_judge_workers(None) == 32
+
+
 def test_run_warns_once_for_unmapped_blocker_types(tmp_path, monkeypatch, capsys):
     """A case with an unresolvable blockerType (e.g. "Technical barrier")
     can never taxonomy-match; correlate.run() must print a visible warning

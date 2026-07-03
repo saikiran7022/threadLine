@@ -24,6 +24,20 @@ def test_cosine_zero_vector_is_zero():
     assert embeddings.cosine([], []) == 0.0
 
 
+def test_cosine_mismatched_lengths_raises_value_error():
+    """Vectors of different lengths indicate an upstream bug (stale cache
+    entry from a different embedding model, mixed embedding runs, etc.) —
+    cosine() must raise rather than silently computing a mathematically
+    inconsistent hybrid (dot product truncated to the shorter length while
+    norms are computed over the full untruncated vectors)."""
+    import pytest
+    with pytest.raises(ValueError, match="vector length mismatch"):
+        embeddings.cosine([3.0, 4.0], [1.0, 0.0, 0.0])
+
+    with pytest.raises(ValueError, match="vector length mismatch"):
+        embeddings.cosine([1.0, 0.0, 0.0], [3.0, 4.0])
+
+
 def test_embed_cache_hit_avoids_second_provider_call(tmp_path, monkeypatch):
     cache_file = tmp_path / "embeddings_cache.json"
     monkeypatch.setattr(embeddings, "CACHE_FILE", cache_file)

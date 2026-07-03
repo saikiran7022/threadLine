@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import json
+import re
+import threading
+import time
 
 import pytest
 
@@ -271,3 +274,48 @@ class TestRunLiveCrashSafeResume:
         caps = json.loads(caps_f.read_text())
         assert len(caps) == 1
         assert caps[0]["source_id"] == "a:1"
+
+    def test_abort_cancels_pending_futures_not_yet_started(self, tmp_path, monkeypatch):
+        """Once one item's LLM call exhausts its failover chain, the pool must
+        cancel every still-queued (not-yet-started) item instead of letting
+        the ThreadPoolExecutor's default context-manager shutdown (wait=True)
+        run every already-submitted task to completion — that would burn LLM
+        quota exactly when the code is trying to stop burning it."""
+        n_items = 10
+        items = [self._mk_item(n) for n in range(1, n_items + 1)]
+        inbox_f, caps_f = self._setup(tmp_path, monkeypatch, items)
+
+        started: set[int] = set()
+        lock = threading.Lock()
+
+        def fake_ask_role(role, prompt, max_tokens=None):
+            m = re.search(r"Paper (\d+)", prompt)
+            n = int(m.group(1)) if m else 0
+            with lock:
+                started.add(n)
+            if n == 1:
+                raise RuntimeError("quota exceeded")
+            # Hold this worker busy long enough that the main thread's
+            # abort+cancel has a wide window to reach the still-queued
+            # (not-yet-started) items before a freed worker can grab them.
+            time.sleep(0.15)
+            if role == "gate":
+                return "YES"
+            return json.dumps({
+                "capability": "does something", "field": "Energy",
+                "blocker_classes": ["energy.density"], "maturity": 3, "confidence": 0.8,
+            })
+
+        monkeypatch.setattr(extract_mod.llm, "ask_role", fake_ask_role)
+
+        with pytest.raises(SystemExit):
+            extract_mod.run(dry_run=False, limit=None, extract_workers=2)
+
+        # The failing item and whichever item(s) were already concurrently
+        # running when it failed must have started — but cancellation must
+        # have stopped the run well short of burning through all 10 items.
+        assert 1 in started
+        assert len(started) < n_items - 3, (
+            f"expected cancellation to stop most queued work, but {len(started)}/"
+            f"{n_items} items were started: {sorted(started)}"
+        )

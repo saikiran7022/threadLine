@@ -68,11 +68,17 @@ def run(
 
     used_ids = {c["id"] for c in cases}
     kept: list[dict] = []
+    newly_published: list[dict] = []
     accepted = low_conf = invalid = 0
 
     for rec in candidates:
         title = rec.get("title", rec.get("source_page", "?"))
-        conf = float(rec.get("confidence", 0.0))
+        try:
+            conf = float(rec.get("confidence", 0.0) or 0.0)
+        except (TypeError, ValueError):
+            print(f"[auto-accept] WARN unparsable confidence {rec.get('confidence')!r} "
+                  f"for {title!r}; treating as 0.0")
+            conf = 0.0
 
         if not accept_all and conf < threshold:
             kept.append(rec)
@@ -92,6 +98,7 @@ def run(
         published["source_url"] = rec.get("source_url", "")
         published["confidence"] = conf
         cases.append(published)
+        newly_published.append(published)
         used_ids.add(rec["id"])
 
         ledger_key = rec.get("source_page", title)
@@ -114,12 +121,12 @@ def run(
         f"{invalid} invalid → {len(cases)} total cases, {len(kept)} candidates remain"
     )
 
-    # Sync accepted cases to SQLite
+    # Sync newly-accepted cases to SQLite (not the whole corpus)
     if accepted:
         try:
             init_db()
             with conn_ctx() as conn:
-                for case in cases:
+                for case in newly_published:
                     upsert_case(conn, case)
             print(f"[auto-accept] synced {accepted} cases → SQLite")
         except Exception as e:

@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import os
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from .base import Source
@@ -82,6 +83,14 @@ class GitHubArchivedSource(Source):
             try:
                 with urllib.request.urlopen(req, timeout=30) as resp:
                     data = json.loads(resp.read())
+            except urllib.error.HTTPError as e:
+                if e.code in (403, 429):
+                    print(f"[github_archived] WARN rate-limited (HTTP {e.code}) on query "
+                          f"'{query[:40]}...' — stopping remaining queries early")
+                    break
+                print(f"[github_archived] WARN query '{query[:40]}...': {e}")
+                time.sleep(5)
+                continue
             except Exception as e:
                 print(f"[github_archived] WARN query '{query[:40]}...': {e}")
                 time.sleep(5)

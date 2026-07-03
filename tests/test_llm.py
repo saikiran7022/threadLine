@@ -170,6 +170,28 @@ class TestCursorQuotaFailover:
     def test_quota_markers_detected(self, msg):
         assert llm._is_quota(msg)
 
+    @pytest.mark.parametrize("msg", [
+        "connection reset after 42900ms of waiting",
+        "request id trace-4293021 failed",
+        "timeout after 4290000 ms",
+        "port 42900 unreachable",
+    ])
+    def test_unrelated_numbers_containing_429_are_not_quota(self, msg):
+        """A bare substring check for '429' false-positives on unrelated
+        numbers (timeouts, trace ids, ports, byte counts) that merely contain
+        the digits 429. Only an HTTP-status-like standalone '429' token
+        should trip quota-fast-failover."""
+        assert not llm._is_quota(msg)
+
+    @pytest.mark.parametrize("msg", [
+        "429 too many requests",
+        "http 429",
+        "error: status 429 received",
+        "(429): rate limited",
+    ])
+    def test_standalone_429_token_is_still_quota(self, msg):
+        assert llm._is_quota(msg)
+
     def test_cursor_quota_causes_immediate_failover(self):
         """ask_role() should not retry on quota; instead advance chain at once."""
         quota_proc = SimpleNamespace(returncode=1, stdout="", stderr="429 rate limit")
@@ -248,6 +270,56 @@ class TestLoadConfig:
         monkeypatch.setattr(llm, "_config_cache", None)
         with pytest.raises(SystemExit, match="llm_config.json is invalid"):
             llm._load_config()
+
+    def test_json_array_raises_system_exit(self, monkeypatch, tmp_path):
+        """A syntactically-valid JSON file that isn't an object (e.g. a bare
+        list) must not be silently cached as-is — resolve_chain()'s `role in
+        cfg` would then do list-membership checks instead of dict lookups,
+        masking the misconfiguration instead of raising a clear error."""
+        pdir = tmp_path / "pipeline"
+        pdir.mkdir()
+        (pdir / "llm_config.json").write_text(json.dumps(["claude:x"]))
+        monkeypatch.setattr(llm, "_ROOT", tmp_path)
+        monkeypatch.setattr(llm, "_config_cache", None)
+        with pytest.raises(SystemExit, match="llm_config.json is invalid"):
+            llm._load_config()
+
+    def test_json_scalar_raises_system_exit(self, monkeypatch, tmp_path):
+        """A bare JSON scalar (e.g. `42`) must raise a clear SystemExit
+        instead of an unhandled TypeError once resolve_chain() tries
+        `role in cfg` against a non-iterable/non-dict value."""
+        pdir = tmp_path / "pipeline"
+        pdir.mkdir()
+        (pdir / "llm_config.json").write_text("42")
+        monkeypatch.setattr(llm, "_ROOT", tmp_path)
+        monkeypatch.setattr(llm, "_config_cache", None)
+        with pytest.raises(SystemExit, match="llm_config.json is invalid"):
+            llm._load_config()
+
+    def test_json_string_raises_system_exit(self, monkeypatch, tmp_path):
+        pdir = tmp_path / "pipeline"
+        pdir.mkdir()
+        (pdir / "llm_config.json").write_text(json.dumps("gate"))
+        monkeypatch.setattr(llm, "_ROOT", tmp_path)
+        monkeypatch.setattr(llm, "_config_cache", None)
+        with pytest.raises(SystemExit, match="llm_config.json is invalid"):
+            llm._load_config()
+
+    def test_json_array_via_resolve_chain_raises_system_exit_not_typeerror(
+        self, monkeypatch, tmp_path
+    ):
+        """End-to-end repro of the reported bug: resolve_chain('gate') must
+        raise SystemExit (not a bare TypeError) when llm_config.json holds a
+        non-dict top-level value."""
+        pdir = tmp_path / "pipeline"
+        pdir.mkdir()
+        (pdir / "llm_config.json").write_text("42")
+        monkeypatch.setattr(llm, "_ROOT", tmp_path)
+        monkeypatch.setattr(llm, "_config_cache", None)
+        monkeypatch.setattr(llm, "_ENV_LOADED", True)
+        monkeypatch.delenv("THREADLINE_GATE", raising=False)
+        with pytest.raises(SystemExit, match="llm_config.json is invalid"):
+            llm.resolve_chain("gate")
 
     def test_valid_json_is_loaded_and_then_cached(self, monkeypatch, tmp_path):
         pdir = tmp_path / "pipeline"
@@ -474,3 +546,104 @@ class TestCodexProvider:
     def test_codex_in_providers_registry(self):
         assert "codex" in llm._PROVIDERS
         assert llm._PROVIDERS["codex"] is llm._codex
+
+
+# --------------------------------------------------------------------------- #
+# ask_role — retry/backoff/multi-step-failover
+# --------------------------------------------------------------------------- #
+
+class TestAskRole:
+    """Direct coverage of ask_role()'s retry/backoff/failover core, with
+    time.sleep patched to a no-op so tests don't actually wait 10-20s."""
+
+    def _patch_sleep(self):
+        return patch.object(llm.time, "sleep")
+
+    def test_transient_error_then_success_within_same_step_uses_backoff(self):
+        """A non-quota error on attempt 1 that succeeds on attempt 2 should
+        retry (sleeping 10s once) rather than failing over, and the eventual
+        success value must be returned."""
+        calls = {"n": 0}
+
+        def flaky(model, prompt, max_tokens):
+            calls["n"] += 1
+            if calls["n"] == 1:
+                raise RuntimeError("transient network blip")
+            return "success on retry"
+
+        with patch.object(llm, "resolve_chain", return_value=["claude:m1"]):
+            with patch.object(llm, "_PROVIDERS", {"claude": flaky}):
+                with self._patch_sleep() as mock_sleep:
+                    result = llm.ask_role("gate", "prompt")
+
+        assert result == "success on retry"
+        assert calls["n"] == 2
+        mock_sleep.assert_called_once_with(10)
+
+    def test_persistent_non_quota_error_advances_to_next_step(self):
+        """A non-quota error that persists through all `retries` attempts on
+        step 1 must exhaust that step's retries (with 10s, 20s backoff) and
+        then advance to the next chain step, not just quota errors."""
+        calls = {"claude": 0, "openai": 0}
+
+        def always_fails(model, prompt, max_tokens):
+            calls["claude"] += 1
+            raise RuntimeError("persistent transient failure")
+
+        def succeeds(model, prompt, max_tokens):
+            calls["openai"] += 1
+            return "fallback success"
+
+        with patch.object(llm, "resolve_chain", return_value=["claude:m1", "openai:m2"]):
+            with patch.object(llm, "_PROVIDERS", {"claude": always_fails, "openai": succeeds}):
+                with self._patch_sleep() as mock_sleep:
+                    result = llm.ask_role("gate", "prompt", retries=3)
+
+        assert result == "fallback success"
+        assert calls["claude"] == 3  # all 3 attempts used before advancing
+        assert calls["openai"] == 1
+        assert mock_sleep.call_args_list == [((10,),), ((20,),)]
+
+    def test_all_steps_failing_raises_runtime_error_with_all_summaries(self):
+        """When every chain step fails, the final RuntimeError must contain
+        every per-step failure summary joined via ' | '."""
+        def fails_a(model, prompt, max_tokens):
+            raise RuntimeError("step A failure")
+
+        def fails_b(model, prompt, max_tokens):
+            raise RuntimeError("step B failure")
+
+        with patch.object(llm, "resolve_chain", return_value=["claude:m1", "openai:m2"]):
+            with patch.object(llm, "_PROVIDERS", {"claude": fails_a, "openai": fails_b}):
+                with self._patch_sleep():
+                    with pytest.raises(RuntimeError) as exc_info:
+                        llm.ask_role("gate", "prompt", retries=1)
+
+        msg = str(exc_info.value)
+        assert "claude:m1" in msg
+        assert "step A failure" in msg
+        assert "openai:m2" in msg
+        assert "step B failure" in msg
+        assert " | " in msg
+
+    def test_unknown_provider_in_chain_is_skipped_not_raised(self):
+        """A chain step naming an unregistered provider should be recorded as
+        an error and skipped (fn is None branch), not raise immediately —
+        the next valid step must still get a chance to run."""
+        def succeeds(model, prompt, max_tokens):
+            return "ok from valid step"
+
+        with patch.object(llm, "resolve_chain", return_value=["bogus:m1", "claude:m2"]):
+            with patch.object(llm, "_PROVIDERS", {"claude": succeeds}):
+                with self._patch_sleep() as mock_sleep:
+                    result = llm.ask_role("gate", "prompt")
+
+        assert result == "ok from valid step"
+        # The unknown step never attempted, so no retry sleep for it.
+        mock_sleep.assert_not_called()
+
+    def test_unknown_provider_only_in_chain_raises_with_unknown_provider_message(self):
+        with patch.object(llm, "resolve_chain", return_value=["bogus:m1"]):
+            with patch.object(llm, "_PROVIDERS", {}):
+                with pytest.raises(RuntimeError, match="unknown provider"):
+                    llm.ask_role("gate", "prompt")

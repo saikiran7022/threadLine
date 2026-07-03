@@ -228,13 +228,57 @@ B: {b}
 Reply with exactly one word: SAME or DIFFERENT."""
 
 
-def _is_dup(title: str, existing: list[str]) -> bool:
+_TOKEN_MIN_LEN = 4
+
+
+def _title_tokens(title: str) -> set[str]:
+    """Normalized whitespace tokens (len >= 4) used for the dedupe prefilter."""
+    return {w for w in _norm(title).split() if len(w) >= _TOKEN_MIN_LEN}
+
+
+def _build_dup_index(existing: list[str]) -> dict[str, set[int]]:
+    """Inverted index: token -> indices into ``existing`` whose title contains it.
+
+    Built once per run() / run_from_seed() invocation and reused (and grown in
+    place via ``_add_to_dup_index``) across every candidate checked in that
+    run, so the expensive SequenceMatcher pass only runs against titles that
+    plausibly overlap instead of the entire (potentially 10k+) existing list.
+    """
+    index: dict[str, set[int]] = {}
+    for i, e in enumerate(existing):
+        for tok in _title_tokens(e):
+            index.setdefault(tok, set()).add(i)
+    return index
+
+
+def _add_to_dup_index(index: dict[str, set[int]], title: str, idx: int) -> None:
+    for tok in _title_tokens(title):
+        index.setdefault(tok, set()).add(idx)
+
+
+def _is_dup(title: str, existing: list[str], index: dict[str, set[int]] | None = None) -> bool:
+    """Fuzzy-dedupe ``title`` against ``existing`` titles.
+
+    When ``index`` (see ``_build_dup_index``) is supplied, only titles that
+    share at least one normalized token (len >= 4) with ``title`` are run
+    through SequenceMatcher — falling back to a full scan only when no token
+    overlaps at all, which is rare for genuine near-duplicates. Without an
+    index, behavior is unchanged: every existing title is compared (used by
+    tests and any one-off caller that doesn't maintain an index).
+    """
     if not existing:
         return False
     n = _norm(title)
+    if index is not None:
+        cand_idx: set[int] = set()
+        for tok in _title_tokens(title):
+            cand_idx |= index.get(tok, set())
+        candidates = [existing[i] for i in cand_idx if i < len(existing)] if cand_idx else existing
+    else:
+        candidates = existing
     best = 0.0
     best_match = ""
-    for e in existing:
+    for e in candidates:
         ratio = difflib.SequenceMatcher(None, n, _norm(e)).ratio()
         if ratio > best:
             best, best_match = ratio, e
@@ -259,7 +303,7 @@ def _validate(rec: dict, tax: dict, used_ids: set[str]) -> str | None:
         return f"blockerType {rec['blockerType']!r} not a taxonomy label"
     if rec["from"] not in tax["fields"]:
         return f"from {rec['from']!r} not a known field"
-    rec["unlocks"] = [f for f in rec.get("unlocks", []) if f in tax["fields"]][:2]
+    rec["unlocks"] = [f for f in (rec.get("unlocks") or []) if f in tax["fields"]][:2]
     rec["status"] = "stalled"
     rec["unlock"] = ""
     rec["now"] = ""
@@ -273,8 +317,8 @@ def _validate(rec: dict, tax: dict, used_ids: set[str]) -> str | None:
     while rec["id"] in used_ids:
         rec["id"] = f"{base}{n}"
         n += 1
-    rec["impact"] = [list(map(str, row))[:2] for row in rec.get("impact", []) if len(row) >= 2][:4]
-    rec["diff"] = [list(map(str, row))[:3] for row in rec.get("diff", []) if len(row) >= 3][:4]
+    rec["impact"] = [list(map(str, row))[:2] for row in (rec.get("impact") or []) if len(row) >= 2][:4]
+    rec["diff"] = [list(map(str, row))[:3] for row in (rec.get("diff") or []) if len(row) >= 3][:4]
     return None
 
 
@@ -299,6 +343,7 @@ def run(max_pages: int = 40, discover_only: bool = False) -> list[dict]:
     labels_text = "\n".join(f"- {m['label']}" for m in tax["blocker_classes"].values())
     existing_titles = [c["title"] for c in cases] + [c["title"] for c in candidates]
     used_ids = {c["id"] for c in cases} | {c["id"] for c in candidates}
+    dup_index = _build_dup_index(existing_titles)
 
     def _flush() -> None:
         CANDIDATES.write_text(json.dumps(candidates, indent=1))
@@ -352,14 +397,21 @@ def run(max_pages: int = 40, discover_only: bool = False) -> list[dict]:
             _flush()
             continue
 
-        err = _validate(rec, tax, used_ids)
+        try:
+            err = _validate(rec, tax, used_ids)
+        except Exception as e:
+            rejected += 1
+            ledger[title] = f"rejected: validation error: {e}"
+            print(f"[cases] {i}/{len(pages)} reject {title!r}: validation error: {e}")
+            _flush()
+            continue
         if err:
             rejected += 1
             ledger[title] = f"rejected: {err}"
             print(f"[cases] {i}/{len(pages)} reject {title!r}: {err}")
             _flush()
             continue
-        if _is_dup(rec["title"], existing_titles):
+        if _is_dup(rec["title"], existing_titles, dup_index):
             rejected += 1
             ledger[title] = "duplicate"
             print(f"[cases] {i}/{len(pages)} dup {rec['title']!r}")
@@ -369,6 +421,7 @@ def run(max_pages: int = 40, discover_only: bool = False) -> list[dict]:
         rec["source_page"] = title
         rec["source_url"] = "https://en.wikipedia.org/wiki/" + urllib.parse.quote(title.replace(" ", "_"))
         candidates.append(rec)
+        _add_to_dup_index(dup_index, rec["title"], len(existing_titles))
         existing_titles.append(rec["title"])
         used_ids.add(rec["id"])
         ledger[title] = "candidate"
@@ -480,6 +533,7 @@ def run_from_seed(seed_file: str, seed_workers: int | None = None) -> list[dict]
 
     existing_titles = [c["title"] for c in cases] + [c["title"] for c in candidates]
     used_ids = {c["id"] for c in cases} | {c["id"] for c in candidates}
+    dup_index = _build_dup_index(existing_titles)
 
     def _flush() -> None:
         CANDIDATES.write_text(json.dumps(candidates, indent=1))
@@ -523,7 +577,15 @@ def run_from_seed(seed_file: str, seed_workers: int | None = None) -> list[dict]
             _flush()
             return
 
-        err = _validate(rec, tax, used_ids)
+        try:
+            err = _validate(rec, tax, used_ids)
+        except Exception as e:
+            rejected += 1
+            ledger[title] = f"rejected: validation error: {e}"
+            print(f"[cases-github] {done_n}/{n_work} (seed {idx}/{len(seeds)}) "
+                  f"reject '{title}': validation error: {e}")
+            _flush()
+            return
         if err:
             rejected += 1
             ledger[title] = f"rejected: {err}"
@@ -531,7 +593,7 @@ def run_from_seed(seed_file: str, seed_workers: int | None = None) -> list[dict]
                   f"reject '{title}': {err}")
             _flush()
             return
-        if _is_dup(rec["title"], existing_titles):
+        if _is_dup(rec["title"], existing_titles, dup_index):
             rejected += 1
             ledger[title] = "duplicate"
             print(f"[cases-github] {done_n}/{n_work} (seed {idx}/{len(seeds)}) "
@@ -542,6 +604,7 @@ def run_from_seed(seed_file: str, seed_workers: int | None = None) -> list[dict]
         rec["source_page"] = title
         rec["source_url"] = seed.get("wikipedia_url", "")
         candidates.append(rec)
+        _add_to_dup_index(dup_index, rec["title"], len(existing_titles))
         existing_titles.append(rec["title"])
         used_ids.add(rec["id"])
         ledger[title] = "candidate"
@@ -584,6 +647,7 @@ def run_from_seed(seed_file: str, seed_workers: int | None = None) -> list[dict]
                         pool.shutdown(wait=False, cancel_futures=True)
                         raise
                     except Exception as e:
+                        pool.shutdown(wait=False, cancel_futures=True)
                         with lock:
                             _flush()
                         print(f"[cases-github] ABORT at seed {idx}/{len(seeds)} '{title}': {e}")

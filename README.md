@@ -128,6 +128,13 @@ cp .env.example .env   # add ANTHROPIC_API_KEY
 python -m pipeline.run                      # arXiv ingest + LLM extraction
 python -m pipeline.run --judge              # + Sonnet relevance judging per match ✓ recommended
 python -m pipeline.run --extract-limit 25  # process 25 papers this run; rerun to drain
+python -m pipeline.run --min-confidence 0.5 # skip capabilities below confidence 0.5
+python -m pipeline.run --extract-workers 8         # parallel gate/extract LLM workers (default 5)
+python -m pipeline.run --judge --judge-workers 8   # parallel judge LLM workers (default 5)
+python -m pipeline.run --cases-github --no-ingest --seed-workers 4  # parallel curated-seed extracts
+python -m pipeline.run --source arxiv,semantic_scholar  # filter to specific ingest sources
+python -m pipeline.run --sources-config path/to/sources.json  # custom sources config
+python -m pipeline.run --no-ingest          # skip ingest, re-run extract/correlate only
 ```
 
 **Fully automated (no human steps):** `python -m pipeline.run --auto --judge`
@@ -151,6 +158,9 @@ Use `.env` (copy from `.env.example`) or shell exports.
 | `THREADLINE_EXTRACT` | `claude:claude-sonnet-4-6` | Extract role chain |
 | `THREADLINE_JUDGE` | `claude:claude-sonnet-4-6` | Judge role chain |
 | `THREADLINE_VERIFY_CLIS` | unset | Set `1` to verify CLI providers before run |
+| `THREADLINE_EXTRACT_WORKERS` | `5` | Parallel gate/extract LLM workers (`--extract-workers N`) |
+| `THREADLINE_SEED_WORKERS` | `4` | Parallel curated-seed LLM extracts for `--cases-github` (`--seed-workers N`) |
+| `THREADLINE_JUDGE_WORKERS` | `5` | Parallel judge LLM workers (`--judge-workers N`) |
 | `ANTHROPIC_API_KEY` | unset | Anthropic SDK auth (if not using `claude` CLI) |
 | `OPENAI_API_KEY` | unset | OpenAI provider auth (optional for Codex Plus flow) |
 | `GOOGLE_API_KEY` | unset | Gemini provider auth |
@@ -219,6 +229,13 @@ safe to run on a cron or manually each week.
 | `make migrate` | One-shot import of `data/*.json` into SQLite (`data/threadline.db`) |
 | `make api` | Start the FastAPI server locally (`uvicorn api.main:app --port 8000`) |
 | `make switch` | Show LLM provider profiles + current chains (see `.env.profiles.example`) |
+
+**Additional utility targets** (run `make help` for the full list with descriptions):
+`demo-reset`, `status` (offline, deterministic revival-score/status derivation —
+safe to re-run), `ingest`, `cases-mine`, `cases-github`, `cases-seeds`,
+`cases-sources`, `reverse-caps`, `reverse-signals`, `sources`, `rejudge`,
+`eval` (golden-set matcher precision/recall check — offline, no LLM calls).
+`make status` and `make eval` are both safe/offline and useful to run standalone.
 
 > ⚠ **Never run `make demo` or `make demo-reset` while a live harvest is in
 > progress** — it wipes `data/inbox.json` and `data/extracted_capabilities.json`.
@@ -343,8 +360,8 @@ make migrate   # python -m pipeline.migrate — one-shot import of data/*.json �
 make api       # uvicorn api.main:app --reload --port 8000
 ```
 
-`api/main.py` exposes `/health`, `/stats`, `/taxonomy`, `/cases`, `/signals`,
-and `/runs`. `render.yaml` and `Dockerfile` at the repo root deploy this API
+`api/main.py` exposes `/health`, `/stats`, `/taxonomy`, `/fields`, `/cases`,
+`/cases/{case_id}`, `/signals`, and `/runs`. `render.yaml` and `Dockerfile` at the repo root deploy this API
 server (e.g. one-click Blueprint deploy on Render.com). See "Optional SQLite +
 FastAPI API" in `CLAUDE.md` for details.
 

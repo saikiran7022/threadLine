@@ -33,7 +33,8 @@ from pathlib import Path
 try:
     from . import embeddings
     from .correlate import (SEMANTIC_TAU, _cap_text, _case_blocker_text,
-                            _case_class_ids, _judge, _label_to_ids)
+                            _case_class_ids, _judge, _label_to_ids,
+                            _normalize_case)
 except ImportError:  # pragma: no cover - fallback if relative import unavailable
     embeddings = None  # type: ignore[assignment]
     SEMANTIC_TAU = 0.72
@@ -55,6 +56,16 @@ except ImportError:  # pragma: no cover - fallback if relative import unavailabl
 
     def _cap_text(cap: dict) -> str:  # pragma: no cover - fallback
         return f"{cap.get('capability', '')} {cap.get('source_title', '')}".strip()
+
+    def _normalize_case(case: dict) -> dict:  # pragma: no cover - fallback
+        if not case.get("from"):
+            case["from"] = case.get("field") or case.get("from") or ""
+        if not case.get("blocker"):
+            case["blocker"] = case.get("why_stalled") or ""
+        if not case.get("now"):
+            case["now"] = case.get("unlock") or ""
+        case.setdefault("then", "")
+        return case
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -79,6 +90,8 @@ def run(use_judge: bool = False, use_semantic: bool = False,
         verbose: bool = False) -> dict:
     tax = json.loads(TAXONOMY.read_text())
     cases = json.loads(CASES.read_text())
+    for _c in cases:
+        _normalize_case(_c)
     pairs = json.loads(EVAL_PAIRS.read_text())
     label_map = _label_to_ids(tax)
     cases_by_id = {c["id"]: c for c in cases}

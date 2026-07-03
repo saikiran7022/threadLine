@@ -62,7 +62,10 @@ def _resolve_judge_workers(workers: int | None) -> int:
     if workers is not None:
         n = int(workers)
     else:
-        n = int(os.environ.get("THREADLINE_JUDGE_WORKERS", "5"))
+        try:
+            n = int(os.environ.get("THREADLINE_JUDGE_WORKERS", "5"))
+        except ValueError:
+            n = 5
     return max(1, min(n, 32))
 
 
@@ -223,7 +226,7 @@ def _normalize_case(case: dict) -> dict:
     if not case.get("from"):
         case["from"] = case.get("field") or case.get("from") or ""
     if not case.get("blocker"):
-        case["blocker"] = case.get("why_stalled") or case.get("unlock") or ""
+        case["blocker"] = case.get("why_stalled") or ""
     if not case.get("now"):
         case["now"] = case.get("unlock") or ""
     case.setdefault("then", "")

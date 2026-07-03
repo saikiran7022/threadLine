@@ -21,6 +21,9 @@ DATA = ROOT / "data"
 CASES = DATA / "cases.json"
 GEN = ROOT / "scripts" / "gen_everyday_unlocks.py"
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _id_utils import unique_suffix  # noqa: E402
+
 STOPS = {"the", "a", "an", "of", "in", "for", "on", "at", "to", "and", "or",
          "by", "with", "from", "vs", "via", "per", "its", "into", "your"}
 
@@ -55,10 +58,10 @@ def make_id(title: str, used: set) -> str:
     for cand in candidates:
         if cand and cand not in used:
             return cand
-    i = 1
-    while f"{base}{i}" in used:
-        i += 1
-    return f"{base}{i}"
+    # None of the short candidates are free -- fall back to the shared
+    # collision-safe numeric-suffix scheme (also used by seed_to_cases.py /
+    # gen_programmatic.py / gen_prog*.py via _id_utils.unique_id()).
+    return unique_suffix(base, used, maxlen=10)
 
 
 def main() -> int:

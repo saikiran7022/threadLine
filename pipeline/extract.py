@@ -238,6 +238,7 @@ def run(dry_run: bool, limit: int | None = None, min_confidence: float = 0.0,
                 try:
                     _, _, status, rec = fut.result()
                 except Exception as e:
+                    pool.shutdown(wait=False, cancel_futures=True)
                     with lock:
                         _flush_locked()
                     done = len(done_ids)

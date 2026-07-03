@@ -196,6 +196,43 @@ class TestValidateCoercions:
 
 
 # --------------------------------------------------------------------------- #
+# _validate — JSON null impact/diff/unlocks must not crash (crash-safe guarantee)
+# --------------------------------------------------------------------------- #
+
+class TestValidateNullCoercions:
+    """LLM output can emit `"impact": null` etc. instead of omitting the key.
+    dict.get(key, default) only substitutes default when the key is ABSENT,
+    so a present-but-null value must be handled explicitly or iterating it
+    raises TypeError."""
+
+    def test_null_impact_does_not_raise(self):
+        rec = _base_rec(impact=None)
+        err = ic._validate(rec, TAX, set())
+        assert err is None
+        assert rec["impact"] == []
+
+    def test_null_diff_does_not_raise(self):
+        rec = _base_rec(diff=None)
+        err = ic._validate(rec, TAX, set())
+        assert err is None
+        assert rec["diff"] == []
+
+    def test_null_unlocks_does_not_raise(self):
+        rec = _base_rec(unlocks=None)
+        err = ic._validate(rec, TAX, set())
+        assert err is None
+        assert rec["unlocks"] == []
+
+    def test_all_three_null_at_once_does_not_raise(self):
+        rec = _base_rec(impact=None, diff=None, unlocks=None)
+        err = ic._validate(rec, TAX, set())
+        assert err is None
+        assert rec["impact"] == []
+        assert rec["diff"] == []
+        assert rec["unlocks"] == []
+
+
+# --------------------------------------------------------------------------- #
 # _is_dup
 # --------------------------------------------------------------------------- #
 
@@ -250,6 +287,78 @@ class TestIsDup:
             raise RuntimeError("quota exceeded")
         monkeypatch.setattr(ic.llm, "ask_role", boom)
         assert ic._is_dup("Hyperloop One", ["Hyperloop Transportation"]) is False
+
+
+# --------------------------------------------------------------------------- #
+# _is_dup — inverted-index prefilter cuts SequenceMatcher comparisons
+# --------------------------------------------------------------------------- #
+
+class TestIsDupIndexPrefilter:
+    def _make_large_existing(self, n=2000):
+        # Distinct, unrelated titles so almost none share a token with our probe.
+        return [f"Historical Widget Project Number {i} Variant" for i in range(n)]
+
+    def test_index_prefilter_drastically_cuts_comparisons(self, monkeypatch):
+        existing = self._make_large_existing(2000)
+        existing.append("Supersonic Transport Aircraft Program")
+        index = ic._build_dup_index(existing)
+
+        calls = [0]
+        real_ratio = ic.difflib.SequenceMatcher.ratio
+
+        def counting_ratio(self):
+            calls[0] += 1
+            return real_ratio(self)
+
+        monkeypatch.setattr(ic.difflib.SequenceMatcher, "ratio", counting_ratio)
+
+        assert ic._is_dup("Supersonic Transport Aircraft", existing, index) is True
+        # Without the prefilter this would run SequenceMatcher against all
+        # 2001 titles; with it, only titles sharing a token (len>=4) with the
+        # probe are compared — a small handful, not the whole corpus.
+        assert calls[0] < 20, f"expected a small comparison set, got {calls[0]}"
+
+    def test_no_index_falls_back_to_full_scan(self, monkeypatch):
+        """Without an index argument, behavior is unchanged (used by tests /
+        any caller not maintaining an index across calls)."""
+        existing = self._make_large_existing(50)
+        existing.append("Supersonic Transport Aircraft Program")
+
+        calls = [0]
+        real_ratio = ic.difflib.SequenceMatcher.ratio
+
+        def counting_ratio(self):
+            calls[0] += 1
+            return real_ratio(self)
+
+        monkeypatch.setattr(ic.difflib.SequenceMatcher, "ratio", counting_ratio)
+
+        assert ic._is_dup("Supersonic Transport Aircraft", existing) is True
+        assert calls[0] == len(existing)
+
+    def test_build_dup_index_and_add_keep_index_correct(self):
+        existing = ["Alpha Beta Gamma", "Delta Epsilon"]
+        index = ic._build_dup_index(existing)
+        assert 0 in index["alpha"]
+        assert 1 in index["delta"]
+
+        ic._add_to_dup_index(index, "Zeta Alpha Program", len(existing))
+        existing.append("Zeta Alpha Program")
+        assert 2 in index["alpha"]
+        assert 2 in index["zeta"]
+
+    def test_indexed_result_matches_non_indexed_result(self, monkeypatch):
+        """The prefilter must not change is-dup verdicts vs. a full scan."""
+        # Any gray-zone (0.60-0.82) title pair would call the LLM tie-breaker;
+        # pin it deterministically so this test never makes a real call.
+        monkeypatch.setattr(ic.llm, "ask_role", lambda role, prompt, tokens: "DIFFERENT")
+
+        existing = self._make_large_existing(200)
+        existing.append("Hyperloop Transportation Effort")
+        index = ic._build_dup_index(existing)
+
+        for probe in ("Hyperloop Transportation", "Nuclear Fusion Reactor", "Historical Widget Project Number 5 Variant"):
+            assert ic._is_dup(probe, existing, index) == ic._is_dup(probe, existing)
 
 
 # --------------------------------------------------------------------------- #
@@ -502,6 +611,93 @@ class TestRunFromSeedParallel:
         ic.run_from_seed(str(seed_path), seed_workers=1)
         assert peak[0] == 1
 
+    def test_abort_cancels_pending_futures_not_yet_started(self, tmp_path, monkeypatch):
+        """When one seed's extract call exhausts its failover chain, the pool
+        must cancel every still-queued (not-yet-started) seed instead of
+        letting the ThreadPoolExecutor's default shutdown(wait=True) run every
+        already-submitted extract call to completion against the same
+        exhausted backend."""
+        data = tmp_path / "data"
+        data.mkdir()
+        cases_f = data / "cases.json"
+        candidates_f = data / "case_candidates.json"
+        ledger_f = data / "seen_case_pages.json"
+        cases_f.write_text("[]")
+        candidates_f.write_text("[]")
+        ledger_f.write_text("{}")
+
+        tax = {
+            "fields": ["Energy"],
+            "blocker_classes": {
+                "material.limits": {"label": "Material limits", "description": "..."},
+            },
+        }
+        (tmp_path / "taxonomy.json").write_text(json.dumps(tax))
+
+        n_seeds = 10
+        seeds = [
+            {
+                "name": f"Seed project {i}",
+                "era": "2000-2010",
+                "field": "Energy",
+                "blocker_reason": "Material limits",
+                "why_stalled": "Brittle materials under load.",
+                "wikipedia_url": f"https://example.invalid/wiki/{i}",
+                "notes": "",
+            }
+            for i in range(n_seeds)
+        ]
+        seed_path = data / "seeds.json"
+        seed_path.write_text(json.dumps(seeds))
+
+        monkeypatch.setattr(ic, "ROOT", tmp_path)
+        monkeypatch.setattr(ic, "CASES", cases_f)
+        monkeypatch.setattr(ic, "CANDIDATES", candidates_f)
+        monkeypatch.setattr(ic, "LEDGER", ledger_f)
+
+        started: set[int] = set()
+        mlock = threading.Lock()
+
+        def fake_ask_role(role, prompt, max_tokens):
+            m = re.search(r"Seed project (\d+)", prompt)
+            n = int(m.group(1)) if m else -1
+            with mlock:
+                started.add(n)
+            if n == 0:
+                raise RuntimeError("quota exceeded")
+            # Hold this worker busy long enough that the abort+cancel has a
+            # wide window to reach still-queued seeds before they can start.
+            time.sleep(0.15)
+            return json.dumps({
+                "id": f"seed{n}",
+                "title": f"Stalled program {n}",
+                "era": "2000-2010",
+                "status": "stalled",
+                "score": 35,
+                "from": "Energy",
+                "unlocks": [],
+                "blurb": "Short blurb for stalled project here ok.",
+                "then": "It was developed for a decade in testing phase.",
+                "blocker": "The material was too brittle under load conditions.",
+                "blockerType": "Material limits",
+                "unlock": "",
+                "now": "",
+                "impact": [["10 GW", "cap"], ["$2B", "mkt"]],
+                "diff": [["eff", "30%", "—"], ["cost", "$1", "$2"]],
+                "confidence": 0.9,
+            })
+
+        monkeypatch.setattr(ic.llm, "ask_role", fake_ask_role)
+
+        with pytest.raises(SystemExit):
+            ic.run_from_seed(str(seed_path), seed_workers=2)
+
+        assert 0 in started
+        assert len(started) < n_seeds - 3, (
+            f"expected cancellation to stop most queued work, but {len(started)}/"
+            f"{n_seeds} seeds were started: {sorted(started)}"
+        )
+
 
 # --------------------------------------------------------------------------- #
 # run() — main loop error handling: network hiccups vs LLM failures
@@ -606,3 +802,55 @@ class TestRunMainLoopErrorHandling:
 
         with pytest.raises(SystemExit):
             ic.run(max_pages=10)
+
+    def test_validate_exception_rejects_page_instead_of_crashing(self, tmp_path, monkeypatch):
+        """An unexpected exception inside _validate() (e.g. a future bug) must
+        be caught and recorded as a rejection in the ledger, not propagate and
+        kill the whole run — mirroring the JSONDecodeError handling already
+        in place for unparsable LLM output."""
+        _, candidates_f, ledger_f = self._patch_workspace(tmp_path, monkeypatch)
+
+        monkeypatch.setattr(ic, "discover", lambda max_pages, ledger: ["bad_page", "good_page"])
+        monkeypatch.setattr(ic, "_page_text", lambda title: "Some sufficiently long page text. " * 30)
+
+        def fake_ask_role(role, prompt, max_tokens):
+            if role == "gate":
+                return "YES"
+            return json.dumps({
+                "id": "goodcase" if "good_page" in prompt else "badcase",
+                "title": "Good Case" if "good_page" in prompt else "Bad Case",
+                "era": "2000-2010",
+                "status": "stalled",
+                "score": 35,
+                "from": "Energy",
+                "unlocks": [],
+                "blurb": "Short blurb for stalled project here ok.",
+                "then": "It was developed for a decade in testing phase.",
+                "blocker": "The material was too brittle under load conditions.",
+                "blockerType": "Material limits",
+                "unlock": "",
+                "now": "",
+                "impact": [["10 GW", "cap"], ["$2B", "mkt"]],
+                "diff": [["eff", "30%", "—"], ["cost", "$1", "$2"]],
+                "confidence": 0.9,
+            })
+
+        monkeypatch.setattr(ic.llm, "ask_role", fake_ask_role)
+
+        real_validate = ic._validate
+
+        def flaky_validate(rec, tax, used_ids):
+            if rec.get("id") == "badcase":
+                raise RuntimeError("boom: unexpected validation bug")
+            return real_validate(rec, tax, used_ids)
+
+        monkeypatch.setattr(ic, "_validate", flaky_validate)
+
+        result = ic.run(max_pages=10)
+
+        assert len(result) == 1
+        assert result[0]["title"] == "Good Case"
+
+        ledger = json.loads(ledger_f.read_text())
+        assert ledger["bad_page"].startswith("rejected: validation error")
+        assert ledger["good_page"] == "candidate"

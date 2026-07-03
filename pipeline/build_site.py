@@ -53,6 +53,18 @@ DETAIL_CASE_FIELDS = [
     "then", "blocker", "unlock", "now", "diff", "impact",
     "source_url", "source_page",
 ]
+# `blocker` is detail-only (see above), so at initial page load — and for
+# the rest of the session unless a case's drawer happens to have been
+# opened — renderCards()'s free-text search in site/index.html has nothing
+# to match against for blocker-only search terms. That silently drops
+# matches for the ~69% of cases (curated schema) whose `blocker` text isn't
+# also duplicated into `why_stalled`/`blurb`. Mined-schema cases already
+# carry their full blocker-equivalent text in `why_stalled` (core), so this
+# snippet only needs to cover the curated schema. Copy a short, cheap
+# snippet of `blocker` into the core bundle so search stays correct and
+# session-independent across the whole corpus without re-inflating the core
+# bundle by the full ~3.6MB of blocker text.
+BLOCKER_SNIPPET_LEN = 100
 DETAIL_CHUNK_SIZE = 500
 
 
@@ -63,6 +75,9 @@ def _split_case(case: dict) -> tuple[dict, dict]:
     apply exactly as they do today."""
     core = {k: case[k] for k in CORE_CASE_FIELDS if k in case}
     detail = {k: case[k] for k in DETAIL_CASE_FIELDS if k in case}
+    blocker_text = case.get("blocker")
+    if blocker_text:
+        core["blockerSnippet"] = blocker_text[:BLOCKER_SNIPPET_LEN]
     return core, detail
 
 

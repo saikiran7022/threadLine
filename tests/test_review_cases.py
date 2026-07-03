@@ -79,3 +79,39 @@ class TestEditValidation:
 
         remaining = json.loads(cand_path.read_text())
         assert remaining[0]["title"] == "Widget Project Renamed"
+
+
+class TestAcceptValidation:
+    def test_accept_with_stale_blockertype_is_rejected_and_kept_in_queue(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        candidate = _candidate(blockerType="Bogus Stale Label")
+        cases_path, cand_path = _setup(tmp_path, monkeypatch, [candidate])
+
+        inputs = iter(["a", "q"])
+        monkeypatch.setattr("builtins.input", lambda *a: next(inputs))
+
+        rc.run()
+
+        out = capsys.readouterr().out
+        assert "invalid" in out
+        assert "not a taxonomy label" in out
+
+        cases = json.loads(cases_path.read_text())
+        assert cases == []
+        remaining = json.loads(cand_path.read_text())
+        assert len(remaining) == 1
+        assert remaining[0]["blockerType"] == "Bogus Stale Label"
+
+    def test_accept_with_valid_candidate_copies_confidence(self, tmp_path, monkeypatch):
+        candidate = _candidate(confidence=0.42)
+        cases_path, cand_path = _setup(tmp_path, monkeypatch, [candidate])
+
+        inputs = iter(["a", "q"])
+        monkeypatch.setattr("builtins.input", lambda *a: next(inputs))
+
+        rc.run()
+
+        cases = json.loads(cases_path.read_text())
+        assert len(cases) == 1
+        assert cases[0]["confidence"] == 0.42

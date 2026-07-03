@@ -170,10 +170,7 @@ ENTRIES = [
     ("Battery Recycling Hydromet Black Mass Recovery","2020s","Manufacturing","manufacturing.precision","Lithium carbonate recovery from NMC811 black mass leach liquor solvent extraction fell below 90% at 5000t/year pilot scale"),
 ]
 
-def name_to_key(name):
-    import re
-    slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
-    return slug[:40]
+from _id_utils import slugify as name_to_key, unique_id
 
 FIELD_TO_BLOCKER_TO_UNLOCKS = {
     "Energy": ["Energy", "Transport", "Aerospace"],
@@ -273,10 +270,11 @@ def build_new_cases(existing):
     new_cases = []
     for entry in ENTRIES:
         name, era, field, blocker_key, why_stalled = entry
-        case_id = name_to_key(name)
-        if case_id in existing_ids or name.lower() in existing_titles:
+        if name.lower() in existing_titles:
             continue
+        case_id = unique_id(name, existing_ids)
         case = make_case(name, era, field, blocker_key, why_stalled)
+        case["id"] = case_id
         new_cases.append(case)
         existing_ids.add(case_id)
         existing_titles.add(name.lower())

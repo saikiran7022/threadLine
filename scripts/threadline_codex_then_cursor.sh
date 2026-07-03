@@ -21,7 +21,7 @@
 # Honour existing THREADLINE_CODEX_MODEL / THREADLINE_CURSOR_MODEL env vars if
 # already set; otherwise fall back to the same defaults baked into llm.py so the
 # script stays consistent with the Python code.
-_codex_model="${THREADLINE_CODEX_MODEL:-gpt-4o}"
+_codex_model="${THREADLINE_CODEX_MODEL:-gpt-5.4}"
 _cursor_model="${THREADLINE_CURSOR_MODEL:-composer-2.5-fast}"
 
 # ── Failover chains: Codex CLI → Cursor CLI (no Claude, no OpenAI SDK) ────────

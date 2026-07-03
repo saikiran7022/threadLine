@@ -45,12 +45,54 @@ def predict(cap: dict, case: dict, label_map: dict[str, list[str]]) -> bool:
     return bool(cap_classes & case_ids)
 
 
+_FINGERPRINT_FILES = (EVAL_PAIRS, CASES)
+
+
+def _fingerprint() -> str:
+    """Lightweight mtime+size fingerprint of the source files the cached
+    matrix is derived from (data/eval_pairs.json + data/cases.json).
+
+    The module docstring's invariant -- a judge score depends only on
+    (case, cap), a cosine only on the two texts -- is exactly what makes
+    caching safe in the first place, but only as long as neither source
+    file has changed since the cache was written. Comparing this
+    fingerprint on load lets us detect that instead of silently trusting a
+    possibly-stale sweep_cache.json (same technique as
+    scripts/recorrelate_loop.py's own `_fingerprint()`/`_reconcile_state()`).
+    """
+    parts = []
+    for p in _FINGERPRINT_FILES:
+        try:
+            st = p.stat()
+            parts.append(f"{p.name}:{st.st_size}:{int(st.st_mtime)}")
+        except FileNotFoundError:
+            parts.append(f"{p.name}:missing")
+    return "|".join(parts)
+
+
 def build_matrix(rebuild: bool = False) -> list[dict]:
     """Compute (or load) the per-pair matrix: tax_hit, cosine, judge_score."""
+    fingerprint = _fingerprint()
     if SWEEP_CACHE.is_file() and not rebuild:
-        cached = json.loads(SWEEP_CACHE.read_text())
-        print(f"[sweep] loaded cached matrix for {len(cached)} pairs from {SWEEP_CACHE}")
-        return cached
+        cached_raw = json.loads(SWEEP_CACHE.read_text())
+        # Back-compat: pre-fingerprint sweep_cache.json files are a bare
+        # list with nothing to validate against -- treat those as
+        # unverifiable (i.e. stale) rather than silently trusting them.
+        if isinstance(cached_raw, dict) and "matrix" in cached_raw:
+            cached_fingerprint = cached_raw.get("fingerprint")
+            cached_matrix = cached_raw["matrix"]
+        else:
+            cached_fingerprint = None
+            cached_matrix = cached_raw
+
+        if cached_fingerprint == fingerprint:
+            print(f"[sweep] loaded cached matrix for {len(cached_matrix)} pairs from {SWEEP_CACHE}")
+            return cached_matrix
+
+        print(f"[sweep] WARNING: {SWEEP_CACHE.name} is stale — "
+              f"{EVAL_PAIRS.name}/{CASES.name} changed (or this cache predates "
+              f"fingerprinting) since the matrix was computed. Rebuilding "
+              f"(judge + cosine) rather than trusting stale values.")
 
     tax = json.loads(TAXONOMY.read_text())
     cases = json.loads(CASES.read_text())
@@ -90,7 +132,7 @@ def build_matrix(rebuild: bool = False) -> list[dict]:
             "judge_score": jscore,
         })
 
-    SWEEP_CACHE.write_text(json.dumps(matrix, indent=1))
+    SWEEP_CACHE.write_text(json.dumps({"fingerprint": fingerprint, "matrix": matrix}, indent=1))
     print(f"[sweep] wrote matrix for {len(matrix)} pairs to {SWEEP_CACHE}")
     return matrix
 

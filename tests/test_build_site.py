@@ -192,6 +192,50 @@ class TestBuildSiteOutput:
         mined_chunk_path = site_dir / "data-detail-1.js"
         assert '"mined-1"' not in mined_chunk_path.read_text()
 
+    def test_blocker_snippet_copied_into_core_for_curated_cases(self, tmp_path):
+        """Regression test: `blocker` is detail-only, so renderCards()'s
+        free-text search in site/index.html has nothing to match against
+        for blocker-only search terms until a case's drawer has been opened
+        (see openCase()'s Object.assign). A short `blockerSnippet` must ride
+        along in the core bundle for every case that has a `blocker` field
+        so search stays correct for the whole corpus from initial load."""
+        data_dir = _fixture_data(tmp_path)
+        site_dir = tmp_path / "site"
+        site_dir.mkdir()
+
+        build_site.run(data_dir=data_dir, site_dir=site_dir)
+        payload = _load_data_js(site_dir)
+
+        curated = next(c for c in payload["cases"] if c["id"] == "curated-1")
+        assert curated["blockerSnippet"] == "Blocker text."
+        # mined-1 has no `blocker` field (only `why_stalled`, already carried
+        # in full in the core bundle) — no snippet should be manufactured.
+        mined = next(c for c in payload["cases"] if c["id"] == "mined-1")
+        assert "blockerSnippet" not in mined
+
+    def test_blocker_snippet_truncated_to_snippet_len(self, tmp_path):
+        data_dir = tmp_path / "data"
+        data_dir.mkdir()
+        long_blocker = "x" * 500
+        cases = [{
+            "id": "long-1", "title": "Long Blocker Case", "era": "2000s", "status": "stalled",
+            "score": 10, "from": "Energy", "unlocks": [], "blurb": "b",
+            "blocker": long_blocker, "blockerType": "Energy density",
+        }]
+        (data_dir / "cases.json").write_text(json.dumps(cases))
+        (data_dir / "fields.json").write_text(json.dumps(["Energy"]))
+        (data_dir / "signals.json").write_text(json.dumps([]))
+        (data_dir / "capabilities.json").write_text(json.dumps({}))
+        site_dir = tmp_path / "site"
+        site_dir.mkdir()
+
+        build_site.run(data_dir=data_dir, site_dir=site_dir)
+        payload = _load_data_js(site_dir)
+
+        snippet = payload["cases"][0]["blockerSnippet"]
+        assert snippet == long_blocker[:build_site.BLOCKER_SNIPPET_LEN]
+        assert len(snippet) == build_site.BLOCKER_SNIPPET_LEN
+
     def test_default_data_and_site_dirs_used_when_omitted(self, tmp_path, monkeypatch):
         """run() with no args must still work (pipeline/run.py calls it bare)."""
         data_dir = _fixture_data(tmp_path)
