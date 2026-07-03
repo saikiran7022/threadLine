@@ -76,8 +76,17 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
   clean; headless Chromium smoke test — all 7 sections render, 10,997 cases +
   80 signals in memory, zero JS exceptions (only sandbox-blocked CDN fonts/
   three.js fail locally; fine on the live site).
-- **Deploy:** branch `claude/project-improve-redeploy-h7bq90` pushed; GitHub
-  Pages deploy triggered via `workflow_dispatch` on that ref.
+- **Deploy: BLOCKED — needs a human decision.** Branch pushed and the Pages
+  workflow was dispatched twice on it, but `actions/configure-pages` fails:
+  the Pages site doesn't exist (deploys green until 06-14, failing since
+  06-17 — the repo went **private**) and creating it returns "Resource not
+  accessible by integration" (GitHub Pages needs a public repo or a paid
+  plan). `enablement: true` was added to deploy.yml so the workflow will
+  self-enable Pages the moment it's allowed to. Options: (a) make the repo
+  public → re-run "Deploy to GitHub Pages", (b) upgrade the GitHub plan,
+  (c) host `site/` on Vercel/Netlify — a root `vercel.json` (static, serves
+  `site/`, no build) is committed and ready; an agent-initiated Vercel deploy
+  was permission-denied, so a human must run/authorize it.
 
 ## Current State (2026-06-16 — +1,001 everyday cross-domain unlock cases → 11,004)
 
