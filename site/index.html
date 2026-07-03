@@ -544,7 +544,6 @@ footer .mono{color:var(--past)}
   v1.0 prototype · pick up where science left off
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="void 0"></script>
 <script src="data.js" onerror="void 0"></script>
 <script>
 /* ================= API CONFIG =====================================================
@@ -726,7 +725,10 @@ function normalizeCase(c){
   const o = Object.assign({}, c);
   o.from        = o.from || o.field || "";
   o.unlocks     = Array.isArray(o.unlocks) ? o.unlocks.filter(Boolean) : [];
-  o.score       = (o.score != null) ? o.score : (o.impactScore != null ? o.impactScore : 0);
+  const _rawScore = (o.score != null) ? +o.score : NaN;
+  const _rawImpact = (o.impactScore != null) ? +o.impactScore : NaN;
+  o.score       = Number.isFinite(_rawScore) ? Math.max(0, Math.min(100, _rawScore))
+                  : (Number.isFinite(_rawImpact) ? Math.max(0, Math.min(100, _rawImpact)) : 0);
   o.blocker     = o.blocker || o.why_stalled || "";
   o.blockerSnippet = o.blockerSnippet || "";
   o.blockerType = o.blockerType || "";
@@ -1083,7 +1085,7 @@ if (!SIGNALS.length) {
 }
 
 /* ================= BRIDGE MAP — 3D GLOBE ================= */
-(function buildGlobe(){
+function initGlobe(){
   const holder = document.getElementById("globe-holder");
   const sideEl = document.getElementById("net-side");
   function fail(msg){ if(holder) holder.innerHTML = `<div class="globe-fallback">${msg}</div>`; }
@@ -1228,7 +1230,7 @@ if (!SIGNALS.length) {
       <div class="mono" style="font-size:.7rem;margin:.55rem 0 .2rem">${statusChips(p)}</div>
       <div class="d-sub" style="margin-top:.8rem">strongest cases</div>
       <div style="display:flex;flex-direction:column;gap:.4rem;max-height:280px;overflow:auto">${
-        sample.map(c=>`<button type="button" class="chip" style="text-align:left;white-space:normal" onclick="openCase('${escapeHtml(c.id)}')">${escapeHtml(c.title)} <span style="color:${caseStatusMeta(c.status).c}">· ${caseStatusMeta(c.status).l}</span></button>`).join('')
+        sample.map(c=>`<button type="button" class="chip" style="text-align:left;white-space:normal" onclick="openCase('${escapeHtml(c.id)}')">${escapeHtml(c.title)} <span style="color:${caseStatusMeta(c.status).c}">· ${escapeHtml(caseStatusMeta(c.status).l)}</span></button>`).join('')
       }</div>
       ${p.count>sample.length?`<p class="hint" style="margin-top:.55rem">+${p.count-sample.length} more — filter the case browser below by field.</p>`:''}`;
   }
@@ -1316,6 +1318,23 @@ if (!SIGNALS.length) {
     pairList.forEach(p=>{ if(p._pulse){ const tt=(t*0.16+p._pulse.userData.off)%1; p._pulse.position.copy(p._pulse.userData.curve.getPoint(tt)); } });
     renderer.render(scene,camera);
   })();
+}
+
+/* Load three.js from the CDN asynchronously so a slow/blocked/unreachable
+   request never delays parsing or execution of data.js / this inline script
+   (cards, search, feed, ledger, matcher all render regardless). The globe
+   itself only starts once (and if) the library actually loads. */
+(function loadThreeAndInitGlobe(){
+  const holder = document.getElementById("globe-holder");
+  const hud = document.getElementById("globe-hud");
+  if(hud) hud.textContent = "loading globe…";
+  const s = document.createElement("script");
+  s.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+  s.onload = initGlobe;
+  s.onerror = function(){
+    if(holder) holder.innerHTML = `<div class="globe-fallback">The 3D bridge globe needs WebGL + an internet connection to load three.js. Everything below — the case browser, correlation explorer and ledger — still works offline.</div>`;
+  };
+  document.head.appendChild(s);
 })();
 
 /* ================= CARDS ================= */
@@ -1344,7 +1363,7 @@ function renderCards(){
     d.className="card";
     makeActivatable(d, ()=>openCase(c.id));
     d.innerHTML=`
-      <span class="badge ${caseStatusMeta(c.status).b}">${caseStatusMeta(c.status).l}</span>
+      <span class="badge ${caseStatusMeta(c.status).b}">${escapeHtml(caseStatusMeta(c.status).l)}</span>
       <div class="era">${escapeHtml(c.era)}</div>
       <h3>${escapeHtml(c.title)}</h3>
       <div class="route">${escapeHtml(c.from)} <span style="color:var(--signal)">→</span> <b>${c.unlocks.map(escapeHtml).join(" + ")}</b></div>
@@ -1460,7 +1479,7 @@ function renderCaseDrawer(c, loading){
   const sigRows = SIGNALS.filter(s=>signalCaseId(s)===c.id);
   drawer.innerHTML=`
     <button class="close" onclick="closeDrawer()" aria-label="Close">&times;</button>
-    <div class="d-era">${escapeHtml(c.era)} · <span style="color:${sm.c}">${sm.l}</span></div>
+    <div class="d-era">${escapeHtml(c.era)} · <span style="color:${sm.c}">${escapeHtml(sm.l)}</span></div>
     <h2>${escapeHtml(c.title)}</h2>
     ${(() => { const safeSrc = safeHttpUrl(c.source_url); return safeSrc ? `<a class="case-src" href="${escapeHtml(safeSrc)}" target="_blank" rel="noopener">source: ${escapeHtml(srcHost(safeSrc))} ↗</a>` : ""; })()}
     <div class="d-sub" style="margin-top:.4rem">fields</div>

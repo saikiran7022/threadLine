@@ -341,7 +341,7 @@ def run(max_pages: int = 40, discover_only: bool = False) -> list[dict]:
     tax_text = "\n".join(f"- {m['label']}: {m['description']}"
                          for m in tax["blocker_classes"].values())
     labels_text = "\n".join(f"- {m['label']}" for m in tax["blocker_classes"].values())
-    existing_titles = [c["title"] for c in cases] + [c["title"] for c in candidates]
+    existing_titles = [c.get("title", "") for c in cases] + [c.get("title", "") for c in candidates]
     used_ids = {c["id"] for c in cases} | {c["id"] for c in candidates}
     dup_index = _build_dup_index(existing_titles)
 
@@ -531,7 +531,7 @@ def run_from_seed(seed_file: str, seed_workers: int | None = None) -> list[dict]
 
     labels_text = "\n".join(f"- {m['label']}" for m in tax["blocker_classes"].values())
 
-    existing_titles = [c["title"] for c in cases] + [c["title"] for c in candidates]
+    existing_titles = [c.get("title", "") for c in cases] + [c.get("title", "") for c in candidates]
     used_ids = {c["id"] for c in cases} | {c["id"] for c in candidates}
     dup_index = _build_dup_index(existing_titles)
 

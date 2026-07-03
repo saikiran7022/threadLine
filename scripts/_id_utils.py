@@ -22,6 +22,16 @@ can share it instead of duplicating (and re-breaking) it 25x.
 from __future__ import annotations
 import re
 
+# Full field list from taxonomy.json, used as a last-resort fallback pool
+# when a caller's unlocks_pool is entirely made up of the case's own field
+# (see cross_field_unlocks()). Kept as a plain literal here (rather than
+# loading taxonomy.json) to avoid adding a filesystem dependency to a
+# tiny, widely-imported pure-logic helper module.
+_ALL_FIELDS = [
+    "Energy", "Transport", "Aerospace", "Computing & AI", "Materials & Chem",
+    "Manufacturing", "Consumer Tech", "Earth & Resources",
+]
+
 
 def slugify(name: str, maxlen: int = 40) -> str:
     """Lowercase, collapse non-alnum runs to '-', trim, cap at maxlen.
@@ -31,7 +41,7 @@ def slugify(name: str, maxlen: int = 40) -> str:
     before treating it as a guaranteed-unique id.
     """
     slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
-    return slug[:maxlen]
+    return slug[:maxlen].rstrip("-")
 
 
 def unique_suffix(base: str, used: set, maxlen: int | None = None, start: int = 1) -> str:
@@ -51,7 +61,7 @@ def unique_suffix(base: str, used: set, maxlen: int | None = None, start: int = 
     i = start
     while True:
         suffix = str(i)
-        trimmed = base[: maxlen - len(suffix)] if maxlen is not None else base
+        trimmed = base[: maxlen - len(suffix)].rstrip("-") if maxlen is not None else base
         candidate = f"{trimmed}{suffix}"
         if candidate not in used:
             return candidate
@@ -81,6 +91,23 @@ def cross_field_unlocks(unlocks_pool: list, field: str, limit: int = 2) -> list:
     (`unlocks = [u for u in unlocks_pool if u != field][:2] or [unlocks_pool[0]]`)
     -- this helper is that same logic, shared so future gen_prog files can't
     reintroduce the bug.
+
+    Hardening: the original `filtered or [unlocks_pool[0]]` fallback still
+    self-referenced `field` whenever `unlocks_pool` consisted ENTIRELY of the
+    case's own field (e.g. a caller's `.get(blocker_key, ["Manufacturing"])`
+    default landing on a case whose `field` is also "Manufacturing") --
+    `filtered` is empty in that case, so it fell through to `unlocks_pool[0]`
+    without re-checking it against `field`, reintroducing the exact
+    self-reference bug this function exists to prevent. Now, if that
+    degenerate fallback would still equal `field`, pick any other taxonomy
+    field instead.
     """
     filtered = [u for u in unlocks_pool if u != field][:limit]
-    return filtered or [unlocks_pool[0]]
+    if filtered:
+        return filtered
+    if unlocks_pool and unlocks_pool[0] != field:
+        return [unlocks_pool[0]]
+    # Degenerate pool: every candidate equals the case's own field. Fall
+    # back to any other taxonomy field rather than shipping a self-reference.
+    other_fields = [f for f in _ALL_FIELDS if f != field]
+    return [other_fields[0]] if other_fields else [field]

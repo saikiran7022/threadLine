@@ -95,6 +95,25 @@ class TestCursorProvider:
         cmd = mock_run.call_args[0][0]
         assert cmd[-1] == "my prompt text"
 
+    def test_cursor_max_tokens_not_forwarded_to_cli(self):
+        """Unlike _claude/_openai/_gemini/_ollama, `cursor agent --print` has
+        no CLI flag to cap output length, so max_tokens is accepted only for
+        interface parity with _PROVIDERS and must not appear anywhere in the
+        argv as a stray/incorrect flag or value."""
+        proc = self._make_proc(stdout="ok")
+        with patch("shutil.which", return_value="/usr/bin/cursor"):
+            with patch("subprocess.run", return_value=proc) as mock_run:
+                llm._cursor("composer-2.5-fast", "prompt", 123456)
+        cmd = mock_run.call_args[0][0]
+        assert "123456" not in cmd
+
+    def test_cursor_docstring_documents_max_tokens_not_enforced(self):
+        """Guard against silently rediscovering this as a mystery later: the
+        docstring must explicitly say max_tokens is unenforced."""
+        doc = llm._cursor.__doc__ or ""
+        assert "max_tokens" in doc
+        assert "NOT enforced" in doc
+
 
 # --------------------------------------------------------------------------- #
 # _default_chain cursor integration
@@ -211,14 +230,19 @@ class TestCursorQuotaFailover:
         with patch.object(llm, "resolve_chain", return_value=["cursor:composer-2.5-fast", "openai:gpt-4o"]):
             with patch("shutil.which", return_value="/usr/bin/cursor"):
                 with patch("subprocess.run", side_effect=fake_run):
-                    # openai will fail too unless we also mock it; easier to
-                    # test that cursor's quota triggers a RuntimeError from openai
-                    # (since OPENAI_API_KEY isn't set in tests)
-                    with pytest.raises(RuntimeError):
-                        llm.ask_role("gate", "test prompt")
+                    # openai will fail too unless we also mock it (OPENAI_API_KEY
+                    # isn't set in tests); its non-quota error retries with real
+                    # backoff, so patch time.sleep to keep this test hermetic and
+                    # fast instead of burning ~30s of real wall-clock sleep.
+                    with patch.object(llm.time, "sleep") as mock_sleep:
+                        with pytest.raises(RuntimeError):
+                            llm.ask_role("gate", "test prompt")
 
         # cursor should have been called exactly once (no retry on quota)
         assert call_count["n"] == 1
+        # openai's non-quota error should have exhausted the default retries
+        # (3 attempts -> 2 backoff sleeps of 10s, 20s) before the chain gave up.
+        assert mock_sleep.call_args_list == [((10,),), ((20,),)]
 
 
 # --------------------------------------------------------------------------- #
@@ -573,6 +597,29 @@ class TestCodexProvider:
         assert "--ask-for-approval" in cmd
         assert cmd[cmd.index("--ask-for-approval") + 1] == "never"
         assert "--ephemeral" in cmd
+
+    def test_codex_max_tokens_not_forwarded_to_cli(self):
+        """Unlike _claude/_openai/_gemini/_ollama, `codex exec` has no CLI flag
+        to cap output length, so max_tokens is accepted only for interface
+        parity with _PROVIDERS and must not appear anywhere in the argv or
+        env (as a stray/incorrect flag or value)."""
+        def fake_run(cmd, **kwargs):
+            return self._make_proc(stdout="ok")
+
+        with patch("shutil.which", return_value="/usr/bin/codex"):
+            with patch("subprocess.run", side_effect=fake_run) as mock_run:
+                llm._codex("gpt-5.4", "prompt", 123456)
+        cmd = mock_run.call_args[0][0]
+        env = mock_run.call_args[1]["env"]
+        assert "123456" not in cmd
+        assert "123456" not in env.values()
+
+    def test_codex_docstring_documents_max_tokens_not_enforced(self):
+        """Guard against silently rediscovering this as a mystery later: the
+        docstring must explicitly say max_tokens is unenforced."""
+        doc = llm._codex.__doc__ or ""
+        assert "max_tokens" in doc
+        assert "NOT enforced" in doc
 
 
 # --------------------------------------------------------------------------- #

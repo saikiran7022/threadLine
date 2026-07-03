@@ -425,6 +425,155 @@ def test_run_survives_non_numeric_confidence_with_warning(tmp_path, monkeypatch,
     assert "Capability with non-numeric confidence" in out
 
 
+def test_run_survives_nan_string_maturity_with_warning(tmp_path, monkeypatch, capsys):
+    """A capability with 'maturity: "nan"' must not crash `round(maturity *
+    relevance)` with a ValueError -- float("nan") succeeds but is non-finite,
+    so _cap_numeric must reject it just like non-numeric strings/None."""
+    bad_cap = _cap("Capability with nan-string maturity", confidence=0.9, idx=0)
+    bad_cap["maturity"] = "nan"
+
+    cases_f, caps_f, signals_f, processed_f = _setup(
+        tmp_path, monkeypatch, caps=[bad_cap], cases=[dict(CASE)]
+    )
+
+    correlate.run(use_judge=False, accept_threshold=0.0, use_semantic=False)
+
+    signals = json.loads(signals_f.read_text())
+    assert len(signals) == 1
+
+    out = capsys.readouterr().out
+    assert "non-numeric maturity" in out
+    assert "Capability with nan-string maturity" in out
+
+
+def test_run_survives_inf_string_confidence_with_warning(tmp_path, monkeypatch, capsys):
+    """A capability with 'confidence: "inf"' must not silently bypass the
+    `relevance < accept_threshold` reject check (any comparison against a
+    non-finite float is False) -- it must be defaulted and warned about."""
+    bad_cap = _cap("Capability with inf-string confidence", idx=0)
+    bad_cap["confidence"] = "inf"
+
+    cases_f, caps_f, signals_f, processed_f = _setup(
+        tmp_path, monkeypatch, caps=[bad_cap], cases=[dict(CASE)]
+    )
+
+    correlate.run(use_judge=False, accept_threshold=0.0, use_semantic=False)
+
+    signals = json.loads(signals_f.read_text())
+    assert len(signals) == 1
+
+    out = capsys.readouterr().out
+    assert "non-numeric confidence" in out
+    assert "Capability with inf-string confidence" in out
+
+
+def test_run_survives_raw_float_nan_maturity_with_warning(tmp_path, monkeypatch, capsys):
+    """A raw float nan (not a string) for maturity -- e.g. from a flaky LLM
+    JSON backend that emits an actual NaN token -- must also be caught."""
+    bad_cap = _cap("Capability with raw nan maturity", confidence=0.9, idx=0)
+    bad_cap["maturity"] = float("nan")
+
+    cases_f, caps_f, signals_f, processed_f = _setup(
+        tmp_path, monkeypatch, caps=[bad_cap], cases=[dict(CASE)]
+    )
+
+    correlate.run(use_judge=False, accept_threshold=0.0, use_semantic=False)
+
+    signals = json.loads(signals_f.read_text())
+    assert len(signals) == 1
+
+    out = capsys.readouterr().out
+    assert "non-numeric maturity" in out
+    assert "Capability with raw nan maturity" in out
+
+
+def test_run_survives_raw_float_nan_confidence_with_warning(tmp_path, monkeypatch, capsys):
+    """A raw float nan (not a string) for confidence must be caught too, and
+    must not bypass the relevance < accept_threshold reject check."""
+    bad_cap = _cap("Capability with raw nan confidence", idx=0)
+    bad_cap["confidence"] = float("nan")
+
+    cases_f, caps_f, signals_f, processed_f = _setup(
+        tmp_path, monkeypatch, caps=[bad_cap], cases=[dict(CASE)]
+    )
+
+    correlate.run(use_judge=False, accept_threshold=0.0, use_semantic=False)
+
+    signals = json.loads(signals_f.read_text())
+    assert len(signals) == 1
+
+    out = capsys.readouterr().out
+    assert "non-numeric confidence" in out
+    assert "Capability with raw nan confidence" in out
+
+
+def test_run_ignores_unhashable_blocker_classes_elements_with_warning(tmp_path, monkeypatch, capsys):
+    """A capability whose blocker_classes IS a list but contains an unhashable
+    element (e.g. a nested list -- plausible malformed-JSON shape from a
+    degraded LLM backend) must not crash `set(raw_bc)` with a TypeError --
+    it should be excluded from taxonomy matching (no signal) and print a
+    visible warning."""
+    bad_cap = _cap("Capability with unhashable blocker_classes element", confidence=0.9, idx=0)
+    bad_cap["blocker_classes"] = [["energy.density"]]
+
+    cases_f, caps_f, signals_f, processed_f = _setup(
+        tmp_path, monkeypatch, caps=[bad_cap], cases=[dict(CASE)]
+    )
+
+    correlate.run(use_judge=False, accept_threshold=0.0, use_semantic=False)
+
+    signals = json.loads(signals_f.read_text())
+    # No taxonomy intersection possible -> no signal emitted, no crash.
+    assert signals == []
+
+    out = capsys.readouterr().out
+    assert "unhashable blocker_classes" in out
+    assert "Capability with unhashable blocker_classes element" in out
+
+
+def test_run_survives_non_numeric_score_defaults_status(tmp_path, monkeypatch):
+    """A hand-edited case with score="80" (a string, per CLAUDE.md's
+    documented hand-edit workflow) must not crash the final `s >= 80`
+    status-derivation comparison chain with a TypeError -- it should be
+    coerced (or defaulted) and the run must complete, writing all output
+    files instead of discarding the whole batch."""
+    case = dict(CASE)
+    case["score"] = "80"
+    cap = _cap("Some capability", confidence=0.9, idx=0)
+
+    cases_f, caps_f, signals_f, processed_f = _setup(
+        tmp_path, monkeypatch, caps=[cap], cases=[case]
+    )
+
+    correlate.run(use_judge=False, accept_threshold=0.0, use_semantic=False)
+
+    cases = json.loads(cases_f.read_text())
+    assert cases[0]["status"] in {"revived", "motion", "watch", "stalled"}
+
+
+def test_run_survives_non_numeric_impact_score_when_score_absent(tmp_path, monkeypatch):
+    """A case with no 'score' field and a non-numeric 'impactScore' must not
+    crash the status-derivation loop -- it should default to 0 (stalled)
+    instead of aborting the whole run before any output is written."""
+    case = dict(CASE)
+    del case["score"]
+    case["impactScore"] = "not-a-number"
+    # blockerType has no taxonomy match, and no --semantic, so no candidate
+    # is generated -> case["score"] is never set by the by_case loop, and
+    # the final status-derivation loop must fall through to impactScore.
+    case["blockerType"] = "Unmatched blocker type"
+    cap = _cap("Some capability", confidence=0.9, idx=0)
+
+    cases_f, caps_f, signals_f, processed_f = _setup(
+        tmp_path, monkeypatch, caps=[cap], cases=[case]
+    )
+
+    correlate.run(use_judge=False, accept_threshold=0.0, use_semantic=False)
+
+    cases = json.loads(cases_f.read_text())
+    assert cases[0]["status"] == "stalled"
+
+
 def test_run_survives_missing_field_key(tmp_path, monkeypatch):
     """A capability record missing the 'field' key entirely (the LLM's JSON
     simply omits it) must not crash `cap['field'] != case['from']` /

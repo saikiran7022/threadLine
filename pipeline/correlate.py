@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import difflib
 import json
+import math
 import os
 import re
 from concurrent.futures import ThreadPoolExecutor
@@ -133,6 +134,31 @@ def _clamp01(x: float) -> float:
     return max(0.0, min(1.0, x))
 
 
+def _is_wellformed_blocker_classes(raw: object) -> bool:
+    """True iff raw is a list of plain strings (the shape build_pipeline_signal
+    expects). Anything else (bare string, list of lists, dict, etc.) would
+    corrupt signals.py's `list(cap.get("blocker_classes") or [])` -- e.g. a
+    bare non-empty string is truthy so `or []` doesn't trigger, and
+    `list("foo")` shreds it into individual characters."""
+    return isinstance(raw, list) and all(isinstance(x, str) for x in raw)
+
+
+def _safe_num(val: object, default):
+    """Coerce val to a finite float; return `default` unchanged on any
+    failure (non-numeric, None, or non-finite like nan/inf). Never raises.
+    Shared by the delta-accumulation and status-derivation case["score"]/
+    case["impactScore"] reads, both of which can otherwise crash the whole
+    correlate.run() batch on a hand-edited (per CLAUDE.md) non-numeric score.
+    """
+    try:
+        f = float(val)
+        if not math.isfinite(f):
+            raise ValueError
+        return f
+    except (TypeError, ValueError):
+        return default
+
+
 def _cap_numeric(cap: dict, key: str, default: float) -> float:
     """cap.get(key, default), coerced to float and tolerant of bad LLM output.
 
@@ -151,7 +177,10 @@ def _cap_numeric(cap: dict, key: str, default: float) -> float:
     try:
         if raw is None:
             raise TypeError
-        return float(raw)
+        val = float(raw)
+        if not math.isfinite(val):
+            raise ValueError
+        return val
     except (TypeError, ValueError):
         print(f"[correlate] WARN capability {cap.get('capability', '')!r} has "
               f"non-numeric {key} ({raw!r}); defaulting to {default}")
@@ -367,7 +396,13 @@ def run(use_judge: bool, accept_threshold: float = 0.4, use_semantic: bool = Fal
     for cap in caps:
         raw_bc = cap.get("blocker_classes", [])
         if isinstance(raw_bc, list):
-            cap_classes = set(raw_bc)
+            try:
+                cap_classes = set(raw_bc)
+            except TypeError:
+                cap_classes = set()
+                print(f"[correlate] WARN capability {cap.get('capability', '')!r} has "
+                      f"unhashable blocker_classes elements ({raw_bc!r}); taxonomy "
+                      f"recall disabled for it")
         else:
             cap_classes = set()
             print(f"[correlate] WARN capability {cap.get('capability', '')!r} has "
@@ -400,6 +435,7 @@ def run(use_judge: bool, accept_threshold: float = 0.4, use_semantic: bool = Fal
                 "cap": cap,
                 "case": case,
                 "case_ids": case_ids,
+                "cap_classes": cap_classes,
                 "match_source": match_source,
                 "similarity": similarity,
             })
@@ -464,6 +500,7 @@ def run(use_judge: bool, accept_threshold: float = 0.4, use_semantic: bool = Fal
             "cap": cap,
             "case": case,
             "case_class_ids": list(case_ids),
+            "cap_classes": pc["cap_classes"],
             "score": score,
             "delta": delta,
             "match_source": match_source,
@@ -501,6 +538,14 @@ def run(use_judge: bool, accept_threshold: float = 0.4, use_semantic: bool = Fal
         for cand in kept:
             cap = cand["cap"]
             case = cand["case"]
+            # If the capability's raw blocker_classes isn't a well-formed
+            # list of strings, build_pipeline_signal must not see the raw
+            # field (see _is_wellformed_blocker_classes docstring) -- pass a
+            # shallow copy with the already-sanitized cap_classes instead so
+            # the emitted signal's taxonomy.capability_classes stays sane.
+            if not _is_wellformed_blocker_classes(cap.get("blocker_classes")):
+                cap = dict(cap)
+                cap["blocker_classes"] = list(cand["cap_classes"])
             signals.append(build_pipeline_signal(
                 date=now,
                 cap=cap,
@@ -514,7 +559,7 @@ def run(use_judge: bool, accept_threshold: float = 0.4, use_semantic: bool = Fal
                 mechanism=cand["mechanism"],
                 match_source=cand["match_source"],
             ))
-            case["score"] = min(100, case.get("score", 50) + cand["delta"])
+            case["score"] = min(100, _safe_num(case.get("score", 50), 50) + cand["delta"])
             new_signals += 1
             tag = "CROSS" if cand["cross"] else "same "
             print(f"[correlate] [{tag}] {cap.get('field', ''):>17} -> {case['title']}: "
@@ -529,9 +574,14 @@ def run(use_judge: bool, accept_threshold: float = 0.4, use_semantic: bool = Fal
     # Cases with no matched capability are left for pipeline.derive_status (Stage 4.5),
     # which scores the bulk seed corpus that never reaches correlate.
     for case in cases:
-        s = case.get("score")
+        raw_s = case.get("score")
+        if raw_s is None:
+            raw_s = case.get("impactScore", 0)
+        s = _safe_num(raw_s, None)
         if s is None:
-            s = case.get("impactScore", 0)
+            print(f"[correlate] WARN case {case.get('id', '')!r} has non-numeric "
+                  f"score/impactScore ({raw_s!r}); defaulting to 0")
+            s = 0.0
         case["status"] = "revived" if s >= 80 else "motion" if s >= 50 else "watch" if s >= 25 else "stalled"
 
     CASES.write_text(json.dumps(cases, indent=1))

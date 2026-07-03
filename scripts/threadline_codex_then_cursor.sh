@@ -39,3 +39,13 @@ echo "  JUDGE   = $THREADLINE_JUDGE"
 echo ""
 echo "[threadline] Tip: run in batches of 10 to stay within per-session limits:"
 echo "  python -m pipeline.run --judge --extract-limit 10"
+
+if ! command -v codex &>/dev/null; then
+    echo "[threadline] WARNING: 'codex' binary not found on PATH — install from https://github.com/openai/codex"
+fi
+
+if ! command -v cursor &>/dev/null; then
+    echo "[threadline] WARNING: 'cursor' binary not found on PATH — install Cursor IDE first."
+elif ! cursor agent status &>/dev/null 2>&1; then
+    echo "[threadline] WARNING: cursor agent is not authenticated. Run: cursor agent login"
+fi

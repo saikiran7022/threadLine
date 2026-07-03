@@ -6,8 +6,15 @@ This repo is worked on by multiple AI assistants (Cursor + Claude Code).
    tasks, and conventions. Read `CLAUDE.md` for commands and pitfalls.
 2. Before ending a work session, update `HANDOFF.md` (Current State, Pending
    Tasks, append one line to Session Log) and commit it with your changes.
-3. All LLM calls go through `pipeline/llm.py` `ask()`. Models: gate
-   `claude-haiku-4-5`, extract/judge `claude-sonnet-4-6`.
+3. All LLM calls go through `pipeline/llm.py` `ask_role(role, ...)` (role is
+   one of `gate` / `extract` / `judge`) — never call the lower-level `ask()`
+   directly, and never hardcode a model string at a call site. The baked-in
+   defaults are gate `claude-haiku-4-5`, extract/judge `claude-sonnet-4-6`,
+   but every role is overridable via the `THREADLINE_GATE` /
+   `THREADLINE_EXTRACT` / `THREADLINE_JUDGE` env vars (or
+   `pipeline/llm_config.json`), each resolving to a provider failover chain
+   (e.g. `claude` -> `codex` -> `cursor`). See CLAUDE.md's "LLM backends"
+   section for the full override/failover docs.
 4. Long LLM loops must flush progress to disk after every item and resume on
    rerun (see `pipeline/extract.py`).
 5. Never run `make demo` / `demo_reset` while a live harvest is pending — it

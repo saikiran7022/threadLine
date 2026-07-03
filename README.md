@@ -244,7 +244,7 @@ safe to run on a cron or manually each week.
 | `make live` | Full judged pipeline (needs network + LLM backend) |
 | `make live-small` | Live pipeline, extract at most 25 papers + judge |
 | `make auto` | Fully automated: mine cases → auto-accept → ingest → correlate+judge → site |
-| `make auto-full` | `make auto` + pull cases from external APIs (ClinicalTrials, SBIR, Patents) |
+| `make auto-full` | `make auto` + pull cases from external APIs (ClinicalTrials, SBIR, Patents) — **currently crashes with `NotImplementedError`**: `pipeline.ingest_cases.run_from_case_sources` was never implemented, so any real (non-`--dry-run`) invocation fails before Stage 1c completes |
 | `make cases` | Mine stalled-case candidates from Wikipedia (LLM) |
 | `make review` | Interactive review TUI for mined candidates |
 | `make week` | Weekly refresh: small arXiv pass + judge, then case mining |
@@ -255,7 +255,9 @@ safe to run on a cron or manually each week.
 **Additional utility targets** (run `make help` for the full list with descriptions):
 `demo-reset`, `status` (offline, deterministic revival-score/status derivation —
 safe to re-run), `ingest`, `cases-mine`, `cases-github`, `cases-seeds`,
-`cases-sources`, `reverse-caps`, `reverse-signals`, `sources`, `rejudge`,
+`cases-sources` (**currently crashes** — `pipeline/ingest_cases.py`'s argparser
+has no `--case-sources` flag, so this exits with `unrecognized arguments`),
+`sources`, `rejudge`,
 `eval` (golden-set matcher precision/recall check — offline, no LLM calls).
 `make status` and `make eval` are both safe/offline and useful to run standalone.
 

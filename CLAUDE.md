@@ -12,7 +12,7 @@ Python pipeline + single static `site/index.html` that maps **stalled “cases�
 | Goal | Command |
 |------|---------|
 | **Fully automated (no human)** | `make auto` or `python -m pipeline.run --auto --judge` |
-| **Auto + external APIs** | `make auto-full` or `python -m pipeline.run --auto --judge --case-sources` |
+| **Auto + external APIs** | `make auto-full` or `python -m pipeline.run --auto --judge --case-sources` — **currently crashes with `NotImplementedError`** (external-API case ingestion was never implemented; see "Key flags" caveat below) |
 | Offline demo | `make demo` or `python -m pipeline.run --dry-run` |
 | Rebuild JS only | `make site` or `python -m pipeline.build_site` |
 | Live + judge | `make live` or `python -m pipeline.run --judge` |
@@ -26,8 +26,10 @@ Python pipeline + single static `site/index.html` that maps **stalled “cases�
 | Golden-set matcher precision/recall | `make eval` (`pipeline.eval_matcher`, offline, no LLM by default) |
 
 `make help` lists the full Makefile target set, including `demo-reset`,
-`ingest`, `cases-mine`, `cases-github`, `cases-seeds`, `cases-sources`,
-`reverse-caps`, `reverse-signals`, `sources`, and `rejudge` — see README.md's
+`ingest`, `cases-mine`, `cases-github`, `cases-seeds`, `cases-sources`
+(**currently crashes** — `python3 -m pipeline.ingest_cases --case-sources`
+exits with `unrecognized arguments: --case-sources`; the flag was never added
+to that module's argparser), `sources`, and `rejudge` — see README.md's
 "Make targets" table for the quick-reference version.
 
 **`build_site.py` output is split (`schema_version` 2+).** `site/data.js`
@@ -60,6 +62,9 @@ stale chunks before every rebuild — do the same locally if you hand-inspect
 5. **Correlate + judge** — taxonomy blocker∩capability matching + LLM judge scoring
    (semantic recall is **not** part of this default path — see
    "Semantic recall (embeddings, opt-in)" below)
+5.5. **Derive status** — `pipeline/derive_status.py` refreshes each case's
+   revival score/status (same offline, deterministic logic as `make status`)
+   before the site rebuild
 6. **Rebuild site** — `site/data.js` updated
 
 Key flags:
@@ -67,7 +72,7 @@ Key flags:
 |---|---|---|
 | `--auto-threshold F` | `0.65` | Min confidence for auto-acceptance |
 | `--accept-all` | off | Accept every validated candidate (ignore confidence) |
-| `--case-sources` | off | Also pull from ClinicalTrials/SBIR/Patents APIs |
+| `--case-sources` | off | Also pull from ClinicalTrials/SBIR/Patents APIs — **not implemented: currently crashes with `NotImplementedError`** (`pipeline.ingest_cases.run_from_case_sources` does not exist) |
 
 Auto-accept can also run standalone:
 ```bash

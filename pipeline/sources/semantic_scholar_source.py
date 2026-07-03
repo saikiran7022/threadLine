@@ -5,6 +5,7 @@ Fetches recent papers by keyword search mapped to taxonomy blocker classes.
 from __future__ import annotations
 import json
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
@@ -69,8 +70,11 @@ class SemanticScholarSource(Source):
 
         all_papers: list[dict] = []
         seen_ids: set[str] = set()
+        rate_limited = False
 
         for blocker_id, terms in SEARCH_TERMS.items():
+            if rate_limited:
+                break
             for term in terms:
                 if len(all_papers) >= limit:
                     break
@@ -87,6 +91,15 @@ class SemanticScholarSource(Source):
                 try:
                     with urllib.request.urlopen(req, timeout=30) as resp:
                         data = json.loads(resp.read())
+                except urllib.error.HTTPError as e:
+                    if e.code in (403, 429):
+                        print(f"[semantic_scholar] WARN rate-limited (HTTP {e.code}) on term "
+                              f"'{term}' — stopping remaining queries early")
+                        rate_limited = True
+                        break
+                    print(f"[semantic_scholar] WARN term '{term}': {e}")
+                    time.sleep(3)
+                    continue
                 except Exception as e:
                     print(f"[semantic_scholar] WARN term '{term}': {e}")
                     time.sleep(3)

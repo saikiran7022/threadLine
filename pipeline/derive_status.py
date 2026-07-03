@@ -157,12 +157,16 @@ def run(dry_run: bool = False) -> dict:
             sig_by_case[cid] += 1
 
     promoted = 0
+    changed = False
     for case in cases:
         current = case.get("status") or "stalled"
         # Only re-score cases still stuck at the placeholder. Hand-authored /
         # correlated cases (watch / motion / revived) are left fully intact.
         if current != "stalled":
             continue
+
+        prev_maturity = case.get("maturity")
+        prev_score = case.get("score")
 
         case["maturity"] = _maturity_prior(case)   # snapshot once (idempotent)
         sc = sig_by_case.get(case.get("id"), 0)
@@ -176,6 +180,10 @@ def run(dry_run: bool = False) -> dict:
         else:
             case["status"] = current
 
+        if (case["maturity"] != prev_maturity or case["score"] != prev_score
+                or case["status"] != current):
+            changed = True
+
     dist = Counter(c.get("status", "stalled") for c in cases)
     total = len(cases) or 1
     summary = {
@@ -187,9 +195,11 @@ def run(dry_run: bool = False) -> dict:
 
     if dry_run:
         print("[derive_status] DRY RUN — no files written")
-    else:
-        CASES.write_text(json.dumps(cases, indent=1))
+    elif changed:
+        CASES.write_text(json.dumps(cases, indent=1, ensure_ascii=False))
         print(f"[derive_status] wrote {CASES}")
+    else:
+        print("[derive_status] no changes, skipping write")
     print(f"[derive_status] {promoted} cases promoted out of 'stalled'")
     for tier in ("revived", "motion", "watch", "stalled"):
         print(f"[derive_status]   {tier:<8} {dist.get(tier, 0):>6}  "

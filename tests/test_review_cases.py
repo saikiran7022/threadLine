@@ -117,6 +117,25 @@ class TestAcceptValidation:
         assert cases[0]["confidence"] == 0.42
 
 
+class TestUnicodeWrite:
+    def test_non_ascii_fields_are_not_escaped_on_write(self, tmp_path, monkeypatch):
+        candidate = _candidate(
+            title="Em—dash Project", blurb="≈ halfway there · unresolved", confidence=0.9
+        )
+        cases_path, cand_path = _setup(tmp_path, monkeypatch, [candidate])
+
+        inputs = iter(["a", "q"])
+        monkeypatch.setattr("builtins.input", lambda *a: next(inputs))
+
+        rc.run()
+
+        raw = cases_path.read_text()
+        assert "—" in raw
+        assert "≈" in raw
+        assert "·" in raw
+        assert "\\u" not in raw
+
+
 class TestConfidenceParsing:
     """Mirrors auto_accept.py's TestConfidenceParsing -- the [a]ccept path
     must coerce/validate confidence identically, since $EDITOR edits can

@@ -99,7 +99,7 @@ ENTRIES = [
     ("PFAS Foam AFFF Groundwater Treatment GAC","2020s","Earth & Resources","regulation.trust","EPA 40 CFR Part 141 PFAS MCL 4 ppt enforcement required GAC column breakthrough modeling not validated for short-chain PFAS at pH 8"),
     ("In-Situ Chemical Reduction ISCR TCE Abiotic","2020s","Earth & Resources","manufacturing.precision","ZVI nano-particle emplacement TCE dechlorination at 90% fell outside EPA CERCLA remediation goal from hot spot channelization in aquifer"),
     ("Monitored Natural Attenuation MNA Chlorinated","2020s","Earth & Resources","regulation.trust","MNA remedy for PCE fell outside EPA OSWER RAGS risk management timeline from reductive dechlorination stall at cis-DCE from sulfate competition"),
-    ("Bioremediation Bioaugmentation KB-1 Dehalococcoides","2020s","Earth & Resources","regulation.true","KB-1 consortium Dehalococcoides mccartyi bioaugmentation TCE to ethene fell outside RAO timeframe from competing electron acceptor depletion"),
+    ("Bioremediation Bioaugmentation KB-1 Dehalococcoides","2020s","Earth & Resources","regulation.trust","KB-1 consortium Dehalococcoides mccartyi bioaugmentation TCE to ethene fell outside RAO timeframe from competing electron acceptor depletion"),
     ("Permeable Reactive Barrier PRB Heavy Metal","2020s","Earth & Resources","manufacturing.precision","Iron-oxide PRB Cr(VI) sorption capacity at 5 mg/g fell below hydraulic residence time minimum from hydraulic conductivity reduction from precipitation"),
     ("Electrokinetic Remediation EDTA Pb Extraction","2020s","Earth & Resources","manufacturing.precision","Electrokinetic EDTA-enhanced Pb soil extraction efficiency at 60% fell outside residual risk threshold from soil buffering effect at cathode"),
     ("Phytoremediation Hyperaccumulator Nickel Noccaea","2020s","Earth & Resources","extraction.cost","Noccaea caerulescens phytoremediation shoot Ni at 2% DW fell below single-season biomass yield required for commercial Ni phytoextraction"),
@@ -161,6 +161,7 @@ IMPACT_BASE = {
 from _id_utils import slugify as name_to_key, unique_id, cross_field_unlocks
 
 def make_case(name, era, field, blocker_key, why_stalled):
+    assert blocker_key in BLOCKER_LABELS, f"unmapped blocker_key {blocker_key!r} for {name!r}"
     case_id = name_to_key(name)
     blocker_label = BLOCKER_LABELS.get(blocker_key, "Manufacturing precision")
     unlocks_pool = FIELD_BLOCKER_UNLOCKS.get(blocker_key, ["Manufacturing"])

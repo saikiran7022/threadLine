@@ -176,6 +176,16 @@ class TestCasesPagination:
         r = client.get("/cases", params={"page": 0})
         assert r.status_code == 422
 
+    def test_oversized_page_is_422_not_500(self, client):
+        """Regression test: page=10**30 used to raise an unhandled
+        OverflowError ("Python int too large to convert to SQLite INTEGER")
+        from inside the endpoint (offset = (page - 1) * per_page passed
+        straight to sqlite3), which was not caught by the FTS-only
+        `except sqlite3.OperationalError` and propagated as a raw 500.
+        """
+        r = client.get("/cases", params={"page": 10**30})
+        assert r.status_code == 422
+
     def test_field_and_blocker_type_filters(self, client):
         r = client.get("/cases", params={"field": "energy"})
         assert r.status_code == 200
@@ -468,6 +478,13 @@ class TestSignals:
         body = r.json()
         assert body["total"] == 1
         assert body["items"][0]["headline"] == "New capability found"
+
+    def test_oversized_page_is_422_not_500(self, client):
+        """Regression test: same OverflowError-through-offset shape as
+        GET /cases, verified separately since list_signals() has its own
+        `offset = (page - 1) * per_page` computation."""
+        r = client.get("/signals", params={"page": 10**30})
+        assert r.status_code == 422
 
     def test_filter_by_match_source(self, client):
         r = client.get("/signals", params={"match_source": "taxonomy"})

@@ -25,7 +25,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = REPO_ROOT / "scripts"
 sys.path.insert(0, str(SCRIPTS_DIR))
 
-from _id_utils import slugify, unique_id, unique_suffix  # noqa: E402
+from _id_utils import cross_field_unlocks, slugify, unique_id, unique_suffix  # noqa: E402
 
 
 def test_slugify_truncates_to_maxlen():
@@ -77,6 +77,28 @@ def test_unique_suffix_handles_empty_base():
 def test_unique_suffix_increments_until_unused():
     used = {"x", "x1", "x2"}
     assert unique_suffix("x", used) == "x3"
+
+
+def test_cross_field_unlocks_filters_own_field():
+    assert cross_field_unlocks(["Manufacturing", "Computing & AI"], "Manufacturing") == ["Computing & AI"]
+
+
+def test_cross_field_unlocks_degenerate_pool_does_not_self_reference():
+    """Round-5 fix: when unlocks_pool consists ENTIRELY of the case's own
+    field (e.g. a caller's `.get(blocker_key, ["Manufacturing"])` fallback
+    landing on a case whose field is also "Manufacturing"), the old
+    `filtered or [unlocks_pool[0]]` fallback still returned [field] --
+    exactly the self-reference bug this helper exists to prevent. It must
+    now fall back to some other taxonomy field instead."""
+    result = cross_field_unlocks(["Manufacturing"], "Manufacturing")
+    assert result != ["Manufacturing"], "must not list the case's own field as what it unlocks"
+    assert len(result) == 1
+
+
+def test_cross_field_unlocks_empty_pool_does_not_crash():
+    result = cross_field_unlocks([], "Manufacturing")
+    assert isinstance(result, list) and len(result) == 1
+    assert result != ["Manufacturing"]
 
 
 def test_gen_programmatic_build_new_cases_disambiguates_id_collision(monkeypatch):

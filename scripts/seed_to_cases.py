@@ -178,7 +178,7 @@ def main():
 
     existing = json.load(open(DATA / "cases.json"))
     existing_ids = {c["id"] for c in existing}
-    existing_names = {c["title"].lower() for c in existing}
+    existing_names = {c.get("title", "").strip().lower() for c in existing}
     print(f"Existing cases: {len(existing)}")
 
     new_cases = []

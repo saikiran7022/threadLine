@@ -290,3 +290,87 @@ class TestRunDedupeAndCutoff:
 
         assert len(fresh) == 1
         assert fresh[0]["id"] == "fake:nopub1"
+
+
+# --------------------------------------------------------------------------- #
+# demo_reset — fixture-id trim must match ingest.py's 'source:fix.NNNN' scheme
+# --------------------------------------------------------------------------- #
+
+class TestDemoResetFixtureTrim:
+    def _setup(self, tmp_path, monkeypatch, seen):
+        import pipeline.demo_reset as demo_reset_mod
+
+        data = tmp_path / "data"
+        data.mkdir()
+        (data / "seen_ids.json").write_text(json.dumps(sorted(seen)))
+        (data / "inbox.json").write_text(json.dumps([{"stale": "leftover"}]))
+        (data / "extracted_capabilities.json").write_text(json.dumps([{"stale": "leftover"}]))
+
+        monkeypatch.setattr(demo_reset_mod, "DATA", data)
+        return demo_reset_mod, data
+
+    def test_prefixed_fixture_ids_are_trimmed(self, tmp_path, monkeypatch):
+        """Fixture ids in the current 'source:fix.NNNN' format (as written
+        by ingest.py's run()) must be fully cleared, not left behind as a
+        no-op."""
+        seen = {"arxiv:fix.0001", "arxiv:fix.0002", "arxiv:fix.0003"}
+        demo_reset_mod, data = self._setup(tmp_path, monkeypatch, seen)
+
+        demo_reset_mod.run()
+
+        remaining = json.loads((data / "seen_ids.json").read_text())
+        assert remaining == []
+        assert json.loads((data / "inbox.json").read_text()) == []
+        assert json.loads((data / "extracted_capabilities.json").read_text()) == []
+
+    def test_non_fixture_ids_are_preserved(self, tmp_path, monkeypatch):
+        seen = {"arxiv:fix.0001", "arxiv:2301.12345", "rss:abcdef123456"}
+        demo_reset_mod, data = self._setup(tmp_path, monkeypatch, seen)
+
+        demo_reset_mod.run()
+
+        remaining = json.loads((data / "seen_ids.json").read_text())
+        assert remaining == ["arxiv:2301.12345", "rss:abcdef123456"]
+
+    def test_bare_legacy_fixture_ids_still_trimmed(self, tmp_path, monkeypatch):
+        """Backwards-compat: pre-refactor bare fixture ids ('fix.0001', no
+        source prefix) must still be trimmed correctly."""
+        seen = {"fix.0001", "fix.0002", "arxiv:2301.12345"}
+        demo_reset_mod, data = self._setup(tmp_path, monkeypatch, seen)
+
+        demo_reset_mod.run()
+
+        remaining = json.loads((data / "seen_ids.json").read_text())
+        assert remaining == ["arxiv:2301.12345"]
+
+    def test_second_ingest_run_after_reset_re_adds_fixture_items(self, tmp_path, monkeypatch):
+        """End-to-end: after demo_reset trims prefixed fixture ids, a second
+        dry-run ingest.run() must treat the fixture items as fresh again
+        (not silently produce an empty inbox forever)."""
+        data = tmp_path / "data"
+        data.mkdir()
+
+        # Simulate state after a first `make demo` run: fixture ids already
+        # recorded in seen_ids.json under the prefixed scheme.
+        fixture_ids = {f"arxiv:{it['id']}" for it in json.loads(ingest_mod.FIXTURES.read_text())}
+        (data / "seen_ids.json").write_text(json.dumps(sorted(fixture_ids)))
+        (data / "inbox.json").write_text("[]")
+        (data / "extracted_capabilities.json").write_text("[]")
+
+        import pipeline.demo_reset as demo_reset_mod
+        monkeypatch.setattr(demo_reset_mod, "DATA", data)
+        monkeypatch.setattr(ingest_mod, "DATA", data)
+        monkeypatch.setattr(ingest_mod, "LEDGER", data / "seen_ids.json")
+        monkeypatch.setattr(ingest_mod, "INBOX", data / "inbox.json")
+
+        # Never touch the real repo's SQLite DB from tests.
+        monkeypatch.setattr("pipeline.db.init_db",
+                             lambda *a, **k: (_ for _ in ()).throw(RuntimeError("no db in tests")))
+
+        demo_reset_mod.run()
+
+        fresh = ingest_mod.run(days=7, max_per_cat=25, dry_run=True)
+
+        assert len(fresh) == len(fixture_ids)
+        inbox = json.loads((data / "inbox.json").read_text())
+        assert len(inbox) == len(fixture_ids)

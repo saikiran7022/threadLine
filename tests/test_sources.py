@@ -145,6 +145,36 @@ class TestSemanticScholarSource:
         assert len(papers) == 1
         assert papers[0]["id"] == "ghi789"
 
+    def test_rate_limit_429_stops_remaining_queries(self, monkeypatch):
+        """A Semantic Scholar rate-limit response (HTTP 429/403) will fail
+        identically for every remaining (blocker_class, search_term) query
+        in the same fetch() call, so it should break out of both the terms
+        loop and the blocker-class loop early instead of sleeping+retrying
+        through all ~40 of them — mirrors github_archived_source's fix."""
+        monkeypatch.setattr(ss_mod.time, "sleep", lambda s: None)
+        monkeypatch.setattr(ss_mod, "SEARCH_TERMS", {
+            "energy.density": ["term one", "term two"],
+            "compute.cost": ["term three"],
+        })
+
+        call_count = [0]
+
+        def fake_urlopen(req, timeout=30):
+            call_count[0] += 1
+            raise urllib.error.HTTPError(
+                req.full_url, 429, "rate limited",
+                {"Retry-After": "60"}, None,
+            )
+
+        monkeypatch.setattr(ss_mod.urllib.request, "urlopen", fake_urlopen)
+
+        source = ss_mod.SemanticScholarSource()
+        papers = source.fetch({"max_results": 5, "years_back": 1})
+
+        assert papers == []
+        # Must stop after the first rate-limited query, not retry all 3.
+        assert call_count[0] == 1
+
 
 # --------------------------------------------------------------------------- #
 # rss_source — _parse_date

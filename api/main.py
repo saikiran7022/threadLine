@@ -163,7 +163,7 @@ def fields():
 
 @app.get("/cases")
 def list_cases(
-    page: int = Query(1, ge=1),
+    page: int = Query(1, ge=1, le=10_000_000),
     per_page: int = Query(50, ge=1, le=200),
     field: str | None = Query(None, description="Filter by from_field"),
     blocker_type: str | None = Query(None, description="Filter by blocker_type"),
@@ -281,7 +281,7 @@ def get_case(case_id: str):
 
 @app.get("/signals")
 def list_signals(
-    page: int = Query(1, ge=1),
+    page: int = Query(1, ge=1, le=10_000_000),
     per_page: int = Query(100, ge=1, le=500),
     case_id: str | None = Query(None),
     provenance: str | None = Query(None, description="pipeline | seed"),

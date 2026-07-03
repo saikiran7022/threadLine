@@ -140,6 +140,88 @@ class TestMigrateCapabilities:
         assert n_papers_after_1 == n_papers_after_2 == 1
 
 
+class TestMigrateCasesPruneStale:
+    def test_removed_case_is_deleted_from_db(self, tmp_path, monkeypatch):
+        """Regression test: migrate.py used to only upsert cases present in
+        cases.json and never delete DB rows for cases removed from the JSON,
+        so a case dropped from cases.json (e.g. a dedup cleanup pass) would
+        keep being served forever from a persisted DB.
+        """
+        db_path = tmp_path / "t.db"
+        cases = [_case("case-1"), _case("case-2")]
+        data_dir = _setup_data_dir(tmp_path, monkeypatch, cases=cases)
+
+        migrate_mod.run(db_path=str(db_path))
+
+        import sqlite3
+        conn = sqlite3.connect(str(db_path))
+        ids = {r[0] for r in conn.execute("SELECT id FROM cases").fetchall()}
+        conn.close()
+        assert ids == {"case-1", "case-2"}
+
+        # Drop case-2 from cases.json and rerun.
+        _write_json(data_dir / "cases.json", [_case("case-1")])
+        migrate_mod.run(db_path=str(db_path))
+
+        conn = sqlite3.connect(str(db_path))
+        ids_after = {r[0] for r in conn.execute("SELECT id FROM cases").fetchall()}
+        conn.close()
+        assert ids_after == {"case-1"}
+
+    def test_removed_case_cascades_signal_deletion(self, tmp_path, monkeypatch):
+        db_path = tmp_path / "t.db"
+        cases = [_case("case-1"), _case("case-2")]
+        signals = [
+            {
+                "caseId": "case-2",
+                "headline": "Signal for the soon-to-be-removed case",
+                "provenance": "seed",
+                "sources": [],
+            },
+        ]
+        data_dir = _setup_data_dir(tmp_path, monkeypatch, cases=cases, signals=signals)
+
+        migrate_mod.run(db_path=str(db_path))
+
+        import sqlite3
+        conn = sqlite3.connect(str(db_path))
+        n_signals_before = conn.execute("SELECT COUNT(*) FROM signals").fetchone()[0]
+        conn.close()
+        assert n_signals_before == 1
+
+        # Drop case-2 (and its signal) from the JSON files, then rerun.
+        _write_json(data_dir / "cases.json", [_case("case-1")])
+        _write_json(data_dir / "signals.json", [])
+        migrate_mod.run(db_path=str(db_path))
+
+        conn = sqlite3.connect(str(db_path))
+        try:
+            n_cases = conn.execute("SELECT COUNT(*) FROM cases").fetchone()[0]
+            n_signals = conn.execute("SELECT COUNT(*) FROM signals").fetchone()[0]
+        finally:
+            conn.close()
+        assert n_cases == 1
+        assert n_signals == 0  # cascaded away via ON DELETE CASCADE
+
+    def test_empty_cases_json_does_not_wipe_table(self, tmp_path, monkeypatch):
+        """Guard: an empty/corrupted cases.json must not prune every row --
+        that would be silent data loss on a truncated file, not a real
+        deletion of specific cases."""
+        db_path = tmp_path / "t.db"
+        cases = [_case("case-1"), _case("case-2")]
+        data_dir = _setup_data_dir(tmp_path, monkeypatch, cases=cases)
+        migrate_mod.run(db_path=str(db_path))
+
+        _write_json(data_dir / "cases.json", [])
+        migrate_mod.run(db_path=str(db_path))
+
+        import sqlite3
+        conn = sqlite3.connect(str(db_path))
+        ids = {r[0] for r in conn.execute("SELECT id FROM cases").fetchall()}
+        conn.close()
+        assert ids == {"case-1", "case-2"}
+
+
 class TestMigrateSignalsRerunIdempotency:
     def test_full_migrate_rerun_keeps_signal_count_stable(self, tmp_path, monkeypatch):
         """Regression test: migrate.py docstring claims 'safe to rerun', but
@@ -304,3 +386,51 @@ class TestMigrateSignalsRerunIdempotency:
         assert n_signals == 1
         assert headlines == {"Valid signal for an existing case"}
         assert "Orphaned signal, dangling caseId" not in headlines
+
+    def test_missing_or_none_case_id_is_skipped_not_inserted_as_null(self, tmp_path, monkeypatch):
+        """Regression test: a signal with caseId=None or a missing caseId key
+        used to bypass the exists-check entirely (only `if case_id:` ran) and
+        fall through to upsert_signal(), inserting a 'ghost' row with
+        case_id=NULL and no warning -- unlike the orphaned-caseId case, which
+        is explicitly warned and skipped. Both must now be skipped the same way.
+        """
+        db_path = tmp_path / "t.db"
+        cases = [_case("case-1")]
+        signals = [
+            {
+                "caseId": "case-1",
+                "headline": "Valid signal for an existing case",
+                "provenance": "seed",
+                "sources": [],
+            },
+            {
+                "caseId": None,
+                "headline": "Signal with explicit None caseId",
+                "provenance": "pipeline",
+                "sources": [],
+            },
+            {
+                # No "caseId" key at all.
+                "headline": "Signal missing the caseId key entirely",
+                "provenance": "pipeline",
+                "sources": [],
+            },
+        ]
+        _setup_data_dir(tmp_path, monkeypatch, cases=cases, signals=signals)
+
+        stats = migrate_mod.run(db_path=str(db_path))
+
+        import sqlite3
+        conn = sqlite3.connect(str(db_path))
+        try:
+            n_signals = conn.execute("SELECT COUNT(*) FROM signals").fetchone()[0]
+            n_null_case_id = conn.execute(
+                "SELECT COUNT(*) FROM signals WHERE case_id IS NULL"
+            ).fetchone()[0]
+            headlines = {r[0] for r in conn.execute("SELECT headline FROM signals").fetchall()}
+        finally:
+            conn.close()
+
+        assert n_signals == 1
+        assert n_null_case_id == 0
+        assert headlines == {"Valid signal for an existing case"}

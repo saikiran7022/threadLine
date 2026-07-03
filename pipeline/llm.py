@@ -275,6 +275,14 @@ def _codex(model: str, prompt: str, max_tokens: int) -> str:
     `--sandbox`/`--ask-for-approval` with `--dangerously-bypass-approvals-and-
     sandbox` — that flag disables sandboxing and approval gating entirely and
     contradicts (or is rejected alongside) the read-only sandbox flags above.
+
+    NOTE: `max_tokens` is accepted only for interface parity with the other
+    `_PROVIDERS` adapters (all of which take `(model, prompt, max_tokens)`).
+    `codex exec` has no CLI flag or env var to cap output length, so it is
+    NOT enforced here — output length is whatever the installed codex CLI's
+    own default behavior produces. Callers relying on max_tokens to bound
+    JSON output size (extract.py/correlate.py) should be aware that failover
+    to `codex:` does not honor that bound.
     """
     _load_env_file()
     if shutil.which("codex") is None:
@@ -328,6 +336,14 @@ def _cursor(model: str, prompt: str, max_tokens: int) -> str:
     composer-2.5-fast.  The --trust flag suppresses workspace-trust prompts
     so the command runs without user interaction.  Output is plain text
     (--output-format text), keeping it safe for JSON downstream.
+
+    NOTE: `max_tokens` is accepted only for interface parity with the other
+    `_PROVIDERS` adapters (all of which take `(model, prompt, max_tokens)`).
+    `cursor agent --print` has no CLI flag to cap output length, so it is
+    NOT enforced here — output length is whatever the installed cursor CLI's
+    own default behavior produces. Callers relying on max_tokens to bound
+    JSON output size (extract.py/correlate.py) should be aware that failover
+    to `cursor:` does not honor that bound.
     """
     _load_env_file()
     if shutil.which("cursor") is None:

@@ -40,6 +40,23 @@ def run(db_path=DB_PATH) -> dict:
             stats["cases"] = len(cases)
             print(f"[migrate] cases: {len(cases)}")
 
+            # Prune DB rows for cases removed from cases.json since the last
+            # migrate run -- otherwise deleted cases live on forever in a
+            # persisted DB (round-4's dedup cleanup scripts, e.g.
+            # merge_suffix_collision_dupes_r4.py, remove cases from the JSON
+            # exactly like this). Guard against an empty/corrupted JSON file
+            # so a truncated cases.json can't wipe the whole table.
+            if len(cases) == 0:
+                print("[migrate] warning: cases.json is empty -- skipping stale-row prune")
+            else:
+                ids = [c["id"] for c in cases]
+                placeholders = ",".join("?" * len(ids))
+                deleted = conn.execute(
+                    f"DELETE FROM cases WHERE id NOT IN ({placeholders})", ids
+                ).rowcount
+                if deleted:
+                    print(f"[migrate] pruned {deleted} stale case(s) no longer in cases.json")
+
         # ── inbox papers ───────────────────────────────────────────────────
         inbox_path = DATA / "inbox.json"
         if inbox_path.exists():
@@ -131,16 +148,24 @@ def run(db_path=DB_PATH) -> dict:
                         })
             for sig in signals:
                 case_id = sig.get("caseId")
-                if case_id:
-                    # Only proceed if the referenced case exists (avoid FK failure --
-                    # signals.case_id REFERENCES cases(id), and cases.json/signals.json
-                    # can drift, e.g. a case later removed/renamed).
-                    case_exists = conn.execute(
-                        "SELECT 1 FROM cases WHERE id=?", (case_id,)
-                    ).fetchone()
-                    if not case_exists:
-                        print(f"[migrate] warning: skipping signal with orphaned caseId={case_id!r} (no matching case)")
-                        continue
+                if not case_id:
+                    # Missing/None/empty caseId (e.g. a malformed or mis-merged
+                    # signals.json entry) -- treat the same as an orphaned
+                    # caseId: warn and skip, rather than silently inserting a
+                    # ghost signal row with case_id=NULL (signals.case_id has
+                    # no NOT NULL constraint, so this would otherwise succeed).
+                    print(f"[migrate] warning: skipping signal with missing caseId: {sig.get('headline', '')!r}")
+                    continue
+
+                # Only proceed if the referenced case exists (avoid FK failure --
+                # signals.case_id REFERENCES cases(id), and cases.json/signals.json
+                # can drift, e.g. a case later removed/renamed).
+                case_exists = conn.execute(
+                    "SELECT 1 FROM cases WHERE id=?", (case_id,)
+                ).fetchone()
+                if not case_exists:
+                    print(f"[migrate] warning: skipping signal with orphaned caseId={case_id!r} (no matching case)")
+                    continue
 
                 paper_id = None
                 sources = sig.get("sources", [])

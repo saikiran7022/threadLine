@@ -181,6 +181,39 @@ def test_embedding_failure_degrades_to_taxonomy_only(tmp_path, monkeypatch):
     assert signals[0]["match_source"] == "taxonomy"
 
 
+def test_semantic_only_match_with_malformed_blocker_classes_sanitizes_signal(tmp_path, monkeypatch):
+    """A capability with a bare-string blocker_classes ("energy.density"
+    instead of a list) has no taxonomy intersection (Pass 1 sanitizes it to
+    an empty cap_classes set with a warning), but can still clear the gate
+    via the semantic path. Pass 3 must not hand the ORIGINAL unsanitized cap
+    dict to build_pipeline_signal -- signals.py's
+    `list(cap.get("blocker_classes") or [])` would shred a non-empty string
+    into individual characters (`or []` doesn't trigger for a truthy
+    string). The emitted signal's taxonomy.capability_classes must be the
+    sanitized (empty) list, not a list of characters."""
+    bad_cap = dict(CROSS_CAP)
+    bad_cap["blocker_classes"] = "energy.density"  # bare string, not a list
+
+    cases_f, caps_f, signals_f, processed_f = _setup(
+        tmp_path, monkeypatch, caps=[bad_cap], cases=[dict(CASE)]
+    )
+
+    # Force cosine similarity >= tau regardless of taxonomy.
+    def fake_embed(texts):
+        return [[1.0, 0.0] for _ in texts]
+
+    monkeypatch.setattr(correlate.embeddings, "embed", fake_embed)
+
+    correlate.run(use_judge=False, accept_threshold=0.0, use_semantic=True)
+
+    signals = json.loads(signals_f.read_text())
+    assert len(signals) == 1
+    sig = signals[0]
+    assert sig["match_source"] == "semantic"
+    # Sanitized -> empty, NOT ['.', 'd', 'e', ...] shredded characters.
+    assert sig["taxonomy"]["capability_classes"] == []
+
+
 def test_both_match_source_when_taxonomy_and_semantic_agree(tmp_path, monkeypatch):
     same_field_cap = {
         "field": "Transport",

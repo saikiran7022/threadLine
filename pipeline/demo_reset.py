@@ -12,7 +12,13 @@ FIXTURE_PREFIX = "fix."
 def run() -> None:
     seen_path = DATA / "seen_ids.json"
     seen = json.loads(seen_path.read_text()) if seen_path.exists() else []
-    trimmed = [x for x in seen if not str(x).startswith(FIXTURE_PREFIX)]
+    # Fixture ids may be stored bare ('fix.0001', pre-refactor format) or
+    # prefixed with a source name ('arxiv:fix.0001', current ingest.py
+    # format). Match on the unprefixed suffix so either form is trimmed.
+    trimmed = [
+        x for x in seen
+        if not str(x).split(":", 1)[-1].startswith(FIXTURE_PREFIX)
+    ]
     removed = len(seen) - len(trimmed)
     seen_path.write_text(json.dumps(sorted(trimmed), indent=1))
     (DATA / "inbox.json").write_text("[]")

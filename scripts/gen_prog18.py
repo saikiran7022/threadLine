@@ -74,7 +74,7 @@ ENTRIES = [
     ("Quantum Key Distribution QKD Fiber Rate","2020s","Computing & AI","manufacturing.precision","QKD BB84 fiber optic secret key rate at 1 Mbps at 100km fell outside IEC 23837-1 quantum network cryptographic protocol secure bit rate"),
     ("Cognitive Radio Dynamic Spectrum Access DSA","2020s","Computing & AI","regulation.trust","Cognitive radio DSA PCAST spectrum sharing incumbent protection fell outside FCC Part 96 CBRS Protection Zone enforcement from sensing threshold"),
     # Food and nutrition science
-    ("High Pressure Processing HPP Spore Pathogen","2020s","Manufacturing","regulation.true","HPP 600 MPa cold pasteurization bacterial spore kill log at 5 fell outside FDA 21 CFR Part 110 bottled beverage pathogen control for Bacillus cereus"),
+    ("High Pressure Processing HPP Spore Pathogen","2020s","Manufacturing","regulation.trust","HPP 600 MPa cold pasteurization bacterial spore kill log at 5 fell outside FDA 21 CFR Part 110 bottled beverage pathogen control for Bacillus cereus"),
     ("Pulsed Electric Field PEF Microbial Inact","2020s","Manufacturing","regulation.trust","PEF 20 kV/cm 100μs liquid food pasteurization E. coli inactivation at 5 log fell outside EC 853/2004 hygienic standards for juice production equivalency"),
     ("Ohmic Heating Continuous Flow Viscous Food","2020s","Manufacturing","manufacturing.precision","Ohmic heater 50Hz electrode tomato paste at 150°C fell outside 3A Sanitary Standard 22 flow velocity uniformity from particle size electrical current bypass"),
     ("Microwave Assisted Thermal Sterilization MATS","2020s","Manufacturing","manufacturing.precision","MATS 915MHz microwave thermal sterilization F0 lethality at 15 fell outside FDA process validation equivalency from cold spot penetration in pouch geometry"),
@@ -173,6 +173,7 @@ IMPACT_BASE = {
 from _id_utils import slugify as name_to_key, unique_id, cross_field_unlocks
 
 def make_case(name, era, field, blocker_key, why_stalled):
+    assert blocker_key in BLOCKER_LABELS, f"unmapped blocker_key {blocker_key!r} for {name!r}"
     case_id = name_to_key(name)
     blocker_label = BLOCKER_LABELS.get(blocker_key, "Manufacturing precision")
     unlocks_pool = FIELD_BLOCKER_UNLOCKS.get(blocker_key, ["Manufacturing"])

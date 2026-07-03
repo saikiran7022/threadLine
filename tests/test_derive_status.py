@@ -191,6 +191,49 @@ class TestRunIdempotent:
         assert result["maturity"] == 42.0
 
 
+class TestUnicodeWrite:
+    def test_non_ascii_fields_are_not_escaped_on_write(self, tmp_path, monkeypatch):
+        case = _case(id="a", score=45, title="Em—dash Project", then="≈ halfway")
+        cases_path, _ = _setup(tmp_path, monkeypatch, [case])
+
+        ds.run()
+
+        raw = cases_path.read_text()
+        assert "—" in raw  # em-dash literal, not escaped
+        assert "≈" in raw  # approx sign literal, not escaped
+        assert "\\u" not in raw
+
+
+class TestSkipWriteWhenUnchanged:
+    def test_no_write_when_no_cases_stalled(self, tmp_path, monkeypatch):
+        cases = [
+            _case(id="a", status="watch", score=30),
+            _case(id="b", status="revived", score=90),
+        ]
+        cases_path, _ = _setup(tmp_path, monkeypatch, cases)
+
+        ds.run()
+        mtime_after_first = cases_path.stat().st_mtime_ns
+        content_after_first = cases_path.read_text()
+
+        ds.run()
+        mtime_after_second = cases_path.stat().st_mtime_ns
+        content_after_second = cases_path.read_text()
+
+        assert content_after_first == content_after_second
+        assert mtime_after_first == mtime_after_second
+
+    def test_skip_message_logged_when_nothing_changes(self, tmp_path, monkeypatch, capsys):
+        cases = [_case(id="a", status="watch", score=30)]
+        cases_path, _ = _setup(tmp_path, monkeypatch, cases)
+
+        ds.run()
+        capsys.readouterr()  # discard first-run output
+        ds.run()
+        out = capsys.readouterr().out
+        assert "no changes, skipping write" in out
+
+
 class TestSignalAggregation:
     def test_case_id_key_counts_toward_promotion(self, tmp_path, monkeypatch):
         case = _case(id="a", score=65)

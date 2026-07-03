@@ -117,9 +117,9 @@ def run(
         accepted += 1
         print(f"[auto-accept] ACCEPTED ({conf:.2f}) {title} [{rec.get('blockerType', '?')}]")
 
-    CASES.write_text(json.dumps(cases, indent=1))
-    CANDIDATES.write_text(json.dumps(kept, indent=1))
-    LEDGER.write_text(json.dumps(ledger, indent=1))
+    CASES.write_text(json.dumps(cases, indent=1, ensure_ascii=False))
+    CANDIDATES.write_text(json.dumps(kept, indent=1, ensure_ascii=False))
+    LEDGER.write_text(json.dumps(ledger, indent=1, ensure_ascii=False))
 
     summary = {
         "accepted": accepted,

@@ -104,6 +104,27 @@ FIXTURE_DATA = {
             "why_stalled": "mined why-stalled text",
             "blockerType": "Mined blocker",
         },
+        {
+            # Non-enum, hostile `status` value: caseStatusMeta()'s fallback
+            # branch returns it raw (`l: String(st || "unknown")`), so the
+            # card badge / drawer header must escape it themselves.
+            "id": "xss-status",
+            "title": "Status XSS Case",
+            "era": "1990s",
+            "status": '<img src=x onerror="window.__xss_status=1">',
+            "score": 45,
+            "from": "Energy",
+            "unlocks": ["Transport"],
+            "blurb": "a normal blurb",
+            "blocker": "a normal blocker",
+            "blockerType": "Normal",
+            "then": "then",
+            "unlock": "unlock",
+            "now": "now",
+            "diff": [],
+            "impact": [],
+            "source_url": "https://example.com/status-source",
+        },
     ],
     "signals": [
         {
@@ -178,6 +199,23 @@ def test_rendered_card_html_escapes_hostile_case_fields(page):
     assert fired is False
 
 
+def test_case_status_label_escapes_hostile_status_value(page):
+    # caseStatusMeta() falls back to `l: String(st || "unknown")` for any
+    # non-enum status, so the card badge and drawer header must escape that
+    # label themselves (they can't rely on caseStatusMeta() to have done it).
+    cards_html = page.eval_on_selector("#cards", "el => el.innerHTML")
+    assert '<img src=x onerror="window.__xss_status=1">' not in cards_html
+    assert "&lt;img src=x onerror=" in cards_html
+
+    page.evaluate("window.openCase('xss-status')")
+    page.wait_for_selector("#drawer.show")
+    drawer_html = page.eval_on_selector("#drawer", "el => el.innerHTML")
+    assert '<img src=x onerror="window.__xss_status=1">' not in drawer_html
+    assert "&lt;img src=x onerror=" in drawer_html
+
+    assert page.evaluate("() => window.__xss_status") is None
+
+
 def test_safe_http_url_rejects_dangerous_schemes(page):
     assert page.evaluate("window.safeHttpUrl('javascript:alert(1)')") is None
     assert page.evaluate("window.safeHttpUrl('data:text/html,<script>1</script>')") is None
@@ -230,6 +268,50 @@ def test_normalize_case_fallbacks_produce_renderable_card_without_errors(page):
     assert "Fallback Case" in cards_html
     assert "1950s" in cards_html  # era fallback from `stalled`
     assert errors == []
+
+
+def test_normalize_case_coerces_and_clamps_hostile_or_non_numeric_score(page):
+    # A non-numeric score containing a double-quote would, pre-fix, break out
+    # of the `style="width:${c.score}%"` attribute in the card/drawer
+    # scorebars and inject an arbitrary attribute/handler. normalizeCase()
+    # must coerce it to a safe, clamped finite number instead.
+    hostile = page.evaluate(
+        "window.normalizeCase({id:'y', title:'t', status:'motion', "
+        "score:'0\" onmouseover=\"window.__xss_score=1\"', from:'Energy', unlocks:[]})"
+    )
+    assert isinstance(hostile["score"], (int, float))
+    assert hostile["score"] == 0
+
+    non_numeric = page.evaluate(
+        "window.normalizeCase({id:'z', title:'t', status:'motion', "
+        "score:'not-a-number', from:'Energy', unlocks:[]})"
+    )
+    assert non_numeric["score"] == 0
+
+    out_of_range = page.evaluate(
+        "window.normalizeCase({id:'w', title:'t', status:'motion', "
+        "score:250, from:'Energy', unlocks:[]})"
+    )
+    assert out_of_range["score"] == 100
+
+    negative = page.evaluate(
+        "window.normalizeCase({id:'v', title:'t', status:'motion', "
+        "score:-50, from:'Energy', unlocks:[]})"
+    )
+    assert negative["score"] == 0
+
+    numeric_string = page.evaluate(
+        "window.normalizeCase({id:'u', title:'t', status:'motion', "
+        "score:'72', from:'Energy', unlocks:[]})"
+    )
+    assert numeric_string["score"] == 72
+
+    # Fallback to impactScore must still be coerced/clamped too.
+    impact_fallback = page.evaluate(
+        "window.normalizeCase({id:'t2', title:'t', status:'motion', "
+        "impactScore:'150', from:'Energy', unlocks:[]})"
+    )
+    assert impact_fallback["score"] == 100
 
 
 def test_keyboard_activation_opens_drawer_via_enter_and_space(page):

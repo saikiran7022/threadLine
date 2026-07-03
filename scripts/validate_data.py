@@ -154,6 +154,15 @@ def main() -> int:
     dup_ids = {k: v for k, v in ids_seen.items() if v > 1}
     dup_titles = {k: v for k, v in titles_seen.items() if v > 1}
 
+    # Detect malformed id *shape* -- e.g. the slugify() trailing-hyphen
+    # truncation bug (scripts/_id_utils.py: `slug[:maxlen]` with no re-strip
+    # after the cut) that previously left 341 ids ending in '-' undetected
+    # across multiple prior audit rounds. A well-formed id is a run of
+    # lowercase-alnum segments joined by single hyphens -- this catches
+    # trailing/leading/double hyphens and any other non-slug id shape.
+    id_fmt_re = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+    bad_id_fmt = [cid for cid in case_ids if cid and not id_fmt_re.match(cid)]
+
     print(f"  duplicate ids: {len(dup_ids)}")
     if dup_ids:
         hard_failures += len(dup_ids)
@@ -165,6 +174,12 @@ def main() -> int:
         hard_failures += len(dup_titles)
         for k, v in list(dup_titles.items())[:10]:
             print(f"    FAIL duplicate title {k!r} x{v}")
+
+    print(f"  malformed id shape (not lowercase-alnum-slug): {len(bad_id_fmt)}")
+    if bad_id_fmt:
+        hard_failures += len(bad_id_fmt)
+        for cid in bad_id_fmt[:10]:
+            print(f"    FAIL {cid!r} does not match ^[a-z0-9]+(-[a-z0-9]+)*$")
 
     print(f"  id-suffix collisions (possible dupes, manual review): {len(suffix_collisions)}")
     if suffix_collisions:

@@ -145,6 +145,23 @@ class TestAcceptAll:
         assert cases[0]["confidence"] == 0.0
 
 
+class TestUnicodeWrite:
+    def test_non_ascii_fields_are_not_escaped_on_write(self, tmp_path, monkeypatch):
+        candidate = _candidate(
+            title="Em—dash Project", blurb="≈ halfway there · unresolved", confidence=0.9
+        )
+        cases_path, cand_path, _ = _setup(tmp_path, monkeypatch, [candidate])
+
+        result = aa.run(threshold=0.65, rebuild_site=False)
+
+        assert result["accepted"] == 1
+        raw = cases_path.read_text()
+        assert "—" in raw
+        assert "≈" in raw
+        assert "·" in raw
+        assert "\\u" not in raw
+
+
 class TestSQLiteSyncScope:
     def test_only_newly_accepted_cases_are_synced_to_sqlite(self, tmp_path, monkeypatch):
         existing_case = {

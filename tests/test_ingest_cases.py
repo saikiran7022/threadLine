@@ -854,3 +854,162 @@ class TestRunMainLoopErrorHandling:
         ledger = json.loads(ledger_f.read_text())
         assert ledger["bad_page"].startswith("rejected: validation error")
         assert ledger["good_page"] == "candidate"
+
+
+# --------------------------------------------------------------------------- #
+# run() / run_from_seed() — malformed cases.json / case_candidates.json entry
+# missing 'title' must not crash the whole run at startup
+# --------------------------------------------------------------------------- #
+
+class TestExistingTitlesToleratesMissingTitle:
+    def test_run_tolerates_entry_missing_title_in_cases_and_candidates(self, tmp_path, monkeypatch):
+        """A single malformed entry (missing 'title') in cases.json or
+        case_candidates.json must not raise KeyError before a single page
+        is processed — the run must proceed and still dedupe correctly
+        against the well-formed entries."""
+        data = tmp_path / "data"
+        data.mkdir()
+        cases_f = data / "cases.json"
+        candidates_f = data / "case_candidates.json"
+        ledger_f = data / "seen_case_pages.json"
+
+        # One well-formed case, one malformed (missing 'title') case.
+        cases_f.write_text(json.dumps([
+            {"id": "wellformed1", "title": "Existing Well Formed Case"},
+            {"id": "malformed1"},  # <-- no 'title' key
+        ]))
+        # Same shape in candidates.
+        candidates_f.write_text(json.dumps([
+            {"id": "wellformed2", "title": "Existing Candidate Case"},
+            {"id": "malformed2"},  # <-- no 'title' key
+        ]))
+        ledger_f.write_text("{}")
+
+        tax = {
+            "fields": ["Energy", "Transport", "Aerospace", "Materials & Chem"],
+            "blocker_classes": {
+                "material.limits": {"label": "Material limits", "description": "..."},
+            },
+        }
+        (tmp_path / "taxonomy.json").write_text(json.dumps(tax))
+
+        monkeypatch.setattr(ic, "ROOT", tmp_path)
+        monkeypatch.setattr(ic, "CASES", cases_f)
+        monkeypatch.setattr(ic, "CANDIDATES", candidates_f)
+        monkeypatch.setattr(ic, "LEDGER", ledger_f)
+        monkeypatch.setattr(ic, "API_DELAY", 0)
+
+        monkeypatch.setattr(ic, "discover", lambda max_pages, ledger: ["good_page"])
+        monkeypatch.setattr(ic, "_page_text", lambda title: "Some sufficiently long page text. " * 30)
+
+        def fake_ask_role(role, prompt, max_tokens):
+            if role == "gate":
+                return "YES"
+            return json.dumps({
+                "id": "newcase",
+                "title": "Brand New Stalled Case",
+                "era": "2000-2010",
+                "status": "stalled",
+                "score": 35,
+                "from": "Energy",
+                "unlocks": [],
+                "blurb": "Short blurb for stalled project here ok.",
+                "then": "It was developed for a decade in testing phase.",
+                "blocker": "The material was too brittle under load conditions.",
+                "blockerType": "Material limits",
+                "unlock": "",
+                "now": "",
+                "impact": [["10 GW", "cap"], ["$2B", "mkt"]],
+                "diff": [["eff", "30%", "—"], ["cost", "$1", "$2"]],
+                "confidence": 0.9,
+            })
+
+        monkeypatch.setattr(ic.llm, "ask_role", fake_ask_role)
+
+        # Must not raise KeyError. run() returns the full accumulated
+        # candidates list (pre-existing + newly discovered this run).
+        result = ic.run(max_pages=10)
+
+        assert len(result) == 3
+        assert {"title": "Brand New Stalled Case"}.items() <= next(
+            r for r in result if r.get("id") == "newcase"
+        ).items()
+
+        candidates = json.loads(candidates_f.read_text())
+        titles = {c["title"] for c in candidates if "title" in c}
+        assert "Brand New Stalled Case" in titles
+        # The pre-existing malformed/well-formed entries were not touched.
+        assert {"id": "wellformed2", "title": "Existing Candidate Case"} in candidates
+        assert {"id": "malformed2"} in candidates
+
+    def test_run_from_seed_tolerates_entry_missing_title(self, tmp_path, monkeypatch):
+        """Same guard, exercised via run_from_seed()'s existing_titles build."""
+        data = tmp_path / "data"
+        data.mkdir()
+        cases_f = data / "cases.json"
+        candidates_f = data / "case_candidates.json"
+        ledger_f = data / "seen_case_pages.json"
+
+        cases_f.write_text(json.dumps([
+            {"id": "wellformed1", "title": "Existing Well Formed Case"},
+            {"id": "malformed1"},  # <-- no 'title' key
+        ]))
+        candidates_f.write_text("[]")
+        ledger_f.write_text("{}")
+
+        tax = {
+            "fields": ["Energy", "Transport", "Aerospace", "Materials & Chem"],
+            "blocker_classes": {
+                "material.limits": {"label": "Material limits", "description": "..."},
+            },
+        }
+        (tmp_path / "taxonomy.json").write_text(json.dumps(tax))
+
+        seeds = [{
+            "name": "Seed project 0",
+            "era": "2000-2010",
+            "field": "Energy",
+            "blocker_reason": "Material limits",
+            "why_stalled": "Brittle materials under load.",
+            "wikipedia_url": "https://example.invalid/wiki/0",
+            "notes": "",
+        }]
+        seed_path = data / "seeds.json"
+        seed_path.write_text(json.dumps(seeds))
+
+        monkeypatch.setattr(ic, "ROOT", tmp_path)
+        monkeypatch.setattr(ic, "CASES", cases_f)
+        monkeypatch.setattr(ic, "CANDIDATES", candidates_f)
+        monkeypatch.setattr(ic, "LEDGER", ledger_f)
+
+        def fake_ask_role(role, prompt, max_tokens):
+            return json.dumps({
+                "id": "seed0",
+                "title": "Helios fusion demonstrator unit one",
+                "era": "2000–2010",
+                "status": "stalled",
+                "score": 35,
+                "from": "Energy",
+                "unlocks": [],
+                "blurb": "Short blurb for stalled project here ok.",
+                "then": "It was developed for a decade in testing phase.",
+                "blocker": "The material was too brittle under load conditions.",
+                "blockerType": "Material limits",
+                "unlock": "",
+                "now": "",
+                "impact": [["10 GW", "cap"], ["$2B", "mkt"]],
+                "diff": [["eff", "30%", "—"], ["cost", "$1", "$2"]],
+                "confidence": 0.9,
+            })
+
+        monkeypatch.setattr(ic.llm, "ask_role", fake_ask_role)
+
+        # Must not raise KeyError.
+        result = ic.run_from_seed(str(seed_path), seed_workers=1)
+
+        assert len(result) == 1
+        assert result[0]["title"] == "Helios fusion demonstrator unit one"
+
+        out = json.loads(candidates_f.read_text())
+        assert len(out) == 1
+        assert out[0]["title"] == "Helios fusion demonstrator unit one"

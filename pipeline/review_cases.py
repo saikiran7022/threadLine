@@ -78,9 +78,9 @@ def run() -> None:
         return
 
     def _flush() -> None:
-        CASES.write_text(json.dumps(cases, indent=1))
-        CANDIDATES.write_text(json.dumps(candidates, indent=1))
-        LEDGER.write_text(json.dumps(ledger, indent=1))
+        CASES.write_text(json.dumps(cases, indent=1, ensure_ascii=False))
+        CANDIDATES.write_text(json.dumps(candidates, indent=1, ensure_ascii=False))
+        LEDGER.write_text(json.dumps(ledger, indent=1, ensure_ascii=False))
 
     accepted = 0
     total = len(candidates)

@@ -8,11 +8,19 @@
 #   4. Set THREADLINE_API_BASE in site/index.html to your Render URL
 #      e.g.  window.THREADLINE_API_BASE = "https://threadline.onrender.com";
 #
-# The DB (data/threadline.db) is stored on a persistent disk mounted at /app/data.
+# The DB (data/threadline.db) is stored on a persistent disk mounted at
+# /app/data. This uses `runtime: docker` (the repo-root Dockerfile, which sets
+# WORKDIR /app) rather than Render's native `runtime: python` buildpack --
+# the native runtime checks out the repo under Render's own project path
+# (NOT /app), which would leave the disk's /app/data mountPath pointing at a
+# directory the app never touches (api/main.py and pipeline/db.py both resolve
+# their data dir relative to the app's own file location, i.e. /app/data
+# inside this Dockerfile's image). Docker + this mountPath keep both aligned.
 # `python -m pipeline.migrate` runs automatically on every deploy/restart (see
-# startCommand below) -- it calls init_db() internally and then imports/upserts
-# data/cases.json, signals.json, processed/extracted capabilities, and inbox
-# papers, so no manual shell step is required to populate a fresh deploy.
+# the Dockerfile's CMD, reused via dockerCommand below) -- it calls init_db()
+# internally and then imports/upserts data/cases.json, signals.json,
+# processed/extracted capabilities, and inbox papers, so no manual shell step
+# is required to populate a fresh deploy.
 #
 # NOTE: persistent disks require Starter plan or above -- Render does not
 # support attaching a disk to a Free-tier web service. `plan: starter` below
@@ -21,9 +29,12 @@
 services:
   - type: web
     name: threadline-api
-    runtime: python
-    buildCommand: pip install -r requirements.txt
-    startCommand: python -m pipeline.migrate && uvicorn api.main:app --host 0.0.0.0 --port $PORT
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    # `startCommand` only applies to native (non-Docker) runtimes; Docker
+    # services override the Dockerfile's CMD via `dockerCommand` instead.
+    dockerCommand: /bin/sh -c "python -m pipeline.migrate && uvicorn api.main:app --host 0.0.0.0 --port $PORT"
     plan: starter          # required for persistent disk (Free tier can't mount one)
     envVars:
       - key: PYTHON_VERSION
