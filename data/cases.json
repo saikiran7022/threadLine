@@ -385298,7 +385298,7 @@
   "status": "stalled",
   "unlock": "Advances in regulation technology could overcome the manufacturing precision constraint.",
   "unlocks": [
-   "Manufacturing"
+   "Computing & AI"
   ],
   "impactScore": 50,
   "why_stalled": "HPP 600 MPa cold pasteurization bacterial spore kill log at 5 fell outside FDA 21 CFR Part 110 bottled beverage pathogen control for Bacillus cereus",
@@ -403009,7 +403009,7 @@
   "status": "stalled",
   "unlock": "Advances in regulation technology could overcome the manufacturing precision constraint.",
   "unlocks": [
-   "Manufacturing"
+   "Computing & AI"
   ],
   "impactScore": 50,
   "why_stalled": "Dynamic burn-in 125°C screen test fell outside MIL-HDBK-217F infant mortality weeding failure rate from base failure rate lambda_b junction temperature",

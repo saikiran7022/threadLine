@@ -214,6 +214,48 @@ def test_semantic_only_match_with_malformed_blocker_classes_sanitizes_signal(tmp
     assert sig["taxonomy"]["capability_classes"] == []
 
 
+def test_mismatched_embedding_dimensions_degrade_to_taxonomy_only(tmp_path, monkeypatch):
+    """If the case-texts embed() call and the cap-texts embed() call return
+    differently-dimensioned vectors (corrupted cache entry, embedding model
+    changed mid-run, inconsistent custom endpoint, etc.), embeddings.cosine()
+    raises ValueError. That must not crash the whole correlate.run() batch --
+    it should degrade the affected pair to taxonomy-only (similarity=0.0,
+    semantic_match=False) and the run must still complete and emit signals
+    for pairs that match via taxonomy."""
+    same_field_cap = {
+        "field": "Transport",
+        "capability": "Better battery management firmware",
+        "blocker_classes": ["energy.density"],
+        "maturity": 2,
+        "confidence": 0.7,
+        "source_title": "BMS paper",
+        "source_url": "https://example.org/bms",
+    }
+    cases_f, caps_f, signals_f, processed_f = _setup(
+        tmp_path, monkeypatch, caps=[same_field_cap], cases=[dict(CASE)]
+    )
+
+    # First embed() call is for case texts -> 2-dim vectors.
+    # Second embed() call is for cap texts -> 3-dim vectors.
+    call_count = {"n": 0}
+
+    def fake_embed(texts):
+        call_count["n"] += 1
+        vec = [1.0, 0.0] if call_count["n"] == 1 else [1.0, 0.0, 0.0]
+        return [vec for _ in texts]
+
+    monkeypatch.setattr(correlate.embeddings, "embed", fake_embed)
+
+    # Must not raise.
+    correlate.run(use_judge=False, accept_threshold=0.0, use_semantic=True)
+
+    signals = json.loads(signals_f.read_text())
+    # same_field_cap still taxonomy-matches CASE, so a signal is still
+    # emitted (degraded to taxonomy-only for the mismatched-dimension pair).
+    assert len(signals) == 1
+    assert signals[0]["match_source"] == "taxonomy"
+
+
 def test_both_match_source_when_taxonomy_and_semantic_agree(tmp_path, monkeypatch):
     same_field_cap = {
         "field": "Transport",

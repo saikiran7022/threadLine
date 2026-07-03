@@ -241,6 +241,12 @@ def test_embed_flushes_cache_periodically_during_large_batch(tmp_path, monkeypat
     monkeypatch.setattr(embeddings, "_cache", None)
     monkeypatch.setenv("THREADLINE_EMBED", "ollama:nomic-embed-text")
 
+    # Decouple this test from the production cadence value (which is
+    # deliberately large -- see _FLUSH_EVERY's docstring -- to avoid
+    # quadratic flush I/O on a real ~11k-text corpus) so a small, fast
+    # number of texts still exercises the periodic-checkpoint code path.
+    monkeypatch.setattr(embeddings, "_FLUSH_EVERY", 50)
+
     disk_snapshots = []
     real_flush = embeddings._flush_cache
 
@@ -299,6 +305,43 @@ def test_flush_cache_writes_atomically_via_temp_file_and_replace(tmp_path, monke
     # No leftover temp files after a successful flush.
     leftovers = [p for p in tmp_path.iterdir() if p.name != cache_file.name]
     assert leftovers == []
+
+
+def test_flush_cache_writes_compact_json_not_pretty_printed(tmp_path, monkeypatch):
+    """_flush_cache() must serialize the cache compactly (no indent). Pretty
+    -printing (json.dumps(..., indent=1)) puts one element of every embedding
+    vector on its own line -- pure serialize/write overhead for a cache file
+    keyed by sha1 hash that nothing ever reads by hand. A compact dump of a
+    multi-entry, multi-float-element cache must be written as a single line
+    (no embedded newlines), unlike the indented form."""
+    cache_file = tmp_path / "embeddings_cache.json"
+    monkeypatch.setattr(embeddings, "CACHE_FILE", cache_file)
+    monkeypatch.setattr(embeddings, "DATA", tmp_path)
+    monkeypatch.setattr(
+        embeddings,
+        "_cache",
+        {"key-one": [1.0, 2.0, 3.0], "key-two": [4.0, 5.0, 6.0]},
+    )
+
+    embeddings._flush_cache()
+
+    raw = cache_file.read_text()
+    # No trailing newline from indent=1's per-element formatting, and no
+    # internal newlines splitting the object across many lines.
+    assert "\n" not in raw
+    assert json.loads(raw) == {"key-one": [1.0, 2.0, 3.0], "key-two": [4.0, 5.0, 6.0]}
+
+
+def test_flush_every_raised_to_reduce_full_rewrite_count():
+    """_FLUSH_EVERY governs how many full in-memory-dict rewrites a cold-cache
+    backfill performs (_flush_cache() re-serializes the ENTIRE cache on every
+    call, not just new entries) -- so the number of full rewrites for an N
+    -text backfill is roughly N / _FLUSH_EVERY. The old value of 50 meant an
+    ~11k-text backfill triggered ~220 full-dict rewrites, which dominates
+    total flush I/O (superlinear growth) well before the provider's actual
+    HTTP calls do. This must be raised substantially (into the hundreds) so a
+    full backfill drops to a much smaller number of full rewrites."""
+    assert embeddings._FLUSH_EVERY >= 500
 
 
 def test_embed_openai_chunks_large_batches(monkeypatch):

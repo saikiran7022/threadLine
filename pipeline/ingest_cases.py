@@ -32,6 +32,7 @@ import difflib
 import json
 import os
 import re
+import tempfile
 import threading
 import time
 import urllib.parse
@@ -46,6 +47,33 @@ DATA = ROOT / "data"
 CASES = DATA / "cases.json"
 CANDIDATES = DATA / "case_candidates.json"
 LEDGER = DATA / "seen_case_pages.json"
+
+
+def _atomic_write_json(path: Path, data) -> None:
+    """Write JSON to ``path`` atomically (tempfile in the same dir + os.replace).
+
+    os.replace is atomic on POSIX and Windows, so a crash/kill mid-write
+    (OOM, kill -9, container preemption, power loss) leaves the previous
+    valid file completely untouched instead of a truncated/corrupt one that
+    would raise json.JSONDecodeError on the next run's read — defeating the
+    documented "crash-safe: flushed after every page; rerun resumes"
+    guarantee. Mirrors embeddings.py's _flush_cache().
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp"
+    )
+    try:
+        with os.fdopen(fd, "w") as f:
+            f.write(json.dumps(data, indent=1))
+        os.replace(tmp_name, path)
+    except BaseException:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
+
 
 API = "https://en.wikipedia.org/w/api.php"
 USER_AGENT = "ThreadLine/0.1 (stalled-project case mining; contact: lingadallysaikiran001@gmail.com)"
@@ -345,12 +373,12 @@ def run(max_pages: int = 40, discover_only: bool = False) -> list[dict]:
                          for m in tax["blocker_classes"].values())
     labels_text = "\n".join(f"- {m['label']}" for m in tax["blocker_classes"].values())
     existing_titles = [c.get("title", "") for c in cases] + [c.get("title", "") for c in candidates]
-    used_ids = {c["id"] for c in cases} | {c["id"] for c in candidates}
+    used_ids = {c["id"] for c in cases if c.get("id")} | {c["id"] for c in candidates if c.get("id")}
     dup_index = _build_dup_index(existing_titles)
 
     def _flush() -> None:
-        CANDIDATES.write_text(json.dumps(candidates, indent=1))
-        LEDGER.write_text(json.dumps(ledger, indent=1))
+        _atomic_write_json(CANDIDATES, candidates)
+        _atomic_write_json(LEDGER, ledger)
 
     kept = gated = rejected = 0
     for i, title in enumerate(pages, 1):
@@ -535,12 +563,12 @@ def run_from_seed(seed_file: str, seed_workers: int | None = None) -> list[dict]
     labels_text = "\n".join(f"- {m['label']}" for m in tax["blocker_classes"].values())
 
     existing_titles = [c.get("title", "") for c in cases] + [c.get("title", "") for c in candidates]
-    used_ids = {c["id"] for c in cases} | {c["id"] for c in candidates}
+    used_ids = {c["id"] for c in cases if c.get("id")} | {c["id"] for c in candidates if c.get("id")}
     dup_index = _build_dup_index(existing_titles)
 
     def _flush() -> None:
-        CANDIDATES.write_text(json.dumps(candidates, indent=1))
-        LEDGER.write_text(json.dumps(ledger, indent=1))
+        _atomic_write_json(CANDIDATES, candidates)
+        _atomic_write_json(LEDGER, ledger)
 
     kept = rejected = 0
     work: list[tuple[int, dict]] = []

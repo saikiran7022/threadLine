@@ -22,7 +22,7 @@ CASES = DATA / "cases.json"
 GEN = ROOT / "scripts" / "gen_everyday_unlocks.py"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _id_utils import unique_suffix  # noqa: E402
+from _id_utils import unique_suffix, atomic_write_json  # noqa: E402
 
 STOPS = {"the", "a", "an", "of", "in", "for", "on", "at", "to", "and", "or",
          "by", "with", "from", "vs", "via", "per", "its", "into", "your"}
@@ -115,7 +115,7 @@ def main() -> int:
     print(f"[merge] backup written: {backup.name}")
 
     merged = existing + added
-    CASES.write_text(json.dumps(merged, indent=1, ensure_ascii=False))
+    atomic_write_json(CASES, merged, indent=1, ensure_ascii=False)
     print(f"[merge] wrote {len(merged)} total cases to {CASES.relative_to(ROOT)}")
 
     # rebuild site

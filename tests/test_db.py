@@ -115,6 +115,43 @@ class TestUpsertCase:
             n = conn.execute("SELECT COUNT(*) FROM cases").fetchone()[0]
         assert n == 1
 
+    def test_mined_schema_case_falls_back_to_field_and_why_stalled(self, tmp_path):
+        """Regression: mined-schema cases (field/why_stalled/impactScore/stalled,
+        no from/blurb/blocker/then/diff/impact) must not be served with a null
+        from_field and blank blurb -- this mirrors the o.from||o.field,
+        o.blurb||o.why_stalled fallback contract that site/index.html's
+        normalizeCase() and pipeline/build_site.py already apply.
+        """
+        dbp = tmp_path / "t.db"
+        db.init_db(dbp)
+        mined = {
+            "id": "mined-case-1",
+            "title": "A mined case",
+            "stalled": "2010s",
+            "field": "Energy",
+            "impactScore": 77,
+            "why_stalled": "Explanation of why this stalled.",
+        }
+        with db.conn_ctx(dbp) as conn:
+            db.upsert_case(conn, mined)
+            row = conn.execute(
+                "SELECT * FROM cases WHERE id=?", ("mined-case-1",)
+            ).fetchone()
+        assert row["from_field"] == "Energy"
+        assert row["blurb"] == "Explanation of why this stalled."
+
+    def test_curated_schema_case_unaffected_by_mined_fallback(self, tmp_path):
+        """A fully-populated curated-schema case must keep using its own
+        from/blurb values, not the (absent) field/why_stalled fallback keys.
+        """
+        dbp = tmp_path / "t.db"
+        db.init_db(dbp)
+        with db.conn_ctx(dbp) as conn:
+            db.upsert_case(conn, _case())
+            row = conn.execute("SELECT * FROM cases WHERE id=?", ("case-1",)).fetchone()
+        assert row["from_field"] == "physics"
+        assert row["blurb"] == "blurb text"
+
 
 # --------------------------------------------------------------------------- #
 # upsert_paper / insert_capability

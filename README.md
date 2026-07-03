@@ -51,7 +51,7 @@ flowchart LR
     end
 
     subgraph PRESENT["⏭  Present — new research"]
-        AX["arXiv · Semantic Scholar\nRSS · GitHub archived"]
+        AX["arXiv (enabled by default)\nSemantic Scholar · RSS · GitHub archived\n(opt-in, disabled by default)"]
         IA["ingest.py\nmulti-source (pipeline/sources/)"]
         IB[("inbox.json")]
         EX["extract.py\nHaiku gate · Sonnet JSON"]
@@ -87,7 +87,8 @@ threadline/
 ├── data/                   # canonical JSON (cases, signals, capabilities)
 ├── pipeline/
 │   ├── ingest.py           # present side: multi-source harvest (arxiv/semantic_scholar/rss/
-│   │                       #   github_archived via pipeline/sources/*_source.py, auto-discovered)
+│   │                       #   github_archived via pipeline/sources/*_source.py, auto-discovered;
+│   │                       #   only arxiv is enabled:true out of the box — see "Live mode" note)
 │   ├── ingest_arxiv.py     # superseded/legacy standalone arXiv-only harvester — not called by
 │   │                       #   run.py, Makefile, or tests; kept for historical reference only
 │   ├── extract.py          # Haiku gate → Sonnet structured extraction, crash-safe resume
@@ -158,6 +159,21 @@ python -m pipeline.run --source arxiv,semantic_scholar  # filter to specific ing
 python -m pipeline.run --sources-config path/to/sources.json  # custom sources config
 python -m pipeline.run --no-ingest          # skip ingest, re-run extract/correlate only
 ```
+
+> **`--source` only filters, it does not enable.** Out of the box, only
+> `arxiv` has `enabled: true` in `pipeline/sources_config.example.json` (the
+> config used whenever `data/sources_config.json` is absent) —
+> `semantic_scholar`, `github_archived`, and `rss` all ship `enabled: false`.
+> `--source arxiv,semantic_scholar` intersects your list with whatever is
+> already enabled in the resolved config; it can narrow the set but can't
+> turn a disabled source on. To actually pull from `semantic_scholar` /
+> `github_archived` / `rss` for the first time:
+> ```bash
+> cp pipeline/sources_config.example.json data/sources_config.json
+> # then edit data/sources_config.json and flip the desired source(s) to "enabled": true
+> ```
+> (or point `--sources-config` at your own copy). Check current state anytime
+> with `python -m pipeline.ingest --list-sources`.
 
 **Fully automated (no human steps):** `python -m pipeline.run --auto --judge`
 (or `make auto`) also mines new cases and auto-accepts validated candidates
@@ -439,8 +455,16 @@ FastAPI API" in `CLAUDE.md` for details.
 
 ## Roadmap
 
-- [ ] Patent + news ingestion alongside arXiv
-- [ ] Graph store (Neo4j) replacing flat JSON once cases > ~100
+- [ ] Patent ingestion alongside arXiv (news/RSS ingestion already implemented
+  via `pipeline/sources/rss_source.py`, currently disabled by default — see
+  "Live mode" above)
+- [ ] Graph store (Neo4j) as a possible future replacement for flat JSON if
+  query patterns outgrow it — not currently planned: `data/cases.json` has
+  already scaled past the original "~100 cases" trigger (10,997 cases as of
+  this writing) on flat JSON alone, thanks to the `schema_version` 2 lazy
+  detail-chunking scheme (`site/data-detail-*.js`, see "Repository layout"
+  above) and the optional SQLite + FastAPI layer (`pipeline/migrate.py`,
+  `api/main.py`)
 - [ ] Community thread submissions persisted via a small API
 - [ ] Email / RSS alerts: *"a new paper just moved Cargo Airships +3"*
 - [ ] Wire the existing embedding-based semantic recall

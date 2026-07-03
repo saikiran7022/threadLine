@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 
 from . import build_site
@@ -45,11 +46,16 @@ def parse_confidence(raw, title: str = "?", log_prefix: str = "[auto-accept]") -
     identically instead of one silently passing bad data through.
     """
     try:
-        return float(raw or 0.0)
+        result = float(raw or 0.0)
     except (TypeError, ValueError):
         print(f"{log_prefix} WARN unparsable confidence {raw!r} "
               f"for {title!r}; treating as 0.0")
         return 0.0
+    if not math.isfinite(result):
+        print(f"{log_prefix} WARN unparsable confidence {raw!r} "
+              f"for {title!r}; treating as 0.0")
+        return 0.0
+    return result
 
 
 def run(

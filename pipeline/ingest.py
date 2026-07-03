@@ -16,6 +16,8 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
+import os
+import tempfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -30,6 +32,32 @@ SOURCES_DIR = Path(__file__).parent / "sources"
 
 def _load_json(path: Path, default):
     return json.loads(path.read_text()) if path.exists() else default
+
+
+def _atomic_write_json(path: Path, data) -> None:
+    """Write JSON to ``path`` atomically (tempfile in the same dir + os.replace).
+
+    os.replace is atomic on POSIX and Windows, so a crash/kill mid-write
+    (OOM, kill -9, container preemption, power loss) leaves the previous
+    valid file completely untouched instead of a truncated/corrupt one that
+    would raise json.JSONDecodeError on the next run's read — defeating the
+    documented crash-safe/resume guarantee. Mirrors embeddings.py's
+    _flush_cache().
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp"
+    )
+    try:
+        with os.fdopen(fd, "w") as f:
+            f.write(json.dumps(data, indent=1))
+        os.replace(tmp_name, path)
+    except BaseException:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
 
 
 def _discover_sources() -> dict[str, type]:
@@ -82,7 +110,7 @@ def _migrate_bare_ids(seen: set[str]) -> None:
     if updated:
         seen.clear()
         seen.update(new_seen)
-        LEDGER.write_text(json.dumps(sorted(seen), indent=1))
+        _atomic_write_json(LEDGER, sorted(seen))
         print("[ingest] migrated bare arxiv IDs to 'arxiv:' prefix in seen_ids.json")
 
 
@@ -162,8 +190,8 @@ def run(days: int, max_per_cat: int, dry_run: bool,
 
     inbox.extend(fresh)
     DATA.mkdir(exist_ok=True)
-    LEDGER.write_text(json.dumps(sorted(seen), indent=1))
-    INBOX.write_text(json.dumps(inbox, indent=1))
+    _atomic_write_json(LEDGER, sorted(seen))
+    _atomic_write_json(INBOX, inbox)
     print(f"[ingest] {len(fresh)} new items -> inbox ({len(inbox)} pending extraction)")
 
     # Sync new papers to SQLite (non-fatal)

@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 import pipeline.auto_accept as aa
 
 
@@ -94,6 +96,53 @@ class TestConfidenceParsing:
 
         assert result["accepted"] == 0
         assert result["low_conf"] == 1
+
+    @pytest.mark.parametrize("raw", ["nan", "NaN", "inf", "-inf", "Infinity", "-Infinity"])
+    def test_non_finite_confidence_strings_do_not_crash_and_are_treated_as_zero(
+        self, tmp_path, monkeypatch, capsys, raw
+    ):
+        # Regression: Python's float() happily parses 'nan'/'inf'/etc with NO
+        # exception, so the old (TypeError, ValueError)-only guard let these
+        # through as legitimate floats. NaN comparisons are always False, so
+        # `conf < threshold` never filters them out as low-confidence, and
+        # json.dumps(..., allow_nan=True) then emits the bare (spec-invalid)
+        # tokens NaN/Infinity into cases.json, which a strict JSON parser
+        # (e.g. the browser's JSON.parse loading cases.json/data.js) chokes
+        # on -- corrupting the whole file's worth of cases.
+        candidate = _candidate(confidence=raw)
+        cases_path, cand_path, _ = _setup(tmp_path, monkeypatch, [candidate])
+
+        result = aa.run(threshold=0.65, rebuild_site=False)
+
+        out = capsys.readouterr().out
+        assert "WARN" in out
+        assert "unparsable confidence" in out
+        assert result["accepted"] == 0
+        assert result["low_conf"] == 1
+        cases = json.loads(cases_path.read_text())
+        assert cases == []
+        raw_cases_text = cases_path.read_text()
+        for token in ("NaN", "Infinity", "-Infinity"):
+            assert token not in raw_cases_text
+
+    @pytest.mark.parametrize("raw", ["nan", "inf", "-inf"])
+    def test_non_finite_confidence_with_accept_all_is_coerced_to_zero_not_written_raw(
+        self, tmp_path, monkeypatch, raw
+    ):
+        # Even with --accept-all (which bypasses the low-confidence filter
+        # entirely), a non-finite confidence must still be coerced to 0.0
+        # before being persisted -- never written verbatim as NaN/Infinity.
+        candidate = _candidate(confidence=raw)
+        cases_path, cand_path, _ = _setup(tmp_path, monkeypatch, [candidate])
+
+        result = aa.run(threshold=0.65, accept_all=True, rebuild_site=False)
+
+        assert result["accepted"] == 1
+        raw_cases_text = cases_path.read_text()
+        for token in ("NaN", "Infinity", "-Infinity"):
+            assert token not in raw_cases_text
+        cases = json.loads(cases_path.read_text())
+        assert cases[0]["confidence"] == 0.0
 
 
 class TestThresholdBoundary:

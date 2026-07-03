@@ -248,6 +248,59 @@ def test_case_drawer_omits_javascript_href_and_keeps_safe_href(page):
     assert "case-src" in safe_drawer_html
 
 
+def test_row_encoded_cases_are_decoded_via_meta_case_fields(tmp_path):
+    """Since schema_version 2, data.js's real `cases` array (as written by
+    pipeline.build_site.run()) is row-encoded: each case is a positional
+    array of values in payload['meta']['caseFields'] column order, not an
+    object with named keys (see CASE_ROW_FIELDS in pipeline/build_site.py —
+    this saves ~19% of data.js's bytes on the real corpus). Hand-author a
+    minimal row-encoded payload here — using a column order that is
+    deliberately NOT the same as CORE_CASE_FIELDS's declaration order, and
+    including an explicit `null` for an absent field — to prove index.html's
+    decode step keys strictly off `TL.meta.caseFields` rather than any
+    hardcoded order, and that a `null` value falls back exactly like an
+    omitted key would (see normalizeCase()'s `||` fallbacks)."""
+    dst_html = tmp_path / "index.html"
+    shutil.copyfile(INDEX_HTML, dst_html)
+    case_fields = ["id", "title", "status", "score", "from", "unlocks", "blurb", "blockerType"]
+    row_payload = {
+        "meta": {"schema_version": 2, "detailChunks": 0, "caseFields": case_fields},
+        "fields": ["Energy"],
+        "cases": [
+            ["row-1", "Row Case", "motion", 77, "Energy", ["Transport"], None, "Test blocker"],
+        ],
+        "signals": [],
+        "caps": {},
+    }
+    (tmp_path / "data.js").write_text(
+        "window.THREADLINE_DATA = " + json.dumps(row_payload) + ";"
+    )
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=CHROMIUM_PATH, args=["--no-sandbox"])
+        try:
+            pg = browser.new_page()
+            errors = []
+            pg.on("pageerror", lambda exc: errors.append(str(exc)))
+            pg.goto((tmp_path / "index.html").as_uri())
+            pg.wait_for_selector("#cards .card")
+
+            decoded = pg.evaluate("CASES.find(c => c.id === 'row-1')")
+            assert decoded["title"] == "Row Case"
+            assert decoded["score"] == 77
+            assert decoded["from"] == "Energy"
+            assert decoded["unlocks"] == ["Transport"]
+            # `blurb` was `null` in the row -> normalizeCase() must fall back
+            # exactly as it would for a genuinely absent key.
+            assert decoded["blurb"] == ""
+
+            cards_html = pg.eval_on_selector("#cards", "el => el.innerHTML")
+            assert "Row Case" in cards_html
+            assert errors == []
+        finally:
+            browser.close()
+
+
 def test_normalize_case_fallbacks_produce_renderable_card_without_errors(page):
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))

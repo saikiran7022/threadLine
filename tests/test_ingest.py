@@ -2,9 +2,70 @@
 from __future__ import annotations
 
 import json
+import os
+
+import pytest
 
 import pipeline.ingest as ingest_mod
 from pipeline.sources.base import Source
+
+
+# --------------------------------------------------------------------------- #
+# _atomic_write_json — crash-safe writes (must never leave a truncated file)
+# --------------------------------------------------------------------------- #
+
+class TestAtomicWriteJson:
+    def test_normal_write_produces_valid_json(self, tmp_path):
+        target = tmp_path / "seen_ids.json"
+        ingest_mod._atomic_write_json(target, ["a", "b", "c"])
+
+        assert json.loads(target.read_text()) == ["a", "b", "c"]
+
+    def test_overwrites_existing_file(self, tmp_path):
+        target = tmp_path / "inbox.json"
+        target.write_text(json.dumps([{"old": True}]))
+
+        ingest_mod._atomic_write_json(target, [{"new": True}])
+
+        assert json.loads(target.read_text()) == [{"new": True}]
+
+    def test_crash_mid_write_leaves_previous_file_untouched(self, tmp_path, monkeypatch):
+        """A crash (here: os.replace raising, simulating a kill -9 right
+        before the atomic rename lands) must leave the previously-committed
+        file byte-for-byte intact, not a truncated/corrupt one — so the next
+        run's json.loads(path.read_text()) doesn't raise JSONDecodeError."""
+        target = tmp_path / "seen_ids.json"
+        original = json.dumps(["existing-1", "existing-2"])
+        target.write_text(original)
+
+        def boom(*a, **k):
+            raise OSError("simulated crash mid-write")
+
+        monkeypatch.setattr(ingest_mod.os, "replace", boom)
+
+        with pytest.raises(OSError):
+            ingest_mod._atomic_write_json(target, ["new-1", "new-2", "new-3"])
+
+        # The on-disk file is exactly what it was before the failed write.
+        assert target.read_text() == original
+        # And it's still valid, parseable JSON — no truncation occurred.
+        assert json.loads(target.read_text()) == ["existing-1", "existing-2"]
+
+    def test_crash_mid_write_cleans_up_temp_file(self, tmp_path, monkeypatch):
+        target = tmp_path / "inbox.json"
+        target.write_text("[]")
+
+        def boom(*a, **k):
+            raise OSError("simulated crash mid-write")
+
+        monkeypatch.setattr(ingest_mod.os, "replace", boom)
+
+        with pytest.raises(OSError):
+            ingest_mod._atomic_write_json(target, [{"x": 1}])
+
+        # No leftover .tmp files in the directory.
+        leftovers = [p for p in tmp_path.iterdir() if p.name != target.name]
+        assert leftovers == []
 
 
 # --------------------------------------------------------------------------- #

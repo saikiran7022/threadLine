@@ -171,6 +171,25 @@ class TestAutoDispatch:
         assert fakes["derive_status"].called("run")
         assert fakes["build_site"].called("run")
 
+    def test_auto_no_ingest_also_skips_case_mining_stages(self, monkeypatch):
+        # Regression: --no-ingest must skip Stage 1 (Wikipedia BFS) and
+        # Stage 1b (seed-file mining, which invokes an LLM dedup call per
+        # candidate) too, not just Stage 3 paper ingest -- otherwise
+        # "--auto --no-ingest" still pays for a full case-mining crawl on
+        # every invocation despite the flag's documented "skip ingest,
+        # re-run extract/correlate only" contract.
+        fakes = _patch_all_stages(monkeypatch)
+        _run_main(monkeypatch, ["--auto", "--no-ingest"])
+        assert not fakes["ingest_cases"].called("run")
+        assert not fakes["ingest_cases"].called("run_from_seed")
+
+    def test_auto_without_no_ingest_still_runs_case_mining_stages(self, monkeypatch):
+        # Contrast case: plain --auto (no --no-ingest) must still mine cases.
+        fakes = _patch_all_stages(monkeypatch)
+        _run_main(monkeypatch, ["--auto"])
+        assert fakes["ingest_cases"].called("run")
+        assert fakes["ingest_cases"].called("run_from_seed")
+
 
 class TestSeedFileDiscovery:
     """Regression tests for _run_auto's Stage 1b seed-file selection.
@@ -183,6 +202,10 @@ class TestSeedFileDiscovery:
     """
 
     def test_auto_seed_stage_mines_every_seed_file_present_in_data_dir(self, monkeypatch, tmp_path):
+        # Note: intentionally not passing --no-ingest here — that flag now
+        # skips the seed-mining stage entirely (see TestAutoDispatch), so
+        # this discovery test must exercise plain --auto. All stages are
+        # faked out by _patch_all_stages, so this stays fully offline.
         fakes = _patch_all_stages(monkeypatch)
         seed_names = ["seed_alpha.json", "seed_beta.json", "seed_gamma.json"]
         for name in seed_names:
@@ -191,7 +214,7 @@ class TestSeedFileDiscovery:
         (tmp_path / "seed_readme.txt").write_text("not json, wrong suffix")
         monkeypatch.setattr(run, "DATA_DIR", tmp_path)
 
-        _run_main(monkeypatch, ["--auto", "--no-ingest"])
+        _run_main(monkeypatch, ["--auto"])
 
         assert fakes["ingest_cases"].called("run_from_seed")
         seeded = set()
@@ -203,7 +226,7 @@ class TestSeedFileDiscovery:
     def test_auto_seed_stage_handles_no_seed_files_gracefully(self, monkeypatch, tmp_path):
         fakes = _patch_all_stages(monkeypatch)
         monkeypatch.setattr(run, "DATA_DIR", tmp_path)
-        _run_main(monkeypatch, ["--auto", "--no-ingest"])
+        _run_main(monkeypatch, ["--auto"])
         assert not fakes["ingest_cases"].called("run_from_seed")
 
     def test_real_data_dir_seed_files_all_resolve_to_existing_files(self):
@@ -238,10 +261,14 @@ class TestCaseSourcesGuard:
         fakes = _patch_all_stages(monkeypatch)
         # Swap in the real (unimplemented) ingest_cases module for this one
         # check, stubbing out only the calls _run_auto makes before Stage 1c
-        # so no real Wikipedia/seed-file work happens.
+        # so no real Wikipedia/seed-file work happens. Note: --no-ingest is
+        # intentionally NOT passed here -- it now skips Stage 1c entirely
+        # (see TestAutoDispatch), so this guard must be exercised via the
+        # acquisition-stages path; paper ingest (run.ingest) stays faked by
+        # _patch_all_stages so this remains fully offline.
         monkeypatch.setattr(run, "ingest_cases", real_ingest_cases)
         monkeypatch.setattr(real_ingest_cases, "run", lambda *a, **k: None)
         monkeypatch.setattr(real_ingest_cases, "run_from_seed", lambda *a, **k: None)
 
         with pytest.raises(NotImplementedError):
-            _run_main(monkeypatch, ["--auto", "--case-sources", "--no-ingest"])
+            _run_main(monkeypatch, ["--auto", "--case-sources"])

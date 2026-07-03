@@ -169,6 +169,36 @@ class TestMigrateCapabilities:
         assert n_papers_after_1 == n_papers_after_2 == 1
 
 
+class TestMigrateMinedSchemaCases:
+    def test_mined_schema_case_migrates_with_populated_from_field_and_blurb(self, tmp_path, monkeypatch):
+        """Regression: 31% of data/cases.json is 'mined'-schema (field/why_stalled/
+        impactScore/stalled, no from/blurb) rather than curated-schema (from/blurb/
+        blocker/then/diff/impact). Before the fix, migrate.run() left from_field
+        NULL and blurb '' for every such case.
+        """
+        db_path = tmp_path / "t.db"
+        mined_case = {
+            "id": "mined-case-1",
+            "title": "A mined case",
+            "stalled": "2010s",
+            "field": "Energy",
+            "impactScore": 88,
+            "why_stalled": "Stalled because of a scaling blocker.",
+        }
+        _setup_data_dir(tmp_path, monkeypatch, cases=[mined_case])
+
+        migrate_mod.run(db_path=str(db_path))
+
+        import sqlite3
+        conn = sqlite3.connect(str(db_path))
+        conn.row_factory = sqlite3.Row
+        row = conn.execute("SELECT * FROM cases WHERE id=?", ("mined-case-1",)).fetchone()
+        conn.close()
+
+        assert row["from_field"] == "Energy"
+        assert row["blurb"] == "Stalled because of a scaling blocker."
+
+
 class TestMigrateCasesPruneStale:
     def test_removed_case_is_deleted_from_db(self, tmp_path, monkeypatch):
         """Regression test: migrate.py used to only upsert cases present in

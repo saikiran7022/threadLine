@@ -20,7 +20,10 @@ below extract that collision-safe scheme into one place so every caller
 can share it instead of duplicating (and re-breaking) it 25x.
 """
 from __future__ import annotations
+import json
+import os
 import re
+from pathlib import Path
 
 # Full field list from taxonomy.json, used as a last-resort fallback pool
 # when a caller's unlocks_pool is entirely made up of the case's own field
@@ -73,6 +76,54 @@ def unique_id(name: str, used: set, maxlen: int = 40) -> str:
     slugify(name) run through unique_suffix() against `used`.
     """
     return unique_suffix(slugify(name, maxlen), used, maxlen=maxlen)
+
+
+def normalize_title(title: str) -> str:
+    """Whitespace/case-insensitive rerun-dedup key for a case title.
+
+    Bug this fixes: gen_programmatic.py / gen_prog2.py..gen_prog24.py built
+    their rerun-dedup guard as `{c["title"].lower() for c in existing}` and
+    then `name.lower() in existing_titles`, with `.strip()` on neither side.
+    A stray leading/trailing whitespace variant of an already-merged title
+    (on either the incoming entry's `name` or an existing case's `title`)
+    defeats the membership check, so a whitespace-variant rerun silently
+    re-adds the same case as a "new" duplicate with a different generated
+    id. seed_to_cases.py hit this same bug twice (see tests/test_seed_to_cases.py
+    'Round-4 fix' / 'Round-5 fix') and now strips on both sides; this helper
+    is that same fix, shared, so the gen_prog family can't diverge from it.
+    """
+    return (title or "").strip().lower()
+
+
+def existing_title_set(existing: list) -> set:
+    """Build the rerun-dedup set of normalized (stripped, lowercased) titles
+    from a list of existing case dicts, e.g.
+    `existing_title_set(json.loads(cases_json_text))`.
+    """
+    return {normalize_title(c.get("title", "")) for c in existing}
+
+
+def atomic_write_json(path: "str | Path", data, **json_kwargs) -> None:
+    """Write `data` as JSON to `path` atomically.
+
+    Bug this fixes: every cases.json-mutating script in this area used to
+    write directly to the live target file (`path.write_text(json.dumps(...))`
+    or `json.dump(data, open(path, "w"))`), which truncates the file before
+    the new content is fully written. If the process is killed mid-write
+    (OOM, sandbox timeout, Ctrl-C) `path` is left truncated or containing
+    invalid JSON, and nothing in the repo recovers automatically -- a human
+    has to notice and manually restore the latest `cases.backup.*.json`.
+
+    Fix: serialize to a sibling temp file in the same directory, then
+    `os.replace()` it over `path`. `os.replace` is atomic at the filesystem
+    level (same-filesystem rename), so a mid-write crash can only ever lose
+    the temp file -- `path` itself is either the old complete content or the
+    new complete content, never something in between.
+    """
+    path = Path(path)
+    tmp = path.with_name(f"{path.name}.tmp.{os.getpid()}")
+    tmp.write_text(json.dumps(data, **json_kwargs))
+    os.replace(tmp, path)
 
 
 def cross_field_unlocks(unlocks_pool: list, field: str, limit: int = 2) -> list:

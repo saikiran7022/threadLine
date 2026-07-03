@@ -69,6 +69,12 @@ def _check_claude() -> None:
         )
     except subprocess.TimeoutExpired:
         raise SystemExit("[verify] claude --version timed out after 10s")
+    except OSError as e:
+        raise SystemExit(
+            f"[verify] 'claude --version' could not be executed: {e}\n"
+            "  Binary found on PATH via shutil.which() but failed to run — "
+            "check it is a valid, executable file."
+        )
     if proc.returncode != 0:
         err = (proc.stderr.strip() or proc.stdout.strip())[:200]
         raise SystemExit(
@@ -106,6 +112,12 @@ def _check_codex() -> None:
             )
     except subprocess.TimeoutExpired:
         raise SystemExit("[verify] codex --version timed out after 10s")
+    except OSError as e:
+        raise SystemExit(
+            f"[verify] 'codex --version' could not be executed: {e}\n"
+            "  Binary found on PATH via shutil.which() but failed to run — "
+            "check it is a valid, executable file."
+        )
     # Note: OPENAI_API_KEY is optional. Codex CLI can authenticate via ChatGPT
     # Plus subscription (no API key needed). Auth errors surface on first real
     # codex exec call, not here.
@@ -126,6 +138,12 @@ def _check_cursor() -> None:
         )
     except subprocess.TimeoutExpired:
         raise SystemExit("[verify] 'cursor agent status' timed out after 15s")
+    except OSError as e:
+        raise SystemExit(
+            f"[verify] 'cursor agent status' could not be executed: {e}\n"
+            "  Binary found on PATH via shutil.which() but failed to run — "
+            "check it is a valid, executable file."
+        )
     if proc.returncode != 0:
         out = (proc.stderr.strip() or proc.stdout.strip())[:200]
         raise SystemExit(

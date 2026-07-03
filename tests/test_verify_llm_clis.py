@@ -118,6 +118,28 @@ class TestCheckClaude:
         cmd = mock_run.call_args[0][0]
         assert cmd == ["claude", "--version"]
 
+    def test_binary_vanishes_before_exec_raises_system_exit_not_raw_error(self, monkeypatch):
+        """TOCTOU window: shutil.which() finds the binary, but it is removed/
+        unlinked before subprocess.run() actually execs it (real risk in
+        ephemeral/containerized environments with transient PATH entries).
+        This must surface as the module's actionable SystemExit, not an
+        uncaught FileNotFoundError."""
+        monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+        with patch("shutil.which", return_value="/usr/bin/claude"):
+            with patch("subprocess.run", side_effect=FileNotFoundError("binary vanished")):
+                with pytest.raises(SystemExit, match="could not be executed"):
+                    vcli._check_claude()
+
+    def test_binary_not_executable_raises_system_exit_not_raw_error(self, monkeypatch):
+        """A broken symlink or wrong-mode file found on PATH raises
+        PermissionError from subprocess.run(); this must also surface as
+        SystemExit rather than propagating raw."""
+        monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+        with patch("shutil.which", return_value="/usr/bin/claude"):
+            with patch("subprocess.run", side_effect=PermissionError("not executable")):
+                with pytest.raises(SystemExit, match="could not be executed"):
+                    vcli._check_claude()
+
 
 # --------------------------------------------------------------------------- #
 # _check_codex
@@ -190,6 +212,20 @@ class TestCheckCodex:
         cmd = mock_run.call_args[0][0]
         assert cmd == ["codex", "--version"]
 
+    def test_binary_vanishes_before_exec_raises_system_exit_not_raw_error(self, monkeypatch):
+        monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
+        with patch("shutil.which", return_value="/usr/bin/codex"):
+            with patch("subprocess.run", side_effect=FileNotFoundError("binary vanished")):
+                with pytest.raises(SystemExit, match="could not be executed"):
+                    vcli._check_codex()
+
+    def test_binary_not_executable_raises_system_exit_not_raw_error(self, monkeypatch):
+        monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+        with patch("shutil.which", return_value="/usr/bin/codex"):
+            with patch("subprocess.run", side_effect=PermissionError("not executable")):
+                with pytest.raises(SystemExit, match="could not be executed"):
+                    vcli._check_codex()
+
 
 # --------------------------------------------------------------------------- #
 # _check_cursor
@@ -231,6 +267,18 @@ class TestCheckCursor:
                 with pytest.raises(SystemExit) as exc_info:
                     vcli._check_cursor()
         assert "cursor agent login" in str(exc_info.value)
+
+    def test_binary_vanishes_before_exec_raises_system_exit_not_raw_error(self):
+        with patch("shutil.which", return_value="/usr/bin/cursor"):
+            with patch("subprocess.run", side_effect=FileNotFoundError("binary vanished")):
+                with pytest.raises(SystemExit, match="could not be executed"):
+                    vcli._check_cursor()
+
+    def test_binary_not_executable_raises_system_exit_not_raw_error(self):
+        with patch("shutil.which", return_value="/usr/bin/cursor"):
+            with patch("subprocess.run", side_effect=PermissionError("not executable")):
+                with pytest.raises(SystemExit, match="could not be executed"):
+                    vcli._check_cursor()
 
 
 # --------------------------------------------------------------------------- #

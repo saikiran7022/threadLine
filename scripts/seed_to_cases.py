@@ -18,7 +18,7 @@ DATA = ROOT / "data"
 # `python3 scripts/seed_to_cases.py` (sys.path[0] == scripts/) invocation
 # styles by explicitly ensuring scripts/ is importable either way.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _id_utils import unique_id  # noqa: E402
+from _id_utils import unique_id, cross_field_unlocks, atomic_write_json  # noqa: E402
 
 # ── Taxonomy ──────────────────────────────────────────────────────────────────
 TAX = json.load(open(ROOT / "taxonomy.json"))
@@ -146,7 +146,7 @@ def entry_to_case(entry: dict, existing_ids: set) -> dict | None:
     case_id = make_id(name, existing_ids)
 
     unlocks_pool = BLOCKER_TO_UNLOCKS.get(blocker_key, ["Manufacturing"])
-    unlocks = [u for u in unlocks_pool if u != field][:2] or [unlocks_pool[0]]
+    unlocks = cross_field_unlocks(unlocks_pool, field)
 
     return {
         "id": case_id,
@@ -210,8 +210,7 @@ def main():
     print(f"Backup written: {backup.name}")
 
     all_cases = existing + new_cases
-    with open(DATA / "cases.json", "w") as f:
-        json.dump(all_cases, f, indent=1)
+    atomic_write_json(DATA / "cases.json", all_cases, indent=1)
     print(f"Written: {len(all_cases)} total cases → data/cases.json")
 
 if __name__ == "__main__":

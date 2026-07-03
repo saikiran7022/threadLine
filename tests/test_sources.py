@@ -521,4 +521,53 @@ class TestArxivSource:
 
         assert len(papers) == 1
         assert papers[0]["title"] == "A Good Paper"
-        assert papers[0]["id"] == "1234.5678v1"
+        # Version suffix must be stripped so a later revision (v2, v3, ...)
+        # of the same paper maps to the same canonical dedupe id.
+        assert papers[0]["id"] == "1234.5678"
+
+    def test_version_suffix_stripped_so_revisions_share_canonical_id(self, monkeypatch):
+        """A revised paper (v2) indexed inside the same --days window as its
+        v1 entry must produce the SAME id, so ingest.py's seen_ids.json
+        cross-source dedupe treats it as already-seen instead of re-running
+        paid gate+extract LLM calls for a substantively duplicate paper."""
+        monkeypatch.setattr(arxiv_mod.time, "sleep", lambda s: None)
+        monkeypatch.setattr(arxiv_mod, "_load_taxonomy", lambda: {
+            "arxiv_categories": {"cs.AI": "Computing & AI"},
+        })
+
+        xml_v1_then_v2 = b"""<?xml version="1.0" encoding="UTF-8"?>
+        <feed xmlns="http://www.w3.org/2005/Atom">
+          <entry>
+            <id>http://arxiv.org/abs/2301.12345v1</id>
+            <title>Original Version</title>
+            <summary>An abstract.</summary>
+            <published>2023-01-01T00:00:00Z</published>
+          </entry>
+          <entry>
+            <id>http://arxiv.org/abs/2301.12345v2</id>
+            <title>Revised Version</title>
+            <summary>An abstract.</summary>
+            <published>2023-01-05T00:00:00Z</published>
+          </entry>
+        </feed>"""
+
+        def fake_urlopen(req, timeout=30):
+            return _FakeResponse(xml_v1_then_v2)
+
+        monkeypatch.setattr(arxiv_mod.urllib.request, "urlopen", fake_urlopen)
+
+        source = arxiv_mod.ArxivSource()
+        papers = source.fetch({"max_per_cat": 5})
+
+        assert len(papers) == 2
+        assert papers[0]["id"] == "2301.12345"
+        assert papers[1]["id"] == "2301.12345"
+
+    def test_old_style_id_without_version_suffix_untouched(self, monkeypatch):
+        """Old-style arXiv ids (e.g. 'hep-th/9901001') have no trailing 'vN'
+        and must be left exactly as-is — only a genuine version suffix is
+        stripped."""
+        assert arxiv_mod._canonical_id("hep-th/9901001") == "hep-th/9901001"
+        assert arxiv_mod._canonical_id("2301.12345v2") == "2301.12345"
+        assert arxiv_mod._canonical_id("2301.12345v10") == "2301.12345"
+        assert arxiv_mod._canonical_id("2301.12345") == "2301.12345"

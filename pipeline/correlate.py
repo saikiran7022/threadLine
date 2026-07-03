@@ -254,31 +254,34 @@ def _parse_judge_reply(txt: str) -> dict:
     except (json.JSONDecodeError, ValueError):
         pass
 
-    # 2. Brace-scan: try each balanced {...} substring in turn, starting from
-    # each successive "{" until one parses as a JSON object (a malformed
-    # leading brace group, e.g. unquoted reasoning scratch notes, must not
-    # block discovery of a well-formed object later in the text).
+    # 2. Try each successive "{" as the start of a JSON object, using the
+    # real JSON decoder (json.JSONDecoder().raw_decode) to locate the end of
+    # the object. A manual brace-counting scan is NOT string/escape-aware:
+    # a literal '{' or '}' inside a JSON string value (e.g. a rationale like
+    # "Uses { partial brace...") is perfectly legal JSON but throws off a
+    # naive depth counter, causing the real object to never be found.
+    # raw_decode() parses JSON syntax properly (respecting quoted strings),
+    # so it correctly locates the object regardless of what braces appear
+    # inside string values.
+    decoder = json.JSONDecoder()
     start = txt.find("{")
     while start != -1:
-        depth = 0
-        for i in range(start, len(txt)):
-            if txt[i] == "{":
-                depth += 1
-            elif txt[i] == "}":
-                depth -= 1
-                if depth == 0:
-                    candidate = txt[start:i + 1]
-                    try:
-                        obj = json.loads(candidate)
-                        if isinstance(obj, dict):
-                            return _normalize(obj)
-                    except (json.JSONDecodeError, ValueError):
-                        pass
-                    break
+        try:
+            obj, _end = decoder.raw_decode(txt, start)
+            if isinstance(obj, dict):
+                return _normalize(obj)
+        except ValueError:
+            pass
         start = txt.find("{", start + 1)
 
-    # 3. Bare float anywhere in the text
-    m = re.search(r"-?\d+(?:\.\d+)?", txt)
+    # 3. A bare probability-shaped token anywhere in the text (only 0, 0.x,
+    # or 1(.0*) — NOT an arbitrary number). Judge replies that refuse/fail
+    # to produce JSON often still contain unrelated numbers (a publication
+    # year, a section number, etc.); blindly grabbing the first digit
+    # sequence and clamping it into [0,1] can spike an unrelated number
+    # (e.g. "2024") up to a max-confidence 1.0 score. A parse failure should
+    # degrade conservatively, not spike to maximum confidence.
+    m = re.search(r"\b(?:0(?:\.\d+)?|1(?:\.0+)?)\b", txt)
     if m:
         try:
             return {"score": _clamp01(float(m.group(0))), "rationale": "", "mechanism": ""}
@@ -422,6 +425,7 @@ def run(use_judge: bool, accept_threshold: float = 0.4, use_semantic: bool = Fal
     # Pass 1 (gate, no LLM): collect every (cap, case) pair that clears the
     # taxonomy and/or semantic recall gate.
     pre_candidates: list[dict] = []
+    cosine_mismatch_warned = False
     for cap in caps:
         raw_bc = cap.get("blocker_classes", [])
         cap_classes = _safe_blocker_classes(raw_bc, cap)
@@ -435,8 +439,21 @@ def run(use_judge: bool, accept_threshold: float = 0.4, use_semantic: bool = Fal
             if use_semantic:
                 case_vec = case_vecs.get(case["id"])
                 if cap_vec is not None and case_vec is not None:
-                    similarity = embeddings.cosine(cap_vec, case_vec)
-                    semantic_match = similarity >= SEMANTIC_TAU
+                    try:
+                        similarity = embeddings.cosine(cap_vec, case_vec)
+                        semantic_match = similarity >= SEMANTIC_TAU
+                    except ValueError as e:
+                        # Mismatched vector dimensions (corrupted cache entry,
+                        # embedding model changed mid-run, inconsistent custom
+                        # endpoint, etc). Degrade this single pair to
+                        # taxonomy-only rather than aborting the entire batch.
+                        if not cosine_mismatch_warned:
+                            print(f"[correlate] WARN embedding dimension "
+                                  f"mismatch during semantic recall ({e}); "
+                                  f"degrading affected pairs to taxonomy-only")
+                            cosine_mismatch_warned = True
+                        similarity = 0.0
+                        semantic_match = False
 
             if not (taxonomy_match or semantic_match):
                 continue

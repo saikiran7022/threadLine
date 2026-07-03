@@ -104,6 +104,7 @@ def main() -> int:
     unresolved_blocker_types = []
     truncated_unlock = []
     bad_confidence = []
+    bad_score = []
     bad_diff_rows = []
     bad_impact_rows = []
     case_ids: set[str] = set()
@@ -143,6 +144,16 @@ def main() -> int:
             conf = c.get("confidence")
             if not isinstance(conf, (int, float)) or isinstance(conf, bool) or not (0 <= conf <= 1):
                 bad_confidence.append((cid, conf))
+
+        # site/index.html clamps case.score to 0-100 via
+        # `Math.max(0, Math.min(100, _rawScore))`, confirming 0-100 is the
+        # intended range -- a score outside that range currently passes
+        # validation silently and gets silently clamped by the front-end
+        # with no data-quality signal anywhere.
+        if "score" in c:
+            score = c.get("score")
+            if not isinstance(score, (int, float)) or isinstance(score, bool) or not (0 <= score <= 100):
+                bad_score.append((cid, score))
 
         for row in c.get("diff", []) or []:
             if not (isinstance(row, list) and len(row) == 3):
@@ -268,6 +279,12 @@ def main() -> int:
         for cid, conf in bad_confidence[:10]:
             print(f"    FAIL {cid!r} confidence={conf!r}")
 
+    print(f"  records with non-numeric/out-of-range score (0-100): {len(bad_score)}")
+    if bad_score:
+        hard_failures += len(bad_score)
+        for cid, score in bad_score[:10]:
+            print(f"    FAIL {cid!r} score={score!r}")
+
     print(f"  diff rows not a 3-element [dimension, before, after] list: {len(bad_diff_rows)}")
     if bad_diff_rows:
         hard_failures += len(bad_diff_rows)
@@ -301,18 +318,34 @@ def main() -> int:
         sub_threshold = []
         bad_taxonomy_ids = []
         bad_delta = []
+        bad_score_fields = []
         for s in signals:
             cid = s.get("caseId")
             if cid is not None and cid not in case_ids:
                 orphan_case_ids.append((s, cid))
             for src in s.get("sources", []) or []:
+                if not isinstance(src, dict):
+                    bad_urls.append((cid, src))
+                    continue
                 url = src.get("url", "")
                 if not URL_RE.match(url):
                     bad_urls.append((cid, url))
-            judge = (s.get("scores") or {}).get("judge")
+            scores = s.get("scores") or {}
+            judge = scores.get("judge")
             if s.get("provenance") == "pipeline" and judge is not None \
                     and judge < DEFAULT_ACCEPT_THRESHOLD:
                 sub_threshold.append((cid, judge, s.get("headline", "")))
+
+            # pipeline/correlate.py's `_clamp01()` keeps both scores.judge and
+            # scores.extraction_confidence within [0,1]; anything outside
+            # that (or non-numeric) means the value bypassed the clamp.
+            for score_key in ("judge", "extraction_confidence"):
+                val = scores.get(score_key)
+                if val is not None and (
+                    not isinstance(val, (int, float)) or isinstance(val, bool)
+                    or not (0 <= val <= 1)
+                ):
+                    bad_score_fields.append((cid, score_key, val))
 
             tax_sub = s.get("taxonomy") or {}
             for key in ("intersection_ids", "capability_classes", "case_classes"):
@@ -369,6 +402,15 @@ def main() -> int:
             hard_failures += len(bad_delta)
             for cid, delta in bad_delta[:10]:
                 print(f"    FAIL caseId={cid!r} delta={delta!r}")
+        print(f"  scores.judge/scores.extraction_confidence non-numeric or "
+              f"outside clamped [0,1] range: {len(bad_score_fields)}")
+        if bad_score_fields:
+            # Structural invariant: correlate.py's `_clamp01()` keeps both
+            # fields within [0,1], so any persisted value outside that range
+            # means the signal bypassed that clamp entirely.
+            hard_failures += len(bad_score_fields)
+            for cid, score_key, val in bad_score_fields[:10]:
+                print(f"    FAIL caseId={cid!r} scores.{score_key}={val!r}")
 
     # --- data/capabilities.json ---------------------------------------------
     caps_path = DATA / "capabilities.json"
@@ -417,7 +459,7 @@ def main() -> int:
             cid = pair.get("case_id")
             if cid is not None and cid not in case_ids:
                 bad_case_id.append((i, cid))
-            cap = pair.get("cap", {})
+            cap = pair.get("cap") or {}
             for bc in cap.get("blocker_classes", []) or []:
                 if bc not in blocker_ids:
                     bad_blocker_classes.append((i, bc))

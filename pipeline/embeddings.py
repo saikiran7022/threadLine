@@ -53,7 +53,17 @@ _OPENAI_BATCH_SIZE = 512
 # to disk during a single large provider call, so a hard kill (SIGKILL, OOM,
 # container stop) mid-batch loses at most this many already-fetched vectors
 # instead of the whole batch.
-_FLUSH_EVERY = 50
+#
+# _flush_cache() re-serializes and rewrites the ENTIRE in-memory cache dict
+# on every call (not just the new entries), so the total flush I/O for a
+# from-scratch backfill grows roughly with (corpus size / _FLUSH_EVERY) full
+# rewrites of a growing dict -- effectively O(n^2) in the number of missing
+# texts. A small checkpoint interval (the old value of 50) means an 11k-text
+# cold-cache run triggers ~220 full-dict rewrites, which dominates total
+# runtime well before the actual provider HTTP calls do. Raising this to 500
+# cuts the number of full rewrites (and thus the quadratic overhead) by 10x
+# while still bounding a hard-kill's worst-case lost progress to 500 vectors.
+_FLUSH_EVERY = 500
 
 _cache: dict[str, list[float]] | None = None
 
@@ -106,7 +116,12 @@ def _flush_cache() -> None:
     )
     try:
         with os.fdopen(fd, "w") as f:
-            f.write(json.dumps(_cache, indent=1))
+            # Compact (no indent) on purpose: this file is machine-only (keyed
+            # by sha1 hash, never hand-read/edited), and indent=1 pretty-prints
+            # every float of every embedding vector onto its own line, adding
+            # pure serialization/write overhead with zero readability benefit
+            # for an ~11k-entry, 768-dim-vector cache.
+            f.write(json.dumps(_cache))
         os.replace(tmp_name, CACHE_FILE)
     except BaseException:
         try:

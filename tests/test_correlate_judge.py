@@ -114,3 +114,39 @@ def test_judge_empty_reply(monkeypatch):
     result = correlate._judge(CASE, CAP)
 
     assert result == {"score": 0.0, "rationale": "", "mechanism": ""}
+
+
+def test_judge_recovers_json_with_unmatched_brace_in_string(monkeypatch):
+    # A rationale string containing a literal, unescaped "{" is perfectly
+    # legal JSON (braces inside string values need no escaping), but a naive
+    # brace-counting scan gets its depth counter thrown off by it and can
+    # fail to locate the real object at all -- silently falling through to
+    # the bare-float fallback and reporting a wrong/maxed-out score instead
+    # of the well-formed object's actual (low) score.
+    reply = (
+        'Sure: {"rationale": "Uses { partial brace and mentions v3 chemistry", '
+        '"score": 0.2, "mechanism": "weak link"} done'
+    )
+    monkeypatch.setattr(correlate.llm, "ask_role", lambda *a, **k: reply)
+
+    result = correlate._judge(CASE, CAP)
+
+    assert result["score"] == 0.2
+    assert result["rationale"] == "Uses { partial brace and mentions v3 chemistry"
+    assert result["mechanism"] == "weak link"
+
+
+def test_judge_refusal_with_unrelated_number_falls_back_to_zero(monkeypatch):
+    # A refusal/prose-only reply that happens to contain an unrelated number
+    # (e.g. a publication year) must NOT have that number clamped up into a
+    # spurious score -- it should degrade conservatively to the 0.0 fallback,
+    # not spike to a high/max-confidence value derived from an unrelated digit.
+    reply = (
+        "I need more context. The paper was published in 2024 and I cannot "
+        "assign a score without knowing more about the mechanism."
+    )
+    monkeypatch.setattr(correlate.llm, "ask_role", lambda *a, **k: reply)
+
+    result = correlate._judge(CASE, CAP)
+
+    assert result == {"score": 0.0, "rationale": "", "mechanism": ""}

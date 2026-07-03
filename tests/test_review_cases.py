@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 import pipeline.review_cases as rc
 
 
@@ -189,3 +191,30 @@ class TestConfidenceParsing:
         cases = json.loads(cases_path.read_text())
         assert len(cases) == 1
         assert cases[0]["confidence"] == 0.0
+
+    @pytest.mark.parametrize("raw", ["nan", "NaN", "inf", "-inf", "Infinity", "-Infinity"])
+    def test_non_finite_confidence_strings_do_not_crash_and_are_treated_as_zero(
+        self, tmp_path, monkeypatch, capsys, raw
+    ):
+        # Regression: parse_confidence (shared with auto_accept.py) must
+        # reject 'nan'/'inf'/etc strings, which float() parses without
+        # raising -- otherwise the [a]ccept path here writes a bare NaN/
+        # Infinity token via json.dumps(allow_nan=True), corrupting
+        # cases.json for any strict JSON parser (e.g. the browser).
+        candidate = _candidate(confidence=raw)
+        cases_path, cand_path = _setup(tmp_path, monkeypatch, [candidate])
+
+        inputs = iter(["a", "q"])
+        monkeypatch.setattr("builtins.input", lambda *a: next(inputs))
+
+        rc.run()
+
+        out = capsys.readouterr().out
+        assert "WARN" in out
+        assert "unparsable confidence" in out
+        cases = json.loads(cases_path.read_text())
+        assert len(cases) == 1
+        assert cases[0]["confidence"] == 0.0
+        raw_cases_text = cases_path.read_text()
+        for token in ("NaN", "Infinity", "-Infinity"):
+            assert token not in raw_cases_text

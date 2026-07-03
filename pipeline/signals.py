@@ -89,7 +89,7 @@ def build_pipeline_signal(
     inter = sorted(set(cap_ids) & set(case_ids))
     inter_labels = _labels_for_ids(tax, inter)
     sources = _sources_from_cap(cap)
-    provenance = "pipeline" if sources else "unknown"
+    provenance = "pipeline"
     return {
         "date": date,
         "channel": "paper",

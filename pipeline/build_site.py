@@ -7,7 +7,15 @@ it takes precedence — so the pipeline's output drives the live site.
 Since schema_version 2, the payload is split in two:
   * site/data.js carries a slim `cases` array with only the fields the
     initial page load needs — card rendering, search, the globe
-    aggregation, and the ledger/movers (see CORE_CASE_FIELDS below).
+    aggregation, and the ledger/movers (see CORE_CASE_FIELDS below). Since
+    schema_version 2 each case is written as a positional array (row) in
+    `payload["meta"]["caseFields"]` column order rather than a JSON object
+    with named keys per case — repeating ~13 key names (with their quotes
+    and colons) across ~11k cases was ~19% of data.js's bytes, paid in full
+    on every page load/JSON.parse since this file is opened via file://
+    with no gzip. index.html zips `caseFields` back onto each row right
+    after reading `TL.cases` so every other consumer keeps seeing plain
+    case objects.
   * The heavy per-case narrative fields (then/blocker/unlock/now/diff/
     impact/source_url/source_page — see DETAIL_CASE_FIELDS) are written to
     N chunk files, site/data-detail-0.js .. site/data-detail-<N-1>.js, each
@@ -48,6 +56,16 @@ CORE_CASE_FIELDS = [
     "id", "title", "era", "stalled", "status", "score", "impactScore",
     "from", "field", "unlocks", "blurb", "why_stalled", "blockerType",
 ]
+# `blockerSnippet` isn't a field on the raw case dict — it's synthesized in
+# _split_case() below from `blocker` — so it's appended after the raw core
+# fields rather than living in CORE_CASE_FIELDS itself. `_chunk` (which
+# detail chunk holds this case's heavy fields, assigned in
+# _pack_detail_chunks()) always comes last. Together these give the exact
+# column order of each row in the row-encoded `cases` array written to
+# data.js (see CASE_ROW_FIELDS / payload["meta"]["caseFields"] below) —
+# index.html zips this same list back onto each row to reconstruct a plain
+# case object, so any change here must be mirrored there.
+CASE_ROW_FIELDS = CORE_CASE_FIELDS + ["blockerSnippet", "_chunk"]
 # Heavy narrative fields only needed once a case's drawer is opened
 # (openCase() in site/index.html).
 DETAIL_CASE_FIELDS = [
@@ -131,17 +149,22 @@ def _validate_case_ids(cases: list[dict]) -> None:
         )
 
 
-def _pack_detail_chunks(cases: list[dict]) -> tuple[list[dict], list[dict]]:
+def _pack_detail_chunks(cases: list[dict]) -> tuple[list[list], list[dict]]:
     """Assign each case a detail chunk index and return
-    (slim_cases, chunk_details). Cases are packed in their existing order,
-    greedily starting a new chunk once adding the next case's detail would
-    push the current chunk's estimated byte size over
+    (slim_case_rows, chunk_details). Cases are packed in their existing
+    order, greedily starting a new chunk once adding the next case's detail
+    would push the current chunk's estimated byte size over
     DETAIL_CHUNK_BYTE_BUDGET. Cases with no heavy detail fields don't affect
     chunk boundaries at all — they're simply tagged with whichever chunk is
-    currently open."""
+    currently open.
+
+    Each slim case is emitted as a positional row (list), not an object —
+    values in CASE_ROW_FIELDS order, with `None` (-> JSON `null`) standing
+    in for any field the case doesn't have — rather than a dict with named
+    keys, per payload["meta"]["caseFields"] (see module docstring)."""
     chunk_details: list[dict] = [{}]
     chunk_bytes = [0]
-    slim_cases = []
+    slim_cases: list[list] = []
     for case in cases:
         core, detail = _split_case(case)
         chunk_idx = len(chunk_details) - 1
@@ -160,8 +183,9 @@ def _pack_detail_chunks(cases: list[dict]) -> tuple[list[dict], list[dict]]:
                 chunk_idx += 1
             chunk_details[chunk_idx][case["id"]] = detail
             chunk_bytes[chunk_idx] += entry_bytes
-        core["_chunk"] = chunk_idx
-        slim_cases.append(core)
+        row = [core.get(field) for field in CASE_ROW_FIELDS[:-1]]
+        row.append(chunk_idx)
+        slim_cases.append(row)
     return slim_cases, chunk_details
 
 
@@ -188,7 +212,11 @@ def run(data_dir: Path | None = None, site_dir: Path | None = None) -> None:
     n_chunks = len(chunk_details)
 
     payload = {
-        "meta": {"schema_version": 2, "detailChunks": n_chunks},
+        "meta": {
+            "schema_version": 2,
+            "detailChunks": n_chunks,
+            "caseFields": CASE_ROW_FIELDS,
+        },
         "fields": json.loads((data_dir / "fields.json").read_text()),
         "cases": slim_cases,
         "signals": json.loads((data_dir / "signals.json").read_text()),

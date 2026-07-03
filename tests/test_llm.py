@@ -275,6 +275,14 @@ class TestNormChain:
         with pytest.raises(SystemExit, match="want 'provider:model'"):
             llm._norm_chain("claude-haiku")
 
+    def test_all_comma_string_normalizes_to_empty_list(self):
+        """_norm_chain() itself has no opinion on emptiness -- it just skips
+        blank segments. The empty-chain guard lives in resolve_chain()."""
+        assert llm._norm_chain(",") == []
+
+    def test_all_whitespace_string_normalizes_to_empty_list(self):
+        assert llm._norm_chain("   ") == []
+
 
 # --------------------------------------------------------------------------- #
 # _load_config
@@ -420,6 +428,31 @@ class TestResolveChain:
         monkeypatch.setattr(llm, "_config_cache", {})
         with pytest.raises(SystemExit, match="no chain configured"):
             llm.resolve_chain("foobar")
+
+    def test_all_comma_env_var_raises_system_exit_with_actionable_message(self, monkeypatch):
+        """THREADLINE_GATE="," is a plausible copy-paste/typo that parses to
+        all-blank segments -> []. Left unchecked, ask_role() would loop zero
+        times and raise an opaque, empty-message RuntimeError; resolve_chain()
+        must instead fail fast here with a message naming the env var."""
+        monkeypatch.setattr(llm, "_ENV_LOADED", True)
+        monkeypatch.setenv("THREADLINE_GATE", ",")
+        with pytest.raises(SystemExit, match="resolved to an empty list"):
+            llm.resolve_chain("gate")
+
+    def test_all_whitespace_env_var_raises_system_exit(self, monkeypatch):
+        monkeypatch.setattr(llm, "_ENV_LOADED", True)
+        monkeypatch.setenv("THREADLINE_JUDGE", "   ")
+        with pytest.raises(SystemExit, match="resolved to an empty list"):
+            llm.resolve_chain("judge")
+
+    def test_all_comma_config_value_raises_system_exit(self, monkeypatch):
+        """The same guard must apply to the llm_config.json precedence level,
+        not just the env-var one."""
+        monkeypatch.setattr(llm, "_ENV_LOADED", True)
+        monkeypatch.delenv("THREADLINE_EXTRACT", raising=False)
+        monkeypatch.setattr(llm, "_config_cache", {"extract": ","})
+        with pytest.raises(SystemExit, match="resolved to an empty list"):
+            llm.resolve_chain("extract")
 
 
 # --------------------------------------------------------------------------- #

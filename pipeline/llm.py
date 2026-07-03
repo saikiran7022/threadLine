@@ -166,13 +166,39 @@ def resolve_chain(role: str) -> list[str]:
     _load_env_file()
     env = os.environ.get(f"THREADLINE_{role.upper()}")
     if env:
-        return _norm_chain(env)
+        chain = _norm_chain(env)
+        _require_nonempty_chain(chain, role, f"THREADLINE_{role.upper()}", env)
+        return chain
     cfg = _load_config()
     if role in cfg:
-        return _norm_chain(cfg[role])
+        chain = _norm_chain(cfg[role])
+        _require_nonempty_chain(chain, role, "llm_config.json", cfg[role])
+        return chain
     if role in _BASE_CHAINS:
         return _default_chain(role)
     raise SystemExit(f"no chain configured for role {role!r}")
+
+
+def _require_nonempty_chain(chain: list[str], role: str, source: str, raw) -> None:
+    """Guard against a spec that parses to an empty list of steps.
+
+    A value like ',' or ' ' (a plausible copy-paste/typo in a shell export,
+    e.g. THREADLINE_GATE=",") splits into all-blank segments, every one of
+    which is skipped by _norm_chain()'s `if not step: continue` filter,
+    yielding []. Left unchecked, ask_role() would then loop zero times over
+    an empty chain, `errors` would stay empty, and the eventual failure would
+    be the opaque `RuntimeError("all providers failed for role 'gate': ")` --
+    no indication of what's actually misconfigured. Fail fast here instead,
+    at the same SystemExit-on-misconfiguration point as the other chain
+    validation in this module.
+    """
+    if chain:
+        return
+    raise SystemExit(
+        f"chain for role {role!r} resolved to an empty list (from {source} = "
+        f"{raw!r}) — check THREADLINE_{role.upper()} / llm_config.json for a "
+        f"stray comma or all-blank value"
+    )
 
 
 # --------------------------------------------------------------------------- #

@@ -128,3 +128,23 @@ def test_build_pipeline_signal_match_source_flows_through():
     for source in ("taxonomy", "semantic", "both"):
         sig = build_pipeline_signal(**_base_args(), match_source=source)
         assert sig["match_source"] == source
+
+
+def test_build_pipeline_signal_provenance_is_pipeline_even_without_source_url():
+    # Regression: build_pipeline_signal is only ever called for genuine
+    # pipeline-derived signals (channel="paper", from correlate.py). It must
+    # not be demoted to provenance="unknown" just because the source
+    # capability lacks a source_url (e.g. an ingest item missing 'url') --
+    # otherwise pipeline.rejudge's backfill sweep (which filters on
+    # provenance == "pipeline") permanently skips these signals, and
+    # site/index.html's renderSignalTrust loses its "not judge-scored" chip
+    # for them. The "no primary link" case is already independently surfaced
+    # via the empty `sources` list.
+    args = _base_args()
+    args["cap"] = dict(args["cap"])
+    args["cap"].pop("source_url", None)
+
+    sig = build_pipeline_signal(**args)
+
+    assert sig["provenance"] == "pipeline"
+    assert sig["sources"] == []

@@ -172,34 +172,41 @@ def _run_auto(a, sources_filter) -> None:
     """Fully automated pipeline — no human steps.
 
     Stage order:
-      1. Mine cases: Wikipedia BFS + all curated seed files
-      2. (optional) External API seeds: ClinicalTrials, SBIR, Patents
+      1. Mine cases: Wikipedia BFS + all curated seed files (skipped if --no-ingest)
+      2. (optional) External API seeds: ClinicalTrials, SBIR, Patents (skipped if --no-ingest)
       3. Auto-accept candidates above --auto-threshold
       4. Ingest new papers from all configured sources (skipped if --no-ingest)
       5. Extract capabilities (gate + JSON)
       6. Correlate + judge
       7. Rebuild site
+
+    ``--no-ingest`` skips *all* acquisition stages (case mining + paper
+    ingest) so only auto-accept-on-existing-candidates + extract/correlate
+    /judge/derive_status/build_site re-run against data already on disk.
     """
-    print("\n--- [auto] Stage 1: case mining (Wikipedia) ---")
-    ingest_cases.run(max_pages=a.cases_max_pages)
+    if not a.no_ingest:
+        print("\n--- [auto] Stage 1: case mining (Wikipedia) ---")
+        ingest_cases.run(max_pages=a.cases_max_pages)
 
-    print("\n--- [auto] Stage 1b: case mining (curated seed files) ---")
-    seed_files = sorted(DATA_DIR.glob("seed_*.json"))
-    if not seed_files:
-        print("[auto] no seed_*.json files found in data/, skipping")
-    for sf in seed_files:
-        print(f"[auto] seeding from {sf.name}")
-        ingest_cases.run_from_seed(str(sf), seed_workers=a.seed_workers)
+        print("\n--- [auto] Stage 1b: case mining (curated seed files) ---")
+        seed_files = sorted(DATA_DIR.glob("seed_*.json"))
+        if not seed_files:
+            print("[auto] no seed_*.json files found in data/, skipping")
+        for sf in seed_files:
+            print(f"[auto] seeding from {sf.name}")
+            ingest_cases.run_from_seed(str(sf), seed_workers=a.seed_workers)
 
-    if a.case_sources:
-        print("\n--- [auto] Stage 1c: case mining (external APIs) ---")
-        if not hasattr(ingest_cases, "run_from_case_sources"):
-            raise NotImplementedError(
-                "--case-sources requires pipeline.ingest_cases.run_from_case_sources, "
-                "which is not implemented yet (no ClinicalTrials/SBIR/Patents ingest exists "
-                "in this repo). Re-run without --case-sources."
-            )
-        ingest_cases.run_from_case_sources(seed_workers=a.seed_workers)
+        if a.case_sources:
+            print("\n--- [auto] Stage 1c: case mining (external APIs) ---")
+            if not hasattr(ingest_cases, "run_from_case_sources"):
+                raise NotImplementedError(
+                    "--case-sources requires pipeline.ingest_cases.run_from_case_sources, "
+                    "which is not implemented yet (no ClinicalTrials/SBIR/Patents ingest exists "
+                    "in this repo). Re-run without --case-sources."
+                )
+            ingest_cases.run_from_case_sources(seed_workers=a.seed_workers)
+    else:
+        print("\n--- [auto] Stage 1/1b/1c: case mining — SKIPPED (--no-ingest) ---")
 
     print("\n--- [auto] Stage 2: auto-accept candidates ---")
     _auto_accept.run(

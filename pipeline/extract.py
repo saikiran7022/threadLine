@@ -21,6 +21,7 @@ import argparse
 import json
 import os
 import re
+import tempfile
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -31,6 +32,31 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 INBOX = DATA / "inbox.json"
 CAPS_OUT = DATA / "extracted_capabilities.json"
+
+
+def _atomic_write_json(path: Path, data) -> None:
+    """Write JSON to ``path`` atomically (tempfile in the same dir + os.replace).
+
+    os.replace is atomic on POSIX and Windows, so a crash/kill mid-write
+    (OOM, kill -9, container preemption, power loss) leaves the previous
+    valid file completely untouched instead of a truncated/corrupt one that
+    would raise json.JSONDecodeError on the next run's read. Mirrors
+    embeddings.py's _flush_cache().
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp"
+    )
+    try:
+        with os.fdopen(fd, "w") as f:
+            f.write(json.dumps(data, indent=1))
+        os.replace(tmp_name, path)
+    except BaseException:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
 
 # Model selection now lives in llm.py role chains ("gate", "extract"); override
 # via pipeline/llm_config.json or THREADLINE_GATE / THREADLINE_EXTRACT env vars.
@@ -185,8 +211,8 @@ def run(dry_run: bool, limit: int | None = None, min_confidence: float = 0.0,
         pending = list(work_slice)
 
         def _flush(pend: list[dict]) -> None:
-            CAPS_OUT.write_text(json.dumps(out, indent=1))
-            INBOX.write_text(json.dumps(inbox_full, indent=1))
+            _atomic_write_json(CAPS_OUT, out)
+            _atomic_write_json(INBOX, inbox_full)
 
         while pending:
             item = pending[0]
@@ -291,8 +317,8 @@ def run(dry_run: bool, limit: int | None = None, min_confidence: float = 0.0,
 
         def _flush_locked() -> None:
             pend = [it for it in work_slice if it["id"] not in done_ids]
-            CAPS_OUT.write_text(json.dumps(out, indent=1))
-            INBOX.write_text(json.dumps(pend + rest_after_work, indent=1))
+            _atomic_write_json(CAPS_OUT, out)
+            _atomic_write_json(INBOX, pend + rest_after_work)
 
         with ThreadPoolExecutor(max_workers=n_workers) as pool:
             futures = {pool.submit(_process_item, item): item for item in work_slice}

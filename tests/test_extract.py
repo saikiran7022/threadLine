@@ -11,6 +11,53 @@ import pytest
 import pipeline.extract as extract_mod
 
 
+# --------------------------------------------------------------------------- #
+# _atomic_write_json — crash-safe writes (must never leave a truncated file)
+# --------------------------------------------------------------------------- #
+
+class TestAtomicWriteJson:
+    def test_normal_write_produces_valid_json(self, tmp_path):
+        target = tmp_path / "extracted_capabilities.json"
+        extract_mod._atomic_write_json(target, [{"capability": "x"}])
+
+        assert json.loads(target.read_text()) == [{"capability": "x"}]
+
+    def test_crash_mid_write_leaves_previous_file_untouched(self, tmp_path, monkeypatch):
+        """A crash mid-flush (here: os.replace raising, simulating a kill -9
+        right before the atomic rename lands) must leave the previously
+        -committed file byte-for-byte intact — not a truncated/corrupt one
+        that would raise json.JSONDecodeError on the next run's resume."""
+        target = tmp_path / "inbox.json"
+        original = json.dumps([{"id": "a:1"}, {"id": "a:2"}])
+        target.write_text(original)
+
+        def boom(*a, **k):
+            raise OSError("simulated crash mid-write")
+
+        monkeypatch.setattr(extract_mod.os, "replace", boom)
+
+        with pytest.raises(OSError):
+            extract_mod._atomic_write_json(target, [])
+
+        assert target.read_text() == original
+        assert json.loads(target.read_text()) == [{"id": "a:1"}, {"id": "a:2"}]
+
+    def test_crash_mid_write_cleans_up_temp_file(self, tmp_path, monkeypatch):
+        target = tmp_path / "extracted_capabilities.json"
+        target.write_text("[]")
+
+        def boom(*a, **k):
+            raise OSError("simulated crash mid-write")
+
+        monkeypatch.setattr(extract_mod.os, "replace", boom)
+
+        with pytest.raises(OSError):
+            extract_mod._atomic_write_json(target, [{"x": 1}])
+
+        leftovers = [p for p in tmp_path.iterdir() if p.name != target.name]
+        assert leftovers == []
+
+
 TAX = {
     "fields": ["Energy", "Transport", "Computing & AI", "Materials & Chem"],
     "blocker_classes": {

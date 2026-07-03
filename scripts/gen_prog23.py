@@ -125,7 +125,7 @@ IMPACT_BASE = {
     "regulation.trust":45,"manufacturing.precision":55,"sensing.observability":45,"autonomy.control":55,"forecasting.uncertainty":35,
 }
 
-from _id_utils import slugify as name_to_key, unique_id, cross_field_unlocks
+from _id_utils import slugify as name_to_key, unique_id, cross_field_unlocks, existing_title_set, normalize_title, atomic_write_json
 
 def make_case(name, era, field, blocker_key, why_stalled):
     case_id = name_to_key(name)
@@ -179,18 +179,18 @@ def make_case(name, era, field, blocker_key, why_stalled):
 
 def build_new_cases(existing):
     existing_ids = {c["id"] for c in existing}
-    existing_titles = {c["title"].lower() for c in existing}
+    existing_titles = existing_title_set(existing)
     new_cases = []
     for entry in ENTRIES:
         name, era, field, blocker_key, why_stalled = entry
-        if name.lower() in existing_titles:
+        if normalize_title(name) in existing_titles:
             continue
         case_id = unique_id(name, existing_ids)
         case = make_case(name, era, field, blocker_key, why_stalled)
         case["id"] = case_id
         new_cases.append(case)
         existing_ids.add(case_id)
-        existing_titles.add(name.lower())
+        existing_titles.add(normalize_title(name))
     return new_cases
 
 
@@ -209,7 +209,7 @@ def main(dry_run=False):
     print(f"Backup written: {backup.name}")
 
     all_cases = existing + new_cases
-    (DATA / "cases.json").write_text(json.dumps(all_cases, indent=2))
+    atomic_write_json(DATA / "cases.json", all_cases, indent=2)
     print(f"Added {len(new_cases)} new cases. Total: {len(all_cases)}")
     return new_cases
 

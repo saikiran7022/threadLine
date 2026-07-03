@@ -205,6 +205,44 @@ class TestCasesPagination:
         assert body["items"][0]["id"] == "case-alpha"
 
 
+class TestCasesMinedSchemaFieldFilter:
+    """Regression: mined-schema cases (field/why_stalled/impactScore/stalled,
+    no from/blurb) used to be upserted with a NULL from_field and blank blurb,
+    so GET /cases?field=... silently excluded them even though they have a
+    valid, matching field value, and description text came back blank.
+    """
+
+    @pytest.fixture
+    def client_mined(self, tmp_path, monkeypatch):
+        db_path = tmp_path / "test_mined.db"
+        monkeypatch.setattr(api_main, "DB_PATH", db_path)
+        db.init_db(db_path)
+        with db.conn_ctx(db_path) as conn:
+            db.upsert_case(conn, {
+                "id": "case-mined",
+                "title": "A mined case",
+                "stalled": "2010s",
+                "field": "Energy",
+                "impactScore": 88,
+                "why_stalled": "Stalled due to a scaling blocker.",
+            })
+        return TestClient(api_main.app)
+
+    def test_field_filter_finds_mined_schema_case(self, client_mined):
+        r = client_mined.get("/cases", params={"field": "Energy"})
+        assert r.status_code == 200
+        body = r.json()
+        assert body["total"] == 1
+        assert body["items"][0]["id"] == "case-mined"
+
+    def test_mined_schema_case_serves_populated_description(self, client_mined):
+        r = client_mined.get("/cases/case-mined")
+        assert r.status_code == 200
+        body = r.json()
+        assert body["from"] == "Energy"
+        assert body["blurb"] == "Stalled due to a scaling blocker."
+
+
 class TestCasesGetById:
     def test_get_existing_case(self, client):
         r = client.get("/cases/case-alpha")

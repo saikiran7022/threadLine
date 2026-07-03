@@ -66,8 +66,34 @@ def _fixture_data(tmp_path):
 
 
 def _load_data_js(site_dir):
+    """Load data.js's payload and decode its row-encoded `cases` array back
+    into plain per-case dicts (mirroring the zip index.html does right after
+    reading `TL.cases` — see site/index.html), so the bulk of this test file
+    can keep asserting against `case["field"]` without caring that the
+    on-disk shape is now a positional array keyed by
+    payload["meta"]["caseFields"] (see pipeline/build_site.py's
+    CASE_ROW_FIELDS / _pack_detail_chunks()). Fields written as `null` for a
+    given row (i.e. genuinely absent on the original case) are dropped
+    rather than kept as an explicit None, so `"key" in case` checks below
+    behave exactly as they did against the old omit-if-absent dict shape."""
     text = (site_dir / "data.js").read_text()
     assert text.startswith("window.THREADLINE_DATA = ")
+    body = text[len("window.THREADLINE_DATA = "):].rstrip("\n")
+    assert body.endswith(";")
+    payload = json.loads(body[:-1])
+    case_fields = payload["meta"]["caseFields"]
+    payload["cases"] = [
+        {f: v for f, v in zip(case_fields, row) if v is not None}
+        for row in payload["cases"]
+    ]
+    return payload
+
+
+def _load_raw_data_js(site_dir):
+    """Like _load_data_js but returns the payload as actually written to
+    disk, without decoding `cases` back into dicts — for tests that assert
+    on the row-encoded wire shape itself."""
+    text = (site_dir / "data.js").read_text()
     body = text[len("window.THREADLINE_DATA = "):].rstrip("\n")
     assert body.endswith(";")
     return json.loads(body[:-1])
@@ -109,6 +135,32 @@ class TestBuildSiteOutput:
         assert payload["caps"] == {
             "Energy density": [["Transport", "Some capability", ["curated-1"]]]
         }
+
+    def test_cases_are_row_encoded_with_meta_case_fields(self, tmp_path):
+        """Locks down the byte-savings optimization: `cases` in data.js must
+        be an array of positional value arrays (not per-case objects with
+        named keys, which repeat every key name/quote/colon across ~11k
+        real cases), with the column order published once in
+        payload['meta']['caseFields'] — see CASE_ROW_FIELDS /
+        _pack_detail_chunks() in pipeline/build_site.py and the decode step
+        right after `TL.cases` is read in site/index.html."""
+        data_dir = _fixture_data(tmp_path)
+        site_dir = tmp_path / "site"
+        site_dir.mkdir()
+
+        build_site.run(data_dir=data_dir, site_dir=site_dir)
+        raw_payload = _load_raw_data_js(site_dir)
+
+        assert raw_payload["meta"]["caseFields"] == build_site.CASE_ROW_FIELDS
+        assert all(isinstance(row, list) for row in raw_payload["cases"])
+        id_idx = build_site.CASE_ROW_FIELDS.index("id")
+        assert [row[id_idx] for row in raw_payload["cases"]] == ["curated-1", "mined-1"]
+        # Fields absent on the original case are written as `null`, not
+        # omitted — e.g. mined-1 has no `blocker` field, so no
+        # `blockerSnippet` can be synthesized for it.
+        snippet_idx = build_site.CASE_ROW_FIELDS.index("blockerSnippet")
+        assert raw_payload["cases"][1][snippet_idx] is None
+        assert raw_payload["cases"][0][snippet_idx] == "Blocker text."
 
     def test_case_ids_and_order_round_trip(self, tmp_path):
         data_dir = _fixture_data(tmp_path)

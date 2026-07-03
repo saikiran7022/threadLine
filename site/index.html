@@ -157,6 +157,7 @@ section{max-width:1080px;margin:0 auto;padding:3rem 1.4rem}
 #globe-holder{position:relative;width:100%;min-height:440px;display:block}
 #globe-canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
 #globe-canvas:active{cursor:grabbing}
+#globe-canvas:focus-visible{outline:2px solid var(--modern);outline-offset:3px}
 #globe-hud{
   position:absolute;left:0;right:0;bottom:.55rem;text-align:center;pointer-events:none;
   font-family:'IBM Plex Mono';font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
@@ -418,7 +419,7 @@ footer .mono{color:var(--past)}
   <div class="net-wrap">
     <div class="net-panel globe-panel">
       <div id="globe-holder">
-        <canvas id="globe-canvas"></canvas>
+        <canvas id="globe-canvas" tabindex="0" role="application" aria-label="Bridge map globe. Arrow keys rotate. Tab cycles through fields and bridges; Enter or Space opens the focused one in the panel on the right."></canvas>
         <div id="globe-hud"><span class="ghud-spin">◐</span>drag to spin · scroll to zoom · tap an arc</div>
       </div>
       <div class="legend">
@@ -715,6 +716,27 @@ let CASES = TL.cases || [
   ]
  }
 ];
+
+/* If data.js is present, TL.cases is row-encoded — each case is a plain
+   array of values in TL.meta.caseFields column order, not an object with
+   named keys — to avoid paying for ~19% of data.js's bytes in repeated JSON
+   key names on every page load/JSON.parse (see _pack_detail_chunks() in
+   pipeline/build_site.py). Zip the column names back onto each row here,
+   before anything else touches CASES, so normalizeCase()/renderCards()/
+   openCase() and everything downstream keep seeing plain case objects
+   exactly as before. The inline fallback array above is already
+   object-shaped (no data.js present), so only decode when a column list
+   actually shipped. Absent fields were written as `null` (not omitted) per
+   case, and null is falsy just like a missing key, so normalizeCase()'s
+   `||` fallbacks behave identically either way. */
+const CASE_FIELDS = TL.meta && TL.meta.caseFields;
+if (CASE_FIELDS && Array.isArray(CASES) && CASES.length && Array.isArray(CASES[0])) {
+  CASES = CASES.map(row => {
+    const o = {};
+    for (let i = 0; i < CASE_FIELDS.length; i++) o[CASE_FIELDS[i]] = row[i];
+    return o;
+  });
+}
 
 /* ---- schema normalization ----------------------------------------------------
    Two case schemas live in data.js: the curated "full" schema (from/score/blocker/
@@ -1116,7 +1138,14 @@ function initGlobe(){
       let p=pairs[k]||(pairs[k]={from,to,count:0,status:{revived:0,motion:0,watch:0,stalled:0},ids:[]});
       p.count++;
       if(p.status[c.status]!=null) p.status[c.status]++;
-      if(p.ids.length<600) p.ids.push(c.id);
+      // Keep every case id for this bridge, not just an arbitrary
+      // first-N prefix of cases.json's on-disk order — showPair() sorts
+      // `p.ids` by score to find the "strongest cases", so capping this
+      // array discards genuinely high-scoring cases whenever they happen
+      // to appear after the cap in the corpus, corrupting the sort for
+      // any bridge bigger than the cap (up to ~1,841 ids for the largest
+      // real bridge — still trivially cheap to store and sort once here).
+      p.ids.push(c.id);
     });
   });
   const pairList=Object.values(pairs);
@@ -1289,6 +1318,48 @@ function initGlobe(){
   canvas.addEventListener('touchmove',e=>{ if(dragging){e.preventDefault();} onMove(e); },{passive:false});
   canvas.addEventListener('touchend',onUp);
   canvas.addEventListener('wheel',e=>{ e.preventDefault(); camDist=Math.max(3.7,Math.min(8.5,camDist+e.deltaY*0.0016)); camera.position.z=camDist; },{passive:false});
+
+  /* ---- keyboard: rotate + cycle nodes/bridges (WCAG 2.1.1) ----
+     pickTube()/pickNode() above only ever fire from a raycast against the
+     mouse position, so before this there was no way at all for a
+     keyboard-only user to rotate the globe or reach a single field/bridge —
+     the canvas wasn't even focusable. `tabindex`/role/aria-label are set on
+     the <canvas> element itself (see index.html markup). Arrow keys rotate
+     `root.rotation.x/y` by the same kind of increment a mouse drag would.
+     Tab/Shift+Tab step a roving cursor through `nodeMeshes` then `pairList`
+     (the same arrays the mouse-driven code above already built) and preview
+     each one via the existing showNode()/showPair(), exactly as clicking it
+     would; Enter/Space re-confirms whichever item is currently focused.
+     Tab is intentionally captured while the canvas has focus — there is no
+     per-node/per-arc DOM element to tab onto individually — Escape blurs
+     the canvas to hand focus back to the page's normal tab order. */
+  const kbTargets=[
+    ...nodeMeshes.map(m=>({type:'node',ref:m.userData.field})),
+    ...pairList.map(p=>({type:'pair',ref:p}))
+  ];
+  let kbIdx=-1;
+  function kbActivate(i){
+    if(!kbTargets.length) return;
+    kbIdx=((i%kbTargets.length)+kbTargets.length)%kbTargets.length;
+    const t=kbTargets[kbIdx];
+    if(t.type==='node') showNode(t.ref); else showPair(t.ref);
+  }
+  const KB_ROT_STEP=0.09;
+  canvas.addEventListener('keydown',e=>{
+    switch(e.key){
+      case 'ArrowLeft': root.rotation.y-=KB_ROT_STEP; e.preventDefault(); break;
+      case 'ArrowRight': root.rotation.y+=KB_ROT_STEP; e.preventDefault(); break;
+      case 'ArrowUp': root.rotation.x=Math.max(-1.2,Math.min(1.2,root.rotation.x-KB_ROT_STEP)); e.preventDefault(); break;
+      case 'ArrowDown': root.rotation.x=Math.max(-1.2,Math.min(1.2,root.rotation.x+KB_ROT_STEP)); e.preventDefault(); break;
+      case 'Tab': kbActivate(kbIdx+(e.shiftKey?-1:1)); e.preventDefault(); break;
+      case 'Enter': case ' ': case 'Spacebar':
+        if(kbIdx>=0) kbActivate(kbIdx);
+        e.preventDefault();
+        break;
+      case 'Escape': canvas.blur(); break;
+      default: return;
+    }
+  });
 
   /* ---- theme + resize ---- */
   function refreshTheme(){

@@ -19,7 +19,7 @@ Python pipeline + single static `site/index.html` that maps **stalled “cases�
 | Chunked extract | `python -m pipeline.run --extract-limit 25` |
 | Filter low-confidence caps | `python -m pipeline.run --min-confidence 0.5` |
 | Skip ingest, re-run extract/correlate | `python -m pipeline.run --no-ingest` |
-| Filter ingest sources | `python -m pipeline.run --source arxiv,semantic_scholar` |
+| Filter ingest sources | `python -m pipeline.run --source arxiv,semantic_scholar` — note: `--source` only *filters* sources already `enabled: true` in the resolved sources config; it cannot enable a disabled source. Only `arxiv` is enabled by default (see `pipeline/sources_config.example.json`) — to use `semantic_scholar`/`github_archived`/`rss` for the first time, `cp pipeline/sources_config.example.json data/sources_config.json` and flip the desired source(s) to `enabled: true`, or pass a custom file via `--sources-config` |
 | Custom sources config | `python -m pipeline.run --sources-config PATH` |
 | Mine cases from seed data | `python -m pipeline.run --cases-github --no-ingest` |
 | Derive revival status (offline, safe) | `make status` (`pipeline.derive_status` + `build_site`) |
@@ -89,7 +89,7 @@ General flags outside `--auto`, mostly for tuning cost/latency/scope of a run:
 | Flag | Env var | Default | Purpose |
 |---|---|---|---|
 | `--min-confidence F` | — | `0.0` | Skip extracted capabilities below confidence `F` (0.0-1.0) |
-| `--source SRC,...` | — | all enabled | Comma-separated ingest source names to filter to |
+| `--source SRC,...` | — | all enabled | Comma-separated ingest source names to filter to. **Filters only — does not enable.** A source must already have `enabled: true` in the resolved sources config (`data/sources_config.json`, or `pipeline/sources_config.example.json` if that file is absent) or it is skipped regardless of `--source`. Out of the box only `arxiv` is enabled; `semantic_scholar`, `github_archived`, and `rss` are `enabled: false`. To use one for the first time: `cp pipeline/sources_config.example.json data/sources_config.json` and flip it to `enabled: true` (or use `--sources-config` with a custom file). `python -m pipeline.ingest --list-sources` shows current enabled/disabled state |
 | `--sources-config PATH` | — | `data/sources_config.json` (or example) | Custom sources config JSON |
 | `--no-ingest` | — | off | Skip the ingest stage (re-run extract/correlate only) |
 | `--cases-github` | — | off | Mine cases from `seed_cancelled_programs.json` instead of Wikipedia |

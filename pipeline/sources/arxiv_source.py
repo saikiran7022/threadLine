@@ -9,6 +9,7 @@ No API key required. Stdlib only.
 """
 from __future__ import annotations
 
+import re
 import time
 import urllib.parse
 import urllib.request
@@ -25,6 +26,20 @@ def _load_taxonomy():
     from pathlib import Path
     ROOT = Path(__file__).resolve().parent.parent.parent
     return json.loads((ROOT / "taxonomy.json").read_text())
+
+
+def _canonical_id(raw_id: str) -> str:
+    """Strip a trailing version suffix ('v2', 'v10', ...) from an arXiv id.
+
+    The Atom feed's <id> ends in the versioned slug (e.g. '2301.12345v2')
+    for revised papers. Cross-source dedupe in ingest.py keys on this raw id
+    against seen_ids.json, so leaving the version suffix in means a paper
+    that gets revised while still inside the --days window re-enters the
+    pipeline as "new" and re-runs paid gate+extract LLM calls for the same
+    underlying paper. Only strips a genuine 'vN' suffix (digits only) so
+    old-style ids without one (e.g. 'hep-th/9901001') are left untouched.
+    """
+    return re.sub(r"v\d+$", "", raw_id)
 
 
 class ArxivSource(Source):
@@ -50,7 +65,7 @@ class ArxivSource(Source):
         for entry in tree.findall("a:entry", ATOM):
             get = lambda tag: (entry.findtext(f"a:{tag}", default="", namespaces=ATOM) or "").strip()
             items.append({
-                "id": get("id").rsplit("/", 1)[-1],
+                "id": _canonical_id(get("id").rsplit("/", 1)[-1]),
                 "source": "arxiv",
                 "category": cat,
                 "title": " ".join(get("title").split()),
