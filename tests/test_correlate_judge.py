@@ -89,6 +89,25 @@ def test_judge_never_raises_on_llm_exception(monkeypatch):
     assert result == {"score": 0.0, "rationale": "", "mechanism": ""}
 
 
+def test_judge_skips_malformed_leading_brace_group(monkeypatch):
+    # A reasoning/thinking-mode backend may prose-wrap scratch notes containing
+    # brace-delimited but non-JSON content before the real JSON answer. The
+    # brace-scan must not stop at the first (unparsable) "{...}" and fall
+    # through to the bare-float regex, which could grab a stray digit from
+    # inside that junk (e.g. the "1" in "step: 1") as a wrong-looking score.
+    reply = (
+        "Reasoning: {step: 1, note: unquoted} "
+        'Final: {"score": 0.8, "rationale": "good fit", "mechanism": "x"}'
+    )
+    monkeypatch.setattr(correlate.llm, "ask_role", lambda *a, **k: reply)
+
+    result = correlate._judge(CASE, CAP)
+
+    assert result["score"] == 0.8
+    assert result["rationale"] == "good fit"
+    assert result["mechanism"] == "x"
+
+
 def test_judge_empty_reply(monkeypatch):
     monkeypatch.setattr(correlate.llm, "ask_role", lambda *a, **k: "")
 

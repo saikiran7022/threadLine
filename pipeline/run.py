@@ -184,24 +184,21 @@ def _run_auto(a, sources_filter) -> None:
     ingest_cases.run(max_pages=a.cases_max_pages)
 
     print("\n--- [auto] Stage 1b: case mining (curated seed files) ---")
-    seed_files = [
-        DATA_DIR / "seed_cancelled_programs.json",
-        DATA_DIR / "seed_vc_deeptech.json",
-        DATA_DIR / "seed_esa_cancelled.json",
-        DATA_DIR / "seed_gao_failures.json",
-        DATA_DIR / "seed_kickstarter_hardware.json",
-        DATA_DIR / "seed_retraction_research.json",
-        DATA_DIR / "seed_academic_gaps.json",
-    ]
+    seed_files = sorted(DATA_DIR.glob("seed_*.json"))
+    if not seed_files:
+        print("[auto] no seed_*.json files found in data/, skipping")
     for sf in seed_files:
-        if sf.exists():
-            print(f"[auto] seeding from {sf.name}")
-            ingest_cases.run_from_seed(str(sf), seed_workers=a.seed_workers)
-        else:
-            print(f"[auto] seed file not found, skipping: {sf.name}")
+        print(f"[auto] seeding from {sf.name}")
+        ingest_cases.run_from_seed(str(sf), seed_workers=a.seed_workers)
 
     if a.case_sources:
         print("\n--- [auto] Stage 1c: case mining (external APIs) ---")
+        if not hasattr(ingest_cases, "run_from_case_sources"):
+            raise NotImplementedError(
+                "--case-sources requires pipeline.ingest_cases.run_from_case_sources, "
+                "which is not implemented yet (no ClinicalTrials/SBIR/Patents ingest exists "
+                "in this repo). Re-run without --case-sources."
+            )
         ingest_cases.run_from_case_sources(seed_workers=a.seed_workers)
 
     print("\n--- [auto] Stage 2: auto-accept candidates ---")

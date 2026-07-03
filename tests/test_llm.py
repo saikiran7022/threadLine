@@ -576,6 +576,198 @@ class TestCodexProvider:
 
 
 # --------------------------------------------------------------------------- #
+# _claude provider
+# --------------------------------------------------------------------------- #
+
+class TestClaudeProvider:
+    """Direct coverage for _claude() — the default first step of every
+    baked-in chain (gate/extract/judge), covering both the SDK path
+    (ANTHROPIC_API_KEY set) and the `claude -p` CLI fallback path."""
+
+    def _fake_sdk_module(self, mock_client):
+        """Build a fake `anthropic` module exposing Anthropic() -> mock_client,
+        installed into sys.modules so `import anthropic` inside _claude()
+        resolves to it without needing the real package installed."""
+        return patch.dict(
+            sys.modules,
+            {"anthropic": SimpleNamespace(Anthropic=MagicMock(return_value=mock_client))},
+        )
+
+    def _make_block(self, text=None, type_="text"):
+        return SimpleNamespace(type=type_, text=text)
+
+    # -- SDK path -------------------------------------------------------- #
+
+    def test_sdk_path_used_when_api_key_set(self, monkeypatch):
+        monkeypatch.setattr(llm, "_ENV_LOADED", True)
+        monkeypatch.setattr(llm, "_sdk_client", None)
+        monkeypatch.setenv("ANTHROPIC_API_KEY", "fake-key")
+
+        mock_client = MagicMock()
+        mock_client.messages.create.return_value = SimpleNamespace(
+            content=[self._make_block(text="  hello from claude  ")]
+        )
+
+        with self._fake_sdk_module(mock_client):
+            result = llm._claude("claude-sonnet-4-6", "prompt text", 321)
+
+        assert result == "hello from claude"
+        _, kwargs = mock_client.messages.create.call_args
+        assert kwargs["model"] == "claude-sonnet-4-6"
+        assert kwargs["max_tokens"] == 321
+        assert kwargs["messages"] == [{"role": "user", "content": "prompt text"}]
+
+    def test_sdk_path_skips_non_text_blocks(self, monkeypatch):
+        """Content blocks without type == 'text' (e.g. tool_use) must be
+        filtered out of the joined result, not concatenated in."""
+        monkeypatch.setattr(llm, "_ENV_LOADED", True)
+        monkeypatch.setattr(llm, "_sdk_client", None)
+        monkeypatch.setenv("ANTHROPIC_API_KEY", "fake-key")
+
+        mock_client = MagicMock()
+        mock_client.messages.create.return_value = SimpleNamespace(
+            content=[
+                self._make_block(text="ignored tool payload", type_="tool_use"),
+                self._make_block(text="real answer"),
+            ]
+        )
+
+        with self._fake_sdk_module(mock_client):
+            result = llm._claude("claude-sonnet-4-6", "prompt", 100)
+
+        assert result == "real answer"
+
+    def test_sdk_client_constructed_once_and_reused(self, monkeypatch):
+        """The module-level _sdk_client singleton must only be built on the
+        first call; subsequent calls reuse it instead of re-constructing."""
+        monkeypatch.setattr(llm, "_ENV_LOADED", True)
+        monkeypatch.setattr(llm, "_sdk_client", None)
+        monkeypatch.setenv("ANTHROPIC_API_KEY", "fake-key")
+
+        mock_client = MagicMock()
+        mock_client.messages.create.return_value = SimpleNamespace(
+            content=[self._make_block(text="ok")]
+        )
+        mock_anthropic_cls = MagicMock(return_value=mock_client)
+
+        with patch.dict(sys.modules, {"anthropic": SimpleNamespace(Anthropic=mock_anthropic_cls)}):
+            llm._claude("claude-sonnet-4-6", "prompt one", 100)
+            llm._claude("claude-sonnet-4-6", "prompt two", 100)
+
+        mock_anthropic_cls.assert_called_once()
+        assert mock_client.messages.create.call_count == 2
+
+    # -- CLI path ---------------------------------------------------------- #
+
+    def test_cli_path_used_when_no_api_key(self, monkeypatch):
+        monkeypatch.setattr(llm, "_ENV_LOADED", True)
+        monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+
+        proc = SimpleNamespace(returncode=0, stdout="  cli answer  ", stderr="")
+        with patch("shutil.which", return_value="/usr/bin/claude"):
+            with patch("subprocess.run", return_value=proc) as mock_run:
+                result = llm._claude("claude-sonnet-4-6", "prompt text", 100)
+
+        assert result == "cli answer"
+        args, kwargs = mock_run.call_args
+        assert args[0] == ["claude", "-p", "--model", "claude-sonnet-4-6"]
+        assert kwargs["input"] == "prompt text"
+
+    def test_cli_path_raises_when_no_api_key_and_no_binary(self, monkeypatch):
+        monkeypatch.setattr(llm, "_ENV_LOADED", True)
+        monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+
+        with patch("shutil.which", return_value=None):
+            with pytest.raises(RuntimeError, match="no ANTHROPIC_API_KEY and no `claude` CLI"):
+                llm._claude("claude-sonnet-4-6", "hi", 100)
+
+    def test_cli_path_nonzero_exit_raises_with_truncated_stderr(self, monkeypatch):
+        monkeypatch.setattr(llm, "_ENV_LOADED", True)
+        monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+
+        proc = SimpleNamespace(returncode=1, stdout="", stderr="boom " * 100)
+        with patch("shutil.which", return_value="/usr/bin/claude"):
+            with patch("subprocess.run", return_value=proc):
+                with pytest.raises(RuntimeError, match="claude CLI failed") as exc_info:
+                    llm._claude("claude-sonnet-4-6", "hi", 100)
+
+        # Error text is truncated to the first 300 chars of stderr/stdout.
+        msg = str(exc_info.value)
+        err_part = msg.split("claude CLI failed: ", 1)[1]
+        assert len(err_part) <= 300
+
+    def test_cli_path_falls_back_to_stdout_when_stderr_empty_on_failure(self, monkeypatch):
+        monkeypatch.setattr(llm, "_ENV_LOADED", True)
+        monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+
+        proc = SimpleNamespace(returncode=1, stdout="stdout error text", stderr="")
+        with patch("shutil.which", return_value="/usr/bin/claude"):
+            with patch("subprocess.run", return_value=proc):
+                with pytest.raises(RuntimeError, match="stdout error text"):
+                    llm._claude("claude-sonnet-4-6", "hi", 100)
+
+    def test_claude_in_providers_registry(self):
+        assert "claude" in llm._PROVIDERS
+        assert llm._PROVIDERS["claude"] is llm._claude
+
+
+# --------------------------------------------------------------------------- #
+# ask() legacy wrapper + backend() diagnostics
+# --------------------------------------------------------------------------- #
+
+class TestAskLegacyWrapper:
+    """ask() is kept for backward compatibility and should delegate straight
+    to _claude() with no failover of its own."""
+
+    def test_ask_delegates_to_claude_provider(self, monkeypatch):
+        captured = {}
+
+        def fake_claude(model, prompt, max_tokens):
+            captured["args"] = (model, prompt, max_tokens)
+            return "delegated result"
+
+        with patch.object(llm, "_claude", fake_claude):
+            result = llm.ask("claude-sonnet-4-6", "hello", 250)
+
+        assert result == "delegated result"
+        assert captured["args"] == ("claude-sonnet-4-6", "hello", 250)
+
+    def test_ask_default_max_tokens(self, monkeypatch):
+        captured = {}
+
+        def fake_claude(model, prompt, max_tokens):
+            captured["max_tokens"] = max_tokens
+            return "ok"
+
+        with patch.object(llm, "_claude", fake_claude):
+            llm.ask("claude-sonnet-4-6", "hello")
+
+        assert captured["max_tokens"] == 500
+
+
+class TestBackendDiagnostic:
+    """backend() reports which Claude access path is active — used for
+    pre-flight logging/diagnostics, not for dispatch itself."""
+
+    def test_backend_reports_sdk_when_api_key_set(self, monkeypatch):
+        monkeypatch.setattr(llm, "_ENV_LOADED", True)
+        monkeypatch.setenv("ANTHROPIC_API_KEY", "fake-key")
+        assert llm.backend() == "sdk"
+
+    def test_backend_reports_cli_when_no_key_but_binary_on_path(self, monkeypatch):
+        monkeypatch.setattr(llm, "_ENV_LOADED", True)
+        monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+        with patch("shutil.which", return_value="/usr/bin/claude"):
+            assert llm.backend() == "cli"
+
+    def test_backend_reports_none_when_neither_available(self, monkeypatch):
+        monkeypatch.setattr(llm, "_ENV_LOADED", True)
+        monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+        with patch("shutil.which", return_value=None):
+            assert llm.backend() == "none"
+
+
+# --------------------------------------------------------------------------- #
 # _openai provider
 # --------------------------------------------------------------------------- #
 

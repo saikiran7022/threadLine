@@ -133,6 +133,24 @@ def main() -> int:
             ):
                 truncated_unlock.append((cid, unlock_text))
 
+    # Detect the "id-suffix collision" duplicate class: scripts/_id_utils.py's
+    # unique_suffix() (used by seed_to_cases.py / gen_prog*.py /
+    # merge_everyday_unlocks.py whenever two different name strings slugify
+    # to the same base) silently coins a "-N" id instead of the generator's
+    # own name-based dedup catching the collision. This has previously
+    # produced confirmed true-duplicate pairs (e.g. desertec/desertec-2,
+    # thorium-molten-salt-reactor/-2) but also has genuine false positives
+    # (e.g. direct-air-capture-at/-2, quantum-error-correction-surface-code/
+    # -50 are distinct cases that happen to share a slugified base), so this
+    # is a low-noise informational WARN for manual review, not a hard
+    # failure.
+    suffix_re = re.compile(r"^(.+)-(\d+)$")
+    suffix_collisions = []
+    for cid in case_ids:
+        m = suffix_re.match(cid or "")
+        if m and m.group(1) in case_ids:
+            suffix_collisions.append((m.group(1), cid))
+
     dup_ids = {k: v for k, v in ids_seen.items() if v > 1}
     dup_titles = {k: v for k, v in titles_seen.items() if v > 1}
 
@@ -147,6 +165,12 @@ def main() -> int:
         hard_failures += len(dup_titles)
         for k, v in list(dup_titles.items())[:10]:
             print(f"    FAIL duplicate title {k!r} x{v}")
+
+    print(f"  id-suffix collisions (possible dupes, manual review): {len(suffix_collisions)}")
+    if suffix_collisions:
+        warnings += len(suffix_collisions)
+        for base, cid in suffix_collisions[:10]:
+            print(f"    WARN {cid!r} shares base id {base!r} with an existing case — review for duplicate content")
 
     print(f"  records missing required keys: {len(missing_required)}")
     if missing_required:

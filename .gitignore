@@ -28,7 +28,9 @@ data/recorrelate_*.json
 data/recorrelate_*.jsonl
 
 # one-off maintenance script backups (scripts/dedupe_cases.py,
-# scripts/purge_placeholder_capabilities.py, scripts/purge_subthreshold_signals.py)
+# scripts/purge_placeholder_capabilities.py, scripts/purge_subthreshold_signals.py,
+# scripts/merge_suffix_collision_dupes_r4.py)
 data/cases.backup.json
+data/cases.backup.*.json
 data/processed_capabilities.backup.json
 data/signals.backup2.json

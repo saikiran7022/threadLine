@@ -121,6 +121,42 @@ def test_main_writes_backup_before_overwriting_cases_json(stc, tmp_path, monkeyp
     assert any(c["title"] == "Brand New Unique Title" for c in new_cases)
 
 
+def test_main_skips_seed_entry_with_whitespace_variant_of_existing_title(stc, tmp_path, monkeypatch, capsys):
+    """Round-4 fix: main()'s dedup check used to compare the RAW (unstripped)
+    entry name against the set of already-stripped existing titles, so a seed
+    name with stray leading/trailing whitespace never matched and was
+    re-added as a duplicate on every rerun. name must be stripped before both
+    the membership check and the existing_names.add() call."""
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
+    monkeypatch.setattr(stc, "DATA", data_dir)
+
+    original_cases = [{
+        "id": "widget-foo", "title": "Widget Foo", "era": "2010s",
+        "status": "stalled", "score": 50, "from": "Energy", "unlocks": ["Transport"],
+        "blurb": "b", "then": "t", "blocker": "bl", "blockerType": "Energy density",
+        "unlock": "", "now": "", "impact": [["a", "b"]], "diff": [["a", "b", "c"]],
+    }]
+    (data_dir / "cases.json").write_text(json.dumps(original_cases))
+
+    seed_dir = tmp_path / "seeds"
+    seed_dir.mkdir()
+    # Whitespace-variant of the already-merged "Widget Foo" title.
+    (seed_dir / "seed_test.json").write_text(json.dumps([_entry("  Widget Foo  ")]))
+
+    monkeypatch.setattr(
+        sys, "argv",
+        ["seed_to_cases", "--dry-run", "--seed-dir", str(seed_dir)],
+    )
+    stc.main()
+
+    # No new case should have been queued -- it must be recognized as a
+    # duplicate of the existing (stripped) "Widget Foo" title.
+    out = capsys.readouterr().out
+    assert "Skipped (already exist): 1" in out
+    assert "New cases to add: 0" in out
+
+
 def test_main_dry_run_does_not_write_or_backup(stc, tmp_path, monkeypatch):
     data_dir = tmp_path / "data"
     data_dir.mkdir()

@@ -379,3 +379,65 @@ def test_run_ignores_non_list_blocker_classes_with_warning(tmp_path, monkeypatch
     out = capsys.readouterr().out
     assert "non-list blocker_classes" in out
     assert "Capability with malformed blocker_classes" in out
+
+
+def test_run_survives_null_maturity_with_warning(tmp_path, monkeypatch, capsys):
+    """A capability with 'maturity: null' (an LLM extraction that only
+    validates isinstance(rec, dict)) must not crash `round(cap.get('maturity',
+    2) * relevance)` with a TypeError -- it should default maturity and print
+    a warning, mirroring the non-list blocker_classes warning."""
+    bad_cap = _cap("Capability with null maturity", confidence=0.9, idx=0)
+    bad_cap["maturity"] = None
+
+    cases_f, caps_f, signals_f, processed_f = _setup(
+        tmp_path, monkeypatch, caps=[bad_cap], cases=[dict(CASE)]
+    )
+
+    correlate.run(use_judge=False, accept_threshold=0.0, use_semantic=False)
+
+    signals = json.loads(signals_f.read_text())
+    assert len(signals) == 1
+
+    out = capsys.readouterr().out
+    assert "non-numeric maturity" in out
+    assert "Capability with null maturity" in out
+
+
+def test_run_survives_non_numeric_confidence_with_warning(tmp_path, monkeypatch, capsys):
+    """A capability with 'confidence: "high"' (a non-numeric string, not the
+    absent key that cap.get('confidence', 0.5) is designed to handle) must
+    not crash `relevance < accept_threshold` with a TypeError -- it should
+    default confidence and print a warning."""
+    bad_cap = _cap("Capability with non-numeric confidence", idx=0)
+    bad_cap["confidence"] = "high"
+
+    cases_f, caps_f, signals_f, processed_f = _setup(
+        tmp_path, monkeypatch, caps=[bad_cap], cases=[dict(CASE)]
+    )
+
+    correlate.run(use_judge=False, accept_threshold=0.0, use_semantic=False)
+
+    signals = json.loads(signals_f.read_text())
+    assert len(signals) == 1
+
+    out = capsys.readouterr().out
+    assert "non-numeric confidence" in out
+    assert "Capability with non-numeric confidence" in out
+
+
+def test_run_survives_missing_field_key(tmp_path, monkeypatch):
+    """A capability record missing the 'field' key entirely (the LLM's JSON
+    simply omits it) must not crash `cap['field'] != case['from']` /
+    `cap['field']` in the headline with a KeyError."""
+    bad_cap = _cap("Capability with no field key", confidence=0.9, idx=0)
+    del bad_cap["field"]
+
+    cases_f, caps_f, signals_f, processed_f = _setup(
+        tmp_path, monkeypatch, caps=[bad_cap], cases=[dict(CASE)]
+    )
+
+    correlate.run(use_judge=False, accept_threshold=0.0, use_semantic=False)
+
+    signals = json.loads(signals_f.read_text())
+    assert len(signals) == 1
+    assert signals[0]["headline"].startswith("Capability with no field key")

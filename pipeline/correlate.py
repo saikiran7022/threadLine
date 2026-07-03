@@ -133,6 +133,31 @@ def _clamp01(x: float) -> float:
     return max(0.0, min(1.0, x))
 
 
+def _cap_numeric(cap: dict, key: str, default: float) -> float:
+    """cap.get(key, default), coerced to float and tolerant of bad LLM output.
+
+    extract.py only validates ``isinstance(rec, dict)`` before writing a
+    capability record; it never checks that 'maturity'/'confidence' are
+    present and numeric. ``cap.get(key, default)`` only substitutes the
+    default when the KEY IS ABSENT — a present-but-null or non-numeric value
+    (e.g. "confidence": null or "maturity": "high") passes straight through
+    and later arithmetic/comparisons raise TypeError, aborting the whole
+    correlate.run() batch. Warn (mirroring the non-list blocker_classes
+    warning) and default instead of crashing.
+    """
+    if key not in cap:
+        return float(default)
+    raw = cap[key]
+    try:
+        if raw is None:
+            raise TypeError
+        return float(raw)
+    except (TypeError, ValueError):
+        print(f"[correlate] WARN capability {cap.get('capability', '')!r} has "
+              f"non-numeric {key} ({raw!r}); defaulting to {default}")
+        return float(default)
+
+
 def _parse_judge_reply(txt: str) -> dict:
     """Defensively parse the judge LLM reply into {score, rationale, mechanism}.
 
@@ -171,9 +196,12 @@ def _parse_judge_reply(txt: str) -> dict:
     except (json.JSONDecodeError, ValueError):
         pass
 
-    # 2. Brace-scan: find first balanced {...} substring and try that
+    # 2. Brace-scan: try each balanced {...} substring in turn, starting from
+    # each successive "{" until one parses as a JSON object (a malformed
+    # leading brace group, e.g. unquoted reasoning scratch notes, must not
+    # block discovery of a well-formed object later in the text).
     start = txt.find("{")
-    if start != -1:
+    while start != -1:
         depth = 0
         for i in range(start, len(txt)):
             if txt[i] == "{":
@@ -189,6 +217,7 @@ def _parse_judge_reply(txt: str) -> dict:
                     except (json.JSONDecodeError, ValueError):
                         pass
                     break
+        start = txt.find("{", start + 1)
 
     # 3. Bare float anywhere in the text
     m = re.search(r"-?\d+(?:\.\d+)?", txt)
@@ -291,9 +320,16 @@ def run(use_judge: bool, accept_threshold: float = 0.4, use_semantic: bool = Fal
     # match any capability, so without --semantic they get no signal at all —
     # mirror the embedding-failure warning style so this stays visible
     # instead of silently dropping cases from correlation.
+    # Precompute each case's taxonomy-id set once (depends only on the case
+    # and the fixed label_map, not on any capability), reusing this same
+    # full case-corpus walk instead of recomputing it once per capability
+    # inside the Pass 1 loop below.
     unmapped: dict[str, int] = {}
+    case_id_sets: dict[str, set] = {}
     for _c in cases:
-        if not _case_class_ids(_c, label_map):
+        ids = set(_case_class_ids(_c, label_map))
+        case_id_sets[_c["id"]] = ids
+        if not ids:
             bt = _c.get("blockerType", "")
             unmapped[bt] = unmapped.get(bt, 0) + 1
     if unmapped:
@@ -339,7 +375,7 @@ def run(use_judge: bool, accept_threshold: float = 0.4, use_semantic: bool = Fal
                   f"for it")
         cap_vec = cap_vecs.get(id(cap))
         for case in cases:
-            case_ids = set(_case_class_ids(case, label_map))
+            case_ids = case_id_sets[case["id"]]
             taxonomy_match = bool(cap_classes & case_ids)
 
             semantic_match = False
@@ -409,15 +445,18 @@ def run(use_judge: bool, accept_threshold: float = 0.4, use_semantic: bool = Fal
         elif match_source == "semantic":
             relevance = pc["similarity"]
         else:
-            relevance = cap.get("confidence", 0.5)
+            relevance = _cap_numeric(cap, "confidence", 0.5)
 
         if relevance < accept_threshold:
             continue
 
-        delta = max(1, min(5, round(cap.get("maturity", 2) * relevance)))
-        cross = cap["field"] != case["from"]
-        headline = (f"{cap['capability']}"
-                    f"{' (cross-field: ' + cap['field'] + ')' if cross else ''}")
+        maturity = _cap_numeric(cap, "maturity", 2)
+        delta = max(1, min(5, round(maturity * relevance)))
+        cap_field = cap.get("field", "")
+        cap_capability = cap.get("capability", "")
+        cross = cap_field != case["from"]
+        headline = (f"{cap_capability}"
+                    f"{' (cross-field: ' + cap_field + ')' if cross else ''}")
         judge_score = relevance if use_judge else None
         score = judge_score if use_judge else relevance
 
@@ -478,7 +517,7 @@ def run(use_judge: bool, accept_threshold: float = 0.4, use_semantic: bool = Fal
             case["score"] = min(100, case.get("score", 50) + cand["delta"])
             new_signals += 1
             tag = "CROSS" if cand["cross"] else "same "
-            print(f"[correlate] [{tag}] {cap['field']:>17} -> {case['title']}: "
+            print(f"[correlate] [{tag}] {cap.get('field', ''):>17} -> {case['title']}: "
                   f"+{cand['delta']} ({cand['match_source']})")
 
         if dropped_dup or dropped_topn:

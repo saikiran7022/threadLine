@@ -81,6 +81,20 @@ def test_C_validator_rejects_bad_diff_shape():
               [["only", "two"]])  # bad: diff rows must have 3 elements
 
 
+def test_C_validator_rejects_bad_unlocks_entry():
+    """Round-4 fix: C() used to validate `frm` and `blockerType` against
+    their canonical sets but never checked that every entry in `unlocks` is
+    itself a valid field -- letting a blockerType-shaped value (e.g.
+    'Regulation & public trust') slip into `unlocks` by copy-paste mistake."""
+    sys.path.insert(0, str(SCRIPTS_DIR))
+    lib = importlib.import_module("everyday_unlocks_lib")
+    with pytest.raises(AssertionError):
+        lib.C("Bad", "era", "revived", 50, "Energy", ["Regulation & public trust"], "Energy density",
+              "b", "t", "bl", "u", "n",
+              [["a", "b"], ["c", "d"]],
+              [["a", "b", "c"], ["d", "e", "f"]])
+
+
 def test_C_validator_accepts_valid_case():
     sys.path.insert(0, str(SCRIPTS_DIR))
     lib = importlib.import_module("everyday_unlocks_lib")

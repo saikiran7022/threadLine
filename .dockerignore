@@ -1,0 +1,52 @@
+# .dockerignore — keep the API image lean.
+#
+# The Dockerfile's `COPY . .` pulls in the whole build context, so anything
+# not needed at runtime by `api/` + `pipeline/` (migrate + serve) should be
+# excluded here. Without this file, `.git` alone (~34MB in this repo) roughly
+# doubles the image size for no runtime benefit.
+
+# Version control history -- never needed at runtime.
+.git/
+.gitignore
+
+# Python bytecode / caches.
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtualenvs / local env files.
+.venv/
+venv/
+.env
+.env.*
+
+# Local per-role LLM provider config (gitignored; use env vars/dashboard in prod).
+pipeline/llm_config.json
+
+# Tests -- not needed by the running API container.
+tests/
+
+# Static site bundle -- served separately (GitHub Pages), not by api/main.py.
+site/
+
+# Large regenerated-on-demand caches and transient artifacts (already
+# gitignored, but excluded here too in case they exist in a local checkout).
+data/embeddings_cache.json
+data/sweep_cache.json
+data/threadline.db
+data/threadline.db-shm
+data/threadline.db-wal
+data/signals.backup.json
+data/signals.backup2.json
+data/cases.backup.json
+data/processed_capabilities.backup.json
+data/recorrelate_*.json
+data/recorrelate_*.jsonl
+
+# Misc editor/OS cruft.
+.DS_Store
+*.swp

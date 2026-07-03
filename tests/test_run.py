@@ -1,6 +1,11 @@
 from __future__ import annotations
 
+from pathlib import Path
+
+import pytest
+
 import pipeline.run as run
+from pipeline import ingest_cases as real_ingest_cases
 
 
 class _Recorder:
@@ -165,3 +170,78 @@ class TestAutoDispatch:
         assert fakes["correlate"].called("run")
         assert fakes["derive_status"].called("run")
         assert fakes["build_site"].called("run")
+
+
+class TestSeedFileDiscovery:
+    """Regression tests for _run_auto's Stage 1b seed-file selection.
+
+    _run_auto used to hardcode a 7-entry seed_files list of which only one
+    (seed_cancelled_programs.json) actually existed on disk; the other six
+    were never created, and 25 real seed_*.json files added later were never
+    added to the list. The fix discovers every seed_*.json under DATA_DIR at
+    run time instead of hardcoding names.
+    """
+
+    def test_auto_seed_stage_mines_every_seed_file_present_in_data_dir(self, monkeypatch, tmp_path):
+        fakes = _patch_all_stages(monkeypatch)
+        seed_names = ["seed_alpha.json", "seed_beta.json", "seed_gamma.json"]
+        for name in seed_names:
+            (tmp_path / name).write_text("[]")
+        (tmp_path / "not_a_seed.json").write_text("[]")
+        (tmp_path / "seed_readme.txt").write_text("not json, wrong suffix")
+        monkeypatch.setattr(run, "DATA_DIR", tmp_path)
+
+        _run_main(monkeypatch, ["--auto", "--no-ingest"])
+
+        assert fakes["ingest_cases"].called("run_from_seed")
+        seeded = set()
+        for args, kwargs in fakes["ingest_cases"].calls["run_from_seed"]:
+            path = kwargs.get("seed_file") if "seed_file" in kwargs else args[0]
+            seeded.add(Path(path).name)
+        assert seeded == set(seed_names)
+
+    def test_auto_seed_stage_handles_no_seed_files_gracefully(self, monkeypatch, tmp_path):
+        fakes = _patch_all_stages(monkeypatch)
+        monkeypatch.setattr(run, "DATA_DIR", tmp_path)
+        _run_main(monkeypatch, ["--auto", "--no-ingest"])
+        assert not fakes["ingest_cases"].called("run_from_seed")
+
+    def test_real_data_dir_seed_files_all_resolve_to_existing_files(self):
+        # Sanity check against the real repo data/ directory: every file the
+        # glob would pick up must actually exist (trivially true for a glob,
+        # but this also guards against DATA_DIR pointing somewhere unexpected).
+        seed_files = sorted(run.DATA_DIR.glob("seed_*.json"))
+        assert len(seed_files) > 0
+        assert all(sf.exists() for sf in seed_files)
+        # The previously-hardcoded (and mostly nonexistent) seed file names
+        # must no longer be required for the real seed set to be discovered.
+        assert any(sf.name == "seed_cancelled_programs.json" for sf in seed_files)
+
+
+class TestCaseSourcesGuard:
+    """Regression tests for the --case-sources dangling-reference bug.
+
+    ingest_cases.run_from_case_sources is called by _run_auto when
+    --case-sources is set, but it has never been implemented anywhere in the
+    repo. The all-mocked test suite previously masked this because
+    _Recorder's __getattr__ answers `hasattr()` as True for *any* name. These
+    tests use the real ingest_cases module (or an explicit stand-in without a
+    catch-all __getattr__) so the missing attribute can't hide.
+    """
+
+    def test_ingest_cases_module_lacks_run_from_case_sources(self):
+        assert not hasattr(real_ingest_cases, "run_from_case_sources")
+
+    def test_auto_case_sources_fails_fast_with_clear_error_instead_of_attributeerror(
+        self, monkeypatch
+    ):
+        fakes = _patch_all_stages(monkeypatch)
+        # Swap in the real (unimplemented) ingest_cases module for this one
+        # check, stubbing out only the calls _run_auto makes before Stage 1c
+        # so no real Wikipedia/seed-file work happens.
+        monkeypatch.setattr(run, "ingest_cases", real_ingest_cases)
+        monkeypatch.setattr(real_ingest_cases, "run", lambda *a, **k: None)
+        monkeypatch.setattr(real_ingest_cases, "run_from_seed", lambda *a, **k: None)
+
+        with pytest.raises(NotImplementedError):
+            _run_main(monkeypatch, ["--auto", "--case-sources", "--no-ingest"])

@@ -30,6 +30,23 @@ Python pipeline + single static `site/index.html` that maps **stalled “cases�
 `reverse-caps`, `reverse-signals`, `sources`, and `rejudge` — see README.md's
 "Make targets" table for the quick-reference version.
 
+**`build_site.py` output is split (`schema_version` 2+).** `site/data.js`
+carries only a slim per-case payload (the fields the initial page load needs:
+cards, search, the globe, ledger/movers). The heavy narrative fields (`then`
+/ `blocker` / `unlock` / `now` / `diff` / `impact` / `source_url` /
+`source_page`) go into N generated chunk files, `site/data-detail-0.js` ..
+`site/data-detail-<N-1>.js`, each populating `window.THREADLINE_DETAILS`;
+`index.html` injects the right chunk as a `<script>` tag only when a case's
+drawer opens (a `file://` page can't `fetch()`/XHR due to CORS, so a
+`<script>` tag is the only lazy-load path that still works fully offline).
+This keeps the mandatory initial payload roughly an order of magnitude
+smaller while `site/` stays a single static, `file://`-openable page.
+`python -m pipeline.build_site` / `make site` regenerates both `data.js` and
+the chunk files; because the chunk count can shrink or grow between builds,
+`.github/workflows/deploy.yml` runs `rm -f site/data-detail-*.js` to clean
+stale chunks before every rebuild — do the same locally if you hand-inspect
+`site/` after changing case counts.
+
 ## Automated pipeline (`--auto`)
 
 `python -m pipeline.run --auto` runs every stage end-to-end with no human steps:
@@ -392,6 +409,32 @@ at the repo root deploy this API server (e.g. to Render.com) as an
 alternative or complement to the static-site deploy in "Deploy the static
 site" in README.md — the DB is rebuilt from the same `data/*.json` files, so
 either path (or both) can be kept in sync from the same pipeline output.
+
+**`make migrate` is not the only thing that touches `data/threadline.db`.**
+Ordinary pipeline runs opportunistically sync into SQLite as a best-effort
+side effect, on top of writing their usual `data/*.json` output:
+
+- `pipeline/ingest.py` calls `db.init_db()` + `upsert_paper()` for every fresh
+  item it just wrote to the inbox.
+- `pipeline/correlate.py` calls `db.init_db()` + upserts affected cases and
+  new signals after scoring.
+- `pipeline/auto_accept.py` calls `db.init_db()` + `upsert_case()` for each
+  candidate it just promoted straight into `data/cases.json`.
+
+All three wrap the sync in `try/except`, print `[stage] WARN SQLite sync
+failed (non-fatal): ...` on failure, and never raise — a broken or missing
+`threadline.db` cannot break a normal run. This happens **even in
+`--dry-run`/offline mode**: `python -m pipeline.run --dry-run` still calls
+`ingest.run()` on whatever fixture candidates it fetched, and that function's
+unconditional sync block runs against them same as a live pull. So
+`data/threadline.db` can exist and be partially populated purely from
+`--dry-run` usage, without `make migrate` ever having been run.
+
+What the incremental syncs **don't** do: touch the `capabilities` table, or
+backfill anything the current run didn't just produce. `make migrate`
+(`python -m pipeline.migrate`) remains the only one-shot way to (re)populate
+the whole DB — including capabilities — from `data/*.json`; run it after
+deleting `threadline.db`, or before the first `make api`.
 
 ## Editing content
 

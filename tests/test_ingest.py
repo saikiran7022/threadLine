@@ -232,6 +232,51 @@ class TestRunDedupeAndCutoff:
         # Stale (2023) relative to "today", so correctly filtered rather than crashing.
         assert fresh == []
 
+    def test_item_missing_id_is_skipped_not_batch_crashing(self, tmp_path, monkeypatch):
+        """One item missing 'id' in a batch must not raise KeyError and
+        discard every other successfully-fetched item in the same run() —
+        it should be skipped (with a WARN) while well-formed items still
+        make it into `fresh`, inbox.json, and seen_ids.json."""
+        good = {
+            "id": "good1", "source": "fake", "title": "Good item", "abstract": "",
+            "published": "2099-01-01T00:00:00Z", "url": "https://example.invalid/good1",
+            "category": "x",
+        }
+        no_id = {
+            "source": "fake", "title": "No id item", "abstract": "",
+            "published": "2099-01-01T00:00:00Z", "url": "https://example.invalid/noid",
+            "category": "x",
+        }
+        items = [good, no_id]
+        ledger_f, inbox_f, config_path = self._setup(tmp_path, monkeypatch, items)
+
+        fresh = ingest_mod.run(days=7, max_per_cat=25, dry_run=False, config_path=config_path)
+
+        assert len(fresh) == 1
+        assert fresh[0]["id"] == "fake:good1"
+
+        seen = json.loads(ledger_f.read_text())
+        assert "fake:good1" in seen
+
+        inbox = json.loads(inbox_f.read_text())
+        assert len(inbox) == 1
+        assert inbox[0]["id"] == "fake:good1"
+
+    def test_item_with_empty_string_id_is_skipped(self, tmp_path, monkeypatch):
+        """An empty-string 'id' is falsy and should be treated the same as
+        a missing 'id' — skipped, not turned into a bogus 'fake:' entry."""
+        items = [{
+            "id": "", "source": "fake", "title": "Empty id item", "abstract": "",
+            "published": "2099-01-01T00:00:00Z", "url": "https://example.invalid/emptyid",
+            "category": "x",
+        }]
+        ledger_f, inbox_f, config_path = self._setup(tmp_path, monkeypatch, items)
+
+        fresh = ingest_mod.run(days=7, max_per_cat=25, dry_run=False, config_path=config_path)
+
+        assert fresh == []
+        assert json.loads(inbox_f.read_text()) == []
+
     def test_missing_published_key_is_kept(self, tmp_path, monkeypatch):
         """KeyError from a missing 'published' field must be tolerated the
         same way as an unparsable date string."""

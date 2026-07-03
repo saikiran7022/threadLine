@@ -536,7 +536,7 @@ footer .mono{color:var(--past)}
 </section>
 
 <div id="overlay"></div>
-<aside id="drawer" aria-label="Case detail"></aside>
+<aside id="drawer" aria-label="Case detail" role="dialog" aria-modal="true" tabindex="-1"></aside>
 <div class="toast" id="toast">Thread opened — added to the review queue ✓</div>
 
 <footer>
@@ -972,12 +972,61 @@ document.getElementById("st-signals").textContent = SIGNALS.length;
 /* ================= SIGNALS FEED ================= */
 const FEED_PREVIEW = 6;
 const MONTH_ORDER = {JAN:0,FEB:1,MAR:2,APR:3,MAY:4,JUN:5,JUL:6,AUG:7,SEP:8,OCT:9,NOV:10,DEC:11};
+const DAY_MS = 24 * 60 * 60 * 1000;
+/* Anchor for resolving bare "MON DD" signal dates (no year — confirmed the
+   only form data/signals.json emits today) to an absolute point in time.
+   We deliberately do NOT use the viewer's real-world clock here: this is a
+   static, offline-openable site, so "now" would keep drifting further from
+   the data every time someone opens it later, silently reassigning which
+   year a bare date resolves to. pipeline/build_site.py stamps a build-time
+   "generated" timestamp into the payload precisely for this — it's a
+   stable anchor that only changes when the site is rebuilt. */
+const SIGNALS_NOW = TL.generated ? new Date(TL.generated) : new Date();
 function signalSortKey(s){
-  const parts = (s.date || "").trim().split(/\s+/);
+  const raw = (s.date || "").trim();
+  // Full date forms that already carry an explicit year (e.g. a future
+  // pipeline change emitting "2026-06-09" or "2026 JUN 09") sort exactly.
+  let m = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (m) return Date.UTC(+m[1], +m[2] - 1, +m[3]);
+  m = raw.match(/^(\d{4})\s+([A-Za-z]{3})\s+(\d{1,2})$/);
+  if (m) {
+    const mon = MONTH_ORDER[m[2].toUpperCase()];
+    if (mon != null) return Date.UTC(+m[1], mon, +m[3]);
+  }
+  // Bare "MON DD" — no year. Resolve to the most recent occurrence of that
+  // month/day that isn't after SIGNALS_NOW, so a Dec signal from last year
+  // still sorts below (and falls outside the 30-day window relative to) a
+  // Jan signal from this year, instead of comparing month/day alone.
+  const parts = raw.split(/\s+/);
   const mon = MONTH_ORDER[(parts[0] || "").toUpperCase()];
   const day = parseInt(parts[1], 10) || 0;
-  if (mon == null) return -1;
-  return mon * 32 + day;
+  if (mon == null) return -Infinity;
+  let year = SIGNALS_NOW.getUTCFullYear();
+  let candidate = Date.UTC(year, mon, day);
+  if (candidate > SIGNALS_NOW.getTime()) candidate = Date.UTC(--year, mon, day);
+  return candidate;
+}
+/* Signals dated within the last 30 days of SIGNALS_NOW — the actual window
+   the "last 30 days" ledger/movers labels claim. */
+const RECENT_SIGNALS = SIGNALS.filter(s => {
+  const t = signalSortKey(s);
+  return t > -Infinity && (SIGNALS_NOW.getTime() - t) <= 30 * DAY_MS;
+});
+/* Display-only month/day extraction — tolerates a leading year token
+   ("2026-06-09" or "2026 JUN 09") so the compact "MON DD" display keeps
+   working unchanged if a future pipeline change starts emitting a year
+   (see signalSortKey() above). */
+function signalDisplayDate(s){
+  const raw = (s.date || "").trim();
+  let m = raw.match(/^\d{4}-(\d{2})-(\d{2})$/);
+  if (m) {
+    const names = Object.keys(MONTH_ORDER);
+    return [names[+m[1] - 1] || "", m[2]];
+  }
+  m = raw.match(/^\d{4}\s+([A-Za-z]{3})\s+(\d{1,2})$/);
+  if (m) return [m[1].toUpperCase(), m[2]];
+  const parts = raw.split(/\s+/);
+  return [parts[0] || "", parts[1] || ""];
 }
 function buildSignalRow(s){
   const cid = signalCaseId(s);
@@ -985,7 +1034,7 @@ function buildSignalRow(s){
   const row = document.createElement("div");
   row.className = "sig";
   makeActivatable(row, ()=>openCase(cid));
-  const [m,d] = (s.date||"").split(" ");
+  const [m,d] = signalDisplayDate(s);
   const delta = signalDelta(s);
   row.innerHTML = `
     <div class="date"><b>${d||""}</b>${m||""}</div>
@@ -1336,6 +1385,29 @@ renderCards();
 const drawer=document.getElementById("drawer"), overlay=document.getElementById("overlay");
 let currentDrawerCase = null;
 
+/* ---- focus management (dialog semantics) ---------------------------------
+   #drawer is a modal dialog (role="dialog" aria-modal="true" in the markup)
+   but was previously just a visually-hidden-behind-overlay panel: Tab could
+   walk straight through it into the page behind #overlay, and closing it
+   never returned focus to whatever opened it. Fix: remember the opener,
+   move focus into the drawer on open, trap Tab/Shift+Tab inside it while
+   `.show` is present, and restore focus to the opener on close. */
+const FOCUSABLE_SEL = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+let _drawerOpener = null;
+function focusDrawer(){
+  const target = drawer.querySelector(".close") || drawer;
+  if (target && typeof target.focus === "function") target.focus();
+}
+drawer.addEventListener("keydown", e=>{
+  if (e.key !== "Tab" || !drawer.classList.contains("show")) return;
+  const focusables = Array.prototype.slice.call(drawer.querySelectorAll(FOCUSABLE_SEL))
+    .filter(el => el.offsetParent !== null);
+  if (!focusables.length) { e.preventDefault(); return; }
+  const first = focusables[0], last = focusables[focusables.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
+
 function parseCaseFromHash(){
   const raw = (location.hash || "").replace(/^#/,"");
   if (!raw) return null;
@@ -1428,10 +1500,13 @@ function openCase(id, opts){
   const c=CASES.find(x=>x.id===id);
   if(!c) return;
   if(opts.fromHash && currentDrawerCase===id && drawer.classList.contains("show")) return;
+  const wasOpen = drawer.classList.contains("show");
+  if(!wasOpen) _drawerOpener = document.activeElement;
   currentDrawerCase = id;
   const pending = needsDetailChunk(c);
   renderCaseDrawer(c, pending);
   drawer.classList.add("show"); overlay.classList.add("show");
+  focusDrawer();
   if(!opts.fromHash){
     const h = "case=" + encodeURIComponent(id);
     if(location.hash.slice(1) !== h) location.hash = h;
@@ -1442,7 +1517,16 @@ function openCase(id, opts){
       if(details) Object.assign(c, details);
       c._detailLoaded = true;
       c._hay = caseHay(c);
-      if(currentDrawerCase === id) renderCaseDrawer(c, false);
+      if(currentDrawerCase === id){
+        // renderCaseDrawer() replaces the drawer's whole innerHTML, which
+        // destroys whatever element currently holds focus (e.g. the close
+        // button, or an element the Tab trap moved focus to) — reclaim
+        // focus inside the drawer afterward so it doesn't silently fall
+        // back to <body> and break out of the modal focus trap.
+        const hadFocusInside = drawer.contains(document.activeElement);
+        renderCaseDrawer(c, false);
+        if(hadFocusInside) focusDrawer();
+      }
     });
   }
 }
@@ -1450,6 +1534,11 @@ function closeDrawerInternal(){
   drawer.classList.remove("show");
   overlay.classList.remove("show");
   currentDrawerCase = null;
+  const opener = _drawerOpener;
+  _drawerOpener = null;
+  if(opener && opener !== document.body && document.contains(opener) && typeof opener.focus === "function"){
+    opener.focus();
+  }
 }
 function closeDrawer(){
   closeDrawerInternal();
@@ -1525,7 +1614,7 @@ document.getElementById("matcher").addEventListener("click",(e)=>{
 /* ================= LEDGER ================= */
 const ledStats = document.getElementById("ledger-stats");
 const avg = Math.round(CASES.reduce((s,c)=>s+c.score,0)/CASES.length);
-const sigSum = SIGNALS.reduce((s,x)=>s+signalDelta(x),0);
+const sigSum = RECENT_SIGNALS.reduce((s,x)=>s+signalDelta(x),0);
 [
  [CASES.length+"","threads tracked"],
  [bridgeCount+"","bridges (same + cross field)"],
@@ -1549,7 +1638,7 @@ const sb=document.getElementById("status-bars");
 });
 const moversEl=document.getElementById("movers");
 const byCase={};
-SIGNALS.forEach(s=>{const id=signalCaseId(s);byCase[id]=(byCase[id]||0)+signalDelta(s);});
+RECENT_SIGNALS.forEach(s=>{const id=signalCaseId(s);byCase[id]=(byCase[id]||0)+signalDelta(s);});
 Object.entries(byCase).sort((a,b)=>b[1]-a[1]).slice(0,5).forEach(([id,d])=>{
   const c=CASES.find(x=>x.id===id);
   if(!c) return;

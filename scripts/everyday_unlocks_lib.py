@@ -26,6 +26,7 @@ def C(title, era, status, score, frm, unlocks, blockerType,
       blurb, then, blocker, unlock, now, impact, diff):
     """Construct a rich case dict (id assigned at merge time)."""
     assert frm in CANON_FIELDS, f"bad field {frm!r} in {title!r}"
+    assert all(u in CANON_FIELDS for u in unlocks), f"bad unlocks {unlocks!r} in {title!r}"
     assert blockerType in CANON_BLOCKERS, f"bad blockerType {blockerType!r} in {title!r}"
     assert status in CANON_STATUS, f"bad status {status!r} in {title!r}"
     assert 0 <= score <= 100, f"bad score {score} in {title!r}"

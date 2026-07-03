@@ -223,3 +223,109 @@ def test_embed_partial_batch_failure_caches_progress(tmp_path, monkeypatch):
     vecs = embeddings.embed(["a", "bb", "ccc", "dddd"])
     assert calls == [["ccc", "dddd"]]
     assert vecs == [[1.0, 0.0], [2.0, 0.0], [3.0, 0.0], [4.0, 0.0]]
+
+
+def test_embed_flushes_cache_periodically_during_large_batch(tmp_path, monkeypatch):
+    """Simulates a mid-loop interruption (SIGKILL/OOM/container stop) that is
+    NOT a raised Python exception: the real _embed_ollama() issues one HTTP
+    call per text inside a `for text in texts` loop, so with ~11k cases in
+    the real corpus a flush-only-at-loop-end policy would lose the entire
+    batch if the process is hard-killed partway through. This drives the
+    real _embed_ollama() code path (only urllib.request.urlopen is faked, not
+    the whole provider function) and asserts the cache is checkpointed to
+    disk well before the last text is fetched, at a bounded interval."""
+    cache_file = tmp_path / "embeddings_cache.json"
+    monkeypatch.setattr(embeddings, "CACHE_FILE", cache_file)
+    monkeypatch.setattr(embeddings, "DATA", tmp_path)
+    monkeypatch.setattr(embeddings, "_cache", None)
+    monkeypatch.setenv("THREADLINE_EMBED", "ollama:nomic-embed-text")
+
+    disk_snapshots = []
+    real_flush = embeddings._flush_cache
+
+    def spy_flush():
+        real_flush()
+        disk_snapshots.append(len(json.loads(cache_file.read_text())))
+
+    monkeypatch.setattr(embeddings, "_flush_cache", spy_flush)
+
+    texts = [f"text-{i}" for i in range(120)]
+
+    class _FakeResponse:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc_info):
+            return False
+
+        def read(self):
+            return json.dumps({"embedding": [1.0, 0.0]}).encode()
+
+    def fake_urlopen(req, timeout=120):
+        return _FakeResponse()
+
+    monkeypatch.setattr(embeddings.urllib.request, "urlopen", fake_urlopen)
+
+    vecs = embeddings.embed(texts)
+    assert len(vecs) == 120
+
+    # Flushed to disk more than once -- i.e. checkpointed periodically during
+    # the loop, not only once after the very last text was fetched.
+    assert len(disk_snapshots) > 1
+    # The first checkpoint must land with fewer than all 120 vectors written,
+    # proving progress was made durable *before* the whole batch completed --
+    # exactly the window a hard kill needs to not lose everything.
+    assert disk_snapshots[0] < 120
+    assert disk_snapshots[0] == embeddings._FLUSH_EVERY
+
+
+def test_flush_cache_writes_atomically_via_temp_file_and_replace(tmp_path, monkeypatch):
+    """_flush_cache() must never write directly to CACHE_FILE in place --
+    an interruption mid-write would leave truncated/corrupt JSON that
+    _load_cache() would then have to discard wholesale (silently losing every
+    previously cached embedding, not just the in-flight batch). Writing to a
+    temp file and os.replace()-ing it into place is atomic, so this test
+    asserts CACHE_FILE is never opened for writing directly."""
+    cache_file = tmp_path / "embeddings_cache.json"
+    monkeypatch.setattr(embeddings, "CACHE_FILE", cache_file)
+    monkeypatch.setattr(embeddings, "DATA", tmp_path)
+    monkeypatch.setattr(embeddings, "_cache", {"k": [1.0, 2.0]})
+
+    embeddings._flush_cache()
+
+    assert cache_file.is_file()
+    assert json.loads(cache_file.read_text()) == {"k": [1.0, 2.0]}
+    # No leftover temp files after a successful flush.
+    leftovers = [p for p in tmp_path.iterdir() if p.name != cache_file.name]
+    assert leftovers == []
+
+
+def test_flush_cache_failure_midwrite_preserves_original_file(tmp_path, monkeypatch):
+    """If the write to the temp file fails partway through (disk full, etc.),
+    the original CACHE_FILE content must be left completely untouched --
+    proving the write really does go to a separate temp file first and is
+    only swapped in atomically via os.replace() on full success."""
+    cache_file = tmp_path / "embeddings_cache.json"
+    original_content = json.dumps({"existing-key": [1.0, 2.0]}, indent=1)
+    cache_file.write_text(original_content)
+
+    monkeypatch.setattr(embeddings, "CACHE_FILE", cache_file)
+    monkeypatch.setattr(embeddings, "DATA", tmp_path)
+    monkeypatch.setattr(
+        embeddings, "_cache", {"existing-key": [1.0, 2.0], "new-key": [9.0, 9.0]}
+    )
+
+    def boom(*args, **kwargs):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(embeddings.json, "dumps", boom)
+
+    import pytest
+    with pytest.raises(OSError, match="disk full"):
+        embeddings._flush_cache()
+
+    # Original file untouched -- not truncated, not corrupted.
+    assert cache_file.read_text() == original_content
+    # No stray temp files left lying around either.
+    leftovers = [p for p in tmp_path.iterdir() if p.name != cache_file.name]
+    assert leftovers == []

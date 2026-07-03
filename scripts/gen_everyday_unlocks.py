@@ -415,7 +415,7 @@ CASES += [
       [["setting", "hospital only", "home + wearable"], ["cost", "hundreds", "single digits"], ["form", "benchtop", "fingertip + wrist"]]),
 
     C("Over-the-Counter Hearing Aids", "Medical device · OTC rule 2022", "motion", 78,
-      "Consumer Tech", ["Computing & AI", "Regulation & public trust"], "Regulation & public trust",
+      "Consumer Tech", ["Computing & AI"], "Regulation & public trust",
       "Cheap, capable hearing help waited on a law as much as on a chip.",
       "Hearing aids were costly, prescription-gated medical devices, leaving most people with hearing loss untreated.",
       "High prices and required clinician fitting — locked in by regulation — kept basic amplification out of reach for millions.",
@@ -455,7 +455,7 @@ CASES += [
       [["ECG", "clinic-only", "on your wrist"], ["detection", "missed between visits", "continuous watch"], ["data", "snapshot", "shareable record"]]),
 
     C("Telehealth", "Video calls 2000s · mainstream 2020", "revived", 79,
-      "Computing & AI", ["Consumer Tech", "Regulation & public trust"], "Regulation & public trust",
+      "Computing & AI", ["Consumer Tech"], "Regulation & public trust",
       "Seeing a doctor by video was technically ready for years; rules and reimbursement held it back.",
       "Video visits were possible long before they were common, but licensing, privacy rules and payment policies blocked routine use.",
       "Clinicians weren't reimbursed for virtual visits and faced cross-state licensing and privacy hurdles, so adoption crawled.",

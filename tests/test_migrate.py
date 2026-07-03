@@ -203,6 +203,63 @@ class TestMigrateSignalsRerunIdempotency:
         conn.close()
         assert n == 1
 
+    def test_signal_paper_resolves_across_reruns_merges_not_duplicates(self, tmp_path, monkeypatch):
+        """Regression test: a signal migrated once with no resolvable source
+        (paper_id stays NULL) must be updated in place -- not duplicated --
+        once a later rerun's signals.json enriches the same signal (same
+        caseId/headline) with a resolvable source, e.g. after correlate.py
+        finds and attaches a matching paper.
+        """
+        db_path = tmp_path / "t.db"
+        cases = [_case()]
+
+        # First run: signal has no sources yet -- paper_id stays NULL.
+        signals_v1 = [
+            {
+                "caseId": "case-1",
+                "headline": "Signal whose paper appears later",
+                "provenance": "pipeline",
+                "sources": [],
+            },
+        ]
+        data_dir = _setup_data_dir(tmp_path, monkeypatch, cases=cases, signals=signals_v1)
+        migrate_mod.run(db_path=str(db_path))
+
+        import sqlite3
+        conn = sqlite3.connect(str(db_path))
+        row = conn.execute(
+            "SELECT paper_id FROM signals WHERE headline=?",
+            ("Signal whose paper appears later",),
+        ).fetchone()
+        conn.close()
+        assert row[0] is None
+
+        # Second run: signals.json has been enriched (same caseId/headline)
+        # with a now-resolvable source -- migrate.py's stub-insert loop
+        # ingests that paper in the same run, so the exists-check resolves.
+        signals_v2 = [
+            {
+                "caseId": "case-1",
+                "headline": "Signal whose paper appears later",
+                "provenance": "pipeline",
+                "sources": [{"arxiv_id": "arxiv:3333.0001", "title": "Now Resolvable", "url": "https://x"}],
+            },
+        ]
+        _write_json(data_dir / "signals.json", signals_v2)
+        migrate_mod.run(db_path=str(db_path))
+
+        conn = sqlite3.connect(str(db_path))
+        try:
+            rows = conn.execute(
+                "SELECT paper_id FROM signals WHERE headline=?",
+                ("Signal whose paper appears later",),
+            ).fetchall()
+        finally:
+            conn.close()
+
+        assert len(rows) == 1
+        assert rows[0][0] == "arxiv:3333.0001"
+
     def test_orphaned_signal_case_id_is_skipped_not_crashed(self, tmp_path, monkeypatch):
         """Regression test: a signal whose caseId does not exist in cases.json
         (e.g. the two files drifted, or a case was later removed/renamed) used

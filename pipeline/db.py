@@ -309,16 +309,38 @@ def upsert_signal(conn: sqlite3.Connection, sig: dict, paper_id: str | None = No
     None) are also deduplicated/updated on rerun instead of accumulating
     duplicate rows. SQLite's IS operator treats NULL as equal to NULL, so this
     also matches correctly when paper_id is None.
+
+    If a signal was first migrated/correlated while its source paper couldn't
+    be resolved (paper_id=None) and a later rerun resolves that paper, the
+    exact-triple lookup above misses -- the dedup key now includes a real
+    paper_id -- so we fall back to matching on (case_id, headline) with
+    paper_id IS NULL and backfill paper_id onto that row instead of inserting
+    a duplicate. The reverse case (an already-resolved paper_id changing to a
+    *different* resolved id) is intentionally not merged -- that is a distinct
+    anomaly, not a resolution event.
     """
     existing = conn.execute(
         "SELECT id FROM signals WHERE case_id IS ? AND headline IS ? AND paper_id IS ?",
         (sig.get("caseId"), sig.get("headline", ""), paper_id),
     ).fetchone()
+
+    backfill_paper_id = False
+    if not existing and paper_id is not None:
+        existing = conn.execute(
+            "SELECT id FROM signals WHERE case_id IS ? AND headline IS ? AND paper_id IS NULL",
+            (sig.get("caseId"), sig.get("headline", "")),
+        ).fetchone()
+        if existing:
+            backfill_paper_id = True
+
     if existing:
-        # Update scores on re-run
+        # Update scores (and taxonomy/sources/channel) on re-run, and backfill
+        # paper_id if this rerun resolved a previously-unresolved paper.
         conn.execute(
             """UPDATE signals SET judge_score=?, extraction_confidence=?,
-               headline=?, delta=?, rationale=?, mechanism=?, match_source=?
+               headline=?, delta=?, rationale=?, mechanism=?, match_source=?,
+               taxonomy_json=?, sources_json=?, channel=?,
+               paper_id=COALESCE(?, paper_id)
                WHERE id=?""",
             (
                 sig.get("scores", {}).get("judge"),
@@ -328,6 +350,10 @@ def upsert_signal(conn: sqlite3.Connection, sig: dict, paper_id: str | None = No
                 sig.get("rationale"),
                 sig.get("mechanism"),
                 sig.get("match_source"),
+                _j(sig.get("taxonomy")),
+                _j(sig.get("sources", [])),
+                sig.get("channel", "paper"),
+                paper_id if backfill_paper_id else None,
                 existing["id"],
             ),
         )

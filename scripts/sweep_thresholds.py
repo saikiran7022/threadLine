@@ -45,12 +45,13 @@ def predict(cap: dict, case: dict, label_map: dict[str, list[str]]) -> bool:
     return bool(cap_classes & case_ids)
 
 
-_FINGERPRINT_FILES = (EVAL_PAIRS, CASES)
+_FINGERPRINT_FILES = (EVAL_PAIRS, CASES, TAXONOMY)
 
 
 def _fingerprint() -> str:
     """Lightweight mtime+size fingerprint of the source files the cached
-    matrix is derived from (data/eval_pairs.json + data/cases.json).
+    matrix is derived from (data/eval_pairs.json + data/cases.json +
+    taxonomy.json).
 
     The module docstring's invariant -- a judge score depends only on
     (case, cap), a cosine only on the two texts -- is exactly what makes
@@ -90,7 +91,7 @@ def build_matrix(rebuild: bool = False) -> list[dict]:
             return cached_matrix
 
         print(f"[sweep] WARNING: {SWEEP_CACHE.name} is stale — "
-              f"{EVAL_PAIRS.name}/{CASES.name} changed (or this cache predates "
+              f"{EVAL_PAIRS.name}/{CASES.name}/{TAXONOMY.name} changed (or this cache predates "
               f"fingerprinting) since the matrix was computed. Rebuilding "
               f"(judge + cosine) rather than trusting stale values.")
 

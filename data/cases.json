@@ -6914,25 +6914,6 @@
   "confidence": 0.85
  },
  {
-  "id": "desertec-2",
-  "title": "DESERTEC",
-  "era": "2009-2014",
-  "status": "motion",
-  "score": 50,
-  "from": "Energy",
-  "unlocks": [],
-  "blurb": "The plan to supply 15% of Europe's electricity from concentrating solar power plants in North Africa and the Middle East collapsed when the political and reg…",
-  "then": "The plan to supply 15% of Europe's electricity from concentrating solar power plants in North Africa and the Middle East collapsed when the political and regulatory framework for cross-Mediterranean high-voltage DC transmission proved impossible to negotiate. Sovereignty concerns in MENA countries over energy export dependency, European utilities' reluctance to sign multi-decade power purchase agreements across unstable regulatory regimes, and the post-Arab-Spring re-prioritization of domestic energy needs all undermined the investor consortium.",
-  "blocker": "The plan to supply 15% of Europe's electricity from concentrating solar power plants in North Africa and the Middle East collapsed when the political and regulatory framework for cross-Mediterranean high-voltage DC transmission proved impossible to negotiate. Sovereignty concerns in MENA countries over energy export dependency, European utilities' reluctance to sign multi-decade power purchase agreements across unstable regulatory regimes, and the post-Arab-Spring re-prioritization of domestic energy needs all undermined the investor consortium.",
-  "blockerType": "Regulation & public trust",
-  "unlock": "The DESERTEC Foundation still exists as an advocacy group, but the industrial consortium (Dii GmbH) disbanded in 2014.",
-  "now": "The DESERTEC Foundation still exists as an advocacy group, but the industrial consortium (Dii GmbH) disbanded in 2014.",
-  "impact": [],
-  "diff": [],
-  "source_url": "https://en.wikipedia.org/wiki/Desertec",
-  "confidence": 0.85
- },
- {
   "id": "seawater-greenhouse",
   "title": "Seawater Greenhouse",
   "era": "1990-2010",
@@ -7234,25 +7215,6 @@
   "impact": [],
   "diff": [],
   "source_url": "https://en.wikipedia.org/wiki/Mars_One",
-  "confidence": 0.85
- },
- {
-  "id": "thorium-molten-salt-reactor-2",
-  "title": "Thorium Molten Salt Reactor (MSRE Follow-on at ORNL)",
-  "era": "1965-1976",
-  "status": "motion",
-  "score": 50,
-  "from": "Energy",
-  "unlocks": [],
-  "blurb": "The Molten Salt Reactor Experiment at Oak Ridge operated successfully from 1965 to 1969, demonstrating the thorium fuel cycle with a fluid-fuel reactor inclu…",
-  "then": "The Molten Salt Reactor Experiment at Oak Ridge operated successfully from 1965 to 1969, demonstrating the thorium fuel cycle with a fluid-fuel reactor including online refueling, fission-product removal, and stable operation with dissolved U-233. The follow-on Molten Salt Breeder Reactor was cancelled by the AEC in 1976 despite the MSRE's technical success, partly because the AEC director (Milton Shaw) was committed to the liquid-metal fast breeder reactor, and partly because the thorium fuel cycle required a separate regulatory and fuel-supply infrastructure that had no political constituency. The U-233 fuel bred from thorium was also contaminated with U-232 (a hard-gamma emitter), complicating fuel handling and raising proliferation concerns under the Carter administration's strict non-proliferation policy.",
-  "blocker": "The Molten Salt Reactor Experiment at Oak Ridge operated successfully from 1965 to 1969, demonstrating the thorium fuel cycle with a fluid-fuel reactor including online refueling, fission-product removal, and stable operation with dissolved U-233. The follow-on Molten Salt Breeder Reactor was cancelled by the AEC in 1976 despite the MSRE's technical success, partly because the AEC director (Milton Shaw) was committed to the liquid-metal fast breeder reactor, and partly because the thorium fuel cycle required a separate regulatory and fuel-supply infrastructure that had no political constituency. The U-233 fuel bred from thorium was also contaminated with U-232 (a hard-gamma emitter), complicating fuel handling and raising proliferation concerns under the Carter administration's strict non-proliferation policy.",
-  "blockerType": "Regulation & public trust",
-  "unlock": "Interest has revived in the 2020s with several startup companies (Terrestrial Energy, ThorCon, Moltex) and the Chinese TMSR-LF1 prototype at Wuwei.",
-  "now": "Interest has revived in the 2020s with several startup companies (Terrestrial Energy, ThorCon, Moltex) and the Chinese TMSR-LF1 prototype at Wuwei.",
-  "impact": [],
-  "diff": [],
-  "source_url": "https://en.wikipedia.org/wiki/Molten-Salt_Reactor_Experiment",
   "confidence": 0.85
  },
  {

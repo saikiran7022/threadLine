@@ -1,7 +1,8 @@
-.PHONY: install demo demo-reset status site live live-small cases review auto auto-full week rejudge ingest cases-mine cases-github cases-seeds cases-sources reverse-caps reverse-signals sources eval migrate api switch help
+.PHONY: install test demo demo-reset status site live live-small cases review auto auto-full week rejudge ingest cases-mine cases-github cases-seeds cases-sources sources eval migrate api switch help
 
 help:
 	@echo "make install          — pip install -r requirements.txt"
+	@echo "make test             — run test suite (python3 -m pytest -q)"
 	@echo "make demo             — offline pipeline + rebuild site/data.js"
 	@echo "make demo-reset       — clear fixture seen_ids so demo re-ingests"
 	@echo "make site             — rebuild site/data.js from data/*.json only"
@@ -16,8 +17,6 @@ help:
 	@echo "make cases-github     — mine cases from seed_cancelled_programs.json (parallel extract)"
 	@echo "make cases-seeds      — run ALL curated seed files through LLM extractor"
 	@echo "make cases-sources    — fetch seeds from external APIs (ClinicalTrials, SBIR, Patents)"
-	@echo "make reverse-caps     — reverse-lookup: suggest new cases from extracted capabilities"
-	@echo "make reverse-signals  — reverse-lookup: suggest new cases from high-scoring signals"
 	@echo "make sources          — list all discovered ingest sources"
 	@echo "make week             — weekly refresh: small arXiv pass + judge, then case mining"
 	@echo "make rejudge          — backfill judge scores for pipeline signals missing them"
@@ -29,6 +28,9 @@ help:
 
 install:
 	python3 -m pip install -r requirements.txt
+
+test:
+	python3 -m pytest -q
 
 demo-reset:
 	python3 -m pipeline.demo_reset
@@ -99,13 +101,9 @@ cases-seeds:
 cases-sources:
 	python3 -m pipeline.ingest_cases --case-sources
 
-# Reverse-lookup: generate new case ideas from existing extracted capabilities
-reverse-caps:
-	python3 -m pipeline.reverse_lookup --from-capabilities
-
-# Reverse-lookup: generate new case ideas from high-scoring signals
-reverse-signals:
-	python3 -m pipeline.reverse_lookup --from-signals
+# NOTE: reverse-caps / reverse-signals targets removed — they invoked
+# pipeline.reverse_lookup, which does not exist in this repo (never
+# implemented despite being documented). Re-add here once that module lands.
 
 eval:
 	python3 -m pipeline.eval_matcher

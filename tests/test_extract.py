@@ -197,6 +197,29 @@ class TestRunDryRun:
         assert len(out) == 1
         assert out[0]["source_id"] == "a:1"
 
+    def test_malformed_item_missing_abstract_is_skipped_not_wedged_dry_run(self, tmp_path, monkeypatch):
+        """Mirrors the live-path test of the same name: --dry-run must not
+        crash uncaught when an inbox item is missing 'abstract' (or has
+        abstract=None) or is missing 'title'. It should be skipped like a
+        gated item, with the rest of the batch (and out/_flush) still
+        processed normally."""
+        malformed = {"id": "a:bad", "source": "arxiv", "title": "Bad item",
+                     "abstract": None, "category": "cond-mat.mtrl-sci", "url": "", "published": ""}
+        missing_abstract = {"id": "a:bad2", "source": "arxiv", "title": "Bad item 2",
+                             "category": "cond-mat.mtrl-sci", "url": "", "published": ""}
+        good = {"id": "a:1", "source": "arxiv", "title": "battery anode research",
+                "abstract": "", "category": "cond-mat.mtrl-sci", "url": "", "published": ""}
+        items = [malformed, missing_abstract, good]
+        inbox_f, caps_f = self._setup(tmp_path, monkeypatch, items)
+
+        out = extract_mod.run(dry_run=True)
+
+        # The good item was kept; the malformed ones were skipped, not crashed.
+        assert len(out) == 1
+        assert out[0]["source_id"] == "a:1"
+        # --dry-run always writes back the full original inbox (never mutated).
+        assert json.loads(inbox_f.read_text()) == items
+
 
 # --------------------------------------------------------------------------- #
 # run() live path — crash-safe resume via _flush_locked
@@ -330,6 +353,82 @@ class TestRunLiveCrashSafeResume:
 
         remaining_inbox = json.loads(inbox_f.read_text())
         assert remaining_inbox == []  # nothing left pending / re-wedged
+
+    def test_malformed_item_missing_id_is_skipped_not_wedged(self, tmp_path, monkeypatch):
+        """An inbox item with title+abstract present but no 'id' key must not
+        crash done_ids.add(item["id"]) / _flush_locked()'s `it["id"]` lookup
+        — it should be skipped like the missing-title/abstract case, while
+        the rest of the batch still processes normally."""
+        no_id = {"source": "arxiv", "title": "No id item",
+                 "abstract": "abstract text", "url": "", "published": ""}
+        good = self._mk_item(1)
+        items = [no_id, good]
+        inbox_f, caps_f = self._setup(tmp_path, monkeypatch, items)
+
+        def fake_ask_role(role, prompt, max_tokens=None):
+            if role == "gate":
+                return "YES"
+            return json.dumps({
+                "capability": "does something", "field": "Energy",
+                "blocker_classes": ["energy.density"], "maturity": 3, "confidence": 0.8,
+            })
+
+        monkeypatch.setattr(extract_mod.llm, "ask_role", fake_ask_role)
+
+        out = extract_mod.run(dry_run=False, limit=None, extract_workers=1)
+
+        assert len(out) == 1
+        assert out[0]["source_id"] == "a:1"
+
+        remaining_inbox = json.loads(inbox_f.read_text())
+        assert remaining_inbox == []  # nothing left pending / re-wedged
+
+    def test_string_confidence_from_llm_does_not_crash_with_min_confidence(self, tmp_path, monkeypatch):
+        """A quoted-number 'confidence' (e.g. "0.8") from the LLM, combined
+        with --min-confidence, must not raise TypeError comparing str < float
+        — it should be coerced to a float and bucketed normally."""
+        items = [self._mk_item(1)]
+        inbox_f, caps_f = self._setup(tmp_path, monkeypatch, items)
+
+        def fake_ask_role(role, prompt, max_tokens=None):
+            if role == "gate":
+                return "YES"
+            return json.dumps({
+                "capability": "does something", "field": "Energy",
+                "blocker_classes": ["energy.density"], "maturity": 3,
+                "confidence": "0.8",  # string, not float
+            })
+
+        monkeypatch.setattr(extract_mod.llm, "ask_role", fake_ask_role)
+
+        out = extract_mod.run(dry_run=False, limit=None, min_confidence=0.5, extract_workers=1)
+
+        # 0.8 >= 0.5 threshold, so the item should be kept, not crash.
+        assert len(out) == 1
+        assert out[0]["source_id"] == "a:1"
+
+    def test_string_confidence_below_threshold_is_skipped_not_crashed(self, tmp_path, monkeypatch):
+        """A quoted-number 'confidence' below --min-confidence must be
+        correctly bucketed as low-confidence-skipped, not crash."""
+        items = [self._mk_item(1)]
+        inbox_f, caps_f = self._setup(tmp_path, monkeypatch, items)
+
+        def fake_ask_role(role, prompt, max_tokens=None):
+            if role == "gate":
+                return "YES"
+            return json.dumps({
+                "capability": "does something", "field": "Energy",
+                "blocker_classes": ["energy.density"], "maturity": 3,
+                "confidence": "0.2",  # string, below threshold
+            })
+
+        monkeypatch.setattr(extract_mod.llm, "ask_role", fake_ask_role)
+
+        out = extract_mod.run(dry_run=False, limit=None, min_confidence=0.5, extract_workers=1)
+
+        assert out == []
+        remaining_inbox = json.loads(inbox_f.read_text())
+        assert remaining_inbox == []  # still marked done, not re-wedged
 
     def test_abort_cancels_pending_futures_not_yet_started(self, tmp_path, monkeypatch):
         """Once one item's LLM call exhausts its failover chain, the pool must

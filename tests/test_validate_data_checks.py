@@ -47,7 +47,25 @@ def vd(monkeypatch, tmp_path):
             "blockerType": "Membrane / interface efficiency",
             "unlocks": ["Materials & Chem"],
             "field": "Materials & Chem",
-        }
+        },
+        {
+            "id": "foo-bar",
+            "title": "Foo Bar",
+            "status": "stalled",
+            "score": 1,
+            "blockerType": "Membrane / interface efficiency",
+            "unlocks": ["Materials & Chem"],
+            "field": "Materials & Chem",
+        },
+        {
+            "id": "foo-bar-2",
+            "title": "Foo Bar (second name string)",
+            "status": "stalled",
+            "score": 1,
+            "blockerType": "Membrane / interface efficiency",
+            "unlocks": ["Materials & Chem"],
+            "field": "Materials & Chem",
+        },
     ]
     (data_dir / "cases.json").write_text(json.dumps(cases), encoding="utf-8")
 
@@ -137,3 +155,24 @@ def test_placeholder_capability_row_flagged(vd):
 def test_real_capability_row_not_flagged(vd):
     _, out = _run_main(vd)
     assert "2606.00002v1" not in out
+
+
+def test_id_suffix_collision_flagged_as_warning_not_failure(vd):
+    # "foo-bar-2"'s base id "foo-bar" is also a case id -- the exact bug
+    # class produced by scripts/_id_utils.py's unique_suffix() silently
+    # coining a "-N" id instead of the generator's own name-based dedup
+    # catching the collision (see round-4 desertec/desertec-2 and
+    # thorium-molten-salt-reactor/-2 merges).
+    rc, out = _run_main(vd)
+    assert "id-suffix collisions (possible dupes, manual review): 1" in out
+    assert "'foo-bar-2'" in out
+    assert "'foo-bar'" in out
+    # Informational: has a real false-positive rate (e.g. direct-air-capture-at
+    # vs direct-air-capture-at-2 are genuinely distinct cases), so it must not
+    # fail the run on its own.
+    assert rc == 0
+
+
+def test_case_with_no_suffix_collision_not_flagged(vd):
+    _, out = _run_main(vd)
+    assert "shares base id" not in out.replace("'foo-bar-2' shares base id 'foo-bar'", "")

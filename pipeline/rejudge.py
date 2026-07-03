@@ -89,9 +89,10 @@ def run(limit: int | None = None) -> None:
 
     updated = 0
     for idx, sig in to_judge:
-        case = cases_by_id.get(sig["caseId"])
+        case_id = sig.get("caseId")
+        case = cases_by_id.get(case_id)
         if case is None:
-            print(f"  [SKIP] signal {idx}: unknown caseId {sig['caseId']!r}")
+            print(f"  [SKIP] signal {idx}: unknown caseId {case_id!r}")
             continue
 
         try:

@@ -186,7 +186,7 @@ def main():
     for sf in seed_files:
         entries = json.load(open(sf))
         for entry in entries:
-            name = entry.get("name", "")
+            name = entry.get("name", "").strip()
             # Skip if name already in cases (fuzzy)
             if name.lower() in existing_names:
                 skipped += 1

@@ -27,9 +27,11 @@ silently returns zero vectors.
 from __future__ import annotations
 
 import hashlib
+import inspect
 import json
 import math
 import os
+import tempfile
 import urllib.request
 from pathlib import Path
 
@@ -39,6 +41,12 @@ CACHE_FILE = DATA / "embeddings_cache.json"
 
 _DEFAULT_EMBED = "ollama:nomic-embed-text"
 _DEFAULT_OPENAI_MODEL = "text-embedding-3-small"
+
+# How often (in successfully-fetched vectors) embed() checkpoints the cache
+# to disk during a single large provider call, so a hard kill (SIGKILL, OOM,
+# container stop) mid-batch loses at most this many already-fetched vectors
+# instead of the whole batch.
+_FLUSH_EVERY = 50
 
 _cache: dict[str, list[float]] | None = None
 
@@ -76,10 +84,29 @@ def _load_cache() -> dict[str, list[float]]:
 
 
 def _flush_cache() -> None:
+    """Persist the in-memory cache to CACHE_FILE atomically.
+
+    Writes to a temp file in the same directory then os.replace()s it into
+    place — os.replace is atomic on POSIX and Windows, so a crash/kill mid
+    -write (disk full, OOM, power loss) leaves the previous valid cache file
+    completely untouched instead of a truncated/corrupt one.
+    """
     if _cache is None:
         return
     DATA.mkdir(parents=True, exist_ok=True)
-    CACHE_FILE.write_text(json.dumps(_cache, indent=1))
+    fd, tmp_name = tempfile.mkstemp(
+        dir=str(DATA), prefix=CACHE_FILE.name + ".", suffix=".tmp"
+    )
+    try:
+        with os.fdopen(fd, "w") as f:
+            f.write(json.dumps(_cache, indent=1))
+        os.replace(tmp_name, CACHE_FILE)
+    except BaseException:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
 
 
 def _cache_key(provider: str, model: str, text: str) -> str:
@@ -106,7 +133,9 @@ def _resolve_provider_model() -> tuple[str, str]:
 # --------------------------------------------------------------------------- #
 
 
-def _embed_ollama(model: str, texts: list[str]) -> list[list[float]]:
+def _embed_ollama(
+    model: str, texts: list[str], on_item=None
+) -> list[list[float]]:
     """Local Ollama via HTTP — no key, no pip dep. One /api/embeddings call per text.
 
     If a request partway through the batch fails, the EmbeddingError raised
@@ -114,10 +143,17 @@ def _embed_ollama(model: str, texts: list[str]) -> list[list[float]]:
     so far (in order, matching the leading slice of `texts`). Callers can use
     this to cache the partial progress instead of re-fetching the whole batch
     on retry.
+
+    If `on_item` is given, it is called as `on_item(i, vec)` immediately
+    after each vector is fetched (i is the index into `texts`), *before*
+    moving on to the next request. This lets the caller (embed()) checkpoint
+    the cache to disk at a bounded interval during the loop, so a hard kill
+    (SIGKILL/OOM/container stop) mid-batch — not just a raised exception —
+    loses at most a small window of progress instead of the whole batch.
     """
     host = os.environ.get("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
     out: list[list[float]] = []
-    for text in texts:
+    for i, text in enumerate(texts):
         body = json.dumps({"model": model, "prompt": text}).encode()
         req = urllib.request.Request(
             f"{host}/api/embeddings", data=body,
@@ -135,7 +171,10 @@ def _embed_ollama(model: str, texts: list[str]) -> list[list[float]]:
             err = EmbeddingError(f"ollama embeddings: unexpected response {data!r}")
             err.partial = out
             raise err from None
-        out.append([float(x) for x in vec])
+        vec = [float(x) for x in vec]
+        out.append(vec)
+        if on_item is not None:
+            on_item(i, vec)
     return out
 
 
@@ -178,6 +217,23 @@ _PROVIDERS = {
 }
 
 
+def _provider_accepts_on_item(fn) -> bool:
+    """True if `fn` declares an `on_item` parameter (or **kwargs), so embed()
+    can pass its periodic-flush callback through. Providers that fetch a
+    whole batch in a single request (e.g. _embed_openai) have no incremental
+    progress to report and simply omit the parameter — checked via
+    introspection rather than a hard-coded provider list so test fakes that
+    monkeypatch `_PROVIDERS` with a plain `(model, texts)` signature keep
+    working unchanged."""
+    try:
+        params = inspect.signature(fn).parameters
+    except (TypeError, ValueError):
+        return False
+    return "on_item" in params or any(
+        p.kind == p.VAR_KEYWORD for p in params.values()
+    )
+
+
 # --------------------------------------------------------------------------- #
 # Public API
 # --------------------------------------------------------------------------- #
@@ -209,8 +265,23 @@ def embed(texts: list[str]) -> list[list[float]]:
 
     if missing_idx:
         missing_texts = [texts[i] for i in missing_idx]
+
+        def _on_item(i: int, vec: list[float]) -> None:
+            # Checkpoint the cache to disk every _FLUSH_EVERY vectors instead
+            # of only at the end of the whole (potentially ~11k-item) loop,
+            # so a hard kill mid-batch loses at most a small window of
+            # already-fetched progress rather than the entire batch.
+            idx = missing_idx[i]
+            results[idx] = vec
+            cache[keys[idx]] = vec
+            if (i + 1) % _FLUSH_EVERY == 0:
+                _flush_cache()
+
         try:
-            vectors = fn(model, missing_texts)
+            if _provider_accepts_on_item(fn):
+                vectors = fn(model, missing_texts, on_item=_on_item)
+            else:
+                vectors = fn(model, missing_texts)
         except EmbeddingError as e:
             # Cache whatever the provider already fetched before failing, so a
             # retry after a transient blip doesn't re-fetch the whole batch.

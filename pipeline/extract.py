@@ -142,6 +142,20 @@ def _heuristic_extract(item: dict, tax: dict) -> dict | None:
     }
 
 
+def _coerce_confidence(value) -> float:
+    """Best-effort float coercion for the LLM's 'confidence' field.
+
+    Real LLMs occasionally emit a quoted number (e.g. "0.8") despite the
+    prompt schema comment <0.0-1.0>; comparing that string against a float
+    min_confidence threshold raises TypeError. Treat anything unparsable as
+    0.0 (lowest confidence) rather than crashing the aggregation loop.
+    """
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return 0.0
+
+
 def _resolve_extract_workers(workers: int | None) -> int:
     """Parallel gate/extract LLM workers (I/O-bound; default 5, max 32)."""
     if workers is not None:
@@ -178,7 +192,17 @@ def run(dry_run: bool, limit: int | None = None, min_confidence: float = 0.0,
             item = pending[0]
             source_type = item.get("source", "unknown")
             source_stats.setdefault(source_type, {"gated": 0, "kept": 0, "skipped_confidence": 0})
-            rec = _heuristic_extract(item, tax)
+            try:
+                rec = _heuristic_extract(item, tax)
+            except (KeyError, TypeError):
+                # Malformed item (missing/None id, title, or abstract) — skip
+                # like a "gated" item rather than crashing the whole --dry-run
+                # batch, mirroring the live path's 'malformed' handling.
+                print(f"[extract] WARN malformed item (missing id/title/abstract) for {item.get('id')}, skipping")
+                skipped += 1
+                source_stats[source_type]["gated"] += 1
+                pending.pop(0)
+                continue
             if rec is None:
                 skipped += 1
                 source_stats[source_type]["gated"] += 1
@@ -191,9 +215,16 @@ def run(dry_run: bool, limit: int | None = None, min_confidence: float = 0.0,
                 pending.pop(0)
                 continue
 
-            rec.update({"source_id": item["id"], "source_url": item.get("url", ""),
-                        "source_title": item["title"], "published": item.get("published", ""),
-                        "source": source_type})
+            try:
+                rec.update({"source_id": item["id"], "source_url": item.get("url", ""),
+                            "source_title": item["title"], "published": item.get("published", ""),
+                            "source": source_type})
+            except KeyError:
+                print(f"[extract] WARN malformed item (missing id/title) for {item.get('id')}, skipping")
+                skipped += 1
+                source_stats[source_type]["gated"] += 1
+                pending.pop(0)
+                continue
             out.append(rec)
             kept += 1
             source_stats[source_type]["kept"] += 1
@@ -205,16 +236,36 @@ def run(dry_run: bool, limit: int | None = None, min_confidence: float = 0.0,
         n_workers = _resolve_extract_workers(extract_workers)
         print(f"[extract] parallel extract: {n_workers} workers for {total} items")
 
+        # Items missing 'id' can never be tracked by done_ids / _flush_locked
+        # (both key on item["id"]) — filter them out up front and mark them
+        # done as "malformed" now, rather than letting them reach
+        # done_ids.add(item["id"]) or the _flush_locked() list comprehension
+        # later, where a missing key would raise an uncaught KeyError.
+        id_ok_work_slice = []
+        for item in work_slice:
+            if not item.get("id"):
+                source_type = item.get("source", "unknown")
+                source_stats.setdefault(source_type, {"gated": 0, "kept": 0, "skipped_confidence": 0})
+                print(f"[extract] WARN malformed item (missing id), title={item.get('title')!r}, skipping")
+                skipped += 1
+                source_stats[source_type]["gated"] += 1
+            else:
+                id_ok_work_slice.append(item)
+        work_slice = id_ok_work_slice
+
         def _process_item(item: dict) -> tuple[dict, str, str, dict | None]:
             """Runs in worker thread — gate + extract LLM calls only."""
             source_type = item.get("source", "unknown")
             title = item.get("title")
             abstract = item.get("abstract")
-            if not title or not isinstance(abstract, str):
-                # Permanently malformed item (missing/None title or abstract) —
-                # skip-and-continue like "gated"/"unparsable" rather than
-                # raising, which would trip the full-batch abort path and
-                # deterministically re-wedge on every rerun.
+            if not item.get("id") or not title or not isinstance(abstract, str):
+                # Permanently malformed item (missing/None id, title, or
+                # abstract) — skip-and-continue like "gated"/"unparsable"
+                # rather than raising, which would trip the full-batch abort
+                # path and deterministically re-wedge on every rerun. A
+                # missing 'id' in particular must be caught here rather than
+                # downstream in done_ids.add(item["id"]) / _flush_locked(),
+                # both of which assume every item has an "id".
                 return item, source_type, "malformed", None
             gate_prompt = _gate_prompt(source_type, tax_text, item)
             gate = llm.ask_role("gate", gate_prompt, 5)
@@ -273,7 +324,7 @@ def run(dry_run: bool, limit: int | None = None, min_confidence: float = 0.0,
                         print(f"[extract] WARN malformed item (missing title/abstract) for {item.get('id')}, skipping")
                         skipped += 1
                         source_stats[source_type]["gated"] += 1
-                    elif min_confidence > 0.0 and rec.get("confidence", 0) < min_confidence:
+                    elif min_confidence > 0.0 and _coerce_confidence(rec.get("confidence", 0)) < min_confidence:
                         low_confidence += 1
                         source_stats[source_type]["skipped_confidence"] += 1
                     else:

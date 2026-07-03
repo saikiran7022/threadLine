@@ -21,9 +21,12 @@ from __future__ import annotations
 
 import json
 import shutil
+from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
+
+import pipeline.build_site as build_site
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 INDEX_HTML = REPO_ROOT / "site" / "index.html"
@@ -248,3 +251,182 @@ def test_keyboard_activation_opens_drawer_via_enter_and_space(page):
     first_card.focus()
     page.keyboard.press(" ")
     page.wait_for_selector("#drawer.show")
+
+
+def test_drawer_has_dialog_semantics_and_traps_focus(page):
+    # #drawer must announce itself as a modal dialog, move focus inside on
+    # open, keep Tab/Shift+Tab cycling within its own focusable descendants
+    # while open, and give focus back to the opener on close.
+    drawer = page.query_selector("#drawer")
+    assert drawer.get_attribute("role") == "dialog"
+    assert drawer.get_attribute("aria-modal") == "true"
+
+    first_card = page.query_selector("#cards .card")
+    first_card.focus()
+    page.keyboard.press("Enter")
+    page.wait_for_selector("#drawer.show")
+
+    # Focus must have moved into the drawer (onto its close button), not
+    # stayed on the trigger card nor fallen back to <body>.
+    active_class = page.evaluate("document.activeElement.className")
+    active_tag = page.evaluate("document.activeElement.tagName")
+    assert active_tag == "BUTTON"
+    assert "close" in active_class
+
+    # Shift+Tab from the first focusable element must wrap to the last one
+    # rather than escaping into the page behind the overlay.
+    page.keyboard.press("Shift+Tab")
+    focusables_count = page.evaluate(
+        "document.querySelectorAll('#drawer a[href], #drawer button:not([disabled]), "
+        "#drawer [tabindex]:not([tabindex=\"-1\"])').length"
+    )
+    assert focusables_count >= 1
+    still_inside = page.evaluate("document.getElementById('drawer').contains(document.activeElement)")
+    assert still_inside is True
+
+    # Escape closes the drawer and returns focus to whatever opened it.
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#drawer:not(.show)")
+    assert page.evaluate("document.activeElement") is not None
+    is_first_card_focused = page.evaluate(
+        "document.activeElement === document.querySelector('#cards .card')"
+    )
+    assert is_first_card_focused is True
+
+
+# ================= lazy detail-chunk load path (real pipeline.build_site) =================
+#
+# FIXTURE_DATA above gives every case a full inline schema with no `_chunk`
+# key, so needsDetailChunk() is always false there and openCase() never
+# exercises ensureDetailChunk() — the <script src="data-detail-N.js">
+# injection, the _loadedDetailChunks/_pendingDetailCallbacks bookkeeping, or
+# the Object.assign(c, details); c._hay = caseHay(c) merge-and-re-render path
+# this round's core/detail payload split depends on. The tests below build a
+# *real* data.js + data-detail-N.js pair via pipeline.build_site.run() (never
+# hand-written) and drive it through Playwright.
+
+# Deliberately longer than build_site.BLOCKER_SNIPPET_LEN (100 chars) so the
+# distinctive token below falls outside the `blockerSnippet` copied into the
+# core bundle — it can only be found once the real detail chunk has loaded
+# and been merged in.
+_PAD = "x" * 110
+
+
+def _detail_case(case_id, token):
+    return {
+        "id": case_id,
+        "title": f"Detail Case {case_id}",
+        "era": "1980s",
+        "status": "stalled",
+        "score": 40,
+        "from": "Energy",
+        "unlocks": ["Transport"],
+        "blurb": f"blurb for {case_id}",
+        "blocker": f"{_PAD} {token} rest of blocker text",
+        "blockerType": "Test blocker",
+        "then": f"then {case_id}",
+        "unlock": f"unlock {case_id}",
+        "now": f"now {case_id}",
+        "diff": [],
+        "impact": [],
+        "source_url": "https://example.com/" + case_id,
+        "source_page": 1,
+    }
+
+
+def _build_real_site(dest_dir, cases):
+    """Run the real pipeline.build_site.run() against synthetic data/*.json
+    fixtures and drop a copy of index.html alongside the generated data.js +
+    data-detail-N.js chunk files, all inside `dest_dir`."""
+    data_dir = dest_dir / "data"
+    data_dir.mkdir(parents=True)
+    (data_dir / "cases.json").write_text(json.dumps(cases))
+    (data_dir / "fields.json").write_text(json.dumps(["Energy", "Transport"]))
+    (data_dir / "signals.json").write_text(json.dumps([]))
+    (data_dir / "capabilities.json").write_text(json.dumps({}))
+    build_site.run(data_dir=data_dir, site_dir=dest_dir)
+    shutil.copyfile(INDEX_HTML, dest_dir / "index.html")
+
+
+@contextmanager
+def _browser_page(site_dir):
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=CHROMIUM_PATH, args=["--no-sandbox"])
+        try:
+            pg = browser.new_page()
+            pg.goto((site_dir / "index.html").as_uri())
+            pg.wait_for_selector("#cards .card")
+            yield pg
+        finally:
+            browser.close()
+
+
+def test_lazy_detail_chunk_loads_merges_and_dedupes_script_tag(tmp_path):
+    # Only two cases -> both land in chunk 0 (DETAIL_CHUNK_SIZE=500), so this
+    # also covers "two cases sharing a chunk only injects the script once".
+    cases = [_detail_case("det-a", "ZZQTOKENA"), _detail_case("det-b", "ZZQTOKENB")]
+    _build_real_site(tmp_path, cases)
+    assert (tmp_path / "data-detail-0.js").exists()
+
+    with _browser_page(tmp_path) as page:
+        errors = []
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
+
+        # Sanity: the core bundle really doesn't carry the full blocker text
+        # (only a <=100-char snippet), so the token can't be found yet.
+        core_case = page.evaluate("CASES.find(c => c.id === 'det-a')")
+        assert "ZZQTOKENA" not in (core_case.get("blocker") or "")
+        assert core_case.get("_chunk") == 0
+
+        page.evaluate("window.openCase('det-a')")
+        page.wait_for_selector("#drawer.show")
+        # (a) detail text appears in the drawer only once the chunk has
+        # loaded and been merged in — wait for the merge flag rather than
+        # racing the <script> tag's load event.
+        page.wait_for_function("CASES.find(c => c.id === 'det-a')._detailLoaded === true")
+        drawer_html = page.eval_on_selector("#drawer", "el => el.innerHTML")
+        assert "ZZQTOKENA" in drawer_html
+
+        # (b) _hay is recomputed to include the merged blocker text, so a
+        # subsequent search matches it.
+        hay = page.evaluate("CASES.find(c => c.id === 'det-a')._hay")
+        assert "zzqtokena" in hay
+        page.fill("#search", "zzqtokena")
+        page.wait_for_timeout(300)  # search debounce is 180ms
+        cards_html = page.eval_on_selector("#cards", "el => el.innerHTML")
+        assert "Detail Case det-a" in cards_html
+
+        # (c) opening a second case that shares the same chunk must not
+        # inject a second <script src="data-detail-0.js"> tag.
+        page.evaluate("window.openCase('det-b')")
+        page.wait_for_function("CASES.find(c => c.id === 'det-b')._detailLoaded === true")
+        drawer_html_b = page.eval_on_selector("#drawer", "el => el.innerHTML")
+        assert "ZZQTOKENB" in drawer_html_b
+        script_count = page.evaluate(
+            "document.querySelectorAll('script[src=\"data-detail-0.js\"]').length"
+        )
+        assert script_count == 1
+
+        assert errors == []
+
+
+def test_lazy_detail_chunk_missing_file_degrades_gracefully(tmp_path):
+    cases = [_detail_case("det-missing", "ZZQTOKENMISSING")]
+    _build_real_site(tmp_path, cases)
+    chunk_path = tmp_path / "data-detail-0.js"
+    assert chunk_path.exists()
+    chunk_path.unlink()  # simulate a missing/404 detail chunk
+
+    with _browser_page(tmp_path) as page:
+        errors = []
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
+
+        page.evaluate("window.openCase('det-missing')")
+        page.wait_for_selector("#drawer.show")
+        # ensureDetailChunk()'s script.onerror handler must still fire the
+        # pending callback so the case gets marked loaded (no permanent
+        # "Loading…" hang) even though the file never arrived.
+        page.wait_for_function("CASES.find(c => c.id === 'det-missing')._detailLoaded === true")
+        drawer_html = page.eval_on_selector("#drawer", "el => el.innerHTML")
+        assert "Detail Case det-missing" in drawer_html
+        assert errors == []

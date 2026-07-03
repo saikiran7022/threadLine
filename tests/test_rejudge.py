@@ -102,3 +102,27 @@ class TestTransientFailuresDoNotPermanentlyRecordZero:
         rj.run()  # should print "nothing to do" and not touch _judge_signal
         result = json.loads(signals_path.read_text())
         assert result[0]["scores"]["judge"] == 0.5
+
+
+class TestOrphanedCaseIdIsSkippedGracefully:
+    def test_unknown_case_id_is_skipped_not_judged_and_not_crashed_on(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        # Realistic scenario: cases.json is periodically edited/reviewed
+        # (e.g. via review_cases.py) while old pipeline signals referencing a
+        # since-deleted/merged/renamed case id linger in signals.json.
+        signals = [_sig(case_id="deleted-case-id")]
+        cases = [_case(case_id="c1")]  # note: does not include "deleted-case-id"
+        signals_path, _ = _setup(tmp_path, monkeypatch, signals, cases)
+
+        def fail_if_called(*a, **k):
+            raise AssertionError("_judge_signal must not be called for an orphaned caseId")
+
+        monkeypatch.setattr(rj, "_judge_signal", fail_if_called)
+        rj.run()
+
+        out = capsys.readouterr().out
+        assert "[SKIP]" in out
+        assert "deleted-case-id" in out
+        result = json.loads(signals_path.read_text())
+        assert result[0]["scores"]["judge"] is None

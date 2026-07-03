@@ -138,6 +138,9 @@ def run(days: int, max_per_cat: int, dry_run: bool,
     fresh = []
     for it in candidates:
         source_prefix = f"{it.get('source', 'unknown')}:"
+        if not it.get("id"):
+            print(f"[ingest] WARN item from '{it.get('source', 'unknown')}' missing 'id', skipping: {it}")
+            continue
         prefixed_id = source_prefix + it["id"]
         if prefixed_id in seen:
             continue

@@ -5,6 +5,7 @@ under data/ is touched.
 """
 from __future__ import annotations
 
+import json
 import sqlite3
 
 import pipeline.db as db
@@ -265,3 +266,86 @@ class TestUpsertSignal:
             n = conn.execute("SELECT COUNT(*) FROM signals").fetchone()[0]
         assert n == 1
         assert row["judge_score"] == 0.9
+
+    def test_update_refreshes_taxonomy_and_sources_on_rerun(self, tmp_path):
+        """Regression: taxonomy_json/sources_json used to be dropped on UPDATE."""
+        dbp = tmp_path / "t.db"
+        db.init_db(dbp)
+        with db.conn_ctx(dbp) as conn:
+            db.upsert_case(conn, _case())
+            db.upsert_paper(conn, _paper())
+            base = {
+                "caseId": "case-1",
+                "headline": "Taxonomy refresh headline",
+                "provenance": "pipeline",
+                "scores": {"judge": 0.5},
+            }
+            db.upsert_signal(
+                conn,
+                {**base, "taxonomy": {"v": 1}, "sources": [{"url": "https://a"}]},
+                paper_id="arxiv:1234.5678",
+            )
+            db.upsert_signal(
+                conn,
+                {**base, "taxonomy": {"v": 2}, "sources": [{"url": "https://b"}]},
+                paper_id="arxiv:1234.5678",
+            )
+            row = conn.execute(
+                "SELECT taxonomy_json, sources_json FROM signals WHERE headline=?",
+                ("Taxonomy refresh headline",),
+            ).fetchone()
+            n = conn.execute("SELECT COUNT(*) FROM signals").fetchone()[0]
+        assert n == 1
+        assert json.loads(row["taxonomy_json"]) == {"v": 2}
+        assert json.loads(row["sources_json"]) == [{"url": "https://b"}]
+
+    def test_unresolved_then_resolved_paper_merges_into_one_row(self, tmp_path):
+        """Regression: a signal first inserted with paper_id=None (source paper
+        not yet ingested) must be updated in place -- not duplicated -- once a
+        rerun resolves the same signal's paper_id.
+        """
+        dbp = tmp_path / "t.db"
+        db.init_db(dbp)
+        with db.conn_ctx(dbp) as conn:
+            db.upsert_case(conn, _case())
+            db.upsert_paper(conn, _paper())
+            sig = {
+                "caseId": "case-1",
+                "headline": "Signal whose paper resolves later",
+                "provenance": "pipeline",
+                "scores": {"judge": 0.4},
+            }
+            db.upsert_signal(conn, sig, paper_id=None)
+            db.upsert_signal(conn, sig, paper_id="arxiv:1234.5678")
+
+            rows = conn.execute(
+                "SELECT id, paper_id FROM signals WHERE headline=?",
+                ("Signal whose paper resolves later",),
+            ).fetchall()
+        assert len(rows) == 1
+        assert rows[0]["paper_id"] == "arxiv:1234.5678"
+
+    def test_resolved_paper_does_not_merge_into_different_resolved_paper(self, tmp_path):
+        """The reverse direction is NOT merged: an already-resolved paper_id
+        changing to a different resolved id should remain a distinct row.
+        """
+        dbp = tmp_path / "t.db"
+        db.init_db(dbp)
+        with db.conn_ctx(dbp) as conn:
+            db.upsert_case(conn, _case())
+            db.upsert_paper(conn, _paper())
+            db.upsert_paper(conn, _paper(id_="arxiv:9999.0001", title="Another paper"))
+            sig = {
+                "caseId": "case-1",
+                "headline": "Signal with a resolved paper",
+                "provenance": "pipeline",
+                "scores": {"judge": 0.4},
+            }
+            db.upsert_signal(conn, sig, paper_id="arxiv:1234.5678")
+            db.upsert_signal(conn, sig, paper_id="arxiv:9999.0001")
+
+            n = conn.execute(
+                "SELECT COUNT(*) FROM signals WHERE headline=?",
+                ("Signal with a resolved paper",),
+            ).fetchone()[0]
+        assert n == 2

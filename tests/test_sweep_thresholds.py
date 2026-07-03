@@ -67,7 +67,7 @@ def sweep_env(tmp_path, monkeypatch):
     monkeypatch.setattr(st, "EVAL_PAIRS", eval_pairs)
     monkeypatch.setattr(st, "CASES", cases)
     monkeypatch.setattr(st, "SWEEP_CACHE", sweep_cache)
-    monkeypatch.setattr(st, "_FINGERPRINT_FILES", (eval_pairs, cases))
+    monkeypatch.setattr(st, "_FINGERPRINT_FILES", (eval_pairs, cases, tmp_path / "taxonomy.json"))
 
     monkeypatch.setattr(st, "_judge", lambda case, cap: {"score": 0.8})
     monkeypatch.setattr(st, "_cap_text", lambda cap: cap.get("capability", ""))
@@ -125,6 +125,39 @@ def test_build_matrix_rebuilds_and_warns_when_eval_pairs_changes(sweep_env, caps
     out = capsys.readouterr().out
     assert "WARNING" in out and "stale" in out
     assert len(matrix) == 2, "must have recomputed against the updated eval_pairs.json, not the stale cache"
+
+
+def test_build_matrix_rebuilds_and_warns_when_taxonomy_changes(sweep_env, monkeypatch, capsys):
+    """Round-4 fix: _FINGERPRINT_FILES used to omit taxonomy.json even though
+    build_matrix() derives label_map (and therefore each row's tax_hit) from
+    it -- editing taxonomy.json's blocker_classes after the cache was written
+    used to leave the stale tax_hit values silently in place. This test
+    makes _label_to_ids genuinely depend on the taxonomy content (unlike the
+    fixture's fixed stub) so a real mapping change is observable."""
+    tmp_path, data_dir = sweep_env
+
+    def label_to_ids(tax):
+        return {"Energy density": list(tax.get("blocker_classes", {}).keys())}
+    monkeypatch.setattr(st, "_label_to_ids", label_to_ids)
+
+    st.build_matrix()  # populate cache; "energy.density" maps -> tax_hit True
+    cached = json.loads(st.SWEEP_CACHE.read_text())["matrix"]
+    assert cached[0]["tax_hit"] is True
+
+    time.sleep(1.05)  # ensure mtime (1s resolution via int()) actually advances
+    new_tax = {
+        "blocker_classes": {"other.blocker": {"label": "Energy density", "description": "x"}},
+        "fields": ["Energy", "Transport"],
+    }
+    (tmp_path / "taxonomy.json").write_text(json.dumps(new_tax))
+
+    matrix = st.build_matrix()
+    out = capsys.readouterr().out
+    assert "WARNING" in out and "stale" in out
+    assert len(matrix) == 1
+    assert matrix[0]["tax_hit"] is False, (
+        "tax_hit must reflect the updated taxonomy.json mapping, not the stale cached True"
+    )
 
 
 def test_build_matrix_treats_pre_fingerprint_cache_as_stale(sweep_env, capsys):
