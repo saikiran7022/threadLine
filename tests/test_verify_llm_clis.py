@@ -257,8 +257,9 @@ class TestVerifyLlmClis:
         monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test")
         monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
         with patch("pipeline.verify_llm_clis._providers_in_use", return_value={"claude", "codex"}):
-            with patch("subprocess.run", return_value=_proc(stdout="v1")):
-                vcli.verify_llm_clis()
+            with patch("shutil.which", return_value="/usr/bin/codex"):
+                with patch("subprocess.run", return_value=_proc(stdout="v1")):
+                    vcli.verify_llm_clis()
         out = capsys.readouterr().out
         assert "2 CLI provider(s) verified" in out
 
@@ -293,8 +294,9 @@ class TestVerifyLlmClis:
         monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
         with patch("pipeline.verify_llm_clis._providers_in_use",
                    return_value={"claude", "codex", "cursor"}):
-            with patch("subprocess.run", return_value=_proc(stdout="version ok")):
-                vcli.verify_llm_clis()
+            with patch("shutil.which", return_value="/usr/bin/x"):
+                with patch("subprocess.run", return_value=_proc(stdout="version ok")):
+                    vcli.verify_llm_clis()
         out = capsys.readouterr().out
         assert "3 CLI provider(s) verified" in out
 

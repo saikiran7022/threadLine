@@ -19,40 +19,11 @@ data/cases.json with backup + dedup. Run:
     python scripts/gen_everyday_unlocks.py --dry-run  # report only
 """
 from __future__ import annotations
-import argparse, json, re, shutil, sys
-from datetime import datetime
-from pathlib import Path
-
-ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "data"
-CASES = DATA / "cases.json"
-
-CANON_FIELDS = {
-    "Energy", "Transport", "Aerospace", "Computing & AI",
-    "Materials & Chem", "Manufacturing", "Consumer Tech", "Earth & Resources",
-}
-CANON_BLOCKERS = {
-    "Energy density", "Compute cost", "Material limits",
-    "Drilling & extraction cost", "Membrane / interface efficiency",
-    "Regulation & public trust", "Manufacturing precision & scale",
-    "Sensing & observability", "Autonomy & control", "Forecasting & uncertainty",
-}
+import sys, pathlib
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from everyday_unlocks_lib import C  # noqa: E402
 
 CASES: list[dict] = []
-
-
-def C(title, era, status, score, frm, unlocks, blockerType,
-      blurb, then, blocker, unlock, now, impact, diff):
-    """Construct a rich case dict (id assigned at merge time)."""
-    assert frm in CANON_FIELDS, f"bad field {frm!r} in {title!r}"
-    assert blockerType in CANON_BLOCKERS, f"bad blockerType {blockerType!r} in {title!r}"
-    assert status in {"revived", "motion", "watch", "stalled"}, status
-    return {
-        "title": title, "era": era, "status": status, "score": score,
-        "from": frm, "unlocks": unlocks, "blockerType": blockerType,
-        "blurb": blurb, "then": then, "blocker": blocker, "unlock": unlock,
-        "now": now, "impact": impact, "diff": diff,
-    }
 
 
 # ============================================================================

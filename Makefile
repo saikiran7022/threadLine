@@ -1,4 +1,4 @@
-.PHONY: install demo demo-reset site live live-small cases review auto auto-full week rejudge ingest cases-mine cases-github cases-seeds cases-sources reverse-caps reverse-signals sources eval migrate api switch help
+.PHONY: install demo demo-reset status site live live-small cases review auto auto-full week rejudge ingest cases-mine cases-github cases-seeds cases-sources reverse-caps reverse-signals sources eval migrate api switch help
 
 help:
 	@echo "make install          — pip install -r requirements.txt"

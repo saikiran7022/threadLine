@@ -259,7 +259,36 @@ def upsert_paper(conn: sqlite3.Connection, rec: dict) -> None:
 
 
 def insert_capability(conn: sqlite3.Connection, paper_id: str, cap: dict) -> int:
-    """Insert a capability and return its rowid."""
+    """Insert or update a capability, deduplicated on (paper_id, description).
+
+    No natural key exists in the source JSON, so this dedupes on the
+    (paper_id, description) pair to keep reruns of migrate.py from doubling
+    up rows every time the same processed/extracted capabilities file is
+    re-imported.
+    """
+    description = cap.get("capability", cap.get("description", ""))
+    existing = conn.execute(
+        "SELECT id FROM capabilities WHERE paper_id IS ? AND description IS ?",
+        (paper_id, description),
+    ).fetchone()
+    params = {
+        "paper_id": paper_id,
+        "description": description,
+        "blocker_classes": _j(cap.get("blocker_classes", [])),
+        "maturity": cap.get("maturity"),
+        "confidence": cap.get("confidence"),
+        "field": cap.get("field", ""),
+        "raw_json": json.dumps(cap),
+    }
+    if existing:
+        conn.execute(
+            """UPDATE capabilities SET blocker_classes=:blocker_classes,
+               maturity=:maturity, confidence=:confidence, field=:field,
+               raw_json=:raw_json WHERE id=:id""",
+            {**params, "id": existing["id"]},
+        )
+        return existing["id"]
+
     cur = conn.execute(
         """
         INSERT INTO capabilities (paper_id, description, blocker_classes, maturity,
@@ -267,45 +296,42 @@ def insert_capability(conn: sqlite3.Connection, paper_id: str, cap: dict) -> int
         VALUES (:paper_id, :description, :blocker_classes, :maturity,
             :confidence, :field, :raw_json)
         """,
-        {
-            "paper_id": paper_id,
-            "description": cap.get("capability", cap.get("description", "")),
-            "blocker_classes": _j(cap.get("blocker_classes", [])),
-            "maturity": cap.get("maturity"),
-            "confidence": cap.get("confidence"),
-            "field": cap.get("field", ""),
-            "raw_json": json.dumps(cap),
-        },
+        params,
     )
     return cur.lastrowid
 
 
 def upsert_signal(conn: sqlite3.Connection, sig: dict, paper_id: str | None = None) -> int:
-    """Insert a signal (no natural key — always insert fresh)."""
-    # Deduplicate by (case_id, paper_id) for pipeline signals to avoid re-inserts
-    if paper_id and sig.get("provenance") == "pipeline":
-        existing = conn.execute(
-            "SELECT id FROM signals WHERE case_id=? AND paper_id=?",
-            (sig.get("caseId"), paper_id),
-        ).fetchone()
-        if existing:
-            # Update scores on re-run
-            conn.execute(
-                """UPDATE signals SET judge_score=?, extraction_confidence=?,
-                   headline=?, delta=?, rationale=?, mechanism=?, match_source=?
-                   WHERE id=?""",
-                (
-                    sig.get("scores", {}).get("judge"),
-                    sig.get("scores", {}).get("extraction_confidence"),
-                    sig.get("headline", ""),
-                    sig.get("delta", 0),
-                    sig.get("rationale"),
-                    sig.get("mechanism"),
-                    sig.get("match_source"),
-                    existing["id"],
-                ),
-            )
-            return existing["id"]
+    """Insert or update a signal, deduplicated on (case_id, headline, paper_id).
+
+    Runs unconditionally (not just for provenance=="pipeline") so seed signals
+    and pipeline signals whose source paper couldn't be resolved (paper_id is
+    None) are also deduplicated/updated on rerun instead of accumulating
+    duplicate rows. SQLite's IS operator treats NULL as equal to NULL, so this
+    also matches correctly when paper_id is None.
+    """
+    existing = conn.execute(
+        "SELECT id FROM signals WHERE case_id IS ? AND headline IS ? AND paper_id IS ?",
+        (sig.get("caseId"), sig.get("headline", ""), paper_id),
+    ).fetchone()
+    if existing:
+        # Update scores on re-run
+        conn.execute(
+            """UPDATE signals SET judge_score=?, extraction_confidence=?,
+               headline=?, delta=?, rationale=?, mechanism=?, match_source=?
+               WHERE id=?""",
+            (
+                sig.get("scores", {}).get("judge"),
+                sig.get("scores", {}).get("extraction_confidence"),
+                sig.get("headline", ""),
+                sig.get("delta", 0),
+                sig.get("rationale"),
+                sig.get("mechanism"),
+                sig.get("match_source"),
+                existing["id"],
+            ),
+        )
+        return existing["id"]
 
     cur = conn.execute(
         """

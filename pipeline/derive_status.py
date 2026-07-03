@@ -7,10 +7,27 @@ Why this exists
 ``seed_to_cases.py`` and the bulk-ingest paths assign every freshly mined case a
 placeholder ``status="stalled"`` plus a *coarse blocker-class maturity prior*
 (stored as ``score`` in the curated schema, ``impactScore`` in the mined
-schema). Only cases that flow through ``correlate.py`` get their status
-re-derived from a real revival score (``correlate.py`` ~L413). The 10k-case seed
-corpus never sees correlate, so it is frozen at "stalled" — ~94% of the catalog
-— which is both wrong and makes the product look dead.
+schema).
+
+NOTE — this stage's guard only protects cases still sitting at "stalled" at
+the moment it runs. It is NOT true that only cases which matched a capability
+in ``correlate.py`` get their status touched there: ``correlate.py``'s final
+status-rederivation loop (~L473-477, ``for case in cases: ... case["status"]
+= ...``) iterates over the *entire* ``cases.json`` list unconditionally on
+every invocation, regardless of whether a given case received a new signal
+this run. Because most seeded/mined cases already carry a "score"/
+"impactScore" prior of 30-45, that loop's own thresholds (score>=25 ->
+"watch") will flip most of the "stalled" corpus to "watch" the first time
+``correlate.run()`` actually executes against the full corpus — and since
+``run.py`` calls ``correlate.run()`` before ``derive_status.run()``, this
+stage's guard (``if current != "stalled": continue``) will then skip almost
+every case on that and all subsequent runs, because they are no longer
+"stalled" by the time this stage sees them. In other words: this stage's
+"never demote / only touch stalled cases" design is not neutralized by
+anything in this file — it is neutralized by ``correlate.py``'s blanket
+status loop running first. See ``pipeline/correlate.py`` — the fix belongs
+there (restrict that loop to cases present in ``by_case``, i.e. cases that
+actually matched a capability this run), not in this module.
 
 This stage computes a per-case *composite revival score* from features already
 present in the data and promotes cases out of "stalled" accordingly. It is:

@@ -77,6 +77,20 @@ def _row_to_dict(row: sqlite3.Row) -> dict:
     return d
 
 
+def _fts_query(q: str) -> str:
+    """Turn free-text user input into a safe FTS5 MATCH query.
+
+    FTS5's MATCH operand has its own query syntax (boolean operators,
+    column filters, NEAR(), hyphen-prefixed NOT tokens, unterminated quotes,
+    bare `*`, ...) that ordinary search-box input can accidentally trigger,
+    raising sqlite3.OperationalError. Wrap each whitespace-separated token in
+    double quotes so it is always treated as a literal phrase; embedded quotes
+    are escaped by doubling per FTS5 string-literal syntax.
+    """
+    tokens = q.split()
+    return " ".join('"' + tok.replace('"', '""') + '"' for tok in tokens)
+
+
 def _paginate(total: int, page: int, per_page: int) -> dict:
     return {
         "total": total,
@@ -155,11 +169,19 @@ def list_cases(
             params.append(min_score)
 
         if q:
-            # FTS5 search
-            fts_rows = conn.execute(
-                "SELECT id FROM cases_fts WHERE cases_fts MATCH ? ORDER BY rank LIMIT 1000",
-                (q,),
-            ).fetchall()
+            # FTS5 search — sanitize to a literal-phrase query so operator-like
+            # user input (hyphens, AND/OR/NOT, NEAR(), stray *, unterminated
+            # quotes, ...) can't raise sqlite3.OperationalError.
+            fts_query = _fts_query(q)
+            if not fts_query:
+                return {"items": [], **_paginate(0, page, per_page)}
+            try:
+                fts_rows = conn.execute(
+                    "SELECT id FROM cases_fts WHERE cases_fts MATCH ? ORDER BY rank LIMIT 1000",
+                    (fts_query,),
+                ).fetchall()
+            except sqlite3.OperationalError:
+                raise HTTPException(status_code=400, detail="invalid search query")
             fts_ids = tuple(r["id"] for r in fts_rows)
             if not fts_ids:
                 return {"items": [], **_paginate(0, page, per_page)}

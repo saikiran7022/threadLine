@@ -5,7 +5,7 @@
 
 ## What this repo is
 
-Python pipeline + single static `site/index.html` that maps **stalled “cases”** to **new paper capabilities** via shared `taxonomy.json` blocker classes. No database in v0.
+Python pipeline + single static `site/index.html` that maps **stalled “cases”** to **new paper capabilities** via shared `taxonomy.json` blocker classes. Canonical data lives in flat JSON under `data/`; an optional SQLite + FastAPI layer (`pipeline/migrate.py`, `api/main.py`) can serve the same data over HTTP for larger datasets or non-static deployments — see "Optional SQLite + FastAPI API" below.
 
 ## Commands
 
@@ -198,6 +198,28 @@ just want it as a last-resort backup behind Claude (and Codex), do nothing —
 Available models: run `cursor agent --list-models` or see
 `scripts/threadline_cursor_env.sh` for the confirmed slug list.
 
+## Multiple accounts / provider profiles (`scripts/switch.sh`)
+
+If you hit per-account rate limits and have a second Claude/Cursor account (or
+just want a one-command way to flip between providers), use the profile
+switcher instead of exporting `THREADLINE_*` vars by hand:
+
+```bash
+cp .env.profiles.example .env.profiles   # gitignored — fill in your extra keys
+source scripts/switch.sh claude          # first Claude account (default)
+source scripts/switch.sh claude2         # second Claude account (ANTHROPIC_API_KEY_2)
+source scripts/switch.sh cursor          # Cursor CLI, Claude-tier models
+source scripts/switch.sh cursor2         # second Cursor account (CURSOR_API_KEY_2)
+source scripts/switch.sh codex           # Codex CLI / ChatGPT Plus
+source scripts/switch.sh auto            # Claude → Cursor failover chain
+source scripts/switch.sh list            # show all profiles + current chains
+source scripts/switch.sh reset           # unset overrides, revert to defaults
+```
+
+`make switch` prints the same profile list + currently active chains without
+sourcing anything. `.env.profiles` is gitignored — never commit real keys to
+`.env.profiles.example`.
+
 ### Research-quality Cursor models (recommended)
 
 ThreadLine's value is in the **judge** step — connecting stalled cases to new
@@ -284,6 +306,24 @@ credentials are validated on the first real API call.
 
 **Default: off.** `--verify-llm-clis` is not enabled by default so CI/dry-run
 runs are unaffected. Turn it on manually or via `THREADLINE_VERIFY_CLIS=1`.
+
+## Optional SQLite + FastAPI API
+
+The static `site/index.html` + `site/data.js` path is the default and requires
+no server. For larger datasets or a non-static deployment, `data/*.json` can
+also be served over HTTP from SQLite:
+
+```bash
+make migrate     # python -m pipeline.migrate — one-shot import of data/*.json into data/threadline.db
+make api         # uvicorn api.main:app --reload --port 8000
+```
+
+`api/main.py` reads `data/threadline.db` and exposes `/health`, `/stats`,
+`/taxonomy`, `/cases`, `/signals`, and `/runs`. `render.yaml` and `Dockerfile`
+at the repo root deploy this API server (e.g. to Render.com) as an
+alternative or complement to the static-site deploy in "Deploy the static
+site" in README.md — the DB is rebuilt from the same `data/*.json` files, so
+either path (or both) can be kept in sync from the same pipeline output.
 
 ## Editing content
 

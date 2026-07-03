@@ -58,8 +58,17 @@ def _load_cache() -> dict[str, list[float]]:
         return _cache
     if CACHE_FILE.is_file():
         try:
-            _cache = json.loads(CACHE_FILE.read_text())
+            loaded = json.loads(CACHE_FILE.read_text())
         except (ValueError, OSError):
+            loaded = None
+        if isinstance(loaded, dict):
+            _cache = loaded
+        else:
+            if loaded is not None:
+                print(
+                    f"[embeddings] {CACHE_FILE} did not contain a JSON object "
+                    f"(got {type(loaded).__name__}); resetting cache"
+                )
             _cache = {}
     else:
         _cache = {}
@@ -98,7 +107,14 @@ def _resolve_provider_model() -> tuple[str, str]:
 
 
 def _embed_ollama(model: str, texts: list[str]) -> list[list[float]]:
-    """Local Ollama via HTTP — no key, no pip dep. One /api/embeddings call per text."""
+    """Local Ollama via HTTP — no key, no pip dep. One /api/embeddings call per text.
+
+    If a request partway through the batch fails, the EmbeddingError raised
+    carries a `.partial` attribute holding the vectors successfully fetched
+    so far (in order, matching the leading slice of `texts`). Callers can use
+    this to cache the partial progress instead of re-fetching the whole batch
+    on retry.
+    """
     host = os.environ.get("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
     out: list[list[float]] = []
     for text in texts:
@@ -111,10 +127,14 @@ def _embed_ollama(model: str, texts: list[str]) -> list[list[float]]:
             with urllib.request.urlopen(req, timeout=120) as r:
                 data = json.loads(r.read())
         except Exception as e:  # noqa: BLE001 — surface as EmbeddingError
-            raise EmbeddingError(f"ollama embeddings request failed: {e}") from e
+            err = EmbeddingError(f"ollama embeddings request failed: {e}")
+            err.partial = out
+            raise err from e
         vec = data.get("embedding")
         if not isinstance(vec, list):
-            raise EmbeddingError(f"ollama embeddings: unexpected response {data!r}")
+            err = EmbeddingError(f"ollama embeddings: unexpected response {data!r}")
+            err.partial = out
+            raise err from None
         out.append([float(x) for x in vec])
     return out
 
@@ -189,7 +209,18 @@ def embed(texts: list[str]) -> list[list[float]]:
 
     if missing_idx:
         missing_texts = [texts[i] for i in missing_idx]
-        vectors = fn(model, missing_texts)
+        try:
+            vectors = fn(model, missing_texts)
+        except EmbeddingError as e:
+            # Cache whatever the provider already fetched before failing, so a
+            # retry after a transient blip doesn't re-fetch the whole batch.
+            partial = getattr(e, "partial", None)
+            if partial:
+                for i, vec in zip(missing_idx, partial):
+                    results[i] = vec
+                    cache[keys[i]] = vec
+                _flush_cache()
+            raise
         if len(vectors) != len(missing_texts):
             raise EmbeddingError(
                 f"embeddings: provider {provider!r} returned "
@@ -200,7 +231,12 @@ def embed(texts: list[str]) -> list[list[float]]:
             cache[keys[i]] = vec
         _flush_cache()
 
-    return [r for r in results if r is not None]
+    if any(r is None for r in results):
+        raise EmbeddingError(
+            "embeddings: internal error — missing vector(s) for some input "
+            "text(s) after fetch; refusing to silently return a shorter list"
+        )
+    return results
 
 
 def cosine(a: list[float], b: list[float]) -> float:

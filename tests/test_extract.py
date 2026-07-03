@@ -1,0 +1,273 @@
+"""Tests for pipeline/extract.py — no network, no LLM calls except mocked."""
+from __future__ import annotations
+
+import json
+
+import pytest
+
+import pipeline.extract as extract_mod
+
+
+TAX = {
+    "fields": ["Energy", "Transport", "Computing & AI", "Materials & Chem"],
+    "blocker_classes": {
+        "energy.density": {"label": "Energy density", "description": "..."},
+        "material.limits": {"label": "Material limits", "description": "..."},
+    },
+    "arxiv_categories": {
+        "cond-mat.mtrl-sci": "Materials & Chem",
+        "cs.LG": "Computing & AI",
+    },
+}
+
+
+# --------------------------------------------------------------------------- #
+# _gate_prompt — source-type routing
+# --------------------------------------------------------------------------- #
+
+class TestGatePrompt:
+    def test_rss_uses_non_academic_prompt(self):
+        prompt = extract_mod._gate_prompt("rss", "taxonomy text", {
+            "title": "Some News", "abstract": "abstract text",
+        })
+        assert "NOT an academic paper" in prompt
+        assert "Source: Some News" in prompt
+
+    def test_github_archived_uses_non_academic_prompt(self):
+        prompt = extract_mod._gate_prompt("github_archived", "taxonomy text", {
+            "title": "some/repo", "abstract": "readme text",
+        })
+        assert "NOT an academic paper" in prompt
+
+    def test_arxiv_uses_academic_prompt(self):
+        prompt = extract_mod._gate_prompt("arxiv", "taxonomy text", {
+            "title": "A Paper", "abstract": "abstract text",
+        })
+        assert "Paper title: A Paper" in prompt
+        assert "NOT an academic paper" not in prompt
+
+    def test_semantic_scholar_uses_academic_prompt(self):
+        prompt = extract_mod._gate_prompt("semantic_scholar", "taxonomy text", {
+            "title": "A Paper", "abstract": "abstract text",
+        })
+        assert "Paper title: A Paper" in prompt
+
+    def test_unknown_source_type_defaults_to_academic_prompt(self):
+        prompt = extract_mod._gate_prompt("some_new_source", "taxonomy text", {
+            "title": "A Paper", "abstract": "abstract text",
+        })
+        assert "Paper title: A Paper" in prompt
+
+    def test_abstract_truncated_to_2000_chars(self):
+        long_abstract = "x" * 5000
+        prompt = extract_mod._gate_prompt("arxiv", "taxonomy text", {
+            "title": "T", "abstract": long_abstract,
+        })
+        assert "x" * 2000 in prompt
+        assert "x" * 2001 not in prompt
+
+
+# --------------------------------------------------------------------------- #
+# _heuristic_extract — keyword-to-blocker-class mapping (--dry-run)
+# --------------------------------------------------------------------------- #
+
+class TestHeuristicExtract:
+    def test_matching_keyword_returns_record(self):
+        item = {
+            "title": "Battery anode breakthrough", "abstract": "New anode material.",
+            "category": "cond-mat.mtrl-sci",
+        }
+        rec = extract_mod._heuristic_extract(item, TAX)
+        assert rec is not None
+        assert "energy.density" in rec["blocker_classes"]
+
+    def test_no_keyword_match_returns_none(self):
+        item = {
+            "title": "A totally unrelated topic", "abstract": "Nothing matches here.",
+            "category": "cond-mat.mtrl-sci",
+        }
+        assert extract_mod._heuristic_extract(item, TAX) is None
+
+    def test_multiple_keyword_matches_all_included(self):
+        item = {
+            "title": "Battery alloy composite", "abstract": "cathode and corrosion resistant coating",
+            "category": "cond-mat.mtrl-sci",
+        }
+        rec = extract_mod._heuristic_extract(item, TAX)
+        assert rec is not None
+        assert "energy.density" in rec["blocker_classes"]
+        assert "material.limits" in rec["blocker_classes"]
+
+    def test_field_derived_from_known_category(self):
+        item = {
+            "title": "New alloy composite", "abstract": "corrosion resistant coating",
+            "category": "cond-mat.mtrl-sci",
+        }
+        rec = extract_mod._heuristic_extract(item, TAX)
+        assert rec["field"] == "Materials & Chem"
+
+    def test_unknown_category_defaults_to_computing_ai(self):
+        item = {
+            "title": "battery anode research", "abstract": "anode material",
+            "category": "some.unknown.category",
+        }
+        rec = extract_mod._heuristic_extract(item, TAX)
+        assert rec["field"] == "Computing & AI"
+
+    def test_missing_category_defaults_to_computing_ai(self):
+        item = {"title": "battery anode research", "abstract": "anode material"}
+        rec = extract_mod._heuristic_extract(item, TAX)
+        assert rec["field"] == "Computing & AI"
+
+    def test_field_with_arrow_suffix_stripped(self):
+        tax = dict(TAX)
+        tax["arxiv_categories"] = {"cond-mat.mtrl-sci": "Parent -> Materials & Chem"}
+        item = {
+            "title": "battery anode research", "abstract": "anode material",
+            "category": "cond-mat.mtrl-sci",
+        }
+        rec = extract_mod._heuristic_extract(item, tax)
+        assert rec["field"] == "Materials & Chem"
+
+    def test_case_insensitive_keyword_match(self):
+        item = {
+            "title": "BATTERY ANODE Research", "abstract": "",
+            "category": "cond-mat.mtrl-sci",
+        }
+        rec = extract_mod._heuristic_extract(item, TAX)
+        assert rec is not None
+
+    def test_fixed_confidence_and_maturity(self):
+        item = {
+            "title": "battery anode research", "abstract": "",
+            "category": "cond-mat.mtrl-sci",
+        }
+        rec = extract_mod._heuristic_extract(item, TAX)
+        assert rec["maturity"] == 2
+        assert rec["confidence"] == 0.6
+
+
+# --------------------------------------------------------------------------- #
+# run() --dry-run: never mutates the real harvest queue
+# --------------------------------------------------------------------------- #
+
+class TestRunDryRun:
+    def _setup(self, tmp_path, monkeypatch, inbox_items):
+        data = tmp_path / "data"
+        data.mkdir()
+        inbox_f = data / "inbox.json"
+        caps_f = data / "extracted_capabilities.json"
+        inbox_f.write_text(json.dumps(inbox_items))
+        caps_f.write_text("[]")
+        (tmp_path / "taxonomy.json").write_text(json.dumps(TAX))
+
+        monkeypatch.setattr(extract_mod, "ROOT", tmp_path)
+        monkeypatch.setattr(extract_mod, "DATA", data)
+        monkeypatch.setattr(extract_mod, "INBOX", inbox_f)
+        monkeypatch.setattr(extract_mod, "CAPS_OUT", caps_f)
+        return inbox_f, caps_f
+
+    def test_dry_run_does_not_clear_inbox(self, tmp_path, monkeypatch):
+        items = [
+            {"id": "a:1", "source": "arxiv", "title": "battery anode research",
+             "abstract": "", "category": "cond-mat.mtrl-sci", "url": "", "published": ""},
+        ]
+        inbox_f, caps_f = self._setup(tmp_path, monkeypatch, items)
+
+        out = extract_mod.run(dry_run=True)
+
+        assert len(out) == 1
+        # --dry-run must write back the FULL original inbox, unchanged.
+        assert json.loads(inbox_f.read_text()) == items
+
+    def test_dry_run_kept_and_skipped_counts(self, tmp_path, monkeypatch):
+        items = [
+            {"id": "a:1", "source": "arxiv", "title": "battery anode research",
+             "abstract": "", "category": "cond-mat.mtrl-sci", "url": "", "published": ""},
+            {"id": "a:2", "source": "arxiv", "title": "unrelated topic entirely",
+             "abstract": "nothing matches", "category": "cs.LG", "url": "", "published": ""},
+        ]
+        inbox_f, caps_f = self._setup(tmp_path, monkeypatch, items)
+
+        out = extract_mod.run(dry_run=True)
+
+        assert len(out) == 1
+        assert out[0]["source_id"] == "a:1"
+
+
+# --------------------------------------------------------------------------- #
+# run() live path — crash-safe resume via _flush_locked
+# --------------------------------------------------------------------------- #
+
+class TestRunLiveCrashSafeResume:
+    def _setup(self, tmp_path, monkeypatch, inbox_items):
+        data = tmp_path / "data"
+        data.mkdir()
+        inbox_f = data / "inbox.json"
+        caps_f = data / "extracted_capabilities.json"
+        inbox_f.write_text(json.dumps(inbox_items))
+        caps_f.write_text("[]")
+        (tmp_path / "taxonomy.json").write_text(json.dumps(TAX))
+
+        monkeypatch.setattr(extract_mod, "ROOT", tmp_path)
+        monkeypatch.setattr(extract_mod, "DATA", data)
+        monkeypatch.setattr(extract_mod, "INBOX", inbox_f)
+        monkeypatch.setattr(extract_mod, "CAPS_OUT", caps_f)
+        return inbox_f, caps_f
+
+    @staticmethod
+    def _mk_item(n):
+        return {"id": f"a:{n}", "source": "arxiv", "title": f"Paper {n}",
+                "abstract": "abstract text", "url": "", "published": ""}
+
+    def test_limit_slice_leaves_remainder_untouched(self, tmp_path, monkeypatch):
+        items = [self._mk_item(1), self._mk_item(2), self._mk_item(3)]
+        inbox_f, caps_f = self._setup(tmp_path, monkeypatch, items)
+
+        def fake_ask_role(role, prompt, max_tokens=None):
+            if role == "gate":
+                return "YES"
+            return json.dumps({
+                "capability": "does something", "field": "Energy",
+                "blocker_classes": ["energy.density"], "maturity": 3, "confidence": 0.8,
+            })
+
+        monkeypatch.setattr(extract_mod.llm, "ask_role", fake_ask_role)
+
+        out = extract_mod.run(dry_run=False, limit=2, extract_workers=1)
+
+        assert len(out) == 2
+        remaining_inbox = json.loads(inbox_f.read_text())
+        # Only the un-sliced remainder (item 3) should still be in inbox.json.
+        assert [it["id"] for it in remaining_inbox] == ["a:3"]
+
+    def test_llm_failure_flushes_only_completed_items(self, tmp_path, monkeypatch):
+        items = [self._mk_item(1), self._mk_item(2), self._mk_item(3)]
+        inbox_f, caps_f = self._setup(tmp_path, monkeypatch, items)
+
+        def fake_ask_role(role, prompt, max_tokens=None):
+            if "Paper 2" in prompt:
+                raise RuntimeError("quota exceeded")
+            if role == "gate":
+                return "YES"
+            return json.dumps({
+                "capability": "does something", "field": "Energy",
+                "blocker_classes": ["energy.density"], "maturity": 3, "confidence": 0.8,
+            })
+
+        monkeypatch.setattr(extract_mod.llm, "ask_role", fake_ask_role)
+
+        with pytest.raises(SystemExit):
+            extract_mod.run(dry_run=False, limit=None, extract_workers=1)
+
+        remaining_ids = {it["id"] for it in json.loads(inbox_f.read_text())}
+        # Item 1 completed successfully before the failure -> removed.
+        assert "a:1" not in remaining_ids
+        # Item 2 (the failing one) and item 3 (never confirmed complete)
+        # must remain so a rerun can retry them.
+        assert "a:2" in remaining_ids
+        assert "a:3" in remaining_ids
+
+        caps = json.loads(caps_f.read_text())
+        assert len(caps) == 1
+        assert caps[0]["source_id"] == "a:1"

@@ -55,17 +55,20 @@ def run(db_path=DB_PATH) -> dict:
             processed = json.loads(proc_path.read_text())
             seen_papers: set[str] = set()
             for entry in processed:
-                # Each entry may have paper context embedded
-                paper_id = entry.get("arxiv_id") or entry.get("paper_id") or entry.get("id", "")
+                # Each entry may have paper context embedded. extract.py writes
+                # source_id/source_title/source_url/published (see extract.py
+                # ~lines 194, 262); fall back to the older arxiv_id/paper_id/id
+                # keys for any legacy-format files.
+                paper_id = entry.get("source_id") or entry.get("arxiv_id") or entry.get("paper_id") or entry.get("id", "")
                 if not paper_id:
                     continue
                 if paper_id not in seen_papers:
                     paper_rec = {
                         "id": paper_id,
-                        "title": entry.get("paper_title", entry.get("title", "")),
+                        "title": entry.get("source_title", entry.get("paper_title", entry.get("title", ""))),
                         "abstract": entry.get("abstract", entry.get("summary", "")),
                         "source": entry.get("source", "arxiv"),
-                        "url": entry.get("url", entry.get("link", "")),
+                        "url": entry.get("source_url", entry.get("url", entry.get("link", ""))),
                         "published": entry.get("published", ""),
                     }
                     upsert_paper(conn, paper_rec)
@@ -88,8 +91,17 @@ def run(db_path=DB_PATH) -> dict:
         if ext_path.exists():
             extracted = json.loads(ext_path.read_text())
             for entry in extracted:
-                paper_id = entry.get("arxiv_id") or entry.get("paper_id") or entry.get("id", "")
+                paper_id = entry.get("source_id") or entry.get("arxiv_id") or entry.get("paper_id") or entry.get("id", "")
                 if paper_id:
+                    # Ensure the referencing paper row exists (FK: capabilities.paper_id -> papers.id)
+                    upsert_paper(conn, {
+                        "id": paper_id,
+                        "title": entry.get("source_title", entry.get("paper_title", entry.get("title", ""))),
+                        "abstract": entry.get("abstract", entry.get("summary", "")),
+                        "source": entry.get("source", "arxiv"),
+                        "url": entry.get("source_url", entry.get("url", entry.get("link", ""))),
+                        "published": entry.get("published", ""),
+                    })
                     cap = {
                         "capability": entry.get("capability", entry.get("description", "")),
                         "blocker_classes": entry.get("blocker_classes", []),

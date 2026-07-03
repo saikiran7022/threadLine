@@ -130,6 +130,11 @@ python -m pipeline.run --judge              # + Sonnet relevance judging per mat
 python -m pipeline.run --extract-limit 25  # process 25 papers this run; rerun to drain
 ```
 
+**Fully automated (no human steps):** `python -m pipeline.run --auto --judge`
+(or `make auto`) also mines new cases and auto-accepts validated candidates
+above a confidence threshold before running the paper pipeline — see
+"Automated pipeline (`--auto`)" in `CLAUDE.md` for the full flow and flags.
+
 Extract is **crash-safe**: progress is flushed to disk after every paper; rerun
 the same command to resume from exactly where you left off.
 
@@ -206,9 +211,14 @@ safe to run on a cron or manually each week.
 | `make site` | Rebuild `site/data.js` from `data/*.json` only (fast, no LLM) |
 | `make live` | Full judged pipeline (needs network + LLM backend) |
 | `make live-small` | Live pipeline, extract at most 25 papers + judge |
+| `make auto` | Fully automated: mine cases → auto-accept → ingest → correlate+judge → site |
+| `make auto-full` | `make auto` + pull cases from external APIs (ClinicalTrials, SBIR, Patents) |
 | `make cases` | Mine stalled-case candidates from Wikipedia (LLM) |
 | `make review` | Interactive review TUI for mined candidates |
 | `make week` | Weekly refresh: small arXiv pass + judge, then case mining |
+| `make migrate` | One-shot import of `data/*.json` into SQLite (`data/threadline.db`) |
+| `make api` | Start the FastAPI server locally (`uvicorn api.main:app --port 8000`) |
+| `make switch` | Show LLM provider profiles + current chains (see `.env.profiles.example`) |
 
 > ⚠ **Never run `make demo` or `make demo-reset` while a live harvest is in
 > progress** — it wipes `data/inbox.json` and `data/extracted_capabilities.json`.
@@ -247,6 +257,12 @@ or OpenAI in one command:
 source scripts/threadline_codex_plus_env.sh   # ChatGPT Plus, no OPENAI_API_KEY needed
 source scripts/threadline_cursor_env.sh        # Cursor CLI fallback (IDE ≥ 3.7)
 ```
+
+**Multiple accounts** (e.g. a second Claude or Cursor account to dodge
+per-account rate limits): `cp .env.profiles.example .env.profiles`, then
+`source scripts/switch.sh <profile>` (`claude` / `claude2` / `cursor` /
+`cursor2` / `codex` / `auto` / `list`) — see `.env.profiles.example` and
+`CLAUDE.md`'s "Multiple accounts / provider profiles" section.
 
 Full model tables, CLI auth steps, and failover chain docs: **[CLAUDE.md](CLAUDE.md)**.
 
@@ -316,6 +332,21 @@ python3 -m http.server --directory site
 
 > `site/.nojekyll` is committed — required for GitHub Pages to serve files that
 > start with an underscore.
+
+### Alternative: SQLite + FastAPI server
+
+Instead of (or alongside) the static site, `data/*.json` can be served over
+HTTP from SQLite:
+
+```bash
+make migrate   # python -m pipeline.migrate — one-shot import of data/*.json → data/threadline.db
+make api       # uvicorn api.main:app --reload --port 8000
+```
+
+`api/main.py` exposes `/health`, `/stats`, `/taxonomy`, `/cases`, `/signals`,
+and `/runs`. `render.yaml` and `Dockerfile` at the repo root deploy this API
+server (e.g. one-click Blueprint deploy on Render.com). See "Optional SQLite +
+FastAPI API" in `CLAUDE.md` for details.
 
 ---
 

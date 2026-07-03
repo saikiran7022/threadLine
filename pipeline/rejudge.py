@@ -63,8 +63,7 @@ def _judge_signal(case: dict, signal: dict) -> float:
     try:
         return max(0.0, min(1.0, float(txt.strip())))
     except ValueError:
-        print(f"  [WARN] unparseable judge response: {txt!r}")
-        return 0.0
+        raise ValueError(f"unparseable judge response: {txt!r}") from None
 
 
 def run(limit: int | None = None) -> None:
@@ -98,8 +97,11 @@ def run(limit: int | None = None) -> None:
         try:
             score = _judge_signal(case, sig)
         except Exception as exc:
-            print(f"  [FAIL] signal {idx} ({sig['caseId']}): {exc}")
-            score = 0.0
+            # Transient failure (network error, rate limit, unparseable reply, etc.)
+            # Leave scores['judge'] as None so a future rejudge run retries this
+            # signal instead of permanently baking in a false 0.0 verdict.
+            print(f"  [FAIL-RETRY] signal {idx} ({sig['caseId']}): {exc}")
+            continue
 
         sig["scores"]["judge"] = score
         updated += 1

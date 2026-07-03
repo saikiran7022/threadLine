@@ -12,5 +12,7 @@ This repo is worked on by multiple AI assistants (Cursor + Claude Code).
    rerun (see `pipeline/extract.py`).
 5. Never run `make demo` / `demo_reset` while a live harvest is pending — it
    wipes `data/inbox.json` and `data/extracted_capabilities.json`.
-6. Never auto-publish mined cases to `data/cases.json`; write candidates to
-   `data/case_candidates.json` for human review.
+6. Auto-accept (`pipeline/auto_accept.py`, run via `--auto`) promotes validated
+   candidates with confidence >= 0.65 directly to `data/cases.json`;
+   below-threshold candidates stay in `data/case_candidates.json` for optional
+   manual review (`make review`).

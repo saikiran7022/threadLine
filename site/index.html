@@ -739,6 +739,16 @@ function normalizeCase(c){
   o.impact      = Array.isArray(o.impact) ? o.impact : [];
   return o;
 }
+
+/* Escape free text (case/signal fields from data.js, or raw user input from
+   the community form) before it lands inside an innerHTML template — every
+   render function below interpolates into innerHTML, not textContent, so
+   this is the one thing standing between "cost < $100/kWh" and a broken
+   card (or, for user-submitted text, a DOM/script injection into the
+   user's own page). */
+function escapeHtml(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
 CASES = CASES.map(normalizeCase);
 
 const STATUS = {revived:{c:"#54D6BE",l:"revived",b:"b-revived"},motion:{c:"#FFAE42",l:"in motion",b:"b-motion"},watch:{c:"#C9B79C",l:"watchlist",b:"b-watch"},stalled:{c:"#8FA3BC",l:"stalled",b:"b-stalled"}};
@@ -932,7 +942,7 @@ function buildSignalRow(s){
   row.innerHTML = `
     <div class="date"><b>${d||""}</b>${m||""}</div>
     <div class="what">
-      <span class="src">${s.channel||"signal"}</span>${s.headline} → <span class="case-ref">${c.title}</span>
+      <span class="src">${escapeHtml(s.channel||"signal")}</span>${escapeHtml(s.headline)} → <span class="case-ref">${escapeHtml(c.title)}</span>
       ${renderSignalTrust(s)}
     </div>
     <div class="delta ${delta>=0?"up":"dn"}">${delta>=0?"+":""}${delta}<small>revival score</small></div>`;
@@ -1121,7 +1131,7 @@ if (!SIGNALS.length) {
       <div class="mono" style="font-size:.7rem;margin:.55rem 0 .2rem">${statusChips(p)}</div>
       <div class="d-sub" style="margin-top:.8rem">strongest cases</div>
       <div style="display:flex;flex-direction:column;gap:.4rem;max-height:280px;overflow:auto">${
-        sample.map(c=>`<button type="button" class="chip" style="text-align:left;white-space:normal" onclick="openCase('${c.id}')">${c.title} <span style="color:${caseStatusMeta(c.status).c}">· ${caseStatusMeta(c.status).l}</span></button>`).join('')
+        sample.map(c=>`<button type="button" class="chip" style="text-align:left;white-space:normal" onclick="openCase('${escapeHtml(c.id)}')">${escapeHtml(c.title)} <span style="color:${caseStatusMeta(c.status).c}">· ${caseStatusMeta(c.status).l}</span></button>`).join('')
       }</div>
       ${p.count>sample.length?`<p class="hint" style="margin-top:.55rem">+${p.count-sample.length} more — filter the case browser below by field.</p>`:''}`;
   }
@@ -1234,10 +1244,10 @@ function renderCards(){
     d.className="card"; d.onclick=()=>openCase(c.id);
     d.innerHTML=`
       <span class="badge ${caseStatusMeta(c.status).b}">${caseStatusMeta(c.status).l}</span>
-      <div class="era">${c.era}</div>
-      <h3>${c.title}</h3>
-      <div class="route">${c.from} <span style="color:var(--signal)">→</span> <b>${c.unlocks.join(" + ")}</b></div>
-      <p>${c.blurb}</p>
+      <div class="era">${escapeHtml(c.era)}</div>
+      <h3>${escapeHtml(c.title)}</h3>
+      <div class="route">${escapeHtml(c.from)} <span style="color:var(--signal)">→</span> <b>${c.unlocks.map(escapeHtml).join(" + ")}</b></div>
+      <p>${escapeHtml(c.blurb)}</p>
       <div class="scorebar">
         <div class="lab"><span>revival score</span><span>${c.score}</span></div>
         <div class="track"><div class="fill" style="width:${c.score}%"></div></div>
@@ -1275,52 +1285,103 @@ function srcHost(url){
   try{ return new URL(url).hostname.replace(/^www\./,""); }
   catch(e){ return "source"; }
 }
-function openCase(id, opts){
-  opts = opts || {};
-  const c=CASES.find(x=>x.id===id);
-  if(!c) return;
-  if(opts.fromHash && currentDrawerCase===id && drawer.classList.contains("show")) return;
-  currentDrawerCase = id;
+
+/* ---- lazy detail-chunk loading -------------------------------------------
+   The core bundle (data.js) only carries the fields listed in
+   pipeline/build_site.py's CORE_CASE_FIELDS. The heavy narrative fields
+   (then/blocker/unlock/now/diff/impact/source_url/source_page) live in
+   site/data-detail-<n>.js chunk files, one per c._chunk index, each
+   assigning into window.THREADLINE_DETAILS on load. Because the site must
+   stay openable via file:// (fetch()/XHR is CORS-blocked there), chunks are
+   loaded by injecting a <script> tag rather than fetching them. Cases with
+   no `_chunk` (the inline fallback block, or cases loaded live from the
+   API) already carry every field, so they skip this path entirely. */
+const _loadedDetailChunks = new Set();
+const _pendingDetailCallbacks = {};
+function needsDetailChunk(c){
+  return typeof c._chunk === "number" && !c._detailLoaded;
+}
+function ensureDetailChunk(chunkIdx, cb){
+  if (typeof chunkIdx !== "number") { cb(); return; }
+  if (_loadedDetailChunks.has(chunkIdx)) { cb(); return; }
+  if (_pendingDetailCallbacks[chunkIdx]) { _pendingDetailCallbacks[chunkIdx].push(cb); return; }
+  _pendingDetailCallbacks[chunkIdx] = [cb];
+  const finish = () => {
+    _loadedDetailChunks.add(chunkIdx);
+    const cbs = _pendingDetailCallbacks[chunkIdx] || [];
+    delete _pendingDetailCallbacks[chunkIdx];
+    cbs.forEach(fn => fn());
+  };
+  const s = document.createElement("script");
+  s.src = `data-detail-${chunkIdx}.js`;
+  s.onload = finish;
+  // Chunk missing/404/blocked: degrade gracefully to whatever fields the
+  // core bundle already has — normalizeCase() already defaults then/
+  // blocker/unlock/now/diff/impact to ''/[] so nothing throws.
+  s.onerror = finish;
+  document.head.appendChild(s);
+}
+
+function renderCaseDrawer(c, loading){
   const sm = caseStatusMeta(c.status);
-  const sigRows = SIGNALS.filter(s=>signalCaseId(s)===id);
+  const sigRows = SIGNALS.filter(s=>signalCaseId(s)===c.id);
   drawer.innerHTML=`
     <button class="close" onclick="closeDrawer()" aria-label="Close">&times;</button>
-    <div class="d-era">${c.era} · <span style="color:${sm.c}">${sm.l}</span></div>
-    <h2>${c.title}</h2>
-    ${c.source_url?`<a class="case-src" href="${c.source_url}" target="_blank" rel="noopener">source: ${srcHost(c.source_url)} ↗</a>`:""}
+    <div class="d-era">${escapeHtml(c.era)} · <span style="color:${sm.c}">${sm.l}</span></div>
+    <h2>${escapeHtml(c.title)}</h2>
+    ${c.source_url?`<a class="case-src" href="${escapeHtml(c.source_url)}" target="_blank" rel="noopener">source: ${escapeHtml(srcHost(c.source_url))} ↗</a>`:""}
     <div class="d-sub" style="margin-top:.4rem">fields</div>
     <div class="fieldtags">
-      <span class="ftag past">stalled in: ${c.from}</span>
-      ${c.unlocks.map(u=>`<span class="ftag unlock">unlocked by: ${u}</span>`).join("")}
+      <span class="ftag past">stalled in: ${escapeHtml(c.from)}</span>
+      ${c.unlocks.map(u=>`<span class="ftag unlock">unlocked by: ${escapeHtml(u)}</span>`).join("")}
     </div>
+    ${loading?`<p class="hint" id="detail-loading">Loading full case detail…</p>`:""}
     <div class="tl">
-      ${c.then?`<div class="tl-item t-then"><div class="k">Then</div><p>${c.then}</p></div>`:""}
-      ${(c.blocker||c.blockerType)?`<div class="tl-item t-block"><div class="k">Blocker${c.blockerType?` · ${c.blockerType}`:""}</div><p>${c.blocker||""}</p></div>`:""}
-      ${c.unlock?`<div class="tl-item t-unlock"><div class="k">Unlock</div><p>${c.unlock}</p></div>`:""}
-      ${c.now?`<div class="tl-item t-now"><div class="k">Now</div><p>${c.now}</p></div>`:""}
+      ${c.then?`<div class="tl-item t-then"><div class="k">Then</div><p>${escapeHtml(c.then)}</p></div>`:""}
+      ${(c.blocker||c.blockerType)?`<div class="tl-item t-block"><div class="k">Blocker${c.blockerType?` · ${escapeHtml(c.blockerType)}`:""}</div><p>${escapeHtml(c.blocker||"")}</p></div>`:""}
+      ${c.unlock?`<div class="tl-item t-unlock"><div class="k">Unlock</div><p>${escapeHtml(c.unlock)}</p></div>`:""}
+      ${c.now?`<div class="tl-item t-now"><div class="k">Now</div><p>${escapeHtml(c.now)}</p></div>`:""}
     </div>
     ${(c.diff&&c.diff.length)?`<div class="d-sub">what changed since — world diff</div>
     <table class="diff">
       <tr><th class="h-dim">dimension</th><th class="h-then">then</th><th class="h-now">now</th></tr>
-      ${c.diff.map(([d,t,n])=>`<tr><td class="dim">${d}</td><td class="then">${t}</td><td class="now">${n}</td></tr>`).join("")}
+      ${c.diff.map(([d,t,n])=>`<tr><td class="dim">${escapeHtml(d)}</td><td class="then">${escapeHtml(t)}</td><td class="now">${escapeHtml(n)}</td></tr>`).join("")}
     </table>`:""}
     ${(c.impact&&c.impact.length)?`<div class="d-sub">impact — if revived / as revived</div>
     <div class="imp-grid">
-      ${c.impact.map(([v,l])=>`<div class="imp"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("")}
+      ${c.impact.map(([v,l])=>`<div class="imp"><div class="v">${escapeHtml(v)}</div><div class="l">${escapeHtml(l)}</div></div>`).join("")}
     </div>`:""}
     ${sigRows.length?`<div class="d-sub">recent signals</div>`+sigRows.map(s=>`
       <div style="font-size:.84rem;padding:.45rem 0;border-bottom:1px dashed var(--line)">
-        <span class="mono" style="font-size:.66rem;color:var(--muted)">${s.date} · ${s.channel}</span><br>${s.headline}
+        <span class="mono" style="font-size:.66rem;color:var(--muted)">${escapeHtml(s.date)} · ${escapeHtml(s.channel)}</span><br>${escapeHtml(s.headline)}
         ${renderSignalTrust(s)}
         <span style="color:var(--modern);font-family:'Chakra Petch'"> ${signalDelta(s)>=0?"+":""}${signalDelta(s)}</span>
       </div>`).join(""):""}
     <div class="d-sub">revival score</div>
     <div class="scorebar"><div class="lab"><span>blocker coverage × maturity × impact</span><span>${c.score}/100</span></div>
     <div class="track"><div class="fill" style="width:${c.score}%"></div></div></div>`;
+}
+
+function openCase(id, opts){
+  opts = opts || {};
+  const c=CASES.find(x=>x.id===id);
+  if(!c) return;
+  if(opts.fromHash && currentDrawerCase===id && drawer.classList.contains("show")) return;
+  currentDrawerCase = id;
+  const pending = needsDetailChunk(c);
+  renderCaseDrawer(c, pending);
   drawer.classList.add("show"); overlay.classList.add("show");
   if(!opts.fromHash){
     const h = "case=" + encodeURIComponent(id);
     if(location.hash.slice(1) !== h) location.hash = h;
+  }
+  if(pending){
+    ensureDetailChunk(c._chunk, ()=>{
+      const details = window.THREADLINE_DETAILS && window.THREADLINE_DETAILS[id];
+      if(details) Object.assign(c, details);
+      c._detailLoaded = true;
+      if(currentDrawerCase === id) renderCaseDrawer(c, false);
+    });
   }
 }
 function closeDrawerInternal(){
@@ -1380,12 +1441,12 @@ Object.keys(CAPS).forEach(k=>{
     out.innerHTML = `<div class="mono" style="font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;margin-bottom:.4rem">capabilities matched — same field and across fields</div>` +
       CAPS[k].map(([field,what,ids])=>`
         <div class="match-row">
-          <div class="from">${field} →</div>
-          <div class="what">${what}<br>
+          <div class="from">${escapeHtml(field)} →</div>
+          <div class="what">${escapeHtml(what)}<br>
             <span class="links-to">unblocks: ${ids.map(id=>{
               const cc=CASES.find(x=>x.id===id);
               const label = cc ? cc.title : id;
-              return `<button type="button" class="case-link" data-case="${id}">${label}</button>`;
+              return `<button type="button" class="case-link" data-case="${escapeHtml(id)}">${escapeHtml(label)}</button>`;
             }).join(" · ")}</span>
           </div>
         </div>`).join("");
@@ -1431,7 +1492,7 @@ Object.entries(byCase).sort((a,b)=>b[1]-a[1]).slice(0,5).forEach(([id,d])=>{
   const c=CASES.find(x=>x.id===id);
   if(!c) return;
   const row=document.createElement("div"); row.className="mover"; row.onclick=()=>openCase(id);
-  row.innerHTML=`<span class="mt">${c.title} <span class="mono" style="font-size:.66rem;color:var(--muted)">· ${c.from}</span></span><span class="md">+${d} pts</span>`;
+  row.innerHTML=`<span class="mt">${escapeHtml(c.title)} <span class="mono" style="font-size:.66rem;color:var(--muted)">· ${escapeHtml(c.from)}</span></span><span class="md">+${d} pts</span>`;
   moversEl.appendChild(row);
 });
 
@@ -1452,11 +1513,11 @@ document.getElementById("thread-form").addEventListener("submit",e=>{
   d.className="card"; d.style.cursor="default";
   d.innerHTML=`
     <span class="badge b-pending">pending review</span>
-    <div class="era">${era}</div>
-    <h3>${t}</h3>
-    <div class="route">${fld} <span style="color:var(--signal)">→</span> <b>?</b></div>
-    <p><span class="mono" style="color:var(--danger);font-size:.66rem;text-transform:uppercase;letter-spacing:.1em">blocker</span> ${bl}</p>
-    <p style="margin-top:.4rem"><span class="mono" style="color:var(--signal);font-size:.66rem;text-transform:uppercase;letter-spacing:.1em">suspected unlock</span> ${un}</p>`;
+    <div class="era">${escapeHtml(era)}</div>
+    <h3>${escapeHtml(t)}</h3>
+    <div class="route">${escapeHtml(fld)} <span style="color:var(--signal)">→</span> <b>?</b></div>
+    <p><span class="mono" style="color:var(--danger);font-size:.66rem;text-transform:uppercase;letter-spacing:.1em">blocker</span> ${escapeHtml(bl)}</p>
+    <p style="margin-top:.4rem"><span class="mono" style="color:var(--signal);font-size:.66rem;text-transform:uppercase;letter-spacing:.1em">suspected unlock</span> ${escapeHtml(un)}</p>`;
   community.prepend(d);
   e.target.reset();
   const toast=document.getElementById("toast");

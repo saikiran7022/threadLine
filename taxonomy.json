@@ -41,6 +41,10 @@
     "forecasting.uncertainty": {
       "label": "Forecasting & uncertainty",
       "description": "Environmental unpredictability (weather, subsurface, markets) makes operations unsafe/uneconomic."
+    },
+    "technical.barrier": {
+      "label": "Technical barrier",
+      "description": "Generic technical/engineering barrier not captured by a more specific class (fallback for programmatically generated cases)."
     }
   },
   "fields": [

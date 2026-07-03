@@ -165,6 +165,46 @@ def test_judge_score_drives_delta_not_maturity_or_confidence(tmp_path, monkeypat
     assert sig["scores"]["extraction_confidence"] == 0.95
 
 
+def test_cross_field_suffix_does_not_defeat_dedupe(tmp_path, monkeypatch):
+    """Two caps with IDENTICAL capability text but different `field` values --
+    one same-field as the case (no suffix) and one cross-field (suffix) --
+    must be deduped as near-identical: only one signal is kept.
+
+    Regression for the dedupe key including the cross-field annotation
+    (headline) instead of just the capability text: with the annotation
+    baked in, SequenceMatcher ratio for this exact pair drops to ~0.8085,
+    just under DEDUPE_RATIO=0.82, so both slipped through pre-fix.
+    """
+    same_field_cap = {
+        "field": "Transport",  # matches CASE["from"] -> no cross-field suffix
+        "capability": "Solid-state battery cell with high energy density cathode",
+        "blocker_classes": ["energy.density"],
+        "maturity": 2,
+        "confidence": 0.9,
+        "source_title": "Paper same-field",
+        "source_url": "https://example.org/cap-same",
+    }
+    cross_field_cap = {
+        "field": "Materials & Chem",  # != CASE["from"] -> cross-field suffix
+        "capability": "Solid-state battery cell with high energy density cathode",
+        "blocker_classes": ["energy.density"],
+        "maturity": 2,
+        "confidence": 0.85,
+        "source_title": "Paper cross-field",
+        "source_url": "https://example.org/cap-cross",
+    }
+    cases_f, caps_f, signals_f, processed_f = _setup(
+        tmp_path, monkeypatch, caps=[same_field_cap, cross_field_cap], cases=[dict(CASE)]
+    )
+
+    correlate.run(use_judge=False, accept_threshold=0.0, use_semantic=False)
+
+    signals = json.loads(signals_f.read_text())
+    assert len(signals) == 1
+    # Higher-scoring (confidence 0.9) same-field candidate is kept.
+    assert signals[0]["headline"] == "Solid-state battery cell with high energy density cathode"
+
+
 def test_no_judge_no_semantic_signals_unchanged_except_capped(tmp_path, monkeypatch):
     """Default (no --judge, no --semantic): a single accepted candidate
     still produces exactly one signal, identical in shape to pre-Phase-4."""
@@ -187,3 +227,67 @@ def test_no_judge_no_semantic_signals_unchanged_except_capped(tmp_path, monkeypa
     # case score updated by delta
     cases = json.loads(cases_f.read_text())
     assert cases[0]["score"] == CASE["score"] + 2
+
+
+# --- Direct unit tests for label resolution (_label_to_ids / _case_class_ids) ---
+# These exercise the label-variant fallback logic in isolation, since prior
+# correlate.run() integration tests only ever used exact canonical labels.
+
+LABEL_TAX = {
+    "blocker_classes": {
+        "energy.density": {"label": "Energy density"},
+        "manufacturing.precision": {"label": "Manufacturing precision & scale"},
+    }
+}
+
+
+def test_label_to_ids_exact_label_match():
+    label_map = correlate._label_to_ids(LABEL_TAX)
+    case = {"blockerType": "Energy density"}
+    assert correlate._case_class_ids(case, label_map) == ["energy.density"]
+
+
+def test_label_to_ids_variant_match_via_norm_label():
+    """A blockerType that differs only in case/whitespace from the canonical
+    label doesn't hit the exact-match branch but resolves via norm(label)."""
+    label_map = correlate._label_to_ids(LABEL_TAX)
+    case = {"blockerType": "ENERGY   DENSITY"}
+    assert correlate._case_class_ids(case, label_map) == ["energy.density"]
+
+
+def test_label_to_ids_variant_match_via_norm_bid():
+    """A reworded label ("Manufacturing precision" vs canonical "Manufacturing
+    precision & scale") doesn't match the label or norm(label), but resolves
+    via norm(bid) ("manufacturing.precision" -> "manufacturing precision")."""
+    label_map = correlate._label_to_ids(LABEL_TAX)
+    case = {"blockerType": "Manufacturing precision"}
+    assert correlate._case_class_ids(case, label_map) == ["manufacturing.precision"]
+
+
+def test_label_to_ids_unmapped_label_returns_empty_without_raising():
+    label_map = correlate._label_to_ids(LABEL_TAX)
+    case = {"blockerType": "Technical barrier"}
+    assert correlate._case_class_ids(case, label_map) == []
+    # Missing blockerType entirely must also degrade gracefully.
+    assert correlate._case_class_ids({}, label_map) == []
+
+
+def test_run_warns_once_for_unmapped_blocker_types(tmp_path, monkeypatch, capsys):
+    """A case with an unresolvable blockerType (e.g. "Technical barrier")
+    can never taxonomy-match; correlate.run() must print a visible warning
+    (mirroring the embedding-failure warning style) rather than silently
+    dropping it from correlation."""
+    unmapped_case = dict(CASE)
+    unmapped_case["id"] = "unmapped-case"
+    unmapped_case["blockerType"] = "Technical barrier"
+
+    cap = _cap("Some capability", confidence=0.9, idx=0)
+    cases_f, caps_f, signals_f, processed_f = _setup(
+        tmp_path, monkeypatch, caps=[cap], cases=[dict(CASE), unmapped_case]
+    )
+
+    correlate.run(use_judge=False, accept_threshold=0.0, use_semantic=False)
+
+    out = capsys.readouterr().out
+    assert "Technical barrier" in out
+    assert "1" in out  # 1 case affected by this label

@@ -276,6 +276,22 @@ def run(use_judge: bool, accept_threshold: float = 0.4, use_semantic: bool = Fal
     processed = json.loads(PROCESSED.read_text()) if PROCESSED.exists() else []
     label_map = _label_to_ids(tax)
 
+    # Surface cases whose blockerType resolves to zero taxonomy ids (typo'd
+    # or bespoke labels like "Technical barrier"). These can never taxonomy-
+    # match any capability, so without --semantic they get no signal at all —
+    # mirror the embedding-failure warning style so this stays visible
+    # instead of silently dropping cases from correlation.
+    unmapped: dict[str, int] = {}
+    for _c in cases:
+        if not _case_class_ids(_c, label_map):
+            bt = _c.get("blockerType", "")
+            unmapped[bt] = unmapped.get(bt, 0) + 1
+    if unmapped:
+        total_unmapped = sum(unmapped.values())
+        labels = ", ".join(f"{bt!r} ({n})" for bt, n in sorted(unmapped.items()))
+        print(f"[correlate] WARN {total_unmapped} case(s) have a blockerType with no "
+              f"taxonomy match, taxonomy recall disabled for them: {labels}")
+
     if use_judge:
         print(f"[correlate] judge backend: {llm.backend()}")
 
@@ -413,7 +429,7 @@ def run(use_judge: bool, accept_threshold: float = 0.4, use_semantic: bool = Fal
         for cand in candidates:
             if len(kept) >= topn:
                 break
-            norm = _norm(cand["headline"])
+            norm = _norm(cand["cap"].get("capability", ""))
             is_dup = any(
                 difflib.SequenceMatcher(None, norm, k).ratio() >= DEDUPE_RATIO
                 for k in kept_norms

@@ -2,11 +2,11 @@
 # Temporary loop driver — drains inbox in batches of 10
 set -euo pipefail
 
-REPO=/home/saikiran/claude-projects/threadLine
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LOG="$REPO/scripts/_run_loop.log"
 
 cd "$REPO"
-source scripts/threadline_cursor_env.sh 2>&1 | tee -a "$LOG"
+source scripts/threadline_cursor_env.sh >>"$LOG" 2>&1
 
 get_inbox_count() {
     python3 -c "import json; print(len(json.load(open('data/inbox.json'))))" 2>/dev/null || echo "ERROR"

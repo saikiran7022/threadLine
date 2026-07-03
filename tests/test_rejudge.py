@@ -1,0 +1,104 @@
+from __future__ import annotations
+
+import json
+
+import pipeline.rejudge as rj
+
+
+def _setup(tmp_path, monkeypatch, signals, cases):
+    signals_path = tmp_path / "signals.json"
+    cases_path = tmp_path / "cases.json"
+    signals_path.write_text(json.dumps(signals))
+    cases_path.write_text(json.dumps(cases))
+    monkeypatch.setattr(rj, "SIGNALS", signals_path)
+    monkeypatch.setattr(rj, "CASES", cases_path)
+    return signals_path, cases_path
+
+
+def _sig(case_id="c1", judge=None):
+    return {
+        "caseId": case_id,
+        "provenance": "pipeline",
+        "headline": "Some capability",
+        "rationale": "New work in Materials advances X — overlapping the blocker for \"Widget\".",
+        "sources": [{"title": "Some paper"}],
+        "scores": {"judge": judge},
+    }
+
+
+def _case(case_id="c1"):
+    return {"id": case_id, "title": "Widget", "blocker": "some blocker"}
+
+
+class TestTransientFailuresDoNotPermanentlyRecordZero:
+    def test_exception_leaves_judge_none_and_prints_fail_retry(self, tmp_path, monkeypatch, capsys):
+        signals = [_sig()]
+        cases = [_case()]
+        signals_path, _ = _setup(tmp_path, monkeypatch, signals, cases)
+
+        def boom(*a, **k):
+            raise RuntimeError("rate limited")
+
+        monkeypatch.setattr(rj, "_judge_signal", boom)
+        rj.run()
+
+        out = capsys.readouterr().out
+        assert "[FAIL-RETRY]" in out
+        result = json.loads(signals_path.read_text())
+        assert result[0]["scores"]["judge"] is None
+
+    def test_unparseable_reply_leaves_judge_none(self, tmp_path, monkeypatch, capsys):
+        signals = [_sig()]
+        cases = [_case()]
+        signals_path, _ = _setup(tmp_path, monkeypatch, signals, cases)
+
+        monkeypatch.setattr(rj.llm, "ask_role", lambda *a, **k: "not-a-number")
+        rj.run()
+
+        out = capsys.readouterr().out
+        assert "[FAIL-RETRY]" in out
+        result = json.loads(signals_path.read_text())
+        assert result[0]["scores"]["judge"] is None
+
+    def test_retry_queue_still_picks_up_failed_signal_next_run(self, tmp_path, monkeypatch):
+        signals = [_sig()]
+        cases = [_case()]
+        signals_path, _ = _setup(tmp_path, monkeypatch, signals, cases)
+
+        calls = {"n": 0}
+
+        def flaky(case, sig):
+            calls["n"] += 1
+            raise RuntimeError("network error")
+
+        monkeypatch.setattr(rj, "_judge_signal", flaky)
+        rj.run()
+        rj.run()  # second invocation should retry the same still-None signal
+
+        assert calls["n"] == 2
+        result = json.loads(signals_path.read_text())
+        assert result[0]["scores"]["judge"] is None
+
+    def test_successful_parse_persists_numeric_score(self, tmp_path, monkeypatch):
+        signals = [_sig()]
+        cases = [_case()]
+        signals_path, _ = _setup(tmp_path, monkeypatch, signals, cases)
+
+        monkeypatch.setattr(rj, "_judge_signal", lambda case, sig: 0.73)
+        rj.run()
+
+        result = json.loads(signals_path.read_text())
+        assert result[0]["scores"]["judge"] == 0.73
+
+    def test_already_scored_signals_are_not_reprocessed(self, tmp_path, monkeypatch):
+        signals = [_sig(judge=0.5)]
+        cases = [_case()]
+        signals_path, _ = _setup(tmp_path, monkeypatch, signals, cases)
+
+        def fail_if_called(*a, **k):
+            raise AssertionError("should not be called for already-judged signals")
+
+        monkeypatch.setattr(rj, "_judge_signal", fail_if_called)
+        rj.run()  # should print "nothing to do" and not touch _judge_signal
+        result = json.loads(signals_path.read_text())
+        assert result[0]["scores"]["judge"] == 0.5

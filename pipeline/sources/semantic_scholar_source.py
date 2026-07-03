@@ -93,20 +93,24 @@ class SemanticScholarSource(Source):
                     continue
 
                 for paper in data.get("data", []):
-                    pid = paper.get("paperId") or paper.get("externalIds", {}).get("DOI", "")
-                    if not pid or pid in seen_ids:
+                    try:
+                        pid = paper.get("paperId") or (paper.get("externalIds") or {}).get("DOI", "")
+                        if not pid or pid in seen_ids:
+                            continue
+                        seen_ids.add(pid)
+                        abstract = paper.get("abstract") or ""
+                        all_papers.append({
+                            "id": pid,
+                            "source": "semantic_scholar",
+                            "title": paper.get("title", ""),
+                            "abstract": " ".join(abstract.split()),
+                            "published": paper.get("publicationDate") or str(paper.get("year", "")),
+                            "url": paper.get("url", ""),
+                            "category": blocker_id,
+                        })
+                    except Exception as e:
+                        print(f"[semantic_scholar] WARN malformed paper record, skipping: {e}")
                         continue
-                    seen_ids.add(pid)
-                    abstract = paper.get("abstract") or ""
-                    all_papers.append({
-                        "id": pid,
-                        "source": "semantic_scholar",
-                        "title": paper.get("title", ""),
-                        "abstract": " ".join(abstract.split()),
-                        "published": paper.get("publicationDate") or str(paper.get("year", "")),
-                        "url": paper.get("url", ""),
-                        "category": blocker_id,
-                    })
                 time.sleep(1.5)  # rate limit: ~1 req/s
 
         print(f"[semantic_scholar] fetched {len(all_papers)} papers")

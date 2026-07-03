@@ -56,6 +56,31 @@ def _pair_key(case, cap):
     return f'{case["id"]}|{cap.get("source_id") or cap.get("capability")}'
 
 
+_SOURCE_FILES = (
+    ROOT / "taxonomy.json",
+    DATA / "processed_capabilities.json",
+    DATA / "cases.json",
+)
+
+
+def _fingerprint():
+    """Lightweight mtime+size fingerprint of the source files build_pool()
+    derives the job pool from. Used to detect that another script in this
+    multi-agent repo (merge_everyday_unlocks.py, seed_to_cases.py,
+    gen_prog*.py, ...) mutated cases.json/taxonomy.json/processed_capabilities
+    between two chunked invocations of this loop, so a stale persisted queue
+    can be reconciled instead of crashing with a bare KeyError.
+    """
+    parts = []
+    for p in _SOURCE_FILES:
+        try:
+            st = p.stat()
+            parts.append(f"{p.name}:{st.st_size}:{int(st.st_mtime)}")
+        except FileNotFoundError:
+            parts.append(f"{p.name}:missing")
+    return "|".join(parts)
+
+
 def build_pool(pool_size):
     tax = json.loads((ROOT / "taxonomy.json").read_text())
     caps = json.loads((DATA / "processed_capabilities.json").read_text())
@@ -95,7 +120,7 @@ def build_pool(pool_size):
     return pool, tax
 
 
-def _init_state(pool, rounds):
+def _init_state(pool, rounds, fingerprint):
     return {
         "rounds": rounds,
         "round": 0,
@@ -103,7 +128,30 @@ def _init_state(pool, rounds):
         "results": {},     # key -> {scores, best, rationale, mechanism, meta...}
         "round_new": {},   # round -> count of newly validated
         "done": False,
+        "fingerprint": fingerprint,
     }
+
+
+def _reconcile_state(state, pool, fingerprint):
+    """Called when the source-data fingerprint changed since the queue was
+    persisted. Drops queue entries (and, defensively, result entries used
+    only for in-flight bookkeeping) whose key no longer exists in the freshly
+    rebuilt pool, so a stale key can never reach a bare `by_key[key]` lookup.
+    Newly-appeared pool entries are NOT auto-enqueued here — that would
+    silently grow the job outside the run the caller asked for; re-running
+    with a fresh STATE (or deleting it) picks up new entries via _init_state.
+    """
+    by_key = {e["key"]: e for e in pool}
+    before_n = len(state["queue"])
+    new_queue = [[round_tag, key] for round_tag, key in state["queue"] if key in by_key]
+    dropped = before_n - len(new_queue)
+    if dropped:
+        print(f"[recorrelate] source data changed since last chunk — "
+              f"dropped {dropped} stale queue entr{'y' if dropped == 1 else 'ies'} "
+              f"no longer present in taxonomy/cases/capabilities")
+    state["queue"] = new_queue
+    state["fingerprint"] = fingerprint
+    return state
 
 
 def main():
@@ -115,18 +163,27 @@ def main():
 
     pool, tax = build_pool(args.pool)
     by_key = {e["key"]: e for e in pool}
+    fingerprint = _fingerprint()
 
     if STATE.exists():
         state = json.loads(STATE.read_text())
+        if state.get("fingerprint") != fingerprint:
+            state = _reconcile_state(state, pool, fingerprint)
     else:
-        state = _init_state(pool, args.rounds)
+        state = _init_state(pool, args.rounds, fingerprint)
 
     results = state["results"]
     t0 = time.time()
     did = 0
+    skipped_stale = 0
 
     def judge_one(key, round_tag):
-        e = by_key[key]
+        e = by_key.get(key)
+        if e is None:
+            # Source data changed underneath us and this key fell out of the
+            # pool between the fingerprint check above and here (e.g. a
+            # concurrent writer). Skip rather than crash the whole chunk.
+            return False
         r = correlate._judge(e["case"], e["cap"])
         score = float(r.get("score", 0.0))
         rec = results.setdefault(key, {
@@ -142,12 +199,19 @@ def main():
             rec["best"] = score
             rec["rationale"] = r.get("rationale", "")
             rec["mechanism"] = r.get("mechanism", "")
+        return True
 
     # Drain the queue within the time budget.
     while state["queue"] and (time.time() - t0) < args.budget:
         round_tag, key = state["queue"].pop(0)
+        if key not in by_key:
+            print(f"[recorrelate] skipping stale queue key (source data changed): {key}")
+            skipped_stale += 1
+            continue
         before = results.get(key, {}).get("best", -1.0)
-        judge_one(key, round_tag)
+        if not judge_one(key, round_tag):
+            skipped_stale += 1
+            continue
         after = results[key]["best"]
         if before < ACCEPT <= after:
             r = str(state["round"])
@@ -172,9 +236,11 @@ def main():
 
     validated = sum(1 for v in results.values() if v["best"] >= ACCEPT)
     remaining = len(state["queue"])
+    stale_note = f" | skipped_stale {skipped_stale}" if skipped_stale else ""
     print(f"chunk: +{did} judged this call | round {state['round']} | "
           f"judged_total {len(results)} | validated {validated} | "
-          f"queue {remaining} | done {state['done']} | round_new {state['round_new']}")
+          f"queue {remaining} | done {state['done']} | round_new {state['round_new']}"
+          f"{stale_note}")
 
     if state["done"]:
         _finalize(state, pool, tax)
@@ -190,7 +256,13 @@ def _finalize(state, pool, tax):
         findings.append(v)
         if not v["validated"]:
             continue
-        e = by_key[key]
+        e = by_key.get(key)
+        if e is None:
+            # Source data changed (e.g. the case/capability was edited or
+            # removed) between when this key was judged and finalize time.
+            print(f"[recorrelate] finalize: skipping validated key no longer "
+                  f"in pool: {key}")
+            continue
         cap, case = e["cap"], e["case"]
         delta = max(1, min(5, round(cap.get("maturity", 2) * v["best"])))
         headline = f'{cap["capability"]} (cross-field: {cap["field"]})'

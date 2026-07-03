@@ -308,11 +308,23 @@ def run(max_pages: int = 40, discover_only: bool = False) -> list[dict]:
     for i, title in enumerate(pages, 1):
         try:
             text = _page_text(title)
-            time.sleep(API_DELAY)
-            if len(text) < 400:
-                ledger[title] = "too_short"
-                _flush()
-                continue
+        except KeyboardInterrupt:
+            raise
+        except Exception as e:
+            # Wikipedia network hiccups are transient and page-scoped — mirror
+            # discover()'s tolerance of the same class of API errors instead
+            # of aborting the whole run over one flaky page.
+            print(f"[cases] WARN network error fetching {title!r}: {e}")
+            ledger[title] = "network_error"
+            _flush()
+            continue
+        time.sleep(API_DELAY)
+        if len(text) < 400:
+            ledger[title] = "too_short"
+            _flush()
+            continue
+
+        try:
             gate = llm.ask_role("gate", GATE_PROMPT.format(
                 taxonomy=tax_text, title=title, text=text[:2500]), 5)
             if not gate.upper().startswith("Y"):

@@ -405243,8 +405243,7 @@
   "score": 78,
   "from": "Consumer Tech",
   "unlocks": [
-   "Computing & AI",
-   "Regulation & public trust"
+   "Computing & AI"
   ],
   "blurb": "Cheap, capable hearing help waited on a law as much as on a chip.",
   "then": "Hearing aids were costly, prescription-gated medical devices, leaving most people with hearing loss untreated.",
@@ -405461,8 +405460,7 @@
   "score": 79,
   "from": "Computing & AI",
   "unlocks": [
-   "Consumer Tech",
-   "Regulation & public trust"
+   "Consumer Tech"
   ],
   "blurb": "Seeing a doctor by video was technically ready for years; rules and reimbursement held it back.",
   "then": "Video visits were possible long before they were common, but licensing, privacy rules and payment policies blocked routine use.",

@@ -1,0 +1,197 @@
+"""Tests for pipeline/ingest.py — no network, no LLM calls."""
+from __future__ import annotations
+
+import json
+
+import pipeline.ingest as ingest_mod
+from pipeline.sources.base import Source
+
+
+# --------------------------------------------------------------------------- #
+# _migrate_bare_ids
+# --------------------------------------------------------------------------- #
+
+class TestMigrateBareIds:
+    def test_bare_arxiv_id_gets_prefixed(self, tmp_path, monkeypatch):
+        ledger_f = tmp_path / "seen_ids.json"
+        monkeypatch.setattr(ingest_mod, "LEDGER", ledger_f)
+
+        seen = {"2301.12345"}
+        ingest_mod._migrate_bare_ids(seen)
+
+        assert seen == {"arxiv:2301.12345"}
+        assert json.loads(ledger_f.read_text()) == ["arxiv:2301.12345"]
+
+    def test_bare_arxiv_id_with_version_suffix_stripped(self, tmp_path, monkeypatch):
+        ledger_f = tmp_path / "seen_ids.json"
+        monkeypatch.setattr(ingest_mod, "LEDGER", ledger_f)
+
+        seen = {"2301.12345v2"}
+        ingest_mod._migrate_bare_ids(seen)
+
+        assert seen == {"arxiv:2301.12345"}
+
+    def test_already_prefixed_ids_left_unchanged(self, tmp_path, monkeypatch):
+        ledger_f = tmp_path / "seen_ids.json"
+        monkeypatch.setattr(ingest_mod, "LEDGER", ledger_f)
+
+        seen = {"arxiv:2301.12345", "rss:abcdef123456"}
+        original = set(seen)
+        ingest_mod._migrate_bare_ids(seen)
+
+        assert seen == original
+        # No write should happen when nothing needed migrating.
+        assert not ledger_f.exists()
+
+    def test_idempotent_on_rerun(self, tmp_path, monkeypatch):
+        ledger_f = tmp_path / "seen_ids.json"
+        monkeypatch.setattr(ingest_mod, "LEDGER", ledger_f)
+
+        seen = {"2301.12345"}
+        ingest_mod._migrate_bare_ids(seen)
+        first = set(seen)
+        ingest_mod._migrate_bare_ids(seen)  # should be a no-op the second time
+
+        assert seen == first == {"arxiv:2301.12345"}
+
+    def test_non_numeric_bare_id_left_unchanged(self, tmp_path, monkeypatch):
+        """An id with no ':' that doesn't look like an arxiv id (doesn't
+        start with a digit) should be passed through untouched."""
+        ledger_f = tmp_path / "seen_ids.json"
+        monkeypatch.setattr(ingest_mod, "LEDGER", ledger_f)
+
+        seen = {"some-weird-id"}
+        ingest_mod._migrate_bare_ids(seen)
+
+        assert seen == {"some-weird-id"}
+        assert not ledger_f.exists()
+
+
+# --------------------------------------------------------------------------- #
+# _discover_sources — auto-registration
+# --------------------------------------------------------------------------- #
+
+class TestDiscoverSources:
+    def test_all_known_source_plugins_registered(self):
+        sources = ingest_mod._discover_sources()
+        for expected in ("arxiv", "semantic_scholar", "github_archived", "rss"):
+            assert expected in sources, f"{expected} should be auto-discovered"
+            assert issubclass(sources[expected], Source)
+
+    def test_base_source_itself_not_registered(self):
+        sources = ingest_mod._discover_sources()
+        assert Source not in sources.values()
+
+
+# --------------------------------------------------------------------------- #
+# run() — cross-source dedupe / cutoff-date filtering
+# --------------------------------------------------------------------------- #
+
+def _make_fake_source_class(items):
+    """Build a fresh Source subclass that returns a fixed item list — run()
+    instantiates it itself (`source_cls()`), so the items must be captured
+    in a closure rather than passed to __init__."""
+    class _FakeSource(Source):
+        name = "fake"
+        label = "Fake Source"
+
+        def fetch(self, config):
+            return items
+    return _FakeSource
+
+
+class TestRunDedupeAndCutoff:
+    def _setup(self, tmp_path, monkeypatch, items, seen=None, inbox=None):
+        data = tmp_path / "data"
+        data.mkdir()
+        ledger_f = data / "seen_ids.json"
+        inbox_f = data / "inbox.json"
+        ledger_f.write_text(json.dumps(sorted(seen or [])))
+        inbox_f.write_text(json.dumps(inbox or []))
+
+        monkeypatch.setattr(ingest_mod, "DATA", data)
+        monkeypatch.setattr(ingest_mod, "LEDGER", ledger_f)
+        monkeypatch.setattr(ingest_mod, "INBOX", inbox_f)
+
+        fake_cls = _make_fake_source_class(items)
+        monkeypatch.setattr(ingest_mod, "_discover_sources", lambda: {"fake": fake_cls})
+
+        # Never touch the real repo's SQLite DB from tests.
+        monkeypatch.setattr("pipeline.db.init_db",
+                             lambda *a, **k: (_ for _ in ()).throw(RuntimeError("no db in tests")))
+
+        config_f = tmp_path / "sources_config.json"
+        config_f.write_text(json.dumps({"sources": {"fake": {"enabled": True}}}))
+        return ledger_f, inbox_f, str(config_f)
+
+    def test_already_seen_item_is_skipped(self, tmp_path, monkeypatch):
+        items = [{
+            "id": "dup1", "source": "fake", "title": "Dup", "abstract": "",
+            "published": "2099-01-01T00:00:00Z", "url": "https://example.invalid/dup1",
+            "category": "x",
+        }]
+        ledger_f, inbox_f, config_path = self._setup(
+            tmp_path, monkeypatch, items, seen={"fake:dup1"})
+
+        fresh = ingest_mod.run(days=7, max_per_cat=25, dry_run=False, config_path=config_path)
+
+        assert fresh == []
+        assert json.loads(inbox_f.read_text()) == []
+
+    def test_stale_item_filtered_by_cutoff(self, tmp_path, monkeypatch):
+        items = [{
+            "id": "old1", "source": "fake", "title": "Old", "abstract": "",
+            "published": "2000-01-01T00:00:00Z", "url": "https://example.invalid/old1",
+            "category": "x",
+        }]
+        ledger_f, inbox_f, config_path = self._setup(tmp_path, monkeypatch, items)
+
+        fresh = ingest_mod.run(days=7, max_per_cat=25, dry_run=False, config_path=config_path)
+
+        assert fresh == []
+        assert json.loads(inbox_f.read_text()) == []
+
+    def test_unparsable_published_date_is_kept(self, tmp_path, monkeypatch):
+        items = [{
+            "id": "weird1", "source": "fake", "title": "Weird date", "abstract": "",
+            "published": "not-a-real-date", "url": "https://example.invalid/weird1",
+            "category": "x",
+        }]
+        ledger_f, inbox_f, config_path = self._setup(tmp_path, monkeypatch, items)
+
+        fresh = ingest_mod.run(days=7, max_per_cat=25, dry_run=False, config_path=config_path)
+
+        assert len(fresh) == 1
+        assert fresh[0]["id"] == "fake:weird1"
+
+    def test_fresh_item_added_and_seen_updated(self, tmp_path, monkeypatch):
+        items = [{
+            "id": "new1", "source": "fake", "title": "Brand New", "abstract": "",
+            "published": "2099-01-01T00:00:00Z", "url": "https://example.invalid/new1",
+            "category": "x",
+        }]
+        ledger_f, inbox_f, config_path = self._setup(tmp_path, monkeypatch, items)
+
+        fresh = ingest_mod.run(days=7, max_per_cat=25, dry_run=False, config_path=config_path)
+
+        assert len(fresh) == 1
+        assert fresh[0]["id"] == "fake:new1"
+        seen = json.loads(ledger_f.read_text())
+        assert "fake:new1" in seen
+        inbox = json.loads(inbox_f.read_text())
+        assert len(inbox) == 1
+        assert inbox[0]["id"] == "fake:new1"
+
+    def test_missing_published_key_is_kept(self, tmp_path, monkeypatch):
+        """KeyError from a missing 'published' field must be tolerated the
+        same way as an unparsable date string."""
+        items = [{
+            "id": "nopub1", "source": "fake", "title": "No pub date", "abstract": "",
+            "url": "https://example.invalid/nopub1", "category": "x",
+        }]
+        ledger_f, inbox_f, config_path = self._setup(tmp_path, monkeypatch, items)
+
+        fresh = ingest_mod.run(days=7, max_per_cat=25, dry_run=False, config_path=config_path)
+
+        assert len(fresh) == 1
+        assert fresh[0]["id"] == "fake:nopub1"

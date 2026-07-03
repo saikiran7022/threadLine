@@ -121,7 +121,7 @@ class GitHubArchivedSource(Source):
                     "abstract": abstract[:3000],
                     "published": repo.get("pushed_at") or repo.get("created_at", ""),
                     "url": repo.get("html_url", ""),
-                    "category": f"archived:{repo.get('language', 'unknown')}",
+                    "category": f"archived:{repo.get('language') or 'unknown'}",
                 })
 
             time.sleep(1.5)  # rate limit: 60/hr without token

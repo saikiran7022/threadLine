@@ -1,0 +1,204 @@
+"""Tests for pipeline/migrate.py against fixture JSON files matching the
+*real* extract.py schema (source_id/source_title/source_url/published).
+
+These are the regression tests for:
+  - the field-name-mismatch bug (migrate.py was looking up arxiv_id/paper_id/id
+    instead of source_id, silently dropping every capability)
+  - the rerun-idempotency claim in migrate.py's docstring ("safe to rerun")
+
+No files under data/ are touched — everything runs against tmp_path fixtures
+with pipeline.migrate.DATA monkeypatched.
+"""
+from __future__ import annotations
+
+import json
+
+import pipeline.migrate as migrate_mod
+
+
+def _write_json(path, obj):
+    path.write_text(json.dumps(obj))
+
+
+def _setup_data_dir(tmp_path, monkeypatch, *, cases=None, inbox=None,
+                     processed=None, extracted=None, signals=None):
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
+    monkeypatch.setattr(migrate_mod, "DATA", data_dir)
+
+    if cases is not None:
+        _write_json(data_dir / "cases.json", cases)
+    if inbox is not None:
+        _write_json(data_dir / "inbox.json", inbox)
+    if processed is not None:
+        _write_json(data_dir / "processed_capabilities.json", processed)
+    if extracted is not None:
+        _write_json(data_dir / "extracted_capabilities.json", extracted)
+    if signals is not None:
+        _write_json(data_dir / "signals.json", signals)
+    return data_dir
+
+
+def _case(id_="case-1"):
+    return {
+        "id": id_,
+        "title": "A stalled case",
+        "score": 10,
+        "from": "physics",
+        "blocker": "compute",
+        "blockerType": "compute",
+    }
+
+
+def _extract_style_capability(source_id="arxiv:9999.0001", **overrides):
+    """Mirrors the real record shape written by extract.py (rec.update(...))."""
+    rec = {
+        "capability": "does a new thing",
+        "blocker_classes": ["compute"],
+        "maturity": 0.6,
+        "confidence": 0.85,
+        "field": "physics",
+        "source_id": source_id,
+        "source_url": f"https://arxiv.org/abs/{source_id.split(':')[-1]}",
+        "source_title": "A New Paper",
+        "published": "2026-01-01",
+        "source": "arxiv",
+    }
+    rec.update(overrides)
+    return rec
+
+
+class TestMigrateCapabilities:
+    def test_processed_capabilities_populate_papers_and_capabilities(self, tmp_path, monkeypatch):
+        db_path = tmp_path / "t.db"
+        processed = [_extract_style_capability(), _extract_style_capability("arxiv:9999.0002")]
+        _setup_data_dir(tmp_path, monkeypatch, processed=processed)
+
+        stats = migrate_mod.run(db_path=str(db_path))
+
+        assert stats["caps"] == 2
+        assert stats["papers"] == 2
+
+        import sqlite3
+        conn = sqlite3.connect(str(db_path))
+        try:
+            n_caps = conn.execute("SELECT COUNT(*) FROM capabilities").fetchone()[0]
+            n_papers = conn.execute("SELECT COUNT(*) FROM papers").fetchone()[0]
+            titles = [r[0] for r in conn.execute("SELECT title FROM papers").fetchall()]
+        finally:
+            conn.close()
+        assert n_caps == 2
+        assert n_papers == 2
+        assert "A New Paper" in titles
+
+    def test_extracted_capabilities_queue_populates_capabilities(self, tmp_path, monkeypatch):
+        db_path = tmp_path / "t.db"
+        extracted = [_extract_style_capability("arxiv:1111.0001")]
+        _setup_data_dir(tmp_path, monkeypatch, extracted=extracted)
+
+        migrate_mod.run(db_path=str(db_path))
+
+        import sqlite3
+        conn = sqlite3.connect(str(db_path))
+        try:
+            n_caps = conn.execute("SELECT COUNT(*) FROM capabilities").fetchone()[0]
+            row = conn.execute(
+                "SELECT paper_id, description FROM capabilities"
+            ).fetchone()
+        finally:
+            conn.close()
+        assert n_caps == 1
+        assert row[0] == "arxiv:1111.0001"
+        assert row[1] == "does a new thing"
+
+    def test_entries_without_source_id_are_skipped_not_crashed(self, tmp_path, monkeypatch):
+        db_path = tmp_path / "t.db"
+        processed = [{"capability": "orphan, no id fields", "blocker_classes": []}]
+        _setup_data_dir(tmp_path, monkeypatch, processed=processed)
+
+        stats = migrate_mod.run(db_path=str(db_path))
+        assert stats["caps"] == 0
+
+    def test_rerun_is_idempotent_for_capabilities(self, tmp_path, monkeypatch):
+        db_path = tmp_path / "t.db"
+        processed = [_extract_style_capability()]
+        _setup_data_dir(tmp_path, monkeypatch, processed=processed)
+
+        migrate_mod.run(db_path=str(db_path))
+
+        import sqlite3
+        conn = sqlite3.connect(str(db_path))
+        n_papers_after_1 = conn.execute("SELECT COUNT(*) FROM papers").fetchone()[0]
+        conn.close()
+
+        migrate_mod.run(db_path=str(db_path))
+        conn = sqlite3.connect(str(db_path))
+        n_papers_after_2 = conn.execute("SELECT COUNT(*) FROM papers").fetchone()[0]
+        conn.close()
+
+        # papers table dedups on primary key regardless of rerun count
+        assert n_papers_after_1 == n_papers_after_2 == 1
+
+
+class TestMigrateSignalsRerunIdempotency:
+    def test_full_migrate_rerun_keeps_signal_count_stable(self, tmp_path, monkeypatch):
+        """Regression test: migrate.py docstring claims 'safe to rerun', but
+        upsert_signal previously only deduped provenance=='pipeline' signals
+        with a resolved paper_id. Seed signals and paper-less pipeline signals
+        used to duplicate on every rerun.
+        """
+        db_path = tmp_path / "t.db"
+        cases = [_case()]
+        signals = [
+            {
+                "caseId": "case-1",
+                "headline": "Seed signal, no sources",
+                "provenance": "seed",
+                "sources": [],
+            },
+            {
+                "caseId": "case-1",
+                "headline": "Pipeline signal, unresolvable paper",
+                "provenance": "pipeline",
+                "sources": [{"arxiv_id": "arxiv:unknown.0001", "title": "Unresolvable"}],
+            },
+        ]
+        _setup_data_dir(tmp_path, monkeypatch, cases=cases, signals=signals)
+
+        stats1 = migrate_mod.run(db_path=str(db_path))
+        import sqlite3
+        conn = sqlite3.connect(str(db_path))
+        n_after_1 = conn.execute("SELECT COUNT(*) FROM signals").fetchone()[0]
+        conn.close()
+
+        stats2 = migrate_mod.run(db_path=str(db_path))
+        conn = sqlite3.connect(str(db_path))
+        n_after_2 = conn.execute("SELECT COUNT(*) FROM signals").fetchone()[0]
+        conn.close()
+
+        assert stats1["signals"] == 2
+        assert stats2["signals"] == 2
+        assert n_after_1 == 2
+        assert n_after_2 == 2  # not 4 — reruns must not duplicate
+
+    def test_seed_signal_with_resolvable_paper_also_dedups(self, tmp_path, monkeypatch):
+        db_path = tmp_path / "t.db"
+        cases = [_case()]
+        signals = [
+            {
+                "caseId": "case-1",
+                "headline": "Signal backed by a resolvable paper",
+                "provenance": "seed",
+                "sources": [{"arxiv_id": "arxiv:2222.0001", "title": "Some Paper", "url": "https://x"}],
+            },
+        ]
+        _setup_data_dir(tmp_path, monkeypatch, cases=cases, signals=signals)
+
+        migrate_mod.run(db_path=str(db_path))
+        migrate_mod.run(db_path=str(db_path))
+
+        import sqlite3
+        conn = sqlite3.connect(str(db_path))
+        n = conn.execute("SELECT COUNT(*) FROM signals").fetchone()[0]
+        conn.close()
+        assert n == 1

@@ -1,7 +1,9 @@
 """Tests for pipeline/llm.py provider dispatch and cursor CLI integration."""
 from __future__ import annotations
 
+import json
 import subprocess
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
@@ -193,3 +195,282 @@ class TestCursorQuotaFailover:
 
         # cursor should have been called exactly once (no retry on quota)
         assert call_count["n"] == 1
+
+
+# --------------------------------------------------------------------------- #
+# _norm_chain
+# --------------------------------------------------------------------------- #
+
+class TestNormChain:
+    """Tests for _norm_chain()'s list/comma-string handling and validation."""
+
+    def test_accepts_list_of_steps(self):
+        assert llm._norm_chain(["claude:m1", "openai:m2"]) == ["claude:m1", "openai:m2"]
+
+    def test_accepts_comma_separated_string(self):
+        assert llm._norm_chain("p1:m1,p2:m2") == ["p1:m1", "p2:m2"]
+
+    def test_strips_whitespace_around_steps(self):
+        assert llm._norm_chain(" p1:m1 , p2:m2 ") == ["p1:m1", "p2:m2"]
+
+    def test_skips_empty_segments(self):
+        assert llm._norm_chain("p1:m1,,p2:m2,") == ["p1:m1", "p2:m2"]
+
+    def test_single_step_list_passthrough(self):
+        assert llm._norm_chain(["ollama:llama3.1"]) == ["ollama:llama3.1"]
+
+    def test_missing_colon_in_list_raises_system_exit(self):
+        with pytest.raises(SystemExit, match="want 'provider:model'"):
+            llm._norm_chain(["claude-haiku"])
+
+    def test_missing_colon_in_comma_string_raises_system_exit(self):
+        with pytest.raises(SystemExit, match="want 'provider:model'"):
+            llm._norm_chain("claude-haiku")
+
+
+# --------------------------------------------------------------------------- #
+# _load_config
+# --------------------------------------------------------------------------- #
+
+class TestLoadConfig:
+    """Tests for _load_config()'s file-read + caching + validation."""
+
+    def test_no_file_returns_empty_dict(self, monkeypatch, tmp_path):
+        monkeypatch.setattr(llm, "_ROOT", tmp_path)
+        monkeypatch.setattr(llm, "_config_cache", None)
+        assert llm._load_config() == {}
+
+    def test_invalid_json_raises_system_exit(self, monkeypatch, tmp_path):
+        pdir = tmp_path / "pipeline"
+        pdir.mkdir()
+        (pdir / "llm_config.json").write_text("{not valid json")
+        monkeypatch.setattr(llm, "_ROOT", tmp_path)
+        monkeypatch.setattr(llm, "_config_cache", None)
+        with pytest.raises(SystemExit, match="llm_config.json is invalid"):
+            llm._load_config()
+
+    def test_valid_json_is_loaded_and_then_cached(self, monkeypatch, tmp_path):
+        pdir = tmp_path / "pipeline"
+        pdir.mkdir()
+        (pdir / "llm_config.json").write_text(json.dumps({"gate": ["ollama:llama3.1"]}))
+        monkeypatch.setattr(llm, "_ROOT", tmp_path)
+        monkeypatch.setattr(llm, "_config_cache", None)
+
+        cfg = llm._load_config()
+        assert cfg == {"gate": ["ollama:llama3.1"]}
+
+        # Mutating the file afterwards must not change the cached result —
+        # _load_config() only reads disk once per process.
+        (pdir / "llm_config.json").write_text(json.dumps({"gate": ["changed:x"]}))
+        assert llm._load_config() == {"gate": ["ollama:llama3.1"]}
+
+
+# --------------------------------------------------------------------------- #
+# resolve_chain — 3-level precedence: env var > llm_config.json > default
+# --------------------------------------------------------------------------- #
+
+class TestResolveChain:
+    """Tests for resolve_chain()'s documented precedence order."""
+
+    def test_env_var_wins_over_config_and_default(self, monkeypatch):
+        monkeypatch.setattr(llm, "_ENV_LOADED", True)
+        monkeypatch.setenv("THREADLINE_GATE", "openai:gpt-4o-mini")
+        monkeypatch.setattr(llm, "_config_cache", {"gate": ["ollama:llama3.1"]})
+        with patch("shutil.which", return_value=None):
+            chain = llm.resolve_chain("gate")
+        assert chain == ["openai:gpt-4o-mini"]
+
+    def test_config_wins_over_default_when_no_env_var(self, monkeypatch):
+        monkeypatch.setattr(llm, "_ENV_LOADED", True)
+        monkeypatch.delenv("THREADLINE_GATE", raising=False)
+        monkeypatch.setattr(llm, "_config_cache", {"gate": ["ollama:llama3.1"]})
+        with patch("shutil.which", return_value=None):
+            chain = llm.resolve_chain("gate")
+        assert chain == ["ollama:llama3.1"]
+
+    def test_default_used_when_no_env_var_and_no_config_entry(self, monkeypatch):
+        monkeypatch.setattr(llm, "_ENV_LOADED", True)
+        monkeypatch.delenv("THREADLINE_GATE", raising=False)
+        monkeypatch.setattr(llm, "_config_cache", {})
+        with patch("shutil.which", return_value=None):
+            chain = llm.resolve_chain("gate")
+        assert chain == llm._BASE_CHAINS["gate"]
+
+    def test_env_var_comma_separated_string_form(self, monkeypatch):
+        monkeypatch.setattr(llm, "_ENV_LOADED", True)
+        monkeypatch.setenv("THREADLINE_EXTRACT", "claude:sonnet-x,openai:gpt-4o")
+        monkeypatch.setattr(llm, "_config_cache", {})
+        chain = llm.resolve_chain("extract")
+        assert chain == ["claude:sonnet-x", "openai:gpt-4o"]
+
+    def test_malformed_env_var_step_raises_system_exit(self, monkeypatch):
+        monkeypatch.setattr(llm, "_ENV_LOADED", True)
+        monkeypatch.setenv("THREADLINE_GATE", "claude-haiku")  # missing ':'
+        with pytest.raises(SystemExit, match="want 'provider:model'"):
+            llm.resolve_chain("gate")
+
+    def test_malformed_config_step_raises_system_exit(self, monkeypatch):
+        monkeypatch.setattr(llm, "_ENV_LOADED", True)
+        monkeypatch.delenv("THREADLINE_JUDGE", raising=False)
+        monkeypatch.setattr(llm, "_config_cache", {"judge": ["claude-sonnet-no-provider"]})
+        with pytest.raises(SystemExit, match="want 'provider:model'"):
+            llm.resolve_chain("judge")
+
+    def test_unknown_role_with_no_default_raises_system_exit(self, monkeypatch):
+        monkeypatch.setattr(llm, "_ENV_LOADED", True)
+        monkeypatch.delenv("THREADLINE_FOOBAR", raising=False)
+        monkeypatch.setattr(llm, "_config_cache", {})
+        with pytest.raises(SystemExit, match="no chain configured"):
+            llm.resolve_chain("foobar")
+
+
+# --------------------------------------------------------------------------- #
+# _codex provider
+# --------------------------------------------------------------------------- #
+
+class TestCodexProvider:
+    """Tests for the _codex() provider function: temp-file lifecycle, model
+    precedence, and output fallback (file -> stdout -> error)."""
+
+    def _make_proc(self, returncode=0, stdout="", stderr=""):
+        return SimpleNamespace(returncode=returncode, stdout=stdout, stderr=stderr)
+
+    def test_codex_not_on_path_raises(self):
+        with patch("shutil.which", return_value=None):
+            with pytest.raises(RuntimeError, match="codex.*not found on PATH"):
+                llm._codex("gpt-5.4", "hi", 100)
+
+    def test_codex_not_on_path_never_creates_tempfile(self):
+        with patch("shutil.which", return_value=None):
+            with patch("tempfile.mkstemp") as mock_mkstemp:
+                with pytest.raises(RuntimeError):
+                    llm._codex("gpt-5.4", "hi", 100)
+        mock_mkstemp.assert_not_called()
+
+    def test_codex_reads_output_from_temp_file(self):
+        def fake_run(cmd, **kwargs):
+            idx = cmd.index("--output-last-message")
+            Path(cmd[idx + 1]).write_text("  answer from file  ")
+            return self._make_proc(stdout="")
+
+        with patch("shutil.which", return_value="/usr/bin/codex"):
+            with patch("subprocess.run", side_effect=fake_run):
+                result = llm._codex("gpt-5.4", "prompt", 100)
+        assert result == "answer from file"
+
+    def test_codex_falls_back_to_stdout_when_file_empty(self):
+        def fake_run(cmd, **kwargs):
+            return self._make_proc(stdout="  stdout answer  ")
+
+        with patch("shutil.which", return_value="/usr/bin/codex"):
+            with patch("subprocess.run", side_effect=fake_run):
+                result = llm._codex("gpt-5.4", "prompt", 100)
+        assert result == "stdout answer"
+
+    def test_codex_raises_when_file_and_stdout_both_empty(self):
+        def fake_run(cmd, **kwargs):
+            return self._make_proc(stdout="")
+
+        with patch("shutil.which", return_value="/usr/bin/codex"):
+            with patch("subprocess.run", side_effect=fake_run):
+                with pytest.raises(RuntimeError, match="no output received"):
+                    llm._codex("gpt-5.4", "prompt", 100)
+
+    def test_codex_nonzero_exit_raises(self):
+        def fake_run(cmd, **kwargs):
+            return self._make_proc(returncode=1, stderr="boom")
+
+        with patch("shutil.which", return_value="/usr/bin/codex"):
+            with patch("subprocess.run", side_effect=fake_run):
+                with pytest.raises(RuntimeError, match="codex exec failed"):
+                    llm._codex("gpt-5.4", "prompt", 100)
+
+    def test_codex_temp_file_unlinked_on_nonzero_exit(self):
+        captured = {}
+
+        def fake_run(cmd, **kwargs):
+            idx = cmd.index("--output-last-message")
+            captured["path"] = cmd[idx + 1]
+            return self._make_proc(returncode=1, stderr="boom")
+
+        with patch("shutil.which", return_value="/usr/bin/codex"):
+            with patch("subprocess.run", side_effect=fake_run):
+                with pytest.raises(RuntimeError):
+                    llm._codex("gpt-5.4", "prompt", 100)
+        assert not Path(captured["path"]).exists()
+
+    def test_codex_temp_file_unlinked_when_subprocess_raises(self):
+        captured = {}
+
+        def fake_run(cmd, **kwargs):
+            idx = cmd.index("--output-last-message")
+            captured["path"] = cmd[idx + 1]
+            raise subprocess.TimeoutExpired("codex", 300)
+
+        with patch("shutil.which", return_value="/usr/bin/codex"):
+            with patch("subprocess.run", side_effect=fake_run):
+                with pytest.raises(subprocess.TimeoutExpired):
+                    llm._codex("gpt-5.4", "prompt", 100)
+        assert not Path(captured["path"]).exists()
+
+    def test_codex_uses_model_arg_directly(self):
+        def fake_run(cmd, **kwargs):
+            return self._make_proc(stdout="ok")
+
+        with patch("shutil.which", return_value="/usr/bin/codex"):
+            with patch("subprocess.run", side_effect=fake_run) as mock_run:
+                llm._codex("my-model", "prompt", 100)
+        cmd = mock_run.call_args[0][0]
+        idx = cmd.index("--model")
+        assert cmd[idx + 1] == "my-model"
+        env = mock_run.call_args[1]["env"]
+        assert env["OPENAI_MODEL"] == "my-model"
+
+    def test_codex_falls_back_to_env_model_when_model_arg_empty(self, monkeypatch):
+        monkeypatch.setenv("THREADLINE_CODEX_MODEL", "gpt-9000")
+
+        def fake_run(cmd, **kwargs):
+            return self._make_proc(stdout="ok")
+
+        with patch("shutil.which", return_value="/usr/bin/codex"):
+            with patch("subprocess.run", side_effect=fake_run) as mock_run:
+                llm._codex("", "prompt", 100)
+        cmd = mock_run.call_args[0][0]
+        idx = cmd.index("--model")
+        assert cmd[idx + 1] == "gpt-9000"
+
+    def test_codex_falls_back_to_default_model_when_no_arg_no_env(self, monkeypatch):
+        monkeypatch.delenv("THREADLINE_CODEX_MODEL", raising=False)
+
+        def fake_run(cmd, **kwargs):
+            return self._make_proc(stdout="ok")
+
+        with patch("shutil.which", return_value="/usr/bin/codex"):
+            with patch("subprocess.run", side_effect=fake_run) as mock_run:
+                llm._codex("", "prompt", 100)
+        cmd = mock_run.call_args[0][0]
+        idx = cmd.index("--model")
+        assert cmd[idx + 1] == llm._CODEX_DEFAULT_MODEL
+
+    def test_codex_ignores_per_role_env_var(self, monkeypatch):
+        """_codex() itself only resolves THREADLINE_CODEX_MODEL (the global
+        override); the per-role THREADLINE_CODEX_<ROLE>_MODEL is resolved by
+        _codex_model_for_role() *before* ask_role() ever calls the provider,
+        so a per-role var left set in the environment must have no effect
+        here."""
+        monkeypatch.delenv("THREADLINE_CODEX_MODEL", raising=False)
+        monkeypatch.setenv("THREADLINE_CODEX_GATE_MODEL", "should-not-be-used")
+
+        def fake_run(cmd, **kwargs):
+            return self._make_proc(stdout="ok")
+
+        with patch("shutil.which", return_value="/usr/bin/codex"):
+            with patch("subprocess.run", side_effect=fake_run) as mock_run:
+                llm._codex("", "prompt", 100)
+        cmd = mock_run.call_args[0][0]
+        idx = cmd.index("--model")
+        assert cmd[idx + 1] == llm._CODEX_DEFAULT_MODEL
+
+    def test_codex_in_providers_registry(self):
+        assert "codex" in llm._PROVIDERS
+        assert llm._PROVIDERS["codex"] is llm._codex

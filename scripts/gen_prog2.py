@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Sixth wave programmatic entries."""
-import json, pathlib, re
+import argparse, json, pathlib, re, shutil
+from datetime import datetime
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -208,40 +209,89 @@ def make_case(name, era, field, blocker_key, why_stalled):
     case_id = name_to_key(name)
     blocker_label = BLOCKER_LABELS.get(blocker_key, "Manufacturing precision")
     unlocks = FIELD_BLOCKER_UNLOCKS.get(blocker_key, ["Manufacturing"])
-    impact = IMPACT_BASE.get(blocker_key, 50)
-    decade_map = {"1950s":1955,"1960s":1965,"1970s":1975,"1980s":1985,
-                  "1990s":1995,"2000s":2005,"2010s":2014,"2020s":2022}
+    impact_score = IMPACT_BASE.get(blocker_key, 50)
+    decade_map = {"1940s": 1945, "1950s": 1955, "1960s": 1965, "1970s": 1975, "1980s": 1985,
+                  "1990s": 1995, "2000s": 2005, "2010s": 2014, "2020s": 2022}
     year = decade_map.get(era, 2020)
-    stalled = year + 3
+    short_name = name.split("(")[0].strip()
+    why = why_stalled.rstrip(".")
+    blurb = (why[:117] + "\u2026") if len(why) > 120 else why
+    blurb = f"{blurb}."
     return {
         "id": case_id,
         "title": name,
-        "field": field,
+        "from": field,
         "blockerType": blocker_label,
-        "stalled": str(stalled),
         "era": era,
         "status": "stalled",
+        "score": impact_score,
+        "blurb": blurb,
+        "then": (
+            f"{name} represented a significant push in {field} ({era}). "
+            f"The project drew investment and research attention as a potential breakthrough, "
+            f"but encountered a fundamental barrier that prevented it from reaching commercial "
+            f"or operational scale. {why_stalled}"
+        ),
+        "blocker": (
+            f"The core blocker was {blocker_label.lower()}. {why_stalled} "
+            f"This barrier was not unique to this project \u2014 it represents a class of "
+            f"challenges that has stalled multiple initiatives in this domain."
+        ),
         "unlock": f"Advances in {blocker_key.split('.')[0]} technology could overcome the {blocker_label.lower()} constraint.",
+        "now": (
+            f"Research groups continue probing {blocker_label.lower()} improvements that could "
+            f"revive {short_name}-style approaches within {unlocks[0].lower()} and adjacent fields."
+        ),
         "unlocks": unlocks[:2],
-        "impactScore": impact,
-        "why_stalled": why_stalled,
+        "impact": [
+            [f"~{year + 3}", f"Effort stalled amid unresolved {blocker_label.lower()}"],
+            [blocker_label, f"Core constraint blocking {short_name}"],
+        ],
+        "diff": [
+            [blocker_label, "Target performance", "Achieved performance (insufficient)"],
+            ["Development status", "Commercial/operational deployment", "Research/prototype only"],
+        ],
     }
 
-existing = json.loads((DATA / "cases.json").read_text())
-existing_ids = {c["id"] for c in existing}
-existing_titles = {c["title"].lower() for c in existing}
 
-new_cases = []
-for entry in ENTRIES:
-    name, era, field, blocker_key, why_stalled = entry
-    case_id = name_to_key(name)
-    if case_id in existing_ids or name.lower() in existing_titles:
-        continue
-    case = make_case(name, era, field, blocker_key, why_stalled)
-    new_cases.append(case)
-    existing_ids.add(case_id)
-    existing_titles.add(name.lower())
+def build_new_cases(existing):
+    existing_ids = {c["id"] for c in existing}
+    existing_titles = {c["title"].lower() for c in existing}
+    new_cases = []
+    for entry in ENTRIES:
+        name, era, field, blocker_key, why_stalled = entry
+        case_id = name_to_key(name)
+        if case_id in existing_ids or name.lower() in existing_titles:
+            continue
+        case = make_case(name, era, field, blocker_key, why_stalled)
+        new_cases.append(case)
+        existing_ids.add(case_id)
+        existing_titles.add(name.lower())
+    return new_cases
 
-all_cases = existing + new_cases
-(DATA / "cases.json").write_text(json.dumps(all_cases, indent=2))
-print(f"Added {len(new_cases)} new cases. Total: {len(all_cases)}")
+
+def main(dry_run=False):
+    existing = json.loads((DATA / "cases.json").read_text())
+    new_cases = build_new_cases(existing)
+    print(f"Candidate new cases: {len(new_cases)}")
+
+    if dry_run:
+        print("[dry-run] not writing.")
+        return new_cases
+
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    backup = DATA / f"cases.backup.{stamp}.json"
+    shutil.copy2(DATA / "cases.json", backup)
+    print(f"Backup written: {backup.name}")
+
+    all_cases = existing + new_cases
+    (DATA / "cases.json").write_text(json.dumps(all_cases, indent=2))
+    print(f"Added {len(new_cases)} new cases. Total: {len(all_cases)}")
+    return new_cases
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dry-run", action="store_true", help="report candidate cases without writing")
+    args = ap.parse_args()
+    main(dry_run=args.dry_run)

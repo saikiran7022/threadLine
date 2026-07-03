@@ -501,3 +501,108 @@ class TestRunFromSeedParallel:
 
         ic.run_from_seed(str(seed_path), seed_workers=1)
         assert peak[0] == 1
+
+
+# --------------------------------------------------------------------------- #
+# run() — main loop error handling: network hiccups vs LLM failures
+# --------------------------------------------------------------------------- #
+
+class TestRunMainLoopErrorHandling:
+    @staticmethod
+    def _write_workspace(tmp_path):
+        data = tmp_path / "data"
+        data.mkdir()
+        cases_f = data / "cases.json"
+        candidates_f = data / "case_candidates.json"
+        ledger_f = data / "seen_case_pages.json"
+        cases_f.write_text("[]")
+        candidates_f.write_text("[]")
+        ledger_f.write_text("{}")
+
+        tax = {
+            "fields": ["Energy", "Transport", "Aerospace", "Materials & Chem"],
+            "blocker_classes": {
+                "material.limits": {"label": "Material limits", "description": "..."},
+            },
+        }
+        (tmp_path / "taxonomy.json").write_text(json.dumps(tax))
+        return cases_f, candidates_f, ledger_f
+
+    def _patch_workspace(self, tmp_path, monkeypatch):
+        cases_f, candidates_f, ledger_f = self._write_workspace(tmp_path)
+        monkeypatch.setattr(ic, "ROOT", tmp_path)
+        monkeypatch.setattr(ic, "CASES", cases_f)
+        monkeypatch.setattr(ic, "CANDIDATES", candidates_f)
+        monkeypatch.setattr(ic, "LEDGER", ledger_f)
+        monkeypatch.setattr(ic, "API_DELAY", 0)
+        return cases_f, candidates_f, ledger_f
+
+    def test_page_text_network_error_skips_page_and_continues(self, tmp_path, monkeypatch):
+        """A transient network error fetching one page's text should not abort
+        the whole run — it should be logged in the ledger and the loop should
+        move on to the next page (mirrors discover()'s WARN+continue tolerance)."""
+        _, candidates_f, ledger_f = self._patch_workspace(tmp_path, monkeypatch)
+
+        monkeypatch.setattr(ic, "discover", lambda max_pages, ledger: ["bad_page", "good_page"])
+
+        def fake_page_text(title):
+            if title == "bad_page":
+                raise OSError("network timeout")
+            return "Some sufficiently long page text. " * 30
+
+        monkeypatch.setattr(ic, "_page_text", fake_page_text)
+
+        def fake_ask_role(role, prompt, max_tokens):
+            if role == "gate":
+                return "YES"
+            return json.dumps({
+                "id": "goodcase",
+                "title": "Good Case",
+                "era": "2000-2010",
+                "status": "stalled",
+                "score": 35,
+                "from": "Energy",
+                "unlocks": [],
+                "blurb": "Short blurb for stalled project here ok.",
+                "then": "It was developed for a decade in testing phase.",
+                "blocker": "The material was too brittle under load conditions.",
+                "blockerType": "Material limits",
+                "unlock": "",
+                "now": "",
+                "impact": [["10 GW", "cap"], ["$2B", "mkt"]],
+                "diff": [["eff", "30%", "—"], ["cost", "$1", "$2"]],
+                "confidence": 0.9,
+            })
+
+        monkeypatch.setattr(ic.llm, "ask_role", fake_ask_role)
+
+        result = ic.run(max_pages=10)
+
+        # The bad page must not have aborted the run — good_page was processed.
+        assert len(result) == 1
+        assert result[0]["title"] == "Good Case"
+
+        ledger = json.loads(ledger_f.read_text())
+        assert ledger["bad_page"] == "network_error"
+        assert ledger["good_page"] == "candidate"
+
+        candidates = json.loads(candidates_f.read_text())
+        assert len(candidates) == 1
+
+    def test_llm_failure_still_aborts_with_systemexit(self, tmp_path, monkeypatch):
+        """An LLM (gate/extract) failure is treated differently from a network
+        hiccup fetching page text: it must still raise SystemExit(1) so the
+        operator can investigate quota/auth issues rather than silently
+        skipping pages."""
+        self._patch_workspace(tmp_path, monkeypatch)
+
+        monkeypatch.setattr(ic, "discover", lambda max_pages, ledger: ["page_one", "page_two"])
+        monkeypatch.setattr(ic, "_page_text", lambda title: "Some sufficiently long page text. " * 30)
+
+        def fake_ask_role(role, prompt, max_tokens):
+            raise RuntimeError("quota exceeded")
+
+        monkeypatch.setattr(ic.llm, "ask_role", fake_ask_role)
+
+        with pytest.raises(SystemExit):
+            ic.run(max_pages=10)

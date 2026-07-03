@@ -194,7 +194,8 @@ class RssSource(Source):
                     pub = _parse_date(item["published"])
                     if pub is not None and pub < cutoff:
                         continue
-                    item_id = hashlib.md5(item["url"].encode()).hexdigest()[:12]
+                    id_basis = item["url"] or f"{item['title']}|{item['published']}"
+                    item_id = hashlib.md5(id_basis.encode()).hexdigest()[:12]
                     all_items.append({
                         "id": item_id,
                         "source": "rss",

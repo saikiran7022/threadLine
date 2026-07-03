@@ -152,11 +152,6 @@ def main() -> None:
     if not a.no_ingest:
         ingest.run(days=a.days, max_per_cat=25, dry_run=a.dry_run,
                    sources_filter=sources_filter, config_path=a.sources_config)
-    extract.run(dry_run=a.dry_run, limit=a.extract_limit, min_confidence=a.min_confidence,
-                extract_workers=a.extract_workers)
-    correlate.run(use_judge=a.judge and not a.dry_run, judge_workers=a.judge_workers)
-    derive_status.run(dry_run=a.dry_run)
-    build_site.run()
     if a.cases and not a.dry_run:
         ingest_cases.run(max_pages=a.cases_max_pages)
     elif a.cases_github and not a.dry_run:
@@ -164,6 +159,11 @@ def main() -> None:
             seed_file=str(DATA_DIR / "seed_cancelled_programs.json"),
             seed_workers=a.seed_workers,
         )
+    extract.run(dry_run=a.dry_run, limit=a.extract_limit, min_confidence=a.min_confidence,
+                extract_workers=a.extract_workers)
+    correlate.run(use_judge=a.judge and not a.dry_run, judge_workers=a.judge_workers)
+    derive_status.run(dry_run=a.dry_run)
+    build_site.run()
     print("=== done — open site/index.html ===")
 
 
