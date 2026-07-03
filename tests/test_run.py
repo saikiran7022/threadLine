@@ -153,3 +153,15 @@ class TestAutoDispatch:
         fakes = _patch_all_stages(monkeypatch)
         _run_main(monkeypatch, ["--auto"])
         assert not fakes["ingest_cases"].called("run_from_case_sources")
+
+    def test_auto_no_ingest_skips_ingest_run_but_runs_rest_of_pipeline(self, monkeypatch):
+        # Regression: `--auto --no-ingest` must honor --no-ingest the same way
+        # the manual flow does, instead of silently re-fetching papers.
+        fakes = _patch_all_stages(monkeypatch)
+        _run_main(monkeypatch, ["--auto", "--no-ingest"])
+        assert not fakes["ingest"].called("run")
+        assert fakes["_auto_accept"].called("run")
+        assert fakes["extract"].called("run")
+        assert fakes["correlate"].called("run")
+        assert fakes["derive_status"].called("run")
+        assert fakes["build_site"].called("run")

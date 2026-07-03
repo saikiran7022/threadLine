@@ -98,9 +98,11 @@ def run(days: int, max_per_cat: int, dry_run: bool) -> list[dict]:
             continue
         try:
             pub = datetime.fromisoformat(it["published"].replace("Z", "+00:00"))
+            if pub.tzinfo is None:
+                pub = pub.replace(tzinfo=timezone.utc)
             if pub < cutoff:
                 continue
-        except (ValueError, KeyError):
+        except (ValueError, KeyError, TypeError, AttributeError):
             pass  # keep items with unparsable dates; extractor can judge
         seen.add(it["id"])
         fresh.append(it)

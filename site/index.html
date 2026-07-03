@@ -1251,12 +1251,16 @@ if (!SIGNALS.length) {
   window.addEventListener('resize',resize); resize();
 
   /* ---- animate ---- */
+  // Respect prefers-reduced-motion (WCAG 2.3.3): skip the idle auto-rotation
+  // increment below, but leave drag/zoom/tap interaction (including the
+  // momentum decay from a flick) untouched.
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clock=new THREE.Clock();
   (function animate(){
     requestAnimationFrame(animate);
     const t=clock.getElapsedTime();
     if(!dragging){
-      root.rotation.y+=0.0015+vx;
+      root.rotation.y+=(reduceMotion?0:0.0015)+vx;
       root.rotation.x=Math.max(-1.2,Math.min(1.2,root.rotation.x+vy));
       vx*=0.93; vy*=0.93;
     }
@@ -1386,7 +1390,7 @@ function renderCaseDrawer(c, loading){
     <button class="close" onclick="closeDrawer()" aria-label="Close">&times;</button>
     <div class="d-era">${escapeHtml(c.era)} · <span style="color:${sm.c}">${sm.l}</span></div>
     <h2>${escapeHtml(c.title)}</h2>
-    ${c.source_url?`<a class="case-src" href="${escapeHtml(c.source_url)}" target="_blank" rel="noopener">source: ${escapeHtml(srcHost(c.source_url))} ↗</a>`:""}
+    ${(() => { const safeSrc = safeHttpUrl(c.source_url); return safeSrc ? `<a class="case-src" href="${escapeHtml(safeSrc)}" target="_blank" rel="noopener">source: ${escapeHtml(srcHost(safeSrc))} ↗</a>` : ""; })()}
     <div class="d-sub" style="margin-top:.4rem">fields</div>
     <div class="fieldtags">
       <span class="ftag past">stalled in: ${escapeHtml(c.from)}</span>

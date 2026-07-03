@@ -115,3 +115,58 @@ class TestAcceptValidation:
         cases = json.loads(cases_path.read_text())
         assert len(cases) == 1
         assert cases[0]["confidence"] == 0.42
+
+
+class TestConfidenceParsing:
+    """Mirrors auto_accept.py's TestConfidenceParsing -- the [a]ccept path
+    must coerce/validate confidence identically, since $EDITOR edits can
+    trivially introduce null/non-numeric/missing confidence values."""
+
+    def test_null_confidence_does_not_crash_and_is_treated_as_zero(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        candidate = _candidate(confidence=None)
+        cases_path, cand_path = _setup(tmp_path, monkeypatch, [candidate])
+
+        inputs = iter(["a", "q"])
+        monkeypatch.setattr("builtins.input", lambda *a: next(inputs))
+
+        rc.run()
+
+        out = capsys.readouterr().out
+        assert "WARN" not in out  # None -> falls back to 0.0 silently, like auto_accept
+        cases = json.loads(cases_path.read_text())
+        assert len(cases) == 1
+        assert cases[0]["confidence"] == 0.0
+
+    def test_non_numeric_confidence_does_not_crash_and_is_treated_as_zero(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        candidate = _candidate(confidence="high")
+        cases_path, cand_path = _setup(tmp_path, monkeypatch, [candidate])
+
+        inputs = iter(["a", "q"])
+        monkeypatch.setattr("builtins.input", lambda *a: next(inputs))
+
+        rc.run()
+
+        out = capsys.readouterr().out
+        assert "WARN" in out
+        assert "unparsable confidence" in out
+        cases = json.loads(cases_path.read_text())
+        assert len(cases) == 1
+        assert cases[0]["confidence"] == 0.0
+
+    def test_missing_confidence_key_defaults_to_zero(self, tmp_path, monkeypatch, capsys):
+        candidate = _candidate()
+        del candidate["confidence"]
+        cases_path, cand_path = _setup(tmp_path, monkeypatch, [candidate])
+
+        inputs = iter(["a", "q"])
+        monkeypatch.setattr("builtins.input", lambda *a: next(inputs))
+
+        rc.run()
+
+        cases = json.loads(cases_path.read_text())
+        assert len(cases) == 1
+        assert cases[0]["confidence"] == 0.0

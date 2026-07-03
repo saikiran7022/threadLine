@@ -183,12 +183,13 @@ IMPACT_BASE = {
     "regulation.trust":45,"manufacturing.precision":55,"sensing.observability":45,"autonomy.control":55,"forecasting.uncertainty":35,
 }
 
-from _id_utils import slugify as name_to_key, unique_id
+from _id_utils import slugify as name_to_key, unique_id, cross_field_unlocks
 
 def make_case(name, era, field, blocker_key, why_stalled):
     case_id = name_to_key(name)
     blocker_label = BLOCKER_LABELS.get(blocker_key, "Manufacturing precision")
-    unlocks = FIELD_BLOCKER_UNLOCKS.get(blocker_key, ["Manufacturing"])
+    unlocks_pool = FIELD_BLOCKER_UNLOCKS.get(blocker_key, ["Manufacturing"])
+    unlocks = cross_field_unlocks(unlocks_pool, field)
     impact_score = IMPACT_BASE.get(blocker_key, 50)
     decade_map = {"1940s": 1945, "1950s": 1955, "1960s": 1965, "1970s": 1975, "1980s": 1985,
                   "1990s": 1995, "2000s": 2005, "2010s": 2014, "2020s": 2022}
@@ -222,7 +223,7 @@ def make_case(name, era, field, blocker_key, why_stalled):
             f"Research groups continue probing {blocker_label.lower()} improvements that could "
             f"revive {short_name}-style approaches within {unlocks[0].lower()} and adjacent fields."
         ),
-        "unlocks": unlocks[:2],
+        "unlocks": unlocks,
         "impact": [
             [f"~{year + 3}", f"Effort stalled amid unresolved {blocker_label.lower()}"],
             [blocker_label, f"Core constraint blocking {short_name}"],

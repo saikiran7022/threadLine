@@ -9,7 +9,10 @@
 #      e.g.  window.THREADLINE_API_BASE = "https://threadline.onrender.com";
 #
 # The DB (data/threadline.db) is stored on a persistent disk mounted at /app/data.
-# Run `python -m pipeline.migrate` once via the Render shell to import existing JSON.
+# `python -m pipeline.migrate` runs automatically on every deploy/restart (see
+# startCommand below) -- it calls init_db() internally and then imports/upserts
+# data/cases.json, signals.json, processed/extracted capabilities, and inbox
+# papers, so no manual shell step is required to populate a fresh deploy.
 #
 # NOTE: persistent disks require Starter plan or above -- Render does not
 # support attaching a disk to a Free-tier web service. `plan: starter` below
@@ -20,7 +23,7 @@ services:
     name: threadline-api
     runtime: python
     buildCommand: pip install -r requirements.txt
-    startCommand: python -m pipeline.db && uvicorn api.main:app --host 0.0.0.0 --port $PORT
+    startCommand: python -m pipeline.migrate && uvicorn api.main:app --host 0.0.0.0 --port $PORT
     plan: starter          # required for persistent disk (Free tier can't mount one)
     envVars:
       - key: PYTHON_VERSION

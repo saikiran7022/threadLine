@@ -31,8 +31,8 @@ export THREADLINE_JUDGE="codex:gpt-5.4"
 # If you also want Cursor as a last-resort backup after codex:
 #
 # export THREADLINE_GATE="codex:gpt-5.4-mini,cursor:composer-2.5-fast"
-# export THREADLINE_EXTRACT="codex:gpt-5.4,cursor:sonnet-4.6"
-# export THREADLINE_JUDGE="codex:gpt-5.4,cursor:sonnet-4.6"
+# export THREADLINE_EXTRACT="codex:gpt-5.4,cursor:claude-4.6-sonnet-medium-thinking"
+# export THREADLINE_JUDGE="codex:gpt-5.4,cursor:claude-4.6-sonnet-medium-thinking"
 
 # ── PATH C: Frontier model for high-quality single runs ──────────────────
 # Use gpt-5.5 only when you need the best possible extraction quality:

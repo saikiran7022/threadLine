@@ -182,6 +182,56 @@ class TestRunDedupeAndCutoff:
         assert len(inbox) == 1
         assert inbox[0]["id"] == "fake:new1"
 
+    def test_bare_date_published_recent_is_kept_not_crashed(self, tmp_path, monkeypatch):
+        """A date-only 'published' value (no time/timezone component, e.g.
+        Semantic Scholar's publicationDate: 'YYYY-MM-DD') parses to a naive
+        datetime. Comparing it against the tz-aware cutoff must not raise
+        TypeError, and a recent bare date should be kept as fresh."""
+        recent = "2026-07-01"  # within the 7-day cutoff of "today" (2026-07-03)
+        items = [{
+            "id": "bare1", "source": "fake", "title": "Bare date recent", "abstract": "",
+            "published": recent, "url": "https://example.invalid/bare1",
+            "category": "x",
+        }]
+        ledger_f, inbox_f, config_path = self._setup(tmp_path, monkeypatch, items)
+
+        fresh = ingest_mod.run(days=7, max_per_cat=25, dry_run=False, config_path=config_path)
+
+        assert len(fresh) == 1
+        assert fresh[0]["id"] == "fake:bare1"
+
+    def test_bare_date_published_stale_is_filtered_not_crashed(self, tmp_path, monkeypatch):
+        """A stale bare-date 'published' value should be correctly filtered
+        by the cutoff (not crash, and not just defensively kept)."""
+        items = [{
+            "id": "bare2", "source": "fake", "title": "Bare date stale", "abstract": "",
+            "published": "2000-01-01", "url": "https://example.invalid/bare2",
+            "category": "x",
+        }]
+        ledger_f, inbox_f, config_path = self._setup(tmp_path, monkeypatch, items)
+
+        fresh = ingest_mod.run(days=7, max_per_cat=25, dry_run=False, config_path=config_path)
+
+        assert fresh == []
+        assert json.loads(inbox_f.read_text()) == []
+
+    def test_semantic_scholar_shaped_bare_date_does_not_crash(self, tmp_path, monkeypatch):
+        """Reproduces the exact shape semantic_scholar_source.py produces:
+        'published': paper.get('publicationDate') or str(paper.get('year', ''))
+        -- a bare YYYY-MM-DD string with no time/timezone component."""
+        items = [{
+            "id": "ss1", "source": "semantic_scholar", "title": "SS paper",
+            "abstract": "abs", "published": "2023-05-12",
+            "url": "https://example.invalid/ss1", "category": "x",
+        }]
+        ledger_f, inbox_f, config_path = self._setup(tmp_path, monkeypatch, items)
+
+        # Must not raise TypeError comparing naive vs aware datetimes.
+        fresh = ingest_mod.run(days=7, max_per_cat=25, dry_run=False, config_path=config_path)
+
+        # Stale (2023) relative to "today", so correctly filtered rather than crashing.
+        assert fresh == []
+
     def test_missing_published_key_is_kept(self, tmp_path, monkeypatch):
         """KeyError from a missing 'published' field must be tolerated the
         same way as an unparsable date string."""

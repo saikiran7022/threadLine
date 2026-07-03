@@ -202,3 +202,48 @@ class TestMigrateSignalsRerunIdempotency:
         n = conn.execute("SELECT COUNT(*) FROM signals").fetchone()[0]
         conn.close()
         assert n == 1
+
+    def test_orphaned_signal_case_id_is_skipped_not_crashed(self, tmp_path, monkeypatch):
+        """Regression test: a signal whose caseId does not exist in cases.json
+        (e.g. the two files drifted, or a case was later removed/renamed) used
+        to raise sqlite3.IntegrityError inside the single conn_ctx() block,
+        rolling back the ENTIRE migration -- including cases/signals from the
+        same run that were perfectly valid. migrate.run() must instead skip
+        just the orphaned signal (with a warning) and keep everything else.
+        """
+        db_path = tmp_path / "t.db"
+        cases = [_case("case-1")]
+        signals = [
+            {
+                "caseId": "case-1",
+                "headline": "Valid signal for an existing case",
+                "provenance": "seed",
+                "sources": [],
+            },
+            {
+                "caseId": "case-does-not-exist",
+                "headline": "Orphaned signal, dangling caseId",
+                "provenance": "pipeline",
+                "sources": [],
+            },
+        ]
+        _setup_data_dir(tmp_path, monkeypatch, cases=cases, signals=signals)
+
+        # Must not raise sqlite3.IntegrityError / roll back the whole run.
+        stats = migrate_mod.run(db_path=str(db_path))
+
+        import sqlite3
+        conn = sqlite3.connect(str(db_path))
+        try:
+            n_cases = conn.execute("SELECT COUNT(*) FROM cases").fetchone()[0]
+            n_signals = conn.execute("SELECT COUNT(*) FROM signals").fetchone()[0]
+            headlines = {r[0] for r in conn.execute("SELECT headline FROM signals").fetchall()}
+        finally:
+            conn.close()
+
+        # The valid case and valid signal from the SAME run must survive --
+        # not rolled back because of the one bad row.
+        assert n_cases == 1
+        assert n_signals == 1
+        assert headlines == {"Valid signal for an existing case"}
+        assert "Orphaned signal, dangling caseId" not in headlines

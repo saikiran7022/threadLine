@@ -63,3 +63,24 @@ def unique_id(name: str, used: set, maxlen: int = 40) -> str:
     slugify(name) run through unique_suffix() against `used`.
     """
     return unique_suffix(slugify(name, maxlen), used, maxlen=maxlen)
+
+
+def cross_field_unlocks(unlocks_pool: list, field: str, limit: int = 2) -> list:
+    """Filter a blocker's candidate `unlocks` list so a case never lists its
+    own `field` as one of the fields it unlocks.
+
+    Bug this fixes: gen_programmatic.py / gen_prog2.py..gen_prog24.py used to
+    do `unlocks = FIELD_BLOCKER_UNLOCKS.get(blocker_key, [...])` and then
+    `"unlocks": unlocks[:2]` with no filtering against the case's own
+    `field` -- so a case with from="Manufacturing" would frequently end up
+    with unlocks=["Manufacturing", ...], listing itself as one of the fields
+    it unlocks. This directly undermines ThreadLine's cross-field premise
+    (see recorrelate_loop.py's docstring on "CROSS-FIELD candidate pairs").
+
+    seed_to_cases.py already had the right idea inline
+    (`unlocks = [u for u in unlocks_pool if u != field][:2] or [unlocks_pool[0]]`)
+    -- this helper is that same logic, shared so future gen_prog files can't
+    reintroduce the bug.
+    """
+    filtered = [u for u in unlocks_pool if u != field][:limit]
+    return filtered or [unlocks_pool[0]]

@@ -101,8 +101,8 @@ def _taxonomy_text(tax: dict) -> str:
 
 def _gate_prompt(source_type: str, taxonomy_text: str, item: dict) -> str:
     """Return the appropriate gate prompt for this source type."""
-    title = item["title"]
-    abstract = item["abstract"][:2000]
+    title = item.get("title", "")
+    abstract = (item.get("abstract") or "")[:2000]
     if source_type in ("rss", "github_archived"):
         return GATE_PROMPT_NON_ACADEMIC.format(taxonomy=taxonomy_text, title=title, content=abstract)
     else:
@@ -208,17 +208,30 @@ def run(dry_run: bool, limit: int | None = None, min_confidence: float = 0.0,
         def _process_item(item: dict) -> tuple[dict, str, str, dict | None]:
             """Runs in worker thread — gate + extract LLM calls only."""
             source_type = item.get("source", "unknown")
+            title = item.get("title")
+            abstract = item.get("abstract")
+            if not title or not isinstance(abstract, str):
+                # Permanently malformed item (missing/None title or abstract) —
+                # skip-and-continue like "gated"/"unparsable" rather than
+                # raising, which would trip the full-batch abort path and
+                # deterministically re-wedge on every rerun.
+                return item, source_type, "malformed", None
             gate_prompt = _gate_prompt(source_type, tax_text, item)
             gate = llm.ask_role("gate", gate_prompt, 5)
             if not gate.upper().startswith("Y"):
                 return item, source_type, "gated", None
             raw = llm.ask_role("extract",
                           EXTRACT_PROMPT.format(taxonomy=tax_text, fields=", ".join(tax["fields"]),
-                                                title=item["title"], abstract=item["abstract"][:3000]))
+                                                title=title, abstract=abstract[:3000]))
             raw = re.sub(r"^```(json)?|```$", "", raw, flags=re.M).strip()
             try:
                 rec = json.loads(raw)
             except json.JSONDecodeError:
+                return item, source_type, "unparsable", None
+            if not isinstance(rec, dict):
+                # Valid JSON but not an object (e.g. a bare list/string/number/
+                # null) — treat the same as unparsable so the aggregation
+                # loop's rec.get()/rec.update() calls never see a non-dict.
                 return item, source_type, "unparsable", None
             return item, source_type, "ok", rec
 
@@ -254,6 +267,10 @@ def run(dry_run: bool, limit: int | None = None, min_confidence: float = 0.0,
                         source_stats[source_type]["gated"] += 1
                     elif status == "unparsable":
                         print(f"[extract] WARN unparsable JSON for {item['id']}, skipping")
+                        skipped += 1
+                        source_stats[source_type]["gated"] += 1
+                    elif status == "malformed":
+                        print(f"[extract] WARN malformed item (missing title/abstract) for {item.get('id')}, skipping")
                         skipped += 1
                         source_stats[source_type]["gated"] += 1
                     elif min_confidence > 0.0 and rec.get("confidence", 0) < min_confidence:

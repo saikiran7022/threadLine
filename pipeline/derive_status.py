@@ -46,7 +46,14 @@ Composite (all terms in 0..1, weighted, clamped, ×100):
     0.46·maturity  +  0.20·signal_evidence  +  0.16·era_recency
   + 0.08·unlock_breadth  +  0.05·has_unlock_text  +  0.06 baseline  +  spread
 
-Status thresholds mirror ``correlate.py``'s rubric.
+Status thresholds mirror ``correlate.py``'s end-of-run rubric *exactly*:
+``revived`` >= 80, ``motion`` >= 50, ``watch`` >= 25, else ``stalled`` (see
+``correlate.py``'s final status loop). The one intentional addition on top of
+that shared rubric is an early promotion to ``revived`` when a case already
+has at least one hard correlate signal *and* ``score >= 72`` — this module
+scores the bulk of cases that never reach ``correlate.py``, so a case that
+already accumulated real signal evidence gets a modest head start rather than
+waiting for the composite score alone to clear 80.
 
 Usage:
     python -m pipeline.derive_status              # rewrite data/cases.json in place
@@ -123,12 +130,18 @@ def revival_score(case: dict, signal_count: int) -> float:
 
 
 def derive_status(score: float, signal_count: int) -> str:
-    """Map a revival score (+ hard signal evidence) to a status tier."""
+    """Map a revival score (+ hard signal evidence) to a status tier.
+
+    Base thresholds (80 / 50 / 25) are pinned to correlate.py's own
+    end-of-run status rubric so a case's tier does not depend on which
+    stage last classified it. See module docstring for the one
+    intentional addition (early "revived" with hard signal evidence).
+    """
     if score >= 80 or (signal_count >= 1 and score >= 72):
         return "revived"
-    if score >= 60:
+    if score >= 50:
         return "motion"
-    if score >= 44:
+    if score >= 25:
         return "watch"
     return "stalled"
 

@@ -4,6 +4,7 @@ All embedding calls are monkeypatched (no network / no ollama).
 """
 from __future__ import annotations
 
+import importlib
 import json
 
 import pipeline.correlate as correlate
@@ -63,6 +64,26 @@ def _setup(tmp_path, monkeypatch, caps, cases):
     monkeypatch.setattr(correlate, "PROCESSED", processed_f)
 
     return cases_f, caps_f, signals_f, processed_f
+
+
+def test_malformed_semantic_tau_env_falls_back_to_default(monkeypatch):
+    """A non-numeric (or empty) THREADLINE_SEMANTIC_TAU must not crash import;
+    it should fall back to the documented default of 0.45, mirroring the
+    try/except pattern already used by _topn_per_case()/_resolve_judge_workers()."""
+    try:
+        monkeypatch.setenv("THREADLINE_SEMANTIC_TAU", "not-a-number")
+        importlib.reload(correlate)
+        assert correlate.SEMANTIC_TAU == 0.45
+        assert correlate._semantic_tau() == 0.45
+
+        monkeypatch.setenv("THREADLINE_SEMANTIC_TAU", "")
+        importlib.reload(correlate)
+        assert correlate.SEMANTIC_TAU == 0.45
+        assert correlate._semantic_tau() == 0.45
+    finally:
+        # Restore the module to its normal (env-unset) state for later tests.
+        monkeypatch.delenv("THREADLINE_SEMANTIC_TAU", raising=False)
+        importlib.reload(correlate)
 
 
 def test_taxonomy_only_run_is_unaffected_by_semantic_default(tmp_path, monkeypatch):

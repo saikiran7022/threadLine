@@ -194,39 +194,35 @@ def list_cases(
             fts_query = _fts_query(q)
             if not fts_query:
                 return {"items": [], **_paginate(0, page, per_page)}
+
+            # Join cases_fts to cases via rowid and apply the MATCH plus all
+            # other filters (field/blocker_type/min_score) together in one
+            # WHERE, so total/LIMIT/OFFSET reflect the fully-filtered result
+            # set rather than the raw (unfiltered) FTS match window.
+            fts_where = ["cases_fts MATCH ?"] + where_clauses
+            fts_params = [fts_query] + params
+            fts_where_sql = "WHERE " + " AND ".join(fts_where)
             try:
                 total = conn.execute(
-                    "SELECT COUNT(*) FROM cases_fts WHERE cases_fts MATCH ?",
-                    (fts_query,),
+                    f"""SELECT COUNT(*) FROM cases c
+                        JOIN cases_fts ON cases_fts.rowid = c.rowid
+                        {fts_where_sql}""",
+                    fts_params,
                 ).fetchone()[0]
                 if total == 0:
                     return {"items": [], **_paginate(0, page, per_page)}
-                fts_rows = conn.execute(
-                    "SELECT id FROM cases_fts WHERE cases_fts MATCH ? ORDER BY rank LIMIT ? OFFSET ?",
-                    (fts_query, per_page, offset),
+                rows = conn.execute(
+                    f"""SELECT c.*,
+                            (SELECT COUNT(*) FROM signals s WHERE s.case_id = c.id) AS signal_count
+                        FROM cases c
+                        JOIN cases_fts ON cases_fts.rowid = c.rowid
+                        {fts_where_sql}
+                        ORDER BY cases_fts.rank
+                        LIMIT ? OFFSET ?""",
+                    fts_params + [per_page, offset],
                 ).fetchall()
             except sqlite3.OperationalError:
                 raise HTTPException(status_code=400, detail="invalid search query")
-            fts_ids = tuple(r["id"] for r in fts_rows)
-            if not fts_ids:
-                return {"items": [], **_paginate(total, page, per_page)}
-            placeholders = ",".join("?" * len(fts_ids))
-            where_clauses.append(f"c.id IN ({placeholders})")
-            params.extend(fts_ids)
-
-            where_sql = ("WHERE " + " AND ".join(where_clauses)) if where_clauses else ""
-
-            # fts_ids is already the correctly paginated (LIMIT/OFFSET) page of
-            # matching ids in rank order, so no further LIMIT/OFFSET is needed
-            # here — just fetch the full rows for those ids (kept in score
-            # order, consistent with the non-search branch below).
-            rows = conn.execute(
-                f"""SELECT c.*,
-                        (SELECT COUNT(*) FROM signals s WHERE s.case_id = c.id) AS signal_count
-                    FROM cases c {where_sql}
-                    ORDER BY c.score DESC, c.id""",
-                params,
-            ).fetchall()
         else:
             where_sql = ("WHERE " + " AND ".join(where_clauses)) if where_clauses else ""
 

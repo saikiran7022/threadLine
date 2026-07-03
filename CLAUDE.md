@@ -40,7 +40,9 @@ Python pipeline + single static `site/index.html` that maps **stalled “cases�
    Below-threshold candidates stay in `data/case_candidates.json` for optional manual review.
 3. **Paper ingest** — arXiv + configured sources
 4. **Extract** — Haiku gate + Sonnet JSON capability extraction
-5. **Correlate + judge** — semantic recall + LLM judge scoring
+5. **Correlate + judge** — taxonomy blocker∩capability matching + LLM judge scoring
+   (semantic recall is **not** part of this default path — see
+   "Semantic recall (embeddings, opt-in)" below)
 6. **Rebuild site** — `site/data.js` updated
 
 Key flags:
@@ -77,6 +79,33 @@ python -m pipeline.run --extract-workers 8         # parallel extract (default 5
 python -m pipeline.run --judge --judge-workers 8   # parallel judge (default 5)
 python -m pipeline.run --cases-github --no-ingest --seed-workers 4
 ```
+
+## Semantic recall (embeddings, opt-in)
+
+`pipeline/embeddings.py` implements a stdlib-only text-embedding provider
+(disk-cached at `data/embeddings_cache.json`) that `pipeline/correlate.py` and
+`pipeline/eval_matcher.py` can use to recall case↔capability matches beyond
+plain taxonomy blocker∩capability intersection. **This path is opt-in and is
+not reached by `make auto`, `make live`, `pipeline.run --judge`, or any other
+Makefile target** — `run.py` always calls `correlate.run(use_judge=...)`
+without `use_semantic=True`, and its argparser has no `--semantic` flag to
+thread through. Run it explicitly via the module CLI:
+
+```bash
+python -m pipeline.correlate --semantic          # taxonomy + semantic recall, heuristic accept
+python -m pipeline.correlate --semantic --judge  # + LLM judge re-scoring
+python -m pipeline.eval_matcher --semantic       # score matcher recall/precision incl. semantic path
+```
+
+If the embedding provider is unreachable (ollama down, no key, etc.),
+`--semantic` degrades to taxonomy-only matching with a single warning — it
+never crashes the run.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `THREADLINE_EMBED` | `ollama:nomic-embed-text` | Embedding provider chain, `provider:model` (`ollama` — local, no key, `POST {OLLAMA_HOST}/api/embeddings`; `openai` — batched `POST https://api.openai.com/v1/embeddings` or `OPENAI_BASE_URL`, needs `OPENAI_API_KEY`, model default `text-embedding-3-small`) |
+| `THREADLINE_SEMANTIC_TAU` | `0.45` | Cosine-similarity threshold for a semantic match in `correlate.py`; tuned against `scripts/sweep_thresholds.py`'s golden eval set (0.45 tau + 0.40 judge threshold measured **P=1.00 R=0.94 F1=0.97**, vs. taxonomy-only baseline P=1.00 R=0.50) |
+| `THREADLINE_TOPN_PER_CASE` | `3` | Per-case cap on emitted signals after dedupe (clamped to ≥ 1) |
 
 ## LLM backends (`pipeline/llm.py`)
 
@@ -215,10 +244,15 @@ source scripts/threadline_cursor_env.sh
 python -m pipeline.run --judge --extract-limit 25
 ```
 
-The script sets:
-- `THREADLINE_GATE=cursor:composer-2.5-fast`
-- `THREADLINE_EXTRACT=cursor:composer-2.5`
-- `THREADLINE_JUDGE=cursor:composer-2.5`
+The script's active block ("PATH A: Research-quality Cursor config") sets:
+- `THREADLINE_GATE=cursor:gpt-5.4-mini-medium`
+- `THREADLINE_EXTRACT=cursor:claude-4.6-sonnet-medium-thinking`
+- `THREADLINE_JUDGE=cursor:claude-opus-4-8-thinking-high`
+
+(`composer-2.5-fast` / `composer-2.5` only appear in the commented-out
+alternate PATH C block inside the script — check the ACTIVE block in
+`scripts/threadline_cursor_env.sh` if this drifts, since other paths can be
+uncommented instead.)
 
 **Automatic fallback (no script needed):** If `cursor` is on PATH and you
 just want it as a last-resort backup behind Claude (and Codex), do nothing —

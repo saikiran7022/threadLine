@@ -640,7 +640,7 @@
   "published": "2026-06-11T15:31:13Z"
  },
  {
-  "capability": "Quantum-informed machine learning that compactly encodes non-factorisable correlations of chaotic invariant measures and extracts their statistics with copy-measurement cost independent of system size\u2014exponentially fewer than classical protocols\u2014enabling improved medium-range weather and turbulent-flow forecasting on near-term quantum hardware.",
+  "capability": "Quantum-informed machine learning that compactly encodes non-factorisable correlations of chaotic invariant measures and extracts their statistics with copy-measurement cost independent of system size—exponentially fewer than classical protocols—enabling improved medium-range weather and turbulent-flow forecasting on near-term quantum hardware.",
   "field": "Computing & AI",
   "blocker_classes": [
    "forecasting.uncertainty",
@@ -781,110 +781,6 @@
   "published": "2026-06-10T14:48:36Z"
  },
  {
-  "capability": "Thin-film drainage becomes singular at saddles",
-  "field": "Aerospace",
-  "blocker_classes": [
-   "material.limits"
-  ],
-  "maturity": 2,
-  "confidence": 0.6,
-  "source_id": "2606.11881v1",
-  "source_url": "http://arxiv.org/abs/2606.11881v1",
-  "source_title": "Thin-film drainage becomes singular at saddles",
-  "published": "2026-06-10T10:03:34Z"
- },
- {
-  "capability": "Impedance MPC with Patient-Torque Estimation for Knee Rehabilitation Exoskeletons",
-  "field": "Computing & AI",
-  "blocker_classes": [
-   "autonomy.control"
-  ],
-  "maturity": 2,
-  "confidence": 0.6,
-  "source_id": "2606.13485v1",
-  "source_url": "http://arxiv.org/abs/2606.13485v1",
-  "source_title": "Impedance MPC with Patient-Torque Estimation for Knee Rehabilitation Exoskeletons",
-  "published": "2026-06-11T15:35:03Z"
- },
- {
-  "capability": "When expectation fails: stochastic MPC of linear systems with random input losses",
-  "field": "Computing & AI",
-  "blocker_classes": [
-   "autonomy.control"
-  ],
-  "maturity": 2,
-  "confidence": 0.6,
-  "source_id": "2606.13421v1",
-  "source_url": "http://arxiv.org/abs/2606.13421v1",
-  "source_title": "When expectation fails: stochastic MPC of linear systems with random input losses",
-  "published": "2026-06-11T14:51:01Z"
- },
- {
-  "capability": "Multi-Phase Optimization of Shared Charging Infrastructure for Freight Electrification",
-  "field": "Computing & AI",
-  "blocker_classes": [
-   "energy.density"
-  ],
-  "maturity": 2,
-  "confidence": 0.6,
-  "source_id": "2606.13226v1",
-  "source_url": "http://arxiv.org/abs/2606.13226v1",
-  "source_title": "Multi-Phase Optimization of Shared Charging Infrastructure for Freight Electrification",
-  "published": "2026-06-11T11:39:02Z"
- },
- {
-  "capability": "MPC for underactuated spacecraft control with a Lyapunov supervised physics-informed neural network correction layer",
-  "field": "Computing & AI",
-  "blocker_classes": [
-   "autonomy.control"
-  ],
-  "maturity": 2,
-  "confidence": 0.6,
-  "source_id": "2606.13113v1",
-  "source_url": "http://arxiv.org/abs/2606.13113v1",
-  "source_title": "MPC for underactuated spacecraft control with a Lyapunov supervised physics-informed neural network correction layer",
-  "published": "2026-06-11T09:39:14Z"
- },
- {
-  "capability": "Pushing the Frontiers for Floating Solar Photovoltaics -- The Case for South America",
-  "field": "Computing & AI",
-  "blocker_classes": [
-   "interface.efficiency"
-  ],
-  "maturity": 2,
-  "confidence": 0.6,
-  "source_id": "2606.12798v1",
-  "source_url": "http://arxiv.org/abs/2606.12798v1",
-  "source_title": "Pushing the Frontiers for Floating Solar Photovoltaics -- The Case for South America",
-  "published": "2026-06-11T01:46:35Z"
- },
- {
-  "capability": "Reward Modeling for Multi-Agent Orchestration",
-  "field": "Computing & AI",
-  "blocker_classes": [
-   "compute.cost"
-  ],
-  "maturity": 2,
-  "confidence": 0.6,
-  "source_id": "2606.13598v1",
-  "source_url": "http://arxiv.org/abs/2606.13598v1",
-  "source_title": "Reward Modeling for Multi-Agent Orchestration",
-  "published": "2026-06-11T17:16:24Z"
- },
- {
-  "capability": "NetCause: Counterfactual Learning for Root Cause Analysis in Large-Scale Networks",
-  "field": "Computing & AI",
-  "blocker_classes": [
-   "compute.cost"
-  ],
-  "maturity": 2,
-  "confidence": 0.6,
-  "source_id": "2606.13543v1",
-  "source_url": "http://arxiv.org/abs/2606.13543v1",
-  "source_title": "NetCause: Counterfactual Learning for Root Cause Analysis in Large-Scale Networks",
-  "published": "2026-06-11T16:26:33Z"
- },
- {
   "capability": "Predict when liquid drops will remove surface particles and quantify cleaning outcomes using a dimensionless capillary capture parameter, enabling design of easy-to-clean surfaces that cut water and chemical use.",
   "field": "Materials & Chem",
   "blocker_classes": [
@@ -925,7 +821,7 @@
   "published": "2026-06-10T06:09:51Z"
  },
  {
-  "capability": "Enables gradient-optimized, uncertainty-aware scheduling of aerial water and retardant drops by coupling a hybrid CNN\u2013cellular automata wildfire spread model with targeted intervention design on real terrain and fuel data.",
+  "capability": "Enables gradient-optimized, uncertainty-aware scheduling of aerial water and retardant drops by coupling a hybrid CNN–cellular automata wildfire spread model with targeted intervention design on real terrain and fuel data.",
   "field": "Earth & Resources",
   "blocker_classes": [
    "forecasting.uncertainty",
@@ -1329,7 +1225,7 @@
   "published": "2026-06-11T17:02:24Z"
  },
  {
-  "capability": "Forecasts both whether a future sensor reading will occur and what its value will be in irregular, missing time series\u2014without assuming known future observation times.",
+  "capability": "Forecasts both whether a future sensor reading will occur and what its value will be in irregular, missing time series—without assuming known future observation times.",
   "field": "Computing & AI",
   "blocker_classes": [
    "sensing.observability",
@@ -1706,7 +1602,7 @@
   "published": ""
  },
  {
-  "capability": "It becomes possible to use directional geoneutrino measurements from an ocean-bottom detector to map large-scale structures in Earth\u2019s mantle, including LLSVPs and their heat-producing element distribution.",
+  "capability": "It becomes possible to use directional geoneutrino measurements from an ocean-bottom detector to map large-scale structures in Earth’s mantle, including LLSVPs and their heat-producing element distribution.",
   "field": "Earth & Resources",
   "blocker_classes": [
    "sensing.observability"
@@ -1987,7 +1883,7 @@
   "published": ""
  },
  {
-  "capability": "It enables a robot or multi-agent assistant to monitor a user\u2019s real-time cognitive load with a consumer EEG headset and defer interruptions until the user is less mentally engaged.",
+  "capability": "It enables a robot or multi-agent assistant to monitor a user’s real-time cognitive load with a consumer EEG headset and defer interruptions until the user is less mentally engaged.",
   "field": "Computing & AI",
   "blocker_classes": [
    "sensing.observability",

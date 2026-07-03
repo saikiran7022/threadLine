@@ -277,6 +277,119 @@ class TestCasesSearch:
         assert body["total"] == 0
 
 
+class TestCasesSearchCombinedWithFilters:
+    """Regression tests: q combined with field/blocker_type/min_score used to
+    compute `total` from the raw (unfiltered) FTS match count, and to apply
+    LIMIT/OFFSET on that raw FTS-ranked window *before* the field/blocker_type/
+    min_score filters were applied to the final row fetch. A case that truly
+    matches q AND the filter, but whose FTS rank placed it outside the current
+    per_page window of *all* q-matches, was silently dropped from every page
+    while `total` still reported the (wrong, unfiltered) count.
+
+    To make the buried case deterministic regardless of BM25 tie-breaking
+    details, the "noise" cases repeat the matched token many times (higher
+    term frequency -> better/lower bm25 -> ranked first), while the single
+    true target mentions the token only once (worst rank -> sorts last).
+    """
+
+    N_NOISE = 12
+    TOKEN = "quasar"
+
+    @pytest.fixture
+    def client_buried_match(self, tmp_path, monkeypatch):
+        db_path = tmp_path / "test_buried.db"
+        monkeypatch.setattr(api_main, "DB_PATH", db_path)
+        db.init_db(db_path)
+        with db.conn_ctx(db_path) as conn:
+            for i in range(self.N_NOISE):
+                db.upsert_case(conn, {
+                    "id": f"case-noise-{i:03d}",
+                    "title": "Noise Case",
+                    "era": "2000s",
+                    "status": "stalled",
+                    "score": 10,
+                    "from": "physics",
+                    "unlocks": [],
+                    "blurb": f"{self.TOKEN} " * 20,  # high term freq -> ranks first
+                    "then": "then",
+                    "blocker": "some blocker",
+                    "blockerType": "compute",
+                    "unlock": "",
+                    "now": "",
+                    "impact": [],
+                    "diff": [],
+                    "source_url": "",
+                    "confidence": 0.5,
+                })
+            # The single true match for field/blocker_type/min_score filters,
+            # with only one occurrence of the token -> worst rank, buried
+            # behind every noise case.
+            db.upsert_case(conn, {
+                "id": "case-target",
+                "title": "Target Case",
+                "era": "1990s",
+                "status": "stalled",
+                "score": 99,
+                "from": "energy",
+                "unlocks": [],
+                "blurb": f"a passing {self.TOKEN} mention",
+                "then": "then",
+                "blocker": "cost",
+                "blockerType": "materials",
+                "unlock": "",
+                "now": "",
+                "impact": [],
+                "diff": [],
+                "source_url": "",
+                "confidence": 0.9,
+            })
+        return TestClient(api_main.app)
+
+    def test_q_plus_field_total_reflects_filtered_count(self, client_buried_match):
+        r = client_buried_match.get(
+            "/cases", params={"q": self.TOKEN, "field": "energy", "per_page": 5}
+        )
+        assert r.status_code == 200
+        body = r.json()
+        assert body["total"] == 1
+        assert [item["id"] for item in body["items"]] == ["case-target"]
+
+    def test_q_plus_blocker_type_total_reflects_filtered_count(self, client_buried_match):
+        r = client_buried_match.get(
+            "/cases", params={"q": self.TOKEN, "blocker_type": "materials", "per_page": 5}
+        )
+        assert r.status_code == 200
+        body = r.json()
+        assert body["total"] == 1
+        assert [item["id"] for item in body["items"]] == ["case-target"]
+
+    def test_q_plus_min_score_total_reflects_filtered_count(self, client_buried_match):
+        r = client_buried_match.get(
+            "/cases", params={"q": self.TOKEN, "min_score": 50, "per_page": 5}
+        )
+        assert r.status_code == 200
+        body = r.json()
+        assert body["total"] == 1
+        assert [item["id"] for item in body["items"]] == ["case-target"]
+
+    def test_buried_match_not_lost_across_any_page(self, client_buried_match):
+        """Even without knowing the exact rank tie-break, the truly-matching
+        case must show up somewhere once field is applied -- never silently
+        dropped from every page."""
+        found = []
+        for page in range(1, 6):
+            r = client_buried_match.get(
+                "/cases",
+                params={"q": self.TOKEN, "field": "energy", "per_page": 3, "page": page},
+            )
+            assert r.status_code == 200
+            body = r.json()
+            found.extend(item["id"] for item in body["items"])
+            if not body["items"]:
+                break
+        assert "case-target" in found
+
+
 class TestCasesSearchPaginationBeyondFtsCap:
     """Regression test: a search term matching >1000 cases must report the
     true total (not capped at 1000) and still return correct results for

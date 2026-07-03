@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import json
 import subprocess
+import sys
+import types
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
@@ -546,6 +548,214 @@ class TestCodexProvider:
     def test_codex_in_providers_registry(self):
         assert "codex" in llm._PROVIDERS
         assert llm._PROVIDERS["codex"] is llm._codex
+
+    def test_codex_exec_argv_uses_safe_non_contradictory_sandbox_flags(self):
+        """Regression test for a drift where `-s read-only` (sandbox mode)
+        was combined with `--dangerously-bypass-approvals-and-sandbox` in the
+        same invocation — a contradictory pairing that either silently runs
+        the session fully unsandboxed/unapproved or gets rejected by the CLI.
+        The exec argv must contain the safe, mutually-consistent
+        `--sandbox read-only --ask-for-approval never` pair and must NOT
+        contain the bypass flag (nor the short `-s` alias)."""
+
+        def fake_run(cmd, **kwargs):
+            return self._make_proc(stdout="ok")
+
+        with patch("shutil.which", return_value="/usr/bin/codex"):
+            with patch("subprocess.run", side_effect=fake_run) as mock_run:
+                llm._codex("gpt-5.4", "prompt", 100)
+        cmd = mock_run.call_args[0][0]
+
+        assert "--dangerously-bypass-approvals-and-sandbox" not in cmd
+        assert "-s" not in cmd
+        assert "--sandbox" in cmd
+        assert cmd[cmd.index("--sandbox") + 1] == "read-only"
+        assert "--ask-for-approval" in cmd
+        assert cmd[cmd.index("--ask-for-approval") + 1] == "never"
+        assert "--ephemeral" in cmd
+
+
+# --------------------------------------------------------------------------- #
+# _openai provider
+# --------------------------------------------------------------------------- #
+
+class TestOpenAIProvider:
+    """Direct coverage for _openai() — previously only reachable indirectly
+    via chain/failover tests with fake provider functions."""
+
+    def test_openai_no_api_key_raises(self, monkeypatch):
+        monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+        with pytest.raises(RuntimeError, match="OPENAI_API_KEY not set"):
+            llm._openai("gpt-4o", "hi", 100)
+
+    def test_openai_forwards_max_tokens_and_returns_stripped_text(self, monkeypatch):
+        monkeypatch.setenv("OPENAI_API_KEY", "fake-key")
+        mock_message = SimpleNamespace(content="  hello from openai  ")
+        mock_choice = SimpleNamespace(message=mock_message)
+        mock_response = SimpleNamespace(choices=[mock_choice])
+        mock_client = MagicMock()
+        mock_client.chat.completions.create.return_value = mock_response
+        mock_openai_cls = MagicMock(return_value=mock_client)
+
+        with patch.dict(sys.modules, {"openai": SimpleNamespace(OpenAI=mock_openai_cls)}):
+            result = llm._openai("gpt-4o", "prompt text", 321)
+
+        assert result == "hello from openai"
+        _, kwargs = mock_client.chat.completions.create.call_args
+        assert kwargs["model"] == "gpt-4o"
+        assert kwargs["max_tokens"] == 321
+        assert kwargs["messages"] == [{"role": "user", "content": "prompt text"}]
+
+    def test_openai_empty_content_returns_empty_string(self, monkeypatch):
+        monkeypatch.setenv("OPENAI_API_KEY", "fake-key")
+        mock_message = SimpleNamespace(content=None)
+        mock_choice = SimpleNamespace(message=mock_message)
+        mock_response = SimpleNamespace(choices=[mock_choice])
+        mock_client = MagicMock()
+        mock_client.chat.completions.create.return_value = mock_response
+        mock_openai_cls = MagicMock(return_value=mock_client)
+
+        with patch.dict(sys.modules, {"openai": SimpleNamespace(OpenAI=mock_openai_cls)}):
+            result = llm._openai("gpt-4o", "prompt", 100)
+        assert result == ""
+
+
+# --------------------------------------------------------------------------- #
+# _gemini provider
+# --------------------------------------------------------------------------- #
+
+class TestGeminiProvider:
+    """Direct coverage for _gemini(), including the max_tokens-forwarding
+    regression: previously the provider dropped max_tokens entirely and
+    called generate_content() with no output-length config at all, unlike
+    every other provider in the failover chain."""
+
+    def test_gemini_no_api_key_raises(self, monkeypatch):
+        monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+        with pytest.raises(RuntimeError, match="GOOGLE_API_KEY not set"):
+            llm._gemini("gemini-2.0-flash", "hi", 100)
+
+    def _patch_genai(self, mock_client, config_cls):
+        fake_types = SimpleNamespace(GenerateContentConfig=config_cls)
+        fake_genai = SimpleNamespace(Client=MagicMock(return_value=mock_client), types=fake_types)
+        fake_google = types.ModuleType("google")
+        fake_google.genai = fake_genai
+        return patch.dict(sys.modules, {
+            "google": fake_google,
+            "google.genai": fake_genai,
+            "google.genai.types": fake_types,
+        })
+
+    def test_gemini_forwards_max_tokens(self, monkeypatch):
+        monkeypatch.setenv("GOOGLE_API_KEY", "fake-key")
+        mock_response = SimpleNamespace(text="  hello from gemini  ")
+        mock_client = MagicMock()
+        mock_client.models.generate_content.return_value = mock_response
+
+        captured_config_kwargs = {}
+
+        def fake_config(**kwargs):
+            captured_config_kwargs.update(kwargs)
+            return SimpleNamespace(**kwargs)
+
+        with self._patch_genai(mock_client, fake_config):
+            result = llm._gemini("gemini-2.0-flash", "prompt text", 321)
+
+        assert result == "hello from gemini"
+        assert captured_config_kwargs.get("max_output_tokens") == 321
+        _, kwargs = mock_client.models.generate_content.call_args
+        assert kwargs["model"] == "gemini-2.0-flash"
+        assert kwargs["contents"] == "prompt text"
+        assert "config" in kwargs
+
+    def test_gemini_empty_text_returns_empty_string(self, monkeypatch):
+        monkeypatch.setenv("GOOGLE_API_KEY", "fake-key")
+        mock_response = SimpleNamespace(text=None)
+        mock_client = MagicMock()
+        mock_client.models.generate_content.return_value = mock_response
+
+        with self._patch_genai(mock_client, lambda **kw: SimpleNamespace(**kw)):
+            result = llm._gemini("gemini-2.0-flash", "prompt", 100)
+        assert result == ""
+
+
+# --------------------------------------------------------------------------- #
+# _ollama provider
+# --------------------------------------------------------------------------- #
+
+class TestOllamaProvider:
+    """Direct coverage for _ollama() (the chat provider in llm.py, not
+    embeddings.py) — request body/host resolution and response parsing."""
+
+    def test_ollama_sends_num_predict_and_default_host(self, monkeypatch):
+        monkeypatch.delenv("OLLAMA_HOST", raising=False)
+        captured = {}
+
+        class FakeResp:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self):
+                return json.dumps({"response": "  hello from ollama  "}).encode()
+
+        def fake_urlopen(req, timeout=None):
+            captured["url"] = req.full_url
+            captured["body"] = json.loads(req.data.decode())
+            return FakeResp()
+
+        with patch.object(llm.urllib.request, "urlopen", side_effect=fake_urlopen):
+            result = llm._ollama("llama3.1", "prompt text", 250)
+
+        assert result == "hello from ollama"
+        assert captured["url"] == "http://localhost:11434/api/generate"
+        assert captured["body"]["model"] == "llama3.1"
+        assert captured["body"]["prompt"] == "prompt text"
+        assert captured["body"]["options"]["num_predict"] == 250
+
+    def test_ollama_uses_custom_host(self, monkeypatch):
+        monkeypatch.setenv("OLLAMA_HOST", "http://example.internal:9999")
+        captured = {}
+
+        class FakeResp:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self):
+                return json.dumps({"response": "ok"}).encode()
+
+        def fake_urlopen(req, timeout=None):
+            captured["url"] = req.full_url
+            return FakeResp()
+
+        with patch.object(llm.urllib.request, "urlopen", side_effect=fake_urlopen):
+            llm._ollama("llama3.1", "prompt", 100)
+        assert captured["url"] == "http://example.internal:9999/api/generate"
+
+    def test_ollama_missing_response_key_returns_empty_string(self, monkeypatch):
+        monkeypatch.delenv("OLLAMA_HOST", raising=False)
+
+        class FakeResp:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self):
+                return json.dumps({}).encode()
+
+        def fake_urlopen(req, timeout=None):
+            return FakeResp()
+
+        with patch.object(llm.urllib.request, "urlopen", side_effect=fake_urlopen):
+            result = llm._ollama("llama3.1", "prompt", 100)
+        assert result == ""
 
 
 # --------------------------------------------------------------------------- #

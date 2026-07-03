@@ -42,7 +42,14 @@ PROCESSED = DATA / "processed_capabilities.json"
 # F1=0.97 (vs 0.72/0.50 baseline P=1.00 R=0.50). Low tau widens the candidate
 # net (more judge calls); the judge is the precision guard. Raise tau to ~0.55
 # to cut judge-call volume at the cost of a few cross-field recalls.
-SEMANTIC_TAU = float(os.environ.get("THREADLINE_SEMANTIC_TAU", "0.45"))
+def _semantic_tau() -> float:
+    try:
+        return float(os.environ.get("THREADLINE_SEMANTIC_TAU", "0.45"))
+    except (ValueError, TypeError):
+        return 0.45
+
+
+SEMANTIC_TAU = _semantic_tau()
 
 # Per-case cap on emitted signals after dedupe (Phase 4).
 # Tunable via THREADLINE_TOPN_PER_CASE; clamped to >= 1.
@@ -322,7 +329,14 @@ def run(use_judge: bool, accept_threshold: float = 0.4, use_semantic: bool = Fal
     # taxonomy and/or semantic recall gate.
     pre_candidates: list[dict] = []
     for cap in caps:
-        cap_classes = set(cap.get("blocker_classes", []))
+        raw_bc = cap.get("blocker_classes", [])
+        if isinstance(raw_bc, list):
+            cap_classes = set(raw_bc)
+        else:
+            cap_classes = set()
+            print(f"[correlate] WARN capability {cap.get('capability', '')!r} has "
+                  f"non-list blocker_classes ({raw_bc!r}); taxonomy recall disabled "
+                  f"for it")
         cap_vec = cap_vecs.get(id(cap))
         for case in cases:
             case_ids = set(_case_class_ids(case, label_map))

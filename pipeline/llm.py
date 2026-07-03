@@ -229,8 +229,12 @@ def _gemini(model: str, prompt: str, max_tokens: int) -> str:
     if not os.environ.get("GOOGLE_API_KEY"):
         raise RuntimeError("gemini: GOOGLE_API_KEY not set")
     from google import genai
+    from google.genai import types as genai_types
     client = genai.Client()
-    resp = client.models.generate_content(model=model, contents=prompt)
+    resp = client.models.generate_content(
+        model=model, contents=prompt,
+        config=genai_types.GenerateContentConfig(max_output_tokens=max_tokens),
+    )
     return (resp.text or "").strip()
 
 
@@ -264,6 +268,13 @@ def _codex(model: str, prompt: str, max_tokens: int) -> str:
     Output is captured via --output-last-message to a temp file, bypassing
     any TUI progress lines that codex exec may emit to stdout, ensuring the
     return value is always plain text suitable for JSON parsing by consumers.
+
+    Sandbox/approval posture: `--sandbox read-only --ask-for-approval never`
+    runs the session non-interactively with filesystem writes and shell
+    execution blocked and no approval prompts to hang on. Do NOT combine
+    `--sandbox`/`--ask-for-approval` with `--dangerously-bypass-approvals-and-
+    sandbox` — that flag disables sandboxing and approval gating entirely and
+    contradicts (or is rejected alongside) the read-only sandbox flags above.
     """
     _load_env_file()
     if shutil.which("codex") is None:
@@ -276,8 +287,8 @@ def _codex(model: str, prompt: str, max_tokens: int) -> str:
     try:
         cmd = [
             "codex", "exec",
-            "-s", "read-only",
-            "--dangerously-bypass-approvals-and-sandbox",
+            "--sandbox", "read-only",
+            "--ask-for-approval", "never",
             "--ephemeral",
             "--output-last-message", out_path,
             "--model", effective_model,

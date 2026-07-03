@@ -7,8 +7,10 @@ path pattern used in tests/test_correlate_topn.py / test_correlate_semantic.py.
 """
 from __future__ import annotations
 
+import inspect
 import json
 
+import pipeline.correlate as correlate
 import pipeline.eval_matcher as eval_matcher
 
 
@@ -175,6 +177,17 @@ def test_run_normalizes_bulk_schema_cases_before_judge_call(tmp_path, monkeypatc
     assert len(captured_cases) == 1
     assert captured_cases[0]["blocker"] == "Another real blocker."
     assert captured_cases[0]["from"] == "Transport"
+
+
+def test_default_judge_threshold_matches_correlate_production_default():
+    """eval_matcher.run's default judge accept threshold must stay in lockstep
+    with correlate.run's tuned production default (0.4, per the sweep_thresholds
+    header comment in correlate.py) so `python3 -m pipeline.eval_matcher --judge`
+    with no flags measures the same operating point that's actually deployed,
+    rather than silently drifting to a stricter/looser threshold."""
+    correlate_default = inspect.signature(correlate.run).parameters["accept_threshold"].default
+    eval_default = inspect.signature(eval_matcher.run).parameters["threshold"].default
+    assert eval_default == correlate_default == 0.4
 
 
 def test_predict_uses_label_variant_resolution_like_correlate(tmp_path, monkeypatch):

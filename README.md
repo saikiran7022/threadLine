@@ -60,7 +60,7 @@ flowchart LR
 
     TX{{"taxonomy.json\nblocker / capability\nvocabulary"}}
 
-    CO["correlate.py\nblocker ∩ capability\n+ optional Sonnet judge"]
+    CO["correlate.py\nblocker ∩ capability\n+ optional Sonnet judge\n(+ optional --semantic embeddings recall)"]
     SIG[("signals.json")]
     BS["build_site.py"]
     UI["🌐  site/index.html"]
@@ -161,6 +161,9 @@ Use `.env` (copy from `.env.example`) or shell exports.
 | `THREADLINE_EXTRACT_WORKERS` | `5` | Parallel gate/extract LLM workers (`--extract-workers N`) |
 | `THREADLINE_SEED_WORKERS` | `4` | Parallel curated-seed LLM extracts for `--cases-github` (`--seed-workers N`) |
 | `THREADLINE_JUDGE_WORKERS` | `5` | Parallel judge LLM workers (`--judge-workers N`) |
+| `THREADLINE_EMBED` | `ollama:nomic-embed-text` | Embedding provider chain for opt-in `python -m pipeline.correlate --semantic` (`ollama` local, or `openai:text-embedding-3-small`) |
+| `THREADLINE_SEMANTIC_TAU` | `0.45` | Cosine-similarity threshold for `--semantic` recall (tuned via `scripts/sweep_thresholds.py`) |
+| `THREADLINE_TOPN_PER_CASE` | `3` | Per-case cap on emitted signals after dedupe |
 | `ANTHROPIC_API_KEY` | unset | Anthropic SDK auth (if not using `claude` CLI) |
 | `OPENAI_API_KEY` | unset | OpenAI provider auth (optional for Codex Plus flow) |
 | `GOOGLE_API_KEY` | unset | Gemini provider auth |
@@ -299,6 +302,15 @@ A match = non-empty class intersection. Same-field and cross-field matches both
 count; cross-field ones are flagged in the signal headline — they're the
 signature insight (e.g. a materials-science paper unblocking a transport project).
 
+**Opt-in semantic recall:** `pipeline/correlate.py --semantic` (and
+`pipeline/eval_matcher.py --semantic`) additionally recall matches by
+cosine similarity over `pipeline/embeddings.py` embeddings, for cases whose
+`blockerType` doesn't cleanly map to a taxonomy label. This is **not** part
+of the default `--auto` / `--judge` / `make auto` / `make live` pipeline —
+`run.py` never enables it — so it must be run explicitly via the module CLI.
+See "Semantic recall (embeddings, opt-in)" in `CLAUDE.md` for env vars and
+tuned thresholds.
+
 ---
 
 ## How to verify a signal
@@ -391,7 +403,9 @@ FastAPI API" in `CLAUDE.md` for details.
 - [ ] Graph store (Neo4j) replacing flat JSON once cases > ~100
 - [ ] Community thread submissions persisted via a small API
 - [ ] Email / RSS alerts: *"a new paper just moved Cargo Airships +3"*
-- [ ] Embedding-based fuzzy matching to complement taxonomy intersection
+- [ ] Wire the existing embedding-based semantic recall
+  (`pipeline/correlate.py --semantic`, see "How correlation works" above) into
+  the default `--auto` / `--judge` pipeline — today it's opt-in only
 
 ---
 

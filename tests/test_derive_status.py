@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import inspect
 import json
 
+import pipeline.correlate as correlate
 import pipeline.derive_status as ds
 
 
@@ -81,17 +83,43 @@ class TestDeriveStatusThresholds:
     def test_score_72_without_signal_not_revived(self):
         assert ds.derive_status(72, 0) != "revived"
 
-    def test_score_60_is_motion(self):
-        assert ds.derive_status(60, 0) == "motion"
+    def test_score_50_is_motion(self):
+        assert ds.derive_status(50, 0) == "motion"
 
-    def test_score_just_below_60_is_not_motion(self):
-        assert ds.derive_status(59.9, 0) != "motion"
+    def test_score_just_below_50_is_not_motion(self):
+        assert ds.derive_status(49.9, 0) != "motion"
 
-    def test_score_44_is_watch(self):
-        assert ds.derive_status(44, 0) == "watch"
+    def test_score_25_is_watch(self):
+        assert ds.derive_status(25, 0) == "watch"
 
-    def test_score_just_below_44_is_stalled(self):
-        assert ds.derive_status(43.9, 0) == "stalled"
+    def test_score_just_below_25_is_stalled(self):
+        assert ds.derive_status(24.9, 0) == "stalled"
+
+
+class TestThresholdParityWithCorrelate:
+    """Pins derive_status.py's tier boundaries to correlate.py's end-of-run
+    status rubric (``pipeline/correlate.py``, final ``for case in cases``
+    loop) so the two stages can never silently drift back apart. If either
+    file's thresholds change, this test must be updated deliberately --
+    it is meant to fail loudly on drift, not pass silently."""
+
+    # revived / motion / watch cutoffs from correlate.py's status loop.
+    CORRELATE_THRESHOLDS = (80, 50, 25)
+
+    def test_correlate_source_still_uses_pinned_thresholds(self):
+        src = inspect.getsource(correlate)
+        assert "s >= 80" in src
+        assert "s >= 50" in src
+        assert "s >= 25" in src
+
+    def test_derive_status_thresholds_match_correlate(self):
+        revived, motion, watch = self.CORRELATE_THRESHOLDS
+        assert ds.derive_status(revived, 0) == "revived"
+        assert ds.derive_status(revived - 0.1, 0) != "revived"
+        assert ds.derive_status(motion, 0) == "motion"
+        assert ds.derive_status(motion - 0.1, 0) != "motion"
+        assert ds.derive_status(watch, 0) == "watch"
+        assert ds.derive_status(watch - 0.1, 0) == "stalled"
 
 
 class TestRunNeverDemotes:

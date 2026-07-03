@@ -2506,25 +2506,6 @@
   "confidence": 0.85
  },
  {
-  "id": "national-aerospace-plane-naspx30",
-  "title": "National Aerospace Plane (NASP/X-30)",
-  "era": "1986-1994",
-  "status": "motion",
-  "score": 50,
-  "from": "Aerospace",
-  "unlocks": [],
-  "blurb": "US hypersonic single-stage-to-orbit spaceplane cancelled; scramjet combustion above Mach 8 proved unstable without hydrogen-cooled active structure; titanium…",
-  "then": "US hypersonic single-stage-to-orbit spaceplane cancelled; scramjet combustion above Mach 8 proved unstable without hydrogen-cooled active structure; titanium aluminide airframe materials could not survive 1600°C stagnation temperatures",
-  "blocker": "US hypersonic single-stage-to-orbit spaceplane cancelled; scramjet combustion above Mach 8 proved unstable without hydrogen-cooled active structure; titanium aluminide airframe materials could not survive 1600°C stagnation temperatures",
-  "blockerType": "Material limits",
-  "unlock": "Active cooling ceramics now demonstrated in X-51",
-  "now": "Active cooling ceramics now demonstrated in X-51",
-  "impact": [],
-  "diff": [],
-  "source_url": "https://en.wikipedia.org/wiki/National_Aero-Space_Plane",
-  "confidence": 0.85
- },
- {
   "id": "crew-exploration-vehicle-early",
   "title": "Crew Exploration Vehicle (early CEV)",
   "era": "2004-2006",
@@ -4536,25 +4517,6 @@
   "impact": [],
   "diff": [],
   "source_url": "https://en.wikipedia.org/wiki/Power_to_gas",
-  "confidence": 0.85
- },
- {
-  "id": "liquid-air-energy-storage",
-  "title": "Liquid Air Energy Storage (LAES)",
-  "era": "2011-2018",
-  "status": "motion",
-  "score": 50,
-  "from": "Energy",
-  "unlocks": [],
-  "blurb": "Highview Power LAES; round-trip efficiency limited to 50-60% by heat exchanger effectiveness — cold store (packed bed gravel) degraded in thermal stratificat…",
-  "then": "Highview Power LAES; round-trip efficiency limited to 50-60% by heat exchanger effectiveness — cold store (packed bed gravel) degraded in thermal stratification efficiency after 100 cycles; warm store temperature decay reduced turbine inlet temperature 20°C per cycle",
-  "blocker": "Highview Power LAES; round-trip efficiency limited to 50-60% by heat exchanger effectiveness — cold store (packed bed gravel) degraded in thermal stratification efficiency after 100 cycles; warm store temperature decay reduced turbine inlet temperature 20°C per cycle",
-  "blockerType": "Membrane / interface efficiency",
-  "unlock": "Highview's 50MW pilot operating; packed-bed improvements targeting 70% RTE",
-  "now": "Highview's 50MW pilot operating; packed-bed improvements targeting 70% RTE",
-  "impact": [],
-  "diff": [],
-  "source_url": "https://en.wikipedia.org/wiki/Liquid_air_energy_storage",
   "confidence": 0.85
  },
  {
@@ -7177,25 +7139,6 @@
   "impact": [],
   "diff": [],
   "source_url": "https://en.wikipedia.org/wiki/Semi-Automatic_Ground_Environment",
-  "confidence": 0.85
- },
- {
-  "id": "high-altitude-platform-stations",
-  "title": "High Altitude Platform Stations (HAPS)",
-  "era": "1998-2015",
-  "status": "motion",
-  "score": 50,
-  "from": "Aerospace",
-  "unlocks": [],
-  "blurb": "A stratospheric aircraft or airship at 20 km altitude must remain on station for months without refueling to serve as a telecom relay platform. Solar irradia…",
-  "then": "A stratospheric aircraft or airship at 20 km altitude must remain on station for months without refueling to serve as a telecom relay platform. Solar irradiance at that altitude is roughly 1.36 kW/m², but commercially available triple-junction solar cells at the time delivered about 300 W/kg at AM0 spectrum. The battery energy density needed to survive the 12-hour night at stratospheric temperatures (-55°C) required lithium-sulfur or lithium-air cells operating at 400+ Wh/kg, but these chemistries had cycle-life measured in tens of cycles at low temperature, not the thousands needed for a multi-month mission. The solar-battery mass fraction consumed over 60% of the vehicle's total mass budget, leaving too little for the payload.",
-  "blocker": "A stratospheric aircraft or airship at 20 km altitude must remain on station for months without refueling to serve as a telecom relay platform. Solar irradiance at that altitude is roughly 1.36 kW/m², but commercially available triple-junction solar cells at the time delivered about 300 W/kg at AM0 spectrum. The battery energy density needed to survive the 12-hour night at stratospheric temperatures (-55°C) required lithium-sulfur or lithium-air cells operating at 400+ Wh/kg, but these chemistries had cycle-life measured in tens of cycles at low temperature, not the thousands needed for a multi-month mission. The solar-battery mass fraction consumed over 60% of the vehicle's total mass budget, leaving too little for the payload.",
-  "blockerType": "Energy density",
-  "unlock": "Multiple programs attempted: NASA Helios, Airbus Zephyr (still in limited operation), Google Loon (balloon alternative, cancelled 2021), and HAPSMobile's Sunglider.",
-  "now": "Multiple programs attempted: NASA Helios, Airbus Zephyr (still in limited operation), Google Loon (balloon alternative, cancelled 2021), and HAPSMobile's Sunglider.",
-  "impact": [],
-  "diff": [],
-  "source_url": "https://en.wikipedia.org/wiki/High-altitude_platform_station",
   "confidence": 0.85
  },
  {
@@ -194906,60 +194849,6 @@
   "maturity": 45.0
  },
  {
-  "id": "lunar-farside-radio-telescope",
-  "title": "Lunar Farside Radio Telescope",
-  "era": "2030s",
-  "status": "watch",
-  "score": 46,
-  "from": "Aerospace",
-  "unlocks": [
-   "Manufacturing",
-   "Transport"
-  ],
-  "blurb": "NASA FARSIDE / LuSEE-Night; radio quiet zone behind moon; <30 MHz low frequency astronomy; dust accumulation on anten….",
-  "then": "Lunar Farside Radio Telescope represented a significant push in Aerospace (2030s). The project drew investment and research attention as a potential breakthrough, but encountered a fundamental barrier that prevented it from reaching commercial or operational scale. NASA FARSIDE / LuSEE-Night; radio quiet zone behind moon; <30 MHz low frequency astronomy; dust accumulation on antenna element; RTG power vs solar; Chinese Chang'e 7 relay orbit; ITU RR Article 22 EMI protection; landing site selection geologic hazard.",
-  "blocker": "The core blocker was regulation & public trust. NASA FARSIDE / LuSEE-Night; radio quiet zone behind moon; <30 MHz low frequency astronomy; dust accumulation on antenna element; RTG power vs solar; Chinese Chang'e 7 relay orbit; ITU RR Article 22 EMI protection; landing site selection geologic hazard. This barrier was not unique to this project — it represents a class of challenges that has stalled multiple initiatives in this domain.",
-  "blockerType": "Regulation & public trust",
-  "unlock": "",
-  "now": "",
-  "impact": [
-   [
-    "Space access",
-    "Advancing Lunar Farside Radio Telescope would reshape aerospace capabilities globally"
-   ],
-   [
-    "Aviation efficiency",
-    "Solving regulation & public trust unlocks adjacent innovations across sectors"
-   ],
-   [
-    "Satellite services",
-    "The barrier has held back progress since Lunar Farside Radio Telescope stalled"
-   ],
-   [
-    "National security",
-    "Multiple downstream applications depend on this unresolved problem"
-   ]
-  ],
-  "diff": [
-   [
-    "Regulation & public trust",
-    "Target performance",
-    "Achieved performance (insufficient)"
-   ],
-   [
-    "Development status",
-    "Commercial/operational deployment",
-    "Research/prototype only"
-   ],
-   [
-    "Cost trajectory",
-    "Projected viable",
-    "Actual cost remains prohibitive"
-   ]
-  ],
-  "maturity": 45.0
- },
- {
   "id": "mars-helicopter-extended-mission-ingenui",
   "title": "Mars Helicopter Extended Mission (Ingenuity)",
   "era": "2021-present",
@@ -314934,60 +314823,6 @@
    ]
   ],
   "maturity": 55.0
- },
- {
-  "id": "vehicle-to-grid-v2g-bidirectional-charge",
-  "title": "Vehicle to Grid V2G Bidirectional Charger",
-  "era": "2020s",
-  "status": "watch",
-  "score": 52,
-  "from": "Energy",
-  "unlocks": [
-   "Manufacturing",
-   "Transport"
-  ],
-  "blurb": "Utility interconnection standard IEEE 2030.5 V2G certification took 5 years and varied by state PUC rules.",
-  "then": "Vehicle to Grid V2G Bidirectional Charger represented a significant push in Energy (2020s). The project drew investment and research attention as a potential breakthrough, but encountered a fundamental barrier that prevented it from reaching commercial or operational scale. Utility interconnection standard IEEE 2030.5 V2G certification took 5 years and varied by state PUC rules",
-  "blocker": "The core blocker was regulation & public trust. Utility interconnection standard IEEE 2030.5 V2G certification took 5 years and varied by state PUC rules This barrier was not unique to this project — it represents a class of challenges that has stalled multiple initiatives in this domain.",
-  "blockerType": "Regulation & public trust",
-  "unlock": "",
-  "now": "",
-  "impact": [
-   [
-    "Global energy supply",
-    "Advancing Vehicle to Grid V2G Bidirectional Charger would reshape energy capabilities globally"
-   ],
-   [
-    "CO2 reduction potential",
-    "Solving regulation & public trust unlocks adjacent innovations across sectors"
-   ],
-   [
-    "Grid decarbonisation",
-    "The barrier has held back progress since Vehicle to Grid V2G Bidirectional Charger stalled"
-   ],
-   [
-    "Energy security",
-    "Multiple downstream applications depend on this unresolved problem"
-   ]
-  ],
-  "diff": [
-   [
-    "Regulation & public trust",
-    "Target performance",
-    "Achieved performance (insufficient)"
-   ],
-   [
-    "Development status",
-    "Commercial/operational deployment",
-    "Research/prototype only"
-   ],
-   [
-    "Cost trajectory",
-    "Projected viable",
-    "Actual cost remains prohibitive"
-   ]
-  ],
-  "maturity": 45.0
  },
  {
   "id": "hydrogen-underground-cavern-storage",

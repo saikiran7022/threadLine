@@ -15,5 +15,6 @@ RUN mkdir -p data
 # Expose API port
 EXPOSE 8000
 
-# On startup: initialize DB (idempotent), then serve
-CMD ["sh", "-c", "python -m pipeline.db && uvicorn api.main:app --host 0.0.0.0 --port 8000"]
+# On startup: migrate JSON data into the DB (idempotent -- also creates the
+# schema via init_db() internally), then serve.
+CMD ["sh", "-c", "python -m pipeline.migrate && uvicorn api.main:app --host 0.0.0.0 --port 8000"]

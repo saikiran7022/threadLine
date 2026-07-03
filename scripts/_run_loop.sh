@@ -45,7 +45,11 @@ while true; do
     set -e
 
     AFTER=$(get_inbox_count)
-    PROGRESS=$((BEFORE - AFTER))
+    if [ "$AFTER" = "ERROR" ]; then
+        PROGRESS=0
+    else
+        PROGRESS=$((BEFORE - AFTER))
+    fi
 
     echo "--- Batch $((BATCH+1)) done: exit=$EXIT_CODE, before=$BEFORE, after=$AFTER, progress=$PROGRESS ---" | tee -a "$LOG"
     BATCH=$((BATCH+1))

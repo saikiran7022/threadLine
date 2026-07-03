@@ -14,6 +14,9 @@ scripts/_run_loop.log
 # Embedding vector cache (large, regenerated on demand)
 data/embeddings_cache.json
 
+# LLM-judge sweep cache (large, regenerated on demand)
+data/sweep_cache.json
+
 # SQLite database (local runtime artifact; populated by `make migrate`)
 data/threadline.db
 data/threadline.db-shm
@@ -23,3 +26,9 @@ data/threadline.db-wal
 data/signals.backup.json
 data/recorrelate_*.json
 data/recorrelate_*.jsonl
+
+# one-off maintenance script backups (scripts/dedupe_cases.py,
+# scripts/purge_placeholder_capabilities.py, scripts/purge_subthreshold_signals.py)
+data/cases.backup.json
+data/processed_capabilities.backup.json
+data/signals.backup2.json

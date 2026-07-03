@@ -9,8 +9,9 @@ where case_ids = taxonomy ids for the case's blockerType label.
 No LLM calls by default. stdlib only.
 
 Optional --judge flag also calls the real judge (pipeline.correlate._judge)
-on structural candidates and uses score>=0.5 as the predicted match; this
-uses API quota and is not run by default.
+on structural candidates and uses score>=0.4 as the predicted match (matching
+pipeline.correlate's tuned production default); this uses API quota and is
+not run by default.
 
 Optional --semantic flag widens the candidate set: predicted match = taxonomy
 intersection OR cosine(cap, case) >= THREADLINE_SEMANTIC_TAU (via
@@ -86,7 +87,7 @@ def predict_semantic(cap: dict, case: dict, cap_vec: list[float], case_vec: list
 
 
 def run(use_judge: bool = False, use_semantic: bool = False,
-        threshold: float = 0.5, tau: float | None = None,
+        threshold: float = 0.4, tau: float | None = None,
         verbose: bool = False) -> dict:
     tax = json.loads(TAXONOMY.read_text())
     cases = json.loads(CASES.read_text())
@@ -214,13 +215,15 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--judge", action="store_true",
                     help="also call the real judge on structural candidates "
-                         "(score>=0.5 -> predicted match); uses API quota")
+                         "(score>=0.4 -> predicted match); uses API quota")
     p.add_argument("--semantic", action="store_true",
                     help="widen candidates with embedding cosine similarity "
                          "(predicted = taxonomy OR cosine>=tau); "
                          "requires a live embedding provider (e.g. ollama)")
-    p.add_argument("--threshold", type=float, default=0.5,
-                    help="judge accept threshold (default 0.5); lower to recover recall")
+    p.add_argument("--threshold", type=float, default=0.4,
+                    help="judge accept threshold (default 0.4, matching "
+                         "pipeline.correlate's tuned production default); "
+                         "lower to recover recall")
     p.add_argument("--tau", type=float, default=None,
                     help="override semantic cosine threshold (default THREADLINE_SEMANTIC_TAU)")
     p.add_argument("--verbose", action="store_true",

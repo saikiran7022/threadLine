@@ -36,6 +36,22 @@ TAXONOMY = ROOT / "taxonomy.json"
 DEFAULT_THRESHOLD = 0.65
 
 
+def parse_confidence(raw, title: str = "?", log_prefix: str = "[auto-accept]") -> float:
+    """Coerce a candidate's raw ``confidence`` field to a float, falling back
+    to 0.0 (with a printed WARN) for null/missing/non-numeric values.
+
+    Shared by ``auto_accept.run`` and ``review_cases.run`` so both
+    acceptance code paths handle a hand-edited or malformed ``confidence``
+    identically instead of one silently passing bad data through.
+    """
+    try:
+        return float(raw or 0.0)
+    except (TypeError, ValueError):
+        print(f"{log_prefix} WARN unparsable confidence {raw!r} "
+              f"for {title!r}; treating as 0.0")
+        return 0.0
+
+
 def run(
     threshold: float = DEFAULT_THRESHOLD,
     accept_all: bool = False,
@@ -73,12 +89,7 @@ def run(
 
     for rec in candidates:
         title = rec.get("title", rec.get("source_page", "?"))
-        try:
-            conf = float(rec.get("confidence", 0.0) or 0.0)
-        except (TypeError, ValueError):
-            print(f"[auto-accept] WARN unparsable confidence {rec.get('confidence')!r} "
-                  f"for {title!r}; treating as 0.0")
-            conf = 0.0
+        conf = parse_confidence(rec.get("confidence"), title=title)
 
         if not accept_all and conf < threshold:
             kept.append(rec)

@@ -275,6 +275,62 @@ class TestRunLiveCrashSafeResume:
         assert len(caps) == 1
         assert caps[0]["source_id"] == "a:1"
 
+    def test_non_dict_json_from_extract_role_does_not_crash(self, tmp_path, monkeypatch):
+        """A syntactically valid JSON response that is a list/str/number/null
+        (not an object) must not crash with AttributeError from rec.update()/
+        rec.get() — it should be treated like an unparsable item and skipped."""
+        items = [self._mk_item(1), self._mk_item(2)]
+        inbox_f, caps_f = self._setup(tmp_path, monkeypatch, items)
+
+        def fake_ask_role(role, prompt, max_tokens=None):
+            if role == "gate":
+                return "YES"
+            # Valid JSON, but a bare list instead of an object.
+            return json.dumps(["not", "a", "dict"])
+
+        monkeypatch.setattr(extract_mod.llm, "ask_role", fake_ask_role)
+
+        out = extract_mod.run(dry_run=False, limit=None, extract_workers=1)
+
+        # Nothing kept (both items produced non-dict JSON) but no crash.
+        assert out == []
+        # Both items must be marked done — not left pending forever.
+        remaining_inbox = json.loads(inbox_f.read_text())
+        assert remaining_inbox == []
+
+    def test_malformed_item_missing_abstract_is_skipped_not_wedged(self, tmp_path, monkeypatch):
+        """An inbox item missing 'abstract' (or abstract=None) must not
+        permanently wedge the crash-safe resume loop: it should be skipped
+        (marked done) while other items in the batch still process normally,
+        and it must not reappear in inbox.json to re-trigger the same crash
+        on the next run."""
+        malformed = {"id": "a:bad", "source": "arxiv", "title": "Bad item",
+                     "abstract": None, "url": "", "published": ""}
+        missing_abstract = {"id": "a:bad2", "source": "arxiv", "title": "Bad item 2",
+                             "url": "", "published": ""}
+        good = self._mk_item(1)
+        items = [malformed, missing_abstract, good]
+        inbox_f, caps_f = self._setup(tmp_path, monkeypatch, items)
+
+        def fake_ask_role(role, prompt, max_tokens=None):
+            if role == "gate":
+                return "YES"
+            return json.dumps({
+                "capability": "does something", "field": "Energy",
+                "blocker_classes": ["energy.density"], "maturity": 3, "confidence": 0.8,
+            })
+
+        monkeypatch.setattr(extract_mod.llm, "ask_role", fake_ask_role)
+
+        out = extract_mod.run(dry_run=False, limit=None, extract_workers=1)
+
+        # The good item was kept; the malformed ones were skipped, not crashed.
+        assert len(out) == 1
+        assert out[0]["source_id"] == "a:1"
+
+        remaining_inbox = json.loads(inbox_f.read_text())
+        assert remaining_inbox == []  # nothing left pending / re-wedged
+
     def test_abort_cancels_pending_futures_not_yet_started(self, tmp_path, monkeypatch):
         """Once one item's LLM call exhausts its failover chain, the pool must
         cancel every still-queued (not-yet-started) item instead of letting

@@ -18,6 +18,7 @@ Fully automated (no human involvement):
     python -m pipeline.run --auto --auto-threshold 0.7 # stricter acceptance bar
     python -m pipeline.run --auto --accept-all         # accept every validated candidate
     python -m pipeline.run --auto --case-sources       # also pull from ClinicalTrials/SBIR/Patents APIs
+    python -m pipeline.run --auto --no-ingest          # skip paper ingest, re-run extract/correlate only
 """
 from __future__ import annotations
 
@@ -174,7 +175,7 @@ def _run_auto(a, sources_filter) -> None:
       1. Mine cases: Wikipedia BFS + all curated seed files
       2. (optional) External API seeds: ClinicalTrials, SBIR, Patents
       3. Auto-accept candidates above --auto-threshold
-      4. Ingest new papers from all configured sources
+      4. Ingest new papers from all configured sources (skipped if --no-ingest)
       5. Extract capabilities (gate + JSON)
       6. Correlate + judge
       7. Rebuild site
@@ -210,9 +211,12 @@ def _run_auto(a, sources_filter) -> None:
         rebuild_site=False,  # site rebuilt at end of stage 6
     )
 
-    print("\n--- [auto] Stage 3: paper ingest ---")
-    ingest.run(days=a.days, max_per_cat=25, dry_run=False,
-               sources_filter=sources_filter, config_path=a.sources_config)
+    if not a.no_ingest:
+        print("\n--- [auto] Stage 3: paper ingest ---")
+        ingest.run(days=a.days, max_per_cat=25, dry_run=False,
+                   sources_filter=sources_filter, config_path=a.sources_config)
+    else:
+        print("\n--- [auto] Stage 3: paper ingest — SKIPPED (--no-ingest) ---")
 
     print("\n--- [auto] Stage 4: extract capabilities ---")
     extract.run(dry_run=False, limit=a.extract_limit, min_confidence=a.min_confidence,

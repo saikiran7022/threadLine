@@ -130,6 +130,18 @@ def run(db_path=DB_PATH) -> dict:
                             "published": "",
                         })
             for sig in signals:
+                case_id = sig.get("caseId")
+                if case_id:
+                    # Only proceed if the referenced case exists (avoid FK failure --
+                    # signals.case_id REFERENCES cases(id), and cases.json/signals.json
+                    # can drift, e.g. a case later removed/renamed).
+                    case_exists = conn.execute(
+                        "SELECT 1 FROM cases WHERE id=?", (case_id,)
+                    ).fetchone()
+                    if not case_exists:
+                        print(f"[migrate] warning: skipping signal with orphaned caseId={case_id!r} (no matching case)")
+                        continue
+
                 paper_id = None
                 sources = sig.get("sources", [])
                 if sources:

@@ -24,6 +24,7 @@ import tempfile
 from pathlib import Path
 
 from . import build_site
+from .auto_accept import parse_confidence
 from .ingest_cases import CASE_KEYS, _validate
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -102,7 +103,9 @@ def run() -> None:
                 continue
             published = {k: rec[k] for k in CASE_KEYS if k in rec}
             published["source_url"] = rec.get("source_url", "")
-            published["confidence"] = rec.get("confidence")
+            published["confidence"] = parse_confidence(
+                rec.get("confidence"), title=rec.get("title", "?"), log_prefix="[review]"
+            )
             cases.append(published)
             ledger[rec.get("source_page", rec["title"])] = "published"
             candidates.pop(i)

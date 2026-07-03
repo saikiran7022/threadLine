@@ -355,3 +355,27 @@ def test_run_warns_once_for_unmapped_blocker_types(tmp_path, monkeypatch, capsys
     out = capsys.readouterr().out
     assert "Technical barrier" in out
     assert "1" in out  # 1 case affected by this label
+
+
+def test_run_ignores_non_list_blocker_classes_with_warning(tmp_path, monkeypatch, capsys):
+    """A capability whose blocker_classes is a bare string (schema drift from
+    a weaker/fallback LLM backend) must not silently match via
+    set("energy.density") == {'e','n','r','g','y','.','d','s','i','t'} --
+    it should be excluded from taxonomy matching (no signal) and print a
+    visible warning, mirroring the unmapped-blockerType warning style."""
+    bad_cap = _cap("Capability with malformed blocker_classes", confidence=0.9, idx=0)
+    bad_cap["blocker_classes"] = "energy.density"  # bare string, not a list
+
+    cases_f, caps_f, signals_f, processed_f = _setup(
+        tmp_path, monkeypatch, caps=[bad_cap], cases=[dict(CASE)]
+    )
+
+    correlate.run(use_judge=False, accept_threshold=0.0, use_semantic=False)
+
+    signals = json.loads(signals_f.read_text())
+    # No taxonomy intersection possible -> no signal emitted, no crash.
+    assert signals == []
+
+    out = capsys.readouterr().out
+    assert "non-list blocker_classes" in out
+    assert "Capability with malformed blocker_classes" in out
