@@ -42,6 +42,43 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
   automatically — no human review required. Candidates below threshold remain in
   `data/case_candidates.json` for optional manual `make review`.
 
+## Current State (2026-07-03 — 7-round multi-agent improvement sweep + redeploy)
+
+- **204 improvement tasks applied across 7 audit→fix→verify rounds** (147 Sonnet
+  subagents orchestrated via workflow; commits `f2f9f2c`…`03e2c43`, one commit
+  per green round). Every round gated on the full test suite.
+- **Tests: 136 → 808, all green.** The 2 chronically failing
+  `test_verify_llm_clis` tests were made hermetic (proper mocking of
+  `shutil.which`/subprocess). New suites cover: api/db/migrate (FastAPI
+  TestClient + temp sqlite), build_site output schema, derive_status, run.py
+  flag plumbing, eval_matcher, ask_role failover/retry, ingest/extract/sources,
+  and more.
+- **Site payload fixed: `site/data.js` 20.9 MB → 4.46 MB core bundle + 72
+  lazy-loaded `data-detail-*.js` chunks (~200 KB each, byte-budgeted).**
+  Detail fields load on demand; card search haystack cached + debounced.
+- **Security/a11y sweep of `site/index.html`:** all case/signal/user text now
+  HTML-escaped before innerHTML (XSS), URL/href hardening, keyboard + SR
+  access for cards/signal rows/globe, three.js CDN failure fallback verified,
+  inline SVG favicon added (kills the 404).
+- **Data integrity:** `scripts/validate_data.py` (reusable checker) added;
+  7 duplicate-collision cases removed (11,004 → 10,997), leaked test-fixture
+  rows purged from processed_capabilities, orphan/fixture signals pruned
+  (104 → 80), 341 truncated ids repaired, taxonomy drift fixed
+  ("Technical barrier" class resolved).
+- **Pipeline hardening:** atomic JSON writes; correlate `_normalize_case`
+  blocker-text fix + dedupe-key fix; auto_accept survives null confidence and
+  stops re-upserting the whole corpus to SQLite; rejudge no longer records
+  transient failures as 0.0; migrate.py capability field-name mismatch fixed
+  (was silently dropping all capabilities) + rerun-safe; FTS5 query errors no
+  longer 500 the API; render.yaml free-plan/disk contradiction fixed;
+  gen_prog*.py scripts guarded against import-time execution.
+- **Verified end-to-end:** 808/808 tests; `python3 -m pipeline.build_site`
+  clean; headless Chromium smoke test — all 7 sections render, 10,997 cases +
+  80 signals in memory, zero JS exceptions (only sandbox-blocked CDN fonts/
+  three.js fail locally; fine on the live site).
+- **Deploy:** branch `claude/project-improve-redeploy-h7bq90` pushed; GitHub
+  Pages deploy triggered via `workflow_dispatch` on that ref.
+
 ## Current State (2026-06-16 — +1,001 everyday cross-domain unlock cases → 11,004)
 
 - **Dataset 10,003 → 11,004 cases (+1,001).** New theme set: "everyday-life
@@ -575,3 +612,10 @@ is green and that Settings → Pages still points to "GitHub Actions".
   (Claude/Codex/Cursor when a key/CLI is available) to lift precision on the
   looser local-model matches; consider same-field correlation too (this pass was
   cross-field only). Unpushed — commit then `git push`.
+- 2026-07-03 (Claude Code, Fable orchestrating Sonnet subagents): 7-round
+  multi-agent improvement sweep — 147 subagents, 204 tasks across 10 areas
+  (correlate, llm, ingest, runner, frontend, api, data, docs, devx, quality).
+  Tests 136→808 green; data.js 20.9MB→4.46MB core + 72 lazy detail chunks;
+  XSS/a11y hardening; data dedupe 11,004→10,997 cases, signals 104→80 (orphan
+  purge); migrate.py capability-drop bug fixed; atomic writes throughout.
+  Commits f2f9f2c…03e2c43 + finalization. Pushed; Pages redeploy dispatched.
