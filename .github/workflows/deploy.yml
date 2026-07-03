@@ -34,6 +34,9 @@ jobs:
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+        with:
+          # Auto-enable Pages if it isn't already (e.g. after a repo visibility change).
+          enablement: true
 
       - name: Set up Python
         uses: actions/setup-python@v5
