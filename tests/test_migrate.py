@@ -119,6 +119,35 @@ class TestMigrateCapabilities:
         stats = migrate_mod.run(db_path=str(db_path))
         assert stats["caps"] == 0
 
+    def test_rerun_with_reworded_capability_updates_not_duplicates(self, tmp_path, monkeypatch):
+        """Regression: insert_capability used to dedup on (paper_id,
+        description) instead of paper_id alone, so a rerun of migrate.py
+        against a processed_capabilities.json whose wording changed for the
+        same paper (LLM non-determinism / prompt change / reprocessing)
+        would insert a second row instead of updating the existing one.
+        """
+        db_path = tmp_path / "t.db"
+        processed_v1 = [_extract_style_capability("arxiv:5555.0001", capability="original wording")]
+        data_dir = _setup_data_dir(tmp_path, monkeypatch, processed=processed_v1)
+
+        migrate_mod.run(db_path=str(db_path))
+
+        import sqlite3
+        processed_v2 = [_extract_style_capability("arxiv:5555.0001", capability="reworded capability")]
+        _write_json(data_dir / "processed_capabilities.json", processed_v2)
+        migrate_mod.run(db_path=str(db_path))
+
+        conn = sqlite3.connect(str(db_path))
+        try:
+            rows = conn.execute(
+                "SELECT description FROM capabilities WHERE paper_id=?",
+                ("arxiv:5555.0001",),
+            ).fetchall()
+        finally:
+            conn.close()
+        assert len(rows) == 1
+        assert rows[0][0] == "reworded capability"
+
     def test_rerun_is_idempotent_for_capabilities(self, tmp_path, monkeypatch):
         db_path = tmp_path / "t.db"
         processed = [_extract_style_capability()]

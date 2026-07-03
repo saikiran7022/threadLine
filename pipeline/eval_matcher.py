@@ -31,42 +31,10 @@ import argparse
 import json
 from pathlib import Path
 
-try:
-    from . import embeddings
-    from .correlate import (SEMANTIC_TAU, _cap_text, _case_blocker_text,
-                            _case_class_ids, _judge, _label_to_ids,
-                            _normalize_case)
-except ImportError:  # pragma: no cover - fallback if relative import unavailable
-    embeddings = None  # type: ignore[assignment]
-    SEMANTIC_TAU = 0.72
-
-    def _label_to_ids(tax: dict) -> dict[str, list[str]]:
-        m: dict[str, list[str]] = {}
-        for bid, meta in tax["blocker_classes"].items():
-            m.setdefault(meta["label"], []).append(bid)
-        return m
-
-    def _case_class_ids(case: dict, label_map: dict) -> list[str]:  # pragma: no cover
-        return label_map.get(case.get("blockerType", ""), [])
-
-    def _judge(case: dict, cap: dict) -> dict:  # pragma: no cover - fallback
-        return {"score": 0.0, "rationale": "", "mechanism": ""}
-
-    def _case_blocker_text(case: dict) -> str:  # pragma: no cover - fallback
-        return f"{case.get('title', '')} {case.get('blocker', '')}".strip()
-
-    def _cap_text(cap: dict) -> str:  # pragma: no cover - fallback
-        return f"{cap.get('capability', '')} {cap.get('source_title', '')}".strip()
-
-    def _normalize_case(case: dict) -> dict:  # pragma: no cover - fallback
-        if not case.get("from"):
-            case["from"] = case.get("field") or case.get("from") or ""
-        if not case.get("blocker"):
-            case["blocker"] = case.get("why_stalled") or ""
-        if not case.get("now"):
-            case["now"] = case.get("unlock") or ""
-        case.setdefault("then", "")
-        return case
+from . import embeddings
+from .correlate import (SEMANTIC_TAU, _cap_text, _case_blocker_text,
+                        _case_class_ids, _judge, _label_to_ids,
+                        _normalize_case, _safe_blocker_classes)
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -76,7 +44,7 @@ TAXONOMY = ROOT / "taxonomy.json"
 
 
 def predict(cap: dict, case: dict, label_map: dict[str, list[str]]) -> bool:
-    cap_classes = set(cap.get("blocker_classes", []))
+    cap_classes = _safe_blocker_classes(cap.get("blocker_classes", []), cap)
     case_ids = set(_case_class_ids(case, label_map))
     return bool(cap_classes & case_ids)
 

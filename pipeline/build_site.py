@@ -25,6 +25,7 @@ Usage:
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -65,7 +66,16 @@ DETAIL_CASE_FIELDS = [
 # session-independent across the whole corpus without re-inflating the core
 # bundle by the full ~3.6MB of blocker text.
 BLOCKER_SNIPPET_LEN = 100
-DETAIL_CHUNK_SIZE = 500
+# Detail chunks are packed by BYTE SIZE, not by a fixed case count. A
+# positional/fixed-count split (e.g. 500 cases/chunk) makes worst-case chunk
+# size a function of where the text-rich curated cases happen to land in
+# data/cases.json's order rather than of the data itself — on the real
+# corpus this produced a >30x variance between chunks (~50KB vs ~1.58MB),
+# meaning opening the drawer for a single unlucky case could pull ~1.6MB
+# just to read <1KB of that case's detail text. Bounding by byte budget
+# instead keeps the worst-case single-chunk download roughly the same
+# order of magnitude regardless of which case is opened.
+DETAIL_CHUNK_BYTE_BUDGET = 200_000  # ~200KB target ceiling per detail chunk file
 
 
 def _split_case(case: dict) -> tuple[dict, dict]:
@@ -81,21 +91,101 @@ def _split_case(case: dict) -> tuple[dict, dict]:
     return core, detail
 
 
+def _validate_case_ids(cases: list[dict]) -> None:
+    """Fail fast with an actionable message instead of letting a missing or
+    duplicate `id` surface as an opaque KeyError deep inside the chunking
+    loop, or (for duplicates) silently cross-contaminate detail data between
+    two case objects that share an id (see module docstring / task notes)."""
+    missing = [
+        i for i, case in enumerate(cases)
+        if not isinstance(case.get("id"), str) or not case.get("id")
+    ]
+    if missing:
+        sample = ", ".join(
+            f"index {i} (title={cases[i].get('title')!r})" for i in missing[:10]
+        )
+        more = f" and {len(missing) - 10} more" if len(missing) > 10 else ""
+        raise ValueError(
+            f"build_site: {len(missing)} case(s) missing a non-empty string "
+            f"'id': {sample}{more}. Every case in data/cases.json must have "
+            "a unique, non-empty 'id' before the site can be built."
+        )
+    seen: dict[str, int] = {}
+    dupes: dict[str, list[int]] = {}
+    for i, case in enumerate(cases):
+        cid = case["id"]
+        if cid in seen:
+            dupes.setdefault(cid, [seen[cid]]).append(i)
+        else:
+            seen[cid] = i
+    if dupes:
+        detail = "; ".join(
+            f"id={cid!r} at indices {idxs}" for cid, idxs in list(dupes.items())[:10]
+        )
+        raise ValueError(
+            f"build_site: {len(dupes)} duplicate case id(s) found: {detail}. "
+            "Duplicate ids cause the last-written case's detail data to "
+            "silently overwrite the first's in the generated chunk, while "
+            "both case objects remain in the core bundle — fix the "
+            "upstream ingest/dedup step before rebuilding the site."
+        )
+
+
+def _pack_detail_chunks(cases: list[dict]) -> tuple[list[dict], list[dict]]:
+    """Assign each case a detail chunk index and return
+    (slim_cases, chunk_details). Cases are packed in their existing order,
+    greedily starting a new chunk once adding the next case's detail would
+    push the current chunk's estimated byte size over
+    DETAIL_CHUNK_BYTE_BUDGET. Cases with no heavy detail fields don't affect
+    chunk boundaries at all — they're simply tagged with whichever chunk is
+    currently open."""
+    chunk_details: list[dict] = [{}]
+    chunk_bytes = [0]
+    slim_cases = []
+    for case in cases:
+        core, detail = _split_case(case)
+        chunk_idx = len(chunk_details) - 1
+        if detail:
+            entry_bytes = len(json.dumps(
+                {case["id"]: detail}, separators=(",", ":"), ensure_ascii=False
+            ).encode("utf-8"))
+            # Only split if the current chunk already has content — a single
+            # case whose own detail exceeds the budget still gets written
+            # (alone) rather than looping forever trying to shrink it further.
+            if chunk_bytes[chunk_idx] > 0 and (
+                chunk_bytes[chunk_idx] + entry_bytes > DETAIL_CHUNK_BYTE_BUDGET
+            ):
+                chunk_details.append({})
+                chunk_bytes.append(0)
+                chunk_idx += 1
+            chunk_details[chunk_idx][case["id"]] = detail
+            chunk_bytes[chunk_idx] += entry_bytes
+        core["_chunk"] = chunk_idx
+        slim_cases.append(core)
+    return slim_cases, chunk_details
+
+
+def _clean_stale_detail_chunks(site_dir: Path, n_chunks: int) -> None:
+    """Remove data-detail-N.js files left over from a previous build that
+    needed more chunks than the current one — otherwise a corpus shrinking
+    (dedup, bad-record removal) silently leaves dead multi-hundred-KB files
+    on disk forever, unreferenced by any `_chunk` index in the current
+    data.js."""
+    pattern = re.compile(r"^data-detail-(\d+)\.js$")
+    for path in site_dir.glob("data-detail-*.js"):
+        m = pattern.match(path.name)
+        if m and int(m.group(1)) >= n_chunks:
+            path.unlink()
+
+
 def run(data_dir: Path | None = None, site_dir: Path | None = None) -> None:
     data_dir = data_dir or DATA
     site_dir = site_dir or SITE
     cases = json.loads((data_dir / "cases.json").read_text())
 
-    n_chunks = max(1, -(-len(cases) // DETAIL_CHUNK_SIZE))  # ceil div, >=1 even if empty
-    chunk_details: list[dict] = [{} for _ in range(n_chunks)]
-    slim_cases = []
-    for i, case in enumerate(cases):
-        chunk_idx = i // DETAIL_CHUNK_SIZE
-        core, detail = _split_case(case)
-        core["_chunk"] = chunk_idx
-        slim_cases.append(core)
-        if detail:
-            chunk_details[chunk_idx][case["id"]] = detail
+    _validate_case_ids(cases)
+    slim_cases, chunk_details = _pack_detail_chunks(cases)
+    n_chunks = len(chunk_details)
 
     payload = {
         "meta": {"schema_version": 2, "detailChunks": n_chunks},
@@ -120,13 +210,18 @@ def run(data_dir: Path | None = None, site_dir: Path | None = None) -> None:
             + ");\n"
         )
 
+    # A previous build with a larger corpus may have written higher-numbered
+    # data-detail-N.js chunk files than the current one needs — clean those
+    # up so they don't accumulate as dead weight forever.
+    _clean_stale_detail_chunks(site_dir, n_chunks)
+
     total_chunk_bytes = sum(
         (site_dir / f"data-detail-{i}.js").stat().st_size for i in range(n_chunks)
     )
     print(f"[build] wrote {out} ({out.stat().st_size} bytes, "
           f"{len(payload['cases'])} cases, {len(payload['signals'])} signals)")
     print(f"[build] wrote {n_chunks} detail chunk(s) under {site_dir} "
-          f"({total_chunk_bytes} bytes total, ~{DETAIL_CHUNK_SIZE} cases/chunk)")
+          f"({total_chunk_bytes} bytes total, ~{DETAIL_CHUNK_BYTE_BUDGET} byte budget/chunk)")
 
 
 if __name__ == "__main__":

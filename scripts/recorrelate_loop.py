@@ -123,6 +123,7 @@ def build_pool(pool_size):
 def _init_state(pool, rounds, fingerprint):
     return {
         "rounds": rounds,
+        "pool_size": len(pool),
         "round": 0,
         "queue": [["0", e["key"]] for e in pool],   # [round_tag, key]
         "results": {},     # key -> {scores, best, rationale, mechanism, meta...}
@@ -154,6 +155,63 @@ def _reconcile_state(state, pool, fingerprint):
     return state
 
 
+def _apply_cli_overrides(state, pool, args):
+    """Honor --rounds/--pool changes passed on a *resumed* invocation instead
+    of silently discarding them (they used to be consulted only the very
+    first time STATE was created via _init_state()).
+
+    * --rounds increase: raise state["rounds"] so the loop keeps going past
+      the old limit; if the loop had already reached state["done"] purely
+      because it hit the old round cap, re-queue any still-borderline pairs
+      for one more refine round.
+    * --pool increase: enqueue any newly-available pool entries (pairs that
+      weren't in the pool at the old, smaller size) for round "0", mirroring
+      how _init_state() seeds the initial round.
+    * A decrease in either flag is NOT honored (shrinking queued/refined work
+      silently could hide already-in-flight results) -- a clear warning is
+      printed instead, telling the user to delete STATE to apply it.
+    """
+    # Backward compat: STATE files written before this field existed have no
+    # pool_size recorded. Adopt the just-requested --pool as the baseline so
+    # future changes are detected relative to *this* invocation.
+    state.setdefault("pool_size", args.pool)
+
+    old_rounds = state.get("rounds")
+    if old_rounds is not None and args.rounds != old_rounds:
+        if args.rounds > old_rounds:
+            print(f"[recorrelate] --rounds increased ({old_rounds} -> {args.rounds}); "
+                  f"honoring new value")
+            state["rounds"] = args.rounds
+            if state.get("done") and state["round"] < state["rounds"]:
+                borderline = [k for k, v in state["results"].items()
+                              if BORDERLINE_LO <= v["best"] < ACCEPT]
+                if borderline:
+                    state["round"] += 1
+                    state["queue"] = [[str(state["round"]), k] for k in borderline]
+                    state["done"] = False
+        else:
+            print(f"[recorrelate] WARNING: --rounds={args.rounds} is lower than "
+                  f"the persisted STATE's rounds={old_rounds} -- ignoring; "
+                  f"delete data/recorrelate_state.json to apply a lower value")
+
+    old_pool_size = state["pool_size"]
+    if args.pool != old_pool_size:
+        if args.pool > old_pool_size:
+            existing = {key for _, key in state["queue"]} | set(state["results"].keys())
+            new_entries = [e for e in pool if e["key"] not in existing]
+            if new_entries:
+                print(f"[recorrelate] --pool increased ({old_pool_size} -> {args.pool}); "
+                      f"enqueuing {len(new_entries)} newly-available pair(s)")
+                state["queue"].extend([["0", e["key"]] for e in new_entries])
+            state["pool_size"] = args.pool
+        else:
+            print(f"[recorrelate] WARNING: --pool={args.pool} is lower than "
+                  f"the persisted STATE's pool_size={old_pool_size} -- ignoring; "
+                  f"delete data/recorrelate_state.json to apply a lower value")
+
+    return state
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rounds", type=int, default=10)
@@ -169,6 +227,7 @@ def main():
         state = json.loads(STATE.read_text())
         if state.get("fingerprint") != fingerprint:
             state = _reconcile_state(state, pool, fingerprint)
+        state = _apply_cli_overrides(state, pool, args)
     else:
         state = _init_state(pool, args.rounds, fingerprint)
 

@@ -8,14 +8,25 @@
 #   4. Set THREADLINE_API_BASE in site/index.html to your Render URL
 #      e.g.  window.THREADLINE_API_BASE = "https://threadline.onrender.com";
 #
-# The DB (data/threadline.db) is stored on a persistent disk mounted at
-# /app/data. This uses `runtime: docker` (the repo-root Dockerfile, which sets
+# The DB (threadline.db) is stored on a persistent disk mounted at
+# /app/dbdata -- deliberately NOT /app/data, the directory `COPY . .` bakes
+# data/cases.json, data/signals.json, data/processed_capabilities.json,
+# data/inbox.json, and data/extracted_capabilities.json into (Dockerfile line
+# ~10). Render disks persist independently of the deployed image and take
+# precedence at their mountPath on every deploy after the disk is first
+# created, so mounting at /app/data would shadow those JSON files with
+# whatever stale snapshot the disk happened to capture on first deploy --
+# `python -m pipeline.migrate` would then silently import from that frozen
+# snapshot forever, never seeing updates committed to data/*.json in later
+# deploys. Mounting the disk at a dedicated subpath instead means the JSON
+# source files always come fresh from the image, while only the generated
+# threadline.db file (THREADLINE_DB_PATH below) persists across deploys.
+#
+# This uses `runtime: docker` (the repo-root Dockerfile, which sets
 # WORKDIR /app) rather than Render's native `runtime: python` buildpack --
 # the native runtime checks out the repo under Render's own project path
-# (NOT /app), which would leave the disk's /app/data mountPath pointing at a
-# directory the app never touches (api/main.py and pipeline/db.py both resolve
-# their data dir relative to the app's own file location, i.e. /app/data
-# inside this Dockerfile's image). Docker + this mountPath keep both aligned.
+# (NOT /app), which would leave the disk's mountPath pointing at a directory
+# the app never touches. Docker + THREADLINE_DB_PATH keep everything aligned.
 # `python -m pipeline.migrate` runs automatically on every deploy/restart (see
 # the Dockerfile's CMD, reused via dockerCommand below) -- it calls init_db()
 # internally and then imports/upserts data/cases.json, signals.json,
@@ -24,7 +35,11 @@
 #
 # NOTE: persistent disks require Starter plan or above -- Render does not
 # support attaching a disk to a Free-tier web service. `plan: starter` below
-# is required for the `disk:` block to actually be honored (~$7/mo).
+# is required for the `disk:` block to actually be honored (~$7/mo). Since
+# migrate.py already fully rebuilds the DB from JSON on every startup
+# (idempotent upserts + prune), you can also drop the `disk:` block entirely
+# and downgrade to `plan: free` -- the DB just regenerates from the image's
+# JSON on every restart, at the cost of re-running the migration each time.
 
 services:
   - type: web
@@ -41,7 +56,9 @@ services:
         value: "3.11"
       - key: ANTHROPIC_API_KEY
         sync: false       # set in Render dashboard → Environment
+      - key: THREADLINE_DB_PATH
+        value: /app/dbdata/threadline.db
     disk:
       name: threadline-data
-      mountPath: /app/data
+      mountPath: /app/dbdata
       sizeGB: 1

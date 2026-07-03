@@ -9,7 +9,10 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy source
 COPY . .
 
-# Ensure data directory exists (DB lives here at runtime)
+# Ensure data directory exists (JSON source files + the default local DB
+# path live here). Deployments that mount a persistent disk should set
+# THREADLINE_DB_PATH to a path outside this directory (see render.yaml) so
+# the disk never shadows the JSON files this COPY just baked in.
 RUN mkdir -p data
 
 # Expose API port

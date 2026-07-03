@@ -1,0 +1,33 @@
+# CI test gate for pull requests into main.
+#
+# Runs the test suite before a change is merged, so a broken PR gets
+# automated signal during review instead of only surfacing when deploy.yml
+# runs its own test gate on main. No build/deploy steps here — just tests.
+
+name: Test
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches-ignore:
+      - main
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run test suite
+        run: python -m pytest -q

@@ -39,12 +39,14 @@ demo: demo-reset
 	python3 -m pipeline.run --dry-run
 
 site:
+	rm -f site/data-detail-*.js
 	python3 -m pipeline.build_site
 
 # Derive revival score + status for the stalled seed corpus, then rebuild the site.
 # Deterministic and offline — no LLM calls. Safe to re-run (idempotent, never demotes).
 status:
 	python3 -m pipeline.derive_status
+	rm -f site/data-detail-*.js
 	python3 -m pipeline.build_site
 
 live:
@@ -73,6 +75,7 @@ week:
 
 rejudge:
 	python3 -m pipeline.rejudge
+	rm -f site/data-detail-*.js
 	python3 -m pipeline.build_site
 
 ingest:

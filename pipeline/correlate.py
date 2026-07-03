@@ -134,6 +134,35 @@ def _clamp01(x: float) -> float:
     return max(0.0, min(1.0, x))
 
 
+def _safe_blocker_classes(raw: object, cap: dict | None = None) -> set:
+    """Sanitize a capability's raw ``blocker_classes`` into a hashable set of
+    strings, never raising.
+
+    extract.py only validates ``isinstance(rec, dict)`` before writing a
+    capability record, so ``blocker_classes`` can arrive as a bare string
+    (which ``set()`` would silently shred into individual characters), a
+    list containing unhashable elements like nested lists (which ``set()``
+    would raise TypeError on), or anything else. Both malformed shapes must
+    degrade to an empty set (taxonomy recall disabled for that capability)
+    with a visible warning, rather than crashing the caller or silently
+    corrupting matches. Shared by correlate.run()'s Pass 1 and
+    eval_matcher.predict() so neither can silently diverge from the other.
+    """
+    cap = cap or {}
+    if isinstance(raw, list):
+        try:
+            return set(raw)
+        except TypeError:
+            print(f"[correlate] WARN capability {cap.get('capability', '')!r} has "
+                  f"unhashable blocker_classes elements ({raw!r}); taxonomy "
+                  f"recall disabled for it")
+            return set()
+    print(f"[correlate] WARN capability {cap.get('capability', '')!r} has "
+          f"non-list blocker_classes ({raw!r}); taxonomy recall disabled "
+          f"for it")
+    return set()
+
+
 def _is_wellformed_blocker_classes(raw: object) -> bool:
     """True iff raw is a list of plain strings (the shape build_pipeline_signal
     expects). Anything else (bare string, list of lists, dict, etc.) would
@@ -395,19 +424,7 @@ def run(use_judge: bool, accept_threshold: float = 0.4, use_semantic: bool = Fal
     pre_candidates: list[dict] = []
     for cap in caps:
         raw_bc = cap.get("blocker_classes", [])
-        if isinstance(raw_bc, list):
-            try:
-                cap_classes = set(raw_bc)
-            except TypeError:
-                cap_classes = set()
-                print(f"[correlate] WARN capability {cap.get('capability', '')!r} has "
-                      f"unhashable blocker_classes elements ({raw_bc!r}); taxonomy "
-                      f"recall disabled for it")
-        else:
-            cap_classes = set()
-            print(f"[correlate] WARN capability {cap.get('capability', '')!r} has "
-                  f"non-list blocker_classes ({raw_bc!r}); taxonomy recall disabled "
-                  f"for it")
+        cap_classes = _safe_blocker_classes(raw_bc, cap)
         cap_vec = cap_vecs.get(id(cap))
         for case in cases:
             case_ids = case_id_sets[case["id"]]
@@ -523,7 +540,14 @@ def run(use_judge: bool, accept_threshold: float = 0.4, use_semantic: bool = Fal
             if len(kept) >= topn:
                 break
             norm = _norm(cand["cap"].get("capability", ""))
-            is_dup = any(
+            # Blank/missing capability text normalizes to "", and
+            # SequenceMatcher(None, "", "").ratio() == 1.0, so without the
+            # `bool(norm)` guard any two capabilities that both lack
+            # capability text would be treated as near-identical duplicates
+            # of each other even though they share nothing but a missing
+            # field. Only compare against kept_norms when there's actual
+            # text to compare.
+            is_dup = bool(norm) and any(
                 difflib.SequenceMatcher(None, norm, k).ratio() >= DEDUPE_RATIO
                 for k in kept_norms
             )

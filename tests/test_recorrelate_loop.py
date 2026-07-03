@@ -135,6 +135,64 @@ def test_main_does_not_crash_when_data_changes_between_chunks(rl_env, monkeypatc
     assert "Traceback" not in out
 
 
+def test_resumed_invocation_honors_increased_rounds(rl_env, monkeypatch):
+    """Round-6 fix: --rounds passed on a *resumed* invocation (STATE already
+    exists) used to be silently discarded -- the loop would still terminate
+    at the original state['rounds']. It must now be honored (raised) rather
+    than ignored."""
+    tmp_path, data_dir = rl_env
+    monkeypatch.setattr("sys.argv", ["recorrelate_loop", "--rounds", "1", "--pool", "10", "--budget", "0"])
+    rl.main()
+    state = json.loads(rl.STATE.read_text())
+    assert state["rounds"] == 1
+
+    # Re-invoke with a larger --rounds; must be honored, not silently dropped.
+    monkeypatch.setattr("sys.argv", ["recorrelate_loop", "--rounds", "5", "--pool", "10", "--budget", "0"])
+    rl.main()
+    state = json.loads(rl.STATE.read_text())
+    assert state["rounds"] == 5
+
+
+def test_resumed_invocation_warns_on_decreased_rounds(rl_env, monkeypatch, capsys):
+    tmp_path, data_dir = rl_env
+    monkeypatch.setattr("sys.argv", ["recorrelate_loop", "--rounds", "5", "--pool", "10", "--budget", "0"])
+    rl.main()
+    capsys.readouterr()
+
+    monkeypatch.setattr("sys.argv", ["recorrelate_loop", "--rounds", "1", "--pool", "10", "--budget", "0"])
+    rl.main()
+    state = json.loads(rl.STATE.read_text())
+    out = capsys.readouterr().out
+    # decrease is NOT honored -- state keeps the higher, previously-set value
+    assert state["rounds"] == 5
+    assert "WARNING" in out
+
+
+def test_resumed_invocation_honors_increased_pool(rl_env, monkeypatch):
+    """--pool increase on a resumed invocation should enqueue newly-available
+    pairs instead of being silently ignored."""
+    tmp_path, data_dir = rl_env
+    # Add more case/cap candidates so a larger --pool has something new to find.
+    caps = json.loads((data_dir / "processed_capabilities.json").read_text())
+    caps.append(_cap("cap-b", "Energy", ["compute.cost"]))
+    (data_dir / "processed_capabilities.json").write_text(json.dumps(caps))
+    cases = json.loads((data_dir / "cases.json").read_text())
+    cases.append(_case("case-b", "Computing & AI", "Compute cost"))
+    (data_dir / "cases.json").write_text(json.dumps(cases))
+
+    monkeypatch.setattr("sys.argv", ["recorrelate_loop", "--rounds", "1", "--pool", "1", "--budget", "0"])
+    rl.main()
+    state = json.loads(rl.STATE.read_text())
+    assert state["pool_size"] == 1
+    before_queue_len = len(state["queue"])
+
+    monkeypatch.setattr("sys.argv", ["recorrelate_loop", "--rounds", "1", "--pool", "10", "--budget", "0"])
+    rl.main()
+    state = json.loads(rl.STATE.read_text())
+    assert state["pool_size"] == 10
+    assert len(state["queue"]) > before_queue_len
+
+
 def test_judge_one_skips_stale_key_via_by_key_get(rl_env):
     # Directly exercise the by_key.get() guard path used inside main()'s
     # judge_one closure by simulating a pool that no longer contains a key

@@ -20,12 +20,19 @@ Usage:
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DB_PATH = ROOT / "data" / "threadline.db"
+# THREADLINE_DB_PATH lets deployments (e.g. Render) point the SQLite file at a
+# persistent-disk mount that is *separate* from the repo's data/ directory, so
+# the JSON source files under data/ always come fresh from the deployed image
+# while only the generated .db file persists across deploys/restarts. Falls
+# back to the historical in-repo default when unset (local/dev/test usage).
+_env_db_path = os.environ.get("THREADLINE_DB_PATH")
+DB_PATH = Path(_env_db_path) if _env_db_path else ROOT / "data" / "threadline.db"
 
 # ── schema ────────────────────────────────────────────────────────────────────
 
@@ -241,11 +248,26 @@ def upsert_case(conn: sqlite3.Connection, rec: dict) -> None:
 
 
 def upsert_paper(conn: sqlite3.Connection, rec: dict) -> None:
-    """Insert or ignore a paper record."""
+    """Insert or update a paper record.
+
+    A real UPSERT (not INSERT OR IGNORE) so a paper's metadata can be enriched
+    on a later rerun -- e.g. migrate.py's signals-import section stub-inserts
+    a bare-bones paper record (blank abstract/published_date) before the same
+    paper_id is ever ingested with full metadata via inbox/processed/extracted
+    capabilities. Each column is guarded so a blank incoming value never
+    clobbers existing good data (mirrors the COALESCE-based backfill pattern
+    upsert_signal uses for paper_id): only a non-empty incoming value wins.
+    """
     conn.execute(
         """
-        INSERT OR IGNORE INTO papers (id, title, abstract, source, url, published_date)
+        INSERT INTO papers (id, title, abstract, source, url, published_date)
         VALUES (:id, :title, :abstract, :source, :url, :published_date)
+        ON CONFLICT(id) DO UPDATE SET
+            title=CASE WHEN excluded.title != '' THEN excluded.title ELSE papers.title END,
+            abstract=CASE WHEN excluded.abstract != '' THEN excluded.abstract ELSE papers.abstract END,
+            source=CASE WHEN excluded.source != '' THEN excluded.source ELSE papers.source END,
+            url=CASE WHEN excluded.url != '' THEN excluded.url ELSE papers.url END,
+            published_date=CASE WHEN excluded.published_date != '' THEN excluded.published_date ELSE papers.published_date END
         """,
         {
             "id": rec.get("id", ""),
@@ -259,17 +281,20 @@ def upsert_paper(conn: sqlite3.Connection, rec: dict) -> None:
 
 
 def insert_capability(conn: sqlite3.Connection, paper_id: str, cap: dict) -> int:
-    """Insert or update a capability, deduplicated on (paper_id, description).
+    """Insert or update a capability, deduplicated on paper_id.
 
-    No natural key exists in the source JSON, so this dedupes on the
-    (paper_id, description) pair to keep reruns of migrate.py from doubling
-    up rows every time the same processed/extracted capabilities file is
-    re-imported.
+    extract.py produces exactly one capability object per paper (one
+    source_id/paper -> one dict), so paper_id is the real natural key -- not
+    (paper_id, description). Deduping on the description text as well would
+    let a re-extraction with different wording (LLM non-determinism, a
+    prompt/model change, or reprocessing after the paper re-enters
+    inbox.json) slip past the lookup and insert a duplicate row instead of
+    updating the existing one in place.
     """
     description = cap.get("capability", cap.get("description", ""))
     existing = conn.execute(
-        "SELECT id FROM capabilities WHERE paper_id IS ? AND description IS ?",
-        (paper_id, description),
+        "SELECT id FROM capabilities WHERE paper_id IS ?",
+        (paper_id,),
     ).fetchone()
     params = {
         "paper_id": paper_id,
@@ -282,7 +307,8 @@ def insert_capability(conn: sqlite3.Connection, paper_id: str, cap: dict) -> int
     }
     if existing:
         conn.execute(
-            """UPDATE capabilities SET blocker_classes=:blocker_classes,
+            """UPDATE capabilities SET description=:description,
+               blocker_classes=:blocker_classes,
                maturity=:maturity, confidence=:confidence, field=:field,
                raw_json=:raw_json WHERE id=:id""",
             {**params, "id": existing["id"]},

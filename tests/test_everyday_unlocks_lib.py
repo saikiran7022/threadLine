@@ -95,6 +95,21 @@ def test_C_validator_rejects_bad_unlocks_entry():
               [["a", "b", "c"], ["d", "e", "f"]])
 
 
+def test_C_validator_rejects_self_referencing_unlocks():
+    """Round-6 fix: C() validated that every `unlocks` entry is a canonical
+    field, but never checked that `frm` itself isn't among them -- letting a
+    copy-pasted case list its own field as something it "unlocks", which
+    directly undermines ThreadLine's cross-field premise (see
+    scripts/_id_utils.py's cross_field_unlocks() docstring)."""
+    sys.path.insert(0, str(SCRIPTS_DIR))
+    lib = importlib.import_module("everyday_unlocks_lib")
+    with pytest.raises(AssertionError):
+        lib.C("Bad", "era", "revived", 50, "Energy", ["Energy", "Transport"], "Energy density",
+              "b", "t", "bl", "u", "n",
+              [["a", "b"], ["c", "d"]],
+              [["a", "b", "c"], ["d", "e", "f"]])
+
+
 def test_C_validator_accepts_valid_case():
     sys.path.insert(0, str(SCRIPTS_DIR))
     lib = importlib.import_module("everyday_unlocks_lib")

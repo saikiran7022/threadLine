@@ -5,6 +5,7 @@ No network: provider functions are monkeypatched.
 from __future__ import annotations
 
 import json
+import os
 
 import pipeline.embeddings as embeddings
 
@@ -298,6 +299,172 @@ def test_flush_cache_writes_atomically_via_temp_file_and_replace(tmp_path, monke
     # No leftover temp files after a successful flush.
     leftovers = [p for p in tmp_path.iterdir() if p.name != cache_file.name]
     assert leftovers == []
+
+
+def test_embed_openai_chunks_large_batches(monkeypatch):
+    """_embed_openai must split a batch larger than _OPENAI_BATCH_SIZE into
+    multiple requests, none of which exceed the batch size -- OpenAI's real
+    endpoint enforces a hard cap on inputs-per-request, so a single request
+    with the whole ~11k-case corpus would fail on any real-sized run."""
+    monkeypatch.setattr(embeddings, "_OPENAI_BATCH_SIZE", 10)
+
+    calls = []
+
+    class _FakeResponse:
+        def __init__(self, payload):
+            self._payload = payload
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc_info):
+            return False
+
+        def read(self):
+            return json.dumps(self._payload).encode()
+
+    def fake_urlopen(req, timeout=120):
+        body = json.loads(req.data)
+        texts = body["input"]
+        calls.append(list(texts))
+        payload = {
+            "data": [
+                {"index": i, "embedding": [float(len(t)), 0.0]}
+                for i, t in enumerate(texts)
+            ]
+        }
+        return _FakeResponse(payload)
+
+    monkeypatch.setattr(embeddings.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+
+    texts = [f"text-{i}" for i in range(25)]
+    vecs = embeddings._embed_openai("text-embedding-3-small", texts)
+
+    assert len(vecs) == 25
+    assert vecs == [[float(len(t)), 0.0] for t in texts]
+
+    # Multiple chunked calls were made, none exceeding the batch size.
+    assert len(calls) > 1
+    assert all(len(c) <= 10 for c in calls)
+    # Concatenating the chunks in order reconstructs the original input.
+    assert [t for c in calls for t in c] == texts
+
+
+def test_embed_openai_chunk_failure_caches_progress(tmp_path, monkeypatch):
+    """A failure partway through the chunked openai path (e.g. a transient
+    network blip on a later chunk) should still cache the vectors already
+    fetched from completed chunks, so a retry doesn't re-fetch the whole
+    batch from scratch (same shape as the ollama partial-failure test, but
+    exercising the chunked-openai code path end to end via embed())."""
+    cache_file = tmp_path / "embeddings_cache.json"
+    monkeypatch.setattr(embeddings, "CACHE_FILE", cache_file)
+    monkeypatch.setattr(embeddings, "DATA", tmp_path)
+    monkeypatch.setattr(embeddings, "_cache", None)
+    monkeypatch.setattr(embeddings, "_OPENAI_BATCH_SIZE", 2)
+    monkeypatch.setenv("THREADLINE_EMBED", "openai:text-embedding-3-small")
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+
+    def flaky_openai(model, texts, on_item=None):
+        out = []
+        for start in range(0, len(texts), 2):
+            chunk = texts[start : start + 2]
+            if start == 2:
+                err = embeddings.EmbeddingError("network blip on 2nd chunk")
+                err.partial = out
+                raise err
+            for offset, t in enumerate(chunk):
+                vec = [float(len(t)), 0.0]
+                out.append(vec)
+                if on_item is not None:
+                    on_item(start + offset, vec)
+        return out
+
+    monkeypatch.setitem(embeddings._PROVIDERS, "openai", flaky_openai)
+
+    import pytest
+    with pytest.raises(embeddings.EmbeddingError):
+        embeddings.embed(["a", "bb", "ccc", "dddd"])
+
+    # The first chunk (2 texts fetched before the failure) must already be
+    # cached to disk, even though the overall embed() call raised.
+    cached = json.loads(cache_file.read_text())
+    assert len(cached) == 2
+
+    # A retry should only re-request the texts that were not yet cached.
+    calls = []
+
+    def fake_openai_retry(model, texts, on_item=None):
+        calls.append(list(texts))
+        out = []
+        for i, t in enumerate(texts):
+            vec = [float(len(t)), 0.0]
+            out.append(vec)
+            if on_item is not None:
+                on_item(i, vec)
+        return out
+
+    monkeypatch.setitem(embeddings._PROVIDERS, "openai", fake_openai_retry)
+
+    vecs = embeddings.embed(["a", "bb", "ccc", "dddd"])
+    assert calls == [["ccc", "dddd"]]
+    assert vecs == [[1.0, 0.0], [2.0, 0.0], [3.0, 0.0], [4.0, 0.0]]
+
+
+def test_resolve_provider_model_reads_dot_env_when_env_var_unset(tmp_path, monkeypatch):
+    """embeddings.py must load repo-root .env itself (mirroring llm.py's
+    _load_env_file), so THREADLINE_EMBED/OPENAI_API_KEY set only in .env are
+    honored even if embeddings.py is exercised standalone, before any call
+    into pipeline.llm happens to load .env as a side effect."""
+    import pipeline.llm as llm
+
+    monkeypatch.delenv("THREADLINE_EMBED", raising=False)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
+
+    dot_env = tmp_path / ".env"
+    dot_env.write_text(
+        "THREADLINE_EMBED=openai:text-embedding-3-large\n"
+        "OPENAI_API_KEY=sk-from-dot-env\n"
+        "OPENAI_BASE_URL=https://example.invalid/v1\n"
+    )
+
+    # Point llm.py's .env loader at our temp root, and reset its "already
+    # loaded" guard so it actually re-reads the file for this test.
+    monkeypatch.setattr(llm, "_ROOT", tmp_path)
+    monkeypatch.setattr(llm, "_ENV_LOADED", False)
+
+    provider, model = embeddings._resolve_provider_model()
+    assert provider == "openai"
+    assert model == "text-embedding-3-large"
+    assert os.environ.get("OPENAI_API_KEY") == "sk-from-dot-env"
+
+    # _embed_openai must also pick up the .env-provided values with no prior
+    # call into pipeline.llm having happened in this test.
+    calls = []
+
+    class _FakeResponse:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc_info):
+            return False
+
+        def read(self):
+            return json.dumps(
+                {"data": [{"index": 0, "embedding": [1.0, 2.0]}]}
+            ).encode()
+
+    def fake_urlopen(req, timeout=120):
+        calls.append(req.full_url)
+        assert req.headers.get("Authorization") == "Bearer sk-from-dot-env"
+        return _FakeResponse()
+
+    monkeypatch.setattr(embeddings.urllib.request, "urlopen", fake_urlopen)
+
+    vecs = embeddings._embed_openai("text-embedding-3-large", ["hello"])
+    assert vecs == [[1.0, 2.0]]
+    assert calls == ["https://example.invalid/v1/embeddings"]
 
 
 def test_flush_cache_failure_midwrite_preserves_original_file(tmp_path, monkeypatch):

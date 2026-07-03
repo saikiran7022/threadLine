@@ -11,7 +11,7 @@ Python pipeline + single static `site/index.html` that maps **stalled “cases�
 
 | Goal | Command |
 |------|---------|
-| **Fully automated (no human)** | `make auto` or `python -m pipeline.run --auto --judge` |
+| **Fully automated (no human)** | `make auto` or `python -m pipeline.run --auto --judge` — note: `--auto` always runs the judge stage internally; `--judge` has no additional effect here and only matters without `--auto` |
 | **Auto + external APIs** | `make auto-full` or `python -m pipeline.run --auto --judge --case-sources` — **currently crashes with `NotImplementedError`** (external-API case ingestion was never implemented; see "Key flags" caveat below) |
 | Offline demo | `make demo` or `python -m pipeline.run --dry-run` |
 | Rebuild JS only | `make site` or `python -m pipeline.build_site` |
@@ -24,6 +24,7 @@ Python pipeline + single static `site/index.html` that maps **stalled “cases�
 | Mine cases from seed data | `python -m pipeline.run --cases-github --no-ingest` |
 | Derive revival status (offline, safe) | `make status` (`pipeline.derive_status` + `build_site`) |
 | Golden-set matcher precision/recall | `make eval` (`pipeline.eval_matcher`, offline, no LLM by default) |
+| Run test suite | `make test` or `python3 -m pytest -q` |
 
 `make help` lists the full Makefile target set, including `demo-reset`,
 `ingest`, `cases-mine`, `cases-github`, `cases-seeds`, `cases-sources`

@@ -133,16 +133,51 @@ class TestPapersAndCapabilities:
             assert row["title"] == "A Paper Title"
             assert row["source"] == "arxiv"
 
-    def test_upsert_paper_ignores_duplicate(self, tmp_path):
+    def test_upsert_paper_updates_in_place_keeps_single_row(self, tmp_path):
         dbp = tmp_path / "t.db"
         db.init_db(dbp)
         with db.conn_ctx(dbp) as conn:
             db.upsert_paper(conn, _paper(title="First"))
-            db.upsert_paper(conn, _paper(title="Second"))  # INSERT OR IGNORE
+            db.upsert_paper(conn, _paper(title="Second"))  # real UPSERT, not IGNORE
             n = conn.execute("SELECT COUNT(*) FROM papers").fetchone()[0]
             title = conn.execute("SELECT title FROM papers WHERE id=?", ("arxiv:1234.5678",)).fetchone()[0]
         assert n == 1
-        assert title == "First"
+        assert title == "Second"
+
+    def test_upsert_paper_enriches_blank_stub_with_fuller_data(self, tmp_path):
+        """Regression: migrate.py's signals-import section stub-inserts a
+        paper with a blank abstract/published_date before that paper_id is
+        ever imported with full metadata elsewhere. A later upsert with the
+        fuller record must enrich the row, not be silently ignored.
+        """
+        dbp = tmp_path / "t.db"
+        db.init_db(dbp)
+        with db.conn_ctx(dbp) as conn:
+            db.upsert_paper(conn, _paper(abstract="", published=""))
+            db.upsert_paper(conn, _paper(abstract="A full abstract.", published="2026-02-02"))
+            row = conn.execute(
+                "SELECT abstract, published_date FROM papers WHERE id=?",
+                ("arxiv:1234.5678",),
+            ).fetchone()
+            n = conn.execute("SELECT COUNT(*) FROM papers").fetchone()[0]
+        assert n == 1
+        assert row["abstract"] == "A full abstract."
+        assert row["published_date"] == "2026-02-02"
+
+    def test_upsert_paper_blank_stub_does_not_erase_existing_good_data(self, tmp_path):
+        """A later blank-stub upsert (e.g. another stub-insert pass) must not
+        clobber previously-set good data with blanks."""
+        dbp = tmp_path / "t.db"
+        db.init_db(dbp)
+        with db.conn_ctx(dbp) as conn:
+            db.upsert_paper(conn, _paper(abstract="A full abstract.", published="2026-02-02"))
+            db.upsert_paper(conn, _paper(abstract="", published=""))
+            row = conn.execute(
+                "SELECT abstract, published_date FROM papers WHERE id=?",
+                ("arxiv:1234.5678",),
+            ).fetchone()
+        assert row["abstract"] == "A full abstract."
+        assert row["published_date"] == "2026-02-02"
 
     def test_insert_capability_round_trip(self, tmp_path):
         dbp = tmp_path / "t.db"
@@ -166,6 +201,46 @@ class TestPapersAndCapabilities:
         assert row is not None
         assert row["description"] == "does a thing"
         assert row["paper_id"] == "arxiv:1234.5678"
+
+    def test_insert_capability_dedups_on_paper_id_even_with_different_description(self, tmp_path):
+        """Regression: insert_capability used to dedup on (paper_id,
+        description), so a re-extraction with different wording for the same
+        paper (LLM non-determinism, prompt/model change, reprocessing) would
+        miss the lookup and insert a duplicate row. paper_id alone is the
+        real natural key -- extract.py emits exactly one capability per
+        paper.
+        """
+        dbp = tmp_path / "t.db"
+        db.init_db(dbp)
+        with db.conn_ctx(dbp) as conn:
+            db.upsert_paper(conn, _paper())
+            db.insert_capability(
+                conn,
+                "arxiv:1234.5678",
+                {
+                    "capability": "does a thing",
+                    "blocker_classes": ["compute"],
+                    "maturity": 0.5,
+                    "confidence": 0.8,
+                    "field": "physics",
+                },
+            )
+            db.insert_capability(
+                conn,
+                "arxiv:1234.5678",
+                {
+                    "capability": "does a slightly reworded thing",
+                    "blocker_classes": ["compute", "data"],
+                    "maturity": 0.6,
+                    "confidence": 0.9,
+                    "field": "physics",
+                },
+            )
+            rows = conn.execute(
+                "SELECT * FROM capabilities WHERE paper_id=?", ("arxiv:1234.5678",)
+            ).fetchall()
+        assert len(rows) == 1
+        assert rows[0]["description"] == "does a slightly reworded thing"
 
 
 # --------------------------------------------------------------------------- #

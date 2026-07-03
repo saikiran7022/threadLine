@@ -75,7 +75,7 @@ def run(limit: int | None = None) -> None:
     to_judge = [
         (i, s)
         for i, s in enumerate(signals)
-        if s.get("provenance") == "pipeline" and s.get("scores", {}).get("judge") is None
+        if s.get("provenance") == "pipeline" and (s.get("scores") or {}).get("judge") is None
     ]
 
     if not to_judge:
@@ -104,13 +104,15 @@ def run(limit: int | None = None) -> None:
             print(f"  [FAIL-RETRY] signal {idx} ({sig['caseId']}): {exc}")
             continue
 
+        if sig.get("scores") is None:
+            sig["scores"] = {}
         sig["scores"]["judge"] = score
         updated += 1
         print(f"  [{updated}/{len(to_judge)}] {sig['caseId']:>4} score={score:.2f}  "
               f"\"{sig.get('headline','')[:80]}\"")
 
         # Flush after every update for crash-safety
-        SIGNALS.write_text(json.dumps(signals, indent=1))
+        SIGNALS.write_text(json.dumps(signals, indent=1, ensure_ascii=False))
 
     print(f"[rejudge] done — updated {updated} signals")
     print(f"[rejudge] signals file written to {SIGNALS}")

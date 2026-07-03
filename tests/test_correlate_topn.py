@@ -120,6 +120,31 @@ def test_near_identical_capability_is_deduped(tmp_path, monkeypatch):
     assert len(signals) == 2
 
 
+def test_blank_capability_text_not_treated_as_mutual_duplicate(tmp_path, monkeypatch):
+    """Two capabilities from unrelated papers that both lack 'capability' text
+    normalize to the same empty string, but must NOT be deduped against each
+    other -- SequenceMatcher(None, "", "").ratio() == 1.0 would otherwise
+    silently drop one as a 'near-dup' even though nothing about them is
+    actually similar except a missing field."""
+    cap_a = _cap("placeholder", confidence=0.9, idx=0)
+    del cap_a["capability"]
+    cap_a["source_title"] = "Paper A"
+
+    cap_b = _cap("placeholder", confidence=0.8, idx=1)
+    del cap_b["capability"]
+    cap_b["source_title"] = "Paper B"
+
+    cases_f, caps_f, signals_f, processed_f = _setup(
+        tmp_path, monkeypatch, caps=[cap_a, cap_b], cases=[dict(CASE)]
+    )
+
+    correlate.run(use_judge=False, accept_threshold=0.0, use_semantic=False)
+
+    signals = json.loads(signals_f.read_text())
+    # Both must be kept -- neither dropped as a false "near-dup" of the other.
+    assert len(signals) == 2
+
+
 def test_topn_env_override_to_one(tmp_path, monkeypatch):
     caps = [
         _cap("Solid-state battery cell with high energy density", confidence=0.9, idx=0),

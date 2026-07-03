@@ -210,3 +210,33 @@ def test_predict_uses_label_variant_resolution_like_correlate(tmp_path, monkeypa
     # Unmapped label resolves to no taxonomy ids -> never a match, never raises.
     assert eval_matcher.predict(cap_manufacturing, case_unmapped, label_map) is False
     assert eval_matcher.predict(cap_energy, case_unmapped, label_map) is False
+
+
+def test_predict_survives_list_of_lists_blocker_classes(capsys):
+    """A cap with a list-of-lists blocker_classes (e.g. [['energy.density']])
+    must not crash `set(raw)` with TypeError -- predict() must sanitize the
+    same way correlate.run()'s Pass 1 does (via the shared
+    _safe_blocker_classes helper) and return False, not raise."""
+    label_map = eval_matcher._label_to_ids(TAX)
+    case = _case("c-listoflists", "Energy density")
+    cap = {"capability": "bad cap", "blocker_classes": [["energy.density"]]}
+
+    assert eval_matcher.predict(cap, case, label_map) is False
+
+    out = capsys.readouterr().out
+    assert "unhashable blocker_classes" in out
+
+
+def test_predict_survives_bare_string_blocker_classes(capsys):
+    """A cap with a bare-string blocker_classes (e.g. 'energy.density' instead
+    of ['energy.density']) must not silently shred into individual characters
+    via set('energy.density') -- predict() must sanitize it to an empty set
+    (no match) with a warning, matching correlate.run()'s behavior."""
+    label_map = eval_matcher._label_to_ids(TAX)
+    case = _case("c-barestring", "Energy density")
+    cap = {"capability": "bad cap", "blocker_classes": "energy.density"}
+
+    assert eval_matcher.predict(cap, case, label_map) is False
+
+    out = capsys.readouterr().out
+    assert "non-list blocker_classes" in out

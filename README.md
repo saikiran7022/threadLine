@@ -51,8 +51,8 @@ flowchart LR
     end
 
     subgraph PRESENT["⏭  Present — new research"]
-        AX["arXiv\nnew papers"]
-        IA["ingest_arxiv.py\nno key needed"]
+        AX["arXiv · Semantic Scholar\nRSS · GitHub archived"]
+        IA["ingest.py\nmulti-source (pipeline/sources/)"]
         IB[("inbox.json")]
         EX["extract.py\nHaiku gate · Sonnet JSON"]
         EC[("capabilities")]
@@ -86,7 +86,10 @@ threadline/
 │   └── data-detail-*.js    # generated lazy-load chunks — heavy per-case fields (see below)
 ├── data/                   # canonical JSON (cases, signals, capabilities)
 ├── pipeline/
-│   ├── ingest_arxiv.py     # present side: harvest fresh arXiv papers (stdlib, no API key)
+│   ├── ingest.py           # present side: multi-source harvest (arxiv/semantic_scholar/rss/
+│   │                       #   github_archived via pipeline/sources/*_source.py, auto-discovered)
+│   ├── ingest_arxiv.py     # superseded/legacy standalone arXiv-only harvester — not called by
+│   │                       #   run.py, Makefile, or tests; kept for historical reference only
 │   ├── extract.py          # Haiku gate → Sonnet structured extraction, crash-safe resume
 │   ├── correlate.py        # blocker ∩ capability matching, signals, revival scores
 │   ├── ingest_cases.py     # past side: mine stalled cases from Wikipedia (LLM)
@@ -160,6 +163,9 @@ python -m pipeline.run --no-ingest          # skip ingest, re-run extract/correl
 (or `make auto`) also mines new cases and auto-accepts validated candidates
 above a confidence threshold before running the paper pipeline — see
 "Automated pipeline (`--auto`)" in `CLAUDE.md` for the full flow and flags.
+Note: `--auto` always runs the judge stage internally, so `--judge` has no
+additional effect when combined with it — `--judge` only matters for the
+non-auto path (`python -m pipeline.run --judge`, without `--auto`).
 
 Extract is **crash-safe**: progress is flushed to disk after every paper; rerun
 the same command to resume from exactly where you left off.
@@ -251,6 +257,7 @@ safe to run on a cron or manually each week.
 | `make migrate` | One-shot import of `data/*.json` into SQLite (`data/threadline.db`) |
 | `make api` | Start the FastAPI server locally (`uvicorn api.main:app --port 8000`) |
 | `make switch` | Show LLM provider profiles + current chains (see `.env.profiles.example`) |
+| `make test` | Run the test suite (`python3 -m pytest -q`) |
 
 **Additional utility targets** (run `make help` for the full list with descriptions):
 `demo-reset`, `status` (offline, deterministic revival-score/status derivation —

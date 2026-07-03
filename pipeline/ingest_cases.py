@@ -303,6 +303,9 @@ def _validate(rec: dict, tax: dict, used_ids: set[str]) -> str | None:
         return f"blockerType {rec['blockerType']!r} not a taxonomy label"
     if rec["from"] not in tax["fields"]:
         return f"from {rec['from']!r} not a known field"
+    rec["title"] = str(rec.get("title") or "").strip()
+    if not rec["title"]:
+        return "empty title"
     rec["unlocks"] = [f for f in (rec.get("unlocks") or []) if f in tax["fields"]][:2]
     rec["status"] = "stalled"
     rec["unlock"] = ""

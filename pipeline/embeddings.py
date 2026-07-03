@@ -11,8 +11,9 @@ Providers:
            per-text /api/embeddings endpoint is the safest match for
            nomic-embed-text across ollama versions).
   openai — POST https://api.openai.com/v1/embeddings (or OPENAI_BASE_URL) with
-           OPENAI_API_KEY, model default "text-embedding-3-small", batched
-           input in a single request.
+           OPENAI_API_KEY, model default "text-embedding-3-small", input
+           chunked into batches of _OPENAI_BATCH_SIZE per request to stay
+           under the endpoint's inputs-per-request limit.
 
 Disk cache `data/embeddings_cache.json` is keyed by
 sha1(f"{provider}:{model}:{text}") so reruns/eval are cheap. The cache is
@@ -41,6 +42,12 @@ CACHE_FILE = DATA / "embeddings_cache.json"
 
 _DEFAULT_EMBED = "ollama:nomic-embed-text"
 _DEFAULT_OPENAI_MODEL = "text-embedding-3-small"
+
+# OpenAI's /v1/embeddings endpoint enforces a hard cap on inputs-per-request
+# (documented max of 2048 array elements, plus a per-request token cap). Stay
+# comfortably under that so a full ~11k-case corpus doesn't blow the limit on
+# the very first cold-cache run.
+_OPENAI_BATCH_SIZE = 512
 
 # How often (in successfully-fetched vectors) embed() checkpoints the cache
 # to disk during a single large provider call, so a hard kill (SIGKILL, OOM,
@@ -119,6 +126,8 @@ def _cache_key(provider: str, model: str, text: str) -> str:
 
 
 def _resolve_provider_model() -> tuple[str, str]:
+    from pipeline.llm import _load_env_file
+    _load_env_file()
     spec = os.environ.get("THREADLINE_EMBED", _DEFAULT_EMBED)
     provider, _, model = spec.partition(":")
     provider = provider.strip() or "ollama"
@@ -151,6 +160,8 @@ def _embed_ollama(
     (SIGKILL/OOM/container stop) mid-batch — not just a raised exception —
     loses at most a small window of progress instead of the whole batch.
     """
+    from pipeline.llm import _load_env_file
+    _load_env_file()
     host = os.environ.get("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
     out: list[list[float]] = []
     for i, text in enumerate(texts):
@@ -178,36 +189,71 @@ def _embed_ollama(
     return out
 
 
-def _embed_openai(model: str, texts: list[str]) -> list[list[float]]:
-    """OpenAI-compatible embeddings endpoint. OPENAI_API_KEY (+ OPENAI_BASE_URL)."""
+def _embed_openai(
+    model: str, texts: list[str], on_item=None
+) -> list[list[float]]:
+    """OpenAI-compatible embeddings endpoint. OPENAI_API_KEY (+ OPENAI_BASE_URL).
+
+    Chunks `texts` into batches of at most _OPENAI_BATCH_SIZE, issuing one
+    POST per chunk and concatenating results in order — OpenAI's endpoint
+    enforces a hard cap on inputs-per-request (documented max of 2048 array
+    elements, plus a per-request token cap), so sending the whole ~11k-case
+    corpus in one request would fail on any real-sized run.
+
+    If a chunk partway through fails, the EmbeddingError raised carries a
+    `.partial` attribute holding the vectors successfully fetched from
+    completed chunks so far (in order, matching the leading slice of
+    `texts`), mirroring _embed_ollama's retry-friendly behavior.
+
+    If `on_item` is given, it is called as `on_item(i, vec)` for each vector
+    as its chunk comes back (i is the index into `texts`), letting embed()
+    checkpoint the cache to disk during the loop instead of only at the end.
+    """
+    from pipeline.llm import _load_env_file
+    _load_env_file()
     api_key = os.environ.get("OPENAI_API_KEY")
     if not api_key:
         raise EmbeddingError("openai: OPENAI_API_KEY not set")
     base_url = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
-    body = json.dumps({"model": model, "input": texts}).encode()
-    req = urllib.request.Request(
-        f"{base_url}/embeddings", data=body,
-        headers={
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {api_key}",
-        },
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=120) as r:
-            data = json.loads(r.read())
-    except Exception as e:  # noqa: BLE001 — surface as EmbeddingError
-        raise EmbeddingError(f"openai embeddings request failed: {e}") from e
-    items = data.get("data")
-    if not isinstance(items, list) or len(items) != len(texts):
-        raise EmbeddingError(f"openai embeddings: unexpected response shape {data!r}")
-    # Preserve input order via the "index" field if present.
-    items = sorted(items, key=lambda it: it.get("index", 0))
-    out = []
-    for it in items:
-        vec = it.get("embedding")
-        if not isinstance(vec, list):
-            raise EmbeddingError(f"openai embeddings: missing embedding in {it!r}")
-        out.append([float(x) for x in vec])
+    out: list[list[float]] = []
+    for start in range(0, len(texts), _OPENAI_BATCH_SIZE):
+        chunk = texts[start : start + _OPENAI_BATCH_SIZE]
+        body = json.dumps({"model": model, "input": chunk}).encode()
+        req = urllib.request.Request(
+            f"{base_url}/embeddings", data=body,
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {api_key}",
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                data = json.loads(r.read())
+        except Exception as e:  # noqa: BLE001 — surface as EmbeddingError
+            err = EmbeddingError(f"openai embeddings request failed: {e}")
+            err.partial = out
+            raise err from e
+        items = data.get("data")
+        if not isinstance(items, list) or len(items) != len(chunk):
+            err = EmbeddingError(
+                f"openai embeddings: unexpected response shape {data!r}"
+            )
+            err.partial = out
+            raise err from None
+        # Preserve input order via the "index" field if present.
+        items = sorted(items, key=lambda it: it.get("index", 0))
+        for offset, it in enumerate(items):
+            vec = it.get("embedding")
+            if not isinstance(vec, list):
+                err = EmbeddingError(
+                    f"openai embeddings: missing embedding in {it!r}"
+                )
+                err.partial = out
+                raise err from None
+            vec = [float(x) for x in vec]
+            out.append(vec)
+            if on_item is not None:
+                on_item(start + offset, vec)
     return out
 
 

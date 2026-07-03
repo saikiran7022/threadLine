@@ -100,6 +100,19 @@ def _make_fake_source_class(items):
     return _FakeSource
 
 
+def _make_recording_source_class(received: list):
+    """A fake source whose fetch() records the config dict it was given,
+    so tests can assert on what run() actually delivers."""
+    class _RecordingSource(Source):
+        name = "fake"
+        label = "Recording Fake Source"
+
+        def fetch(self, config):
+            received.append(config)
+            return []
+    return _RecordingSource
+
+
 class TestRunDedupeAndCutoff:
     def _setup(self, tmp_path, monkeypatch, items, seen=None, inbox=None):
         data = tmp_path / "data"
@@ -374,3 +387,60 @@ class TestDemoResetFixtureTrim:
         assert len(fresh) == len(fixture_ids)
         inbox = json.loads((data / "inbox.json").read_text())
         assert len(inbox) == len(fixture_ids)
+
+
+# --------------------------------------------------------------------------- #
+# run() (live path) — CLI --max/--days must actually reach source.fetch()
+# --------------------------------------------------------------------------- #
+
+class TestCliLimitsReachSourceFetch:
+    def _setup(self, tmp_path, monkeypatch, source_cfg_extra=None):
+        data = tmp_path / "data"
+        data.mkdir()
+        ledger_f = data / "seen_ids.json"
+        inbox_f = data / "inbox.json"
+        ledger_f.write_text("[]")
+        inbox_f.write_text("[]")
+
+        monkeypatch.setattr(ingest_mod, "DATA", data)
+        monkeypatch.setattr(ingest_mod, "LEDGER", ledger_f)
+        monkeypatch.setattr(ingest_mod, "INBOX", inbox_f)
+
+        received: list = []
+        fake_cls = _make_recording_source_class(received)
+        monkeypatch.setattr(ingest_mod, "_discover_sources", lambda: {"fake": fake_cls})
+
+        monkeypatch.setattr("pipeline.db.init_db",
+                             lambda *a, **k: (_ for _ in ()).throw(RuntimeError("no db in tests")))
+
+        cfg = {"enabled": True}
+        if source_cfg_extra:
+            cfg.update(source_cfg_extra)
+        config_f = tmp_path / "sources_config.json"
+        config_f.write_text(json.dumps({"sources": {"fake": cfg}}))
+        return received, str(config_f)
+
+    def test_cli_max_and_days_reach_fetch_when_config_omits_them(self, tmp_path, monkeypatch):
+        """The documented `--max`/`--days` CLI flags must actually be
+        delivered to a source's fetch() config when the source's own JSON
+        config doesn't specify max_per_cat/days explicitly."""
+        received, config_path = self._setup(tmp_path, monkeypatch)
+
+        ingest_mod.run(days=3, max_per_cat=99, dry_run=False, config_path=config_path)
+
+        assert len(received) == 1
+        assert received[0]["max_per_cat"] == 99
+        assert received[0]["days"] == 3
+        assert received[0]["enabled"] is True
+
+    def test_explicit_source_config_overrides_cli_defaults(self, tmp_path, monkeypatch):
+        """An explicit max_per_cat/days key in the source's own JSON config
+        must win over the CLI-level --max/--days defaults."""
+        received, config_path = self._setup(
+            tmp_path, monkeypatch, source_cfg_extra={"max_per_cat": 7, "days": 14})
+
+        ingest_mod.run(days=3, max_per_cat=99, dry_run=False, config_path=config_path)
+
+        assert len(received) == 1
+        assert received[0]["max_per_cat"] == 7
+        assert received[0]["days"] == 14

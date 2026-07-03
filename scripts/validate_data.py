@@ -45,6 +45,26 @@ def _load(path: Path):
         return json.load(f)
 
 
+def _resolve_seed_blocker(raw: str, blocker_labels: dict) -> tuple[str, str, bool]:
+    """Re-implements scripts/seed_to_cases.py's resolve_blocker() (exact-id,
+    exact-label, then partial-label match against `raw`), but also reports
+    whether a real match was found. Returns (key, label, matched) where
+    `matched` is False only when resolve_blocker() would have silently
+    fallen through to its 'manufacturing.precision' default because none of
+    the exact-id / exact-label / partial-match branches fired — i.e. exactly
+    the case seed_to_cases.py itself gives no warning for.
+    """
+    if raw in blocker_labels:
+        return raw, blocker_labels[raw], True
+    for k, lbl in blocker_labels.items():
+        if lbl.lower() == raw.lower():
+            return k, lbl, True
+    for k, lbl in blocker_labels.items():
+        if k in raw.lower() or raw.lower() in lbl.lower():
+            return k, lbl, True
+    return "manufacturing.precision", blocker_labels["manufacturing.precision"], False
+
+
 def _blocker_label_map(tax: dict) -> dict:
     """blockerType -> resolvable, mirroring correlate.py's _label_to_ids()."""
     m: dict[str, list[str]] = {}
@@ -83,6 +103,9 @@ def main() -> int:
     bad_unlocks = []
     unresolved_blocker_types = []
     truncated_unlock = []
+    bad_confidence = []
+    bad_diff_rows = []
+    bad_impact_rows = []
     case_ids: set[str] = set()
 
     for c in cases:
@@ -115,6 +138,19 @@ def main() -> int:
         bt = c.get("blockerType", "")
         if bt not in blocker_label_map and _norm(bt) not in blocker_label_map:
             unresolved_blocker_types.append((cid, bt))
+
+        if "confidence" in c:
+            conf = c.get("confidence")
+            if not isinstance(conf, (int, float)) or isinstance(conf, bool) or not (0 <= conf <= 1):
+                bad_confidence.append((cid, conf))
+
+        for row in c.get("diff", []) or []:
+            if not (isinstance(row, list) and len(row) == 3):
+                bad_diff_rows.append((cid, row))
+
+        for row in c.get("impact", []) or []:
+            if not (isinstance(row, list) and len(row) == 2):
+                bad_impact_rows.append((cid, row))
 
         # Detect hard mid-word truncation of the "<template>: <detail>" form
         # of `unlock` used by the mined "field"/"why_stalled" case schema
@@ -226,6 +262,24 @@ def main() -> int:
         for cid, bt in unresolved_blocker_types[:10]:
             print(f"    FAIL {cid!r} blockerType={bt!r} unresolved")
 
+    print(f"  records with non-numeric/out-of-range confidence (0-1): {len(bad_confidence)}")
+    if bad_confidence:
+        hard_failures += len(bad_confidence)
+        for cid, conf in bad_confidence[:10]:
+            print(f"    FAIL {cid!r} confidence={conf!r}")
+
+    print(f"  diff rows not a 3-element [dimension, before, after] list: {len(bad_diff_rows)}")
+    if bad_diff_rows:
+        hard_failures += len(bad_diff_rows)
+        for cid, row in bad_diff_rows[:10]:
+            print(f"    FAIL {cid!r} diff row={row!r}")
+
+    print(f"  impact rows not a 2-element [stat, caption] list: {len(bad_impact_rows)}")
+    if bad_impact_rows:
+        hard_failures += len(bad_impact_rows)
+        for cid, row in bad_impact_rows[:10]:
+            print(f"    FAIL {cid!r} impact row={row!r}")
+
     print(f"  unlock text with likely mid-word truncation: {len(truncated_unlock)}")
     if truncated_unlock:
         # Informational: this is a content-quality smell, not a schema
@@ -245,6 +299,8 @@ def main() -> int:
         orphan_case_ids = []
         bad_urls = []
         sub_threshold = []
+        bad_taxonomy_ids = []
+        bad_delta = []
         for s in signals:
             cid = s.get("caseId")
             if cid is not None and cid not in case_ids:
@@ -257,6 +313,19 @@ def main() -> int:
             if s.get("provenance") == "pipeline" and judge is not None \
                     and judge < DEFAULT_ACCEPT_THRESHOLD:
                 sub_threshold.append((cid, judge, s.get("headline", "")))
+
+            tax_sub = s.get("taxonomy") or {}
+            for key in ("intersection_ids", "capability_classes", "case_classes"):
+                for bid in tax_sub.get(key, []) or []:
+                    if bid not in blocker_ids:
+                        bad_taxonomy_ids.append((cid, key, bid))
+
+            delta = s.get("delta")
+            if delta is not None and (
+                not isinstance(delta, (int, float)) or isinstance(delta, bool)
+                or not (1 <= delta <= 5)
+            ):
+                bad_delta.append((cid, delta))
         print(f"  signals with caseId not in cases.json: {len(orphan_case_ids)}")
         if orphan_case_ids:
             hard_failures += len(orphan_case_ids)
@@ -281,6 +350,25 @@ def main() -> int:
             warnings += len(sub_threshold)
             for cid, judge, headline in sub_threshold[:10]:
                 print(f"    WARN caseId={cid!r} judge={judge} headline={headline[:60]!r}")
+        print(f"  taxonomy sub-fields (intersection_ids/capability_classes/"
+              f"case_classes) with ids not in taxonomy.blocker_classes: {len(bad_taxonomy_ids)}")
+        if bad_taxonomy_ids:
+            # Structural invariant: these lists are only ever populated from
+            # taxonomy.json blocker_classes keys (see pipeline/correlate.py),
+            # so any other value means the signal was written outside that
+            # code path.
+            hard_failures += len(bad_taxonomy_ids)
+            for cid, key, bid in bad_taxonomy_ids[:10]:
+                print(f"    FAIL caseId={cid!r} taxonomy.{key} contains invalid id {bid!r}")
+        print(f"  delta outside correlate.py's clamped 1-5 range: {len(bad_delta)}")
+        if bad_delta:
+            # Structural invariant: pipeline/correlate.py computes
+            # `delta = max(1, min(5, round(maturity*relevance)))`, so any
+            # persisted delta outside 1-5 means the signal bypassed that
+            # clamp entirely.
+            hard_failures += len(bad_delta)
+            for cid, delta in bad_delta[:10]:
+                print(f"    FAIL caseId={cid!r} delta={delta!r}")
 
     # --- data/capabilities.json ---------------------------------------------
     caps_path = DATA / "capabilities.json"
@@ -359,6 +447,10 @@ def main() -> int:
         print(f"\n=== data/processed_capabilities.json ({len(processed)} records) ===")
         placeholder_rows = []
         source_ids: dict[str, int] = {}
+        bad_proc_field = []
+        bad_proc_bc = []
+        bad_proc_maturity = []
+        bad_proc_conf = []
         for rec in processed:
             sid = rec.get("source_id")
             if sid is not None:
@@ -374,6 +466,28 @@ def main() -> int:
             # git history: "Purge leaked test-fixture rows...").
             if cap and title and cap == title:
                 placeholder_rows.append((sid, cap))
+
+            field = rec.get("field")
+            if field is not None and field not in fields:
+                bad_proc_field.append((sid, field))
+
+            for bc in rec.get("blocker_classes", []) or []:
+                if bc not in blocker_ids:
+                    bad_proc_bc.append((sid, bc))
+
+            maturity = rec.get("maturity")
+            if maturity is not None and (
+                not isinstance(maturity, (int, float)) or isinstance(maturity, bool)
+                or not (1 <= maturity <= 5)
+            ):
+                bad_proc_maturity.append((sid, maturity))
+
+            conf = rec.get("confidence")
+            if conf is not None and (
+                not isinstance(conf, (int, float)) or isinstance(conf, bool)
+                or not (0 <= conf <= 1)
+            ):
+                bad_proc_conf.append((sid, conf))
         dup_source_ids = {k: v for k, v in source_ids.items() if v > 1}
         print(f"  capability text identical to source_title (heuristic/dry-run "
               f"placeholder rows): {len(placeholder_rows)}")
@@ -386,6 +500,26 @@ def main() -> int:
         if dup_source_ids:
             for sid, n in list(dup_source_ids.items())[:10]:
                 print(f"    INFO source_id={sid!r} appears {n}x")
+        print(f"  field not a valid taxonomy field: {len(bad_proc_field)}")
+        if bad_proc_field:
+            hard_failures += len(bad_proc_field)
+            for sid, field in bad_proc_field[:10]:
+                print(f"    FAIL source_id={sid!r} field={field!r}")
+        print(f"  blocker_classes entries not valid taxonomy ids: {len(bad_proc_bc)}")
+        if bad_proc_bc:
+            hard_failures += len(bad_proc_bc)
+            for sid, bc in bad_proc_bc[:10]:
+                print(f"    FAIL source_id={sid!r} blocker_class={bc!r}")
+        print(f"  maturity not numeric in [1,5]: {len(bad_proc_maturity)}")
+        if bad_proc_maturity:
+            hard_failures += len(bad_proc_maturity)
+            for sid, maturity in bad_proc_maturity[:10]:
+                print(f"    FAIL source_id={sid!r} maturity={maturity!r}")
+        print(f"  confidence not numeric in [0,1]: {len(bad_proc_conf)}")
+        if bad_proc_conf:
+            hard_failures += len(bad_proc_conf)
+            for sid, conf in bad_proc_conf[:10]:
+                print(f"    FAIL source_id={sid!r} confidence={conf!r}")
 
     # --- data/fields.json ------------------------------------------------
     fields_path = DATA / "fields.json"
@@ -397,6 +531,62 @@ def main() -> int:
         if not matches:
             hard_failures += 1
             print(f"    FAIL fields.json={fields_json!r} vs taxonomy.fields={tax['fields']!r}")
+
+    # --- data/seed_*.json ---------------------------------------------------
+    # These are hand-authored/hand-edited pipeline inputs (wired in via
+    # scripts/seed_to_cases.py), not pipeline output, so unlike the checks
+    # above this validates *source* data against the same resolve_blocker()
+    # fallback that seed_to_cases.py itself uses at ingest time.
+    blocker_labels = {k: v["label"] for k, v in tax["blocker_classes"].items()}
+    seed_paths = sorted(DATA.glob("seed_*.json"))
+    if seed_paths:
+        seed_required_keys = ("name", "era", "field", "why_stalled")
+        seed_missing_keys = []
+        seed_bad_field = []
+        seed_fallback_blocker = []
+        total_entries = 0
+        for path in seed_paths:
+            entries = _load(path)
+            for i, e in enumerate(entries):
+                total_entries += 1
+                missing = [k for k in seed_required_keys if k not in e]
+                if "blocker_class" not in e and "blocker_reason" not in e:
+                    missing.append("blocker_class/blocker_reason")
+                if missing:
+                    seed_missing_keys.append((path.name, i, missing))
+
+                field = e.get("field")
+                if field is not None and field not in fields:
+                    seed_bad_field.append((path.name, i, field))
+
+                raw_blocker = e.get("blocker_class", e.get("blocker_reason"))
+                if raw_blocker:
+                    _key, _lbl, matched = _resolve_seed_blocker(raw_blocker, blocker_labels)
+                    if not matched:
+                        seed_fallback_blocker.append((path.name, i, raw_blocker))
+
+        print(f"\n=== data/seed_*.json ({len(seed_paths)} files, {total_entries} entries) ===")
+        print(f"  entries missing required keys (name/era/field/why_stalled/"
+              f"blocker_class-or-blocker_reason): {len(seed_missing_keys)}")
+        if seed_missing_keys:
+            hard_failures += len(seed_missing_keys)
+            for fname, i, missing in seed_missing_keys[:10]:
+                print(f"    FAIL {fname}[{i}] missing {missing}")
+        print(f"  entries with field not a valid taxonomy field: {len(seed_bad_field)}")
+        if seed_bad_field:
+            hard_failures += len(seed_bad_field)
+            for fname, i, field in seed_bad_field[:10]:
+                print(f"    FAIL {fname}[{i}] field={field!r}")
+        print(f"  entries whose blocker_class/blocker_reason would silently fall "
+              f"back to manufacturing.precision (no exact-id/exact-label/partial "
+              f"match, mirroring seed_to_cases.py's resolve_blocker()): "
+              f"{len(seed_fallback_blocker)}")
+        if seed_fallback_blocker:
+            # Structural: a typo here would resolve to the wrong blocker
+            # class with zero warning anywhere else in the pipeline.
+            hard_failures += len(seed_fallback_blocker)
+            for fname, i, raw in seed_fallback_blocker[:10]:
+                print(f"    FAIL {fname}[{i}] blocker_class/blocker_reason={raw!r} unresolved")
 
     print(f"\n=== summary ===")
     print(f"  hard failures: {hard_failures}")

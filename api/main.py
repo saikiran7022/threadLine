@@ -33,7 +33,12 @@ from fastapi.responses import JSONResponse
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
-DB_PATH = DATA / "threadline.db"
+# THREADLINE_DB_PATH lets deployments (e.g. Render) point the SQLite file at a
+# persistent-disk mount kept separate from the repo's data/ directory -- see
+# pipeline/db.py's DB_PATH for the full rationale. Falls back to the
+# historical in-repo default when unset.
+_env_db_path = os.environ.get("THREADLINE_DB_PATH")
+DB_PATH = Path(_env_db_path) if _env_db_path else DATA / "threadline.db"
 TAXONOMY_PATH = ROOT / "taxonomy.json"
 FIELDS_PATH = DATA / "fields.json"
 

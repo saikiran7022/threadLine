@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 import pipeline.build_site as build_site
 
 
@@ -169,28 +171,189 @@ class TestBuildSiteOutput:
         data_dir = _fixture_data(tmp_path)
         site_dir = tmp_path / "site"
         site_dir.mkdir()
-        # Force a tiny chunk size so this fixture (2 cases) spans 2 chunks.
-        original_size = build_site.DETAIL_CHUNK_SIZE
-        build_site.DETAIL_CHUNK_SIZE = 1
+        # Force a tiny byte budget so this fixture's single curated case with
+        # heavy detail fields fills its own chunk before the next case (which
+        # has no heavy detail fields at all) is considered.
+        original_budget = build_site.DETAIL_CHUNK_BYTE_BUDGET
+        build_site.DETAIL_CHUNK_BYTE_BUDGET = 1
         try:
             build_site.run(data_dir=data_dir, site_dir=site_dir)
         finally:
-            build_site.DETAIL_CHUNK_SIZE = original_size
+            build_site.DETAIL_CHUNK_BYTE_BUDGET = original_budget
 
         payload = _load_data_js(site_dir)
         n_chunks = payload["meta"]["detailChunks"]
-        assert n_chunks == 2
+        assert n_chunks == 1
         for i in range(n_chunks):
             assert (site_dir / f"data-detail-{i}.js").exists()
 
         chunks = {c["id"]: c["_chunk"] for c in payload["cases"]}
+        # mined-1 has no heavy detail fields at all, so it never forces a new
+        # chunk — it's simply tagged with whichever chunk is already open.
         assert chunks["curated-1"] == 0
-        assert chunks["mined-1"] == 1
+        assert chunks["mined-1"] == 0
         # mined-1 has no heavy detail fields at all, so its chunk file
         # should not carry an entry for it (nothing to merge in) — but the
         # file must still exist so the client's <script> injection never 404s.
-        mined_chunk_path = site_dir / "data-detail-1.js"
-        assert '"mined-1"' not in mined_chunk_path.read_text()
+        chunk_path = site_dir / "data-detail-0.js"
+        assert '"mined-1"' not in chunk_path.read_text()
+        assert '"curated-1"' in chunk_path.read_text()
+
+    def test_uneven_detail_sizes_stay_within_byte_budget(self, tmp_path):
+        """Core regression test for the fixed-count chunking bug: build from
+        a fixture with deliberately uneven per-case detail sizes (mostly
+        small, a few large) and assert no generated data-detail-N.js exceeds
+        a byte ceiling anywhere near the fixed-count scheme's real >30x
+        chunk-size variance (~50KB vs ~1.58MB)."""
+        data_dir = tmp_path / "data"
+        data_dir.mkdir()
+        cases = []
+        # Many terse, small-detail cases (mirrors the mined-schema tail of
+        # the real corpus).
+        for i in range(60):
+            cases.append({
+                "id": f"small-{i}", "title": f"Small {i}", "era": "2000s",
+                "status": "stalled", "score": 1, "from": "Energy",
+                "unlocks": [], "blurb": "b", "blockerType": "Energy density",
+                "then": "x" * 200, "now": "y" * 200,
+            })
+        # A few text-rich cases (mirrors the curated seed cases).
+        for i in range(5):
+            cases.append({
+                "id": f"rich-{i}", "title": f"Rich {i}", "era": "1900s",
+                "status": "revived", "score": 90, "from": "Energy",
+                "unlocks": ["Transport"], "blurb": "b", "blockerType": "Energy density",
+                "then": "a" * 20_000, "blocker": "b" * 20_000, "unlock": "c" * 20_000,
+                "now": "d" * 20_000, "diff": [["dim", "e" * 20_000, "f" * 20_000]],
+                "impact": [["1x", "g" * 20_000]],
+            })
+        (data_dir / "cases.json").write_text(json.dumps(cases))
+        (data_dir / "fields.json").write_text(json.dumps(["Energy", "Transport"]))
+        (data_dir / "signals.json").write_text(json.dumps([]))
+        (data_dir / "capabilities.json").write_text(json.dumps({}))
+        site_dir = tmp_path / "site"
+        site_dir.mkdir()
+
+        # Use a small-but-realistic budget so the test doesn't need MBs of
+        # fixture data to exercise multiple chunks.
+        original_budget = build_site.DETAIL_CHUNK_BYTE_BUDGET
+        build_site.DETAIL_CHUNK_BYTE_BUDGET = 50_000
+        try:
+            build_site.run(data_dir=data_dir, site_dir=site_dir)
+        finally:
+            build_site.DETAIL_CHUNK_BYTE_BUDGET = original_budget
+
+        payload = _load_data_js(site_dir)
+        n_chunks = payload["meta"]["detailChunks"]
+        assert n_chunks > 1  # the fixture must actually exercise multiple chunks
+
+        # A single "rich" case's own serialized detail is ~120KB (6 fields x
+        # 20KB), so an oversized solo chunk can legitimately exceed the 50KB
+        # budget by roughly that much — but no chunk should approach the
+        # >30x variance the fixed-count scheme produced. Cap generously at
+        # budget + one oversized entry's worth of slack.
+        ceiling = build_site.DETAIL_CHUNK_BYTE_BUDGET + 150_000
+        sizes = []
+        for i in range(n_chunks):
+            size = (site_dir / f"data-detail-{i}.js").stat().st_size
+            sizes.append(size)
+            assert size <= ceiling, f"chunk {i} is {size} bytes, exceeds ceiling {ceiling}"
+        # The small, packed-together chunks should be comfortably bounded by
+        # the budget (with only wrapper-text overhead beyond it).
+        small_chunk_sizes = [s for s in sizes if s < 100_000]
+        assert small_chunk_sizes, "expected at least one chunk of only small cases"
+        for s in small_chunk_sizes:
+            assert s <= build_site.DETAIL_CHUNK_BYTE_BUDGET + 1_000
+
+    def test_stale_higher_numbered_chunks_removed_when_corpus_shrinks(self, tmp_path):
+        """If a prior build needed more chunks than the current one, the
+        leftover higher-numbered data-detail-N.js files must be deleted, not
+        left on disk as orphaned dead weight (see site/data-detail-22.js,
+        which this bug produced for real in this repo)."""
+        data_dir = tmp_path / "data"
+        data_dir.mkdir()
+        site_dir = tmp_path / "site"
+        site_dir.mkdir()
+
+        def _write_cases(n, detail_len):
+            cases = [{
+                "id": f"c-{i}", "title": f"Case {i}", "era": "2000s",
+                "status": "stalled", "score": 1, "from": "Energy",
+                "unlocks": [], "blurb": "b", "blockerType": "Energy density",
+                "then": "x" * detail_len,
+            } for i in range(n)]
+            (data_dir / "cases.json").write_text(json.dumps(cases))
+            (data_dir / "fields.json").write_text(json.dumps(["Energy"]))
+            (data_dir / "signals.json").write_text(json.dumps([]))
+            (data_dir / "capabilities.json").write_text(json.dumps({}))
+
+        original_budget = build_site.DETAIL_CHUNK_BYTE_BUDGET
+        build_site.DETAIL_CHUNK_BYTE_BUDGET = 1_000
+        try:
+            # First build: enough large cases to need 3 chunks.
+            _write_cases(6, 500)
+            build_site.run(data_dir=data_dir, site_dir=site_dir)
+            first_payload = _load_data_js(site_dir)
+            first_n_chunks = first_payload["meta"]["detailChunks"]
+            assert first_n_chunks >= 3
+            for i in range(first_n_chunks):
+                assert (site_dir / f"data-detail-{i}.js").exists()
+
+            # Second build: corpus shrinks to a single small case (1 chunk).
+            _write_cases(1, 10)
+            build_site.run(data_dir=data_dir, site_dir=site_dir)
+            second_payload = _load_data_js(site_dir)
+            second_n_chunks = second_payload["meta"]["detailChunks"]
+            assert second_n_chunks == 1
+        finally:
+            build_site.DETAIL_CHUNK_BYTE_BUDGET = original_budget
+
+        # The stale higher-numbered chunk files from the first build must be
+        # gone.
+        for i in range(second_n_chunks, first_n_chunks):
+            assert not (site_dir / f"data-detail-{i}.js").exists(), (
+                f"stale data-detail-{i}.js should have been removed"
+            )
+        assert (site_dir / "data-detail-0.js").exists()
+
+    def test_missing_case_id_raises_descriptive_error_not_keyerror(self, tmp_path):
+        data_dir = tmp_path / "data"
+        data_dir.mkdir()
+        cases = [
+            {"title": "No ID Case", "era": "2000s", "status": "stalled",
+             "score": 1, "from": "Energy", "unlocks": [], "blurb": "b",
+             "blockerType": "Energy density"},
+        ]
+        (data_dir / "cases.json").write_text(json.dumps(cases))
+        (data_dir / "fields.json").write_text(json.dumps(["Energy"]))
+        (data_dir / "signals.json").write_text(json.dumps([]))
+        (data_dir / "capabilities.json").write_text(json.dumps({}))
+        site_dir = tmp_path / "site"
+        site_dir.mkdir()
+
+        with pytest.raises(ValueError, match="missing a non-empty string 'id'"):
+            build_site.run(data_dir=data_dir, site_dir=site_dir)
+
+    def test_duplicate_case_ids_raise_instead_of_cross_contaminating(self, tmp_path):
+        data_dir = tmp_path / "data"
+        data_dir.mkdir()
+        cases = [
+            {"id": "dup-1", "title": "First", "era": "2000s", "status": "stalled",
+             "score": 1, "from": "Energy", "unlocks": [], "blurb": "b",
+             "blockerType": "Energy density", "then": "first then text"},
+            {"id": "dup-1", "title": "Second", "era": "2010s", "status": "motion",
+             "score": 2, "from": "Energy", "unlocks": [], "blurb": "b2",
+             "blockerType": "Energy density", "then": "second then text"},
+        ]
+        (data_dir / "cases.json").write_text(json.dumps(cases))
+        (data_dir / "fields.json").write_text(json.dumps(["Energy"]))
+        (data_dir / "signals.json").write_text(json.dumps([]))
+        (data_dir / "capabilities.json").write_text(json.dumps({}))
+        site_dir = tmp_path / "site"
+        site_dir.mkdir()
+
+        with pytest.raises(ValueError, match="duplicate case id"):
+            build_site.run(data_dir=data_dir, site_dir=site_dir)
 
     def test_blocker_snippet_copied_into_core_for_curated_cases(self, tmp_path):
         """Regression test: `blocker` is detail-only, so renderCards()'s

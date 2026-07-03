@@ -104,6 +104,71 @@ class TestTransientFailuresDoNotPermanentlyRecordZero:
         assert result[0]["scores"]["judge"] == 0.5
 
 
+class TestMalformedScoresField:
+    def test_null_scores_dict_is_judged_not_crashed_on(self, tmp_path, monkeypatch):
+        # Realistic scenario: migrate_signals.py's migrate() passes pre-existing
+        # dict-shaped rows through untouched via out.append(row) with zero schema
+        # validation, so a hand-edited or partially-written signal can have an
+        # explicit JSON null for "scores" instead of a missing key or a dict.
+        sig = _sig()
+        sig["scores"] = None
+        signals = [sig]
+        cases = [_case()]
+        signals_path, _ = _setup(tmp_path, monkeypatch, signals, cases)
+
+        monkeypatch.setattr(rj, "_judge_signal", lambda case, sig: 0.42)
+        rj.run()  # must not raise AttributeError: 'NoneType' object has no attribute 'get'
+
+        result = json.loads(signals_path.read_text())
+        assert result[0]["scores"]["judge"] == 0.42
+
+    def test_missing_scores_key_is_judged_not_crashed_on(self, tmp_path, monkeypatch):
+        sig = _sig()
+        del sig["scores"]
+        signals = [sig]
+        cases = [_case()]
+        signals_path, _ = _setup(tmp_path, monkeypatch, signals, cases)
+
+        monkeypatch.setattr(rj, "_judge_signal", lambda case, sig: 0.55)
+        rj.run()
+
+        result = json.loads(signals_path.read_text())
+        assert result[0]["scores"]["judge"] == 0.55
+
+    def test_malformed_signal_does_not_abort_processing_of_other_signals(
+        self, tmp_path, monkeypatch
+    ):
+        bad_sig = _sig(case_id="c1")
+        bad_sig["scores"] = None
+        good_sig = _sig(case_id="c2")
+        signals = [bad_sig, good_sig]
+        cases = [_case(case_id="c1"), _case(case_id="c2")]
+        signals_path, _ = _setup(tmp_path, monkeypatch, signals, cases)
+
+        monkeypatch.setattr(rj, "_judge_signal", lambda case, sig: 0.9)
+        rj.run()
+
+        result = json.loads(signals_path.read_text())
+        assert result[0]["scores"]["judge"] == 0.9
+        assert result[1]["scores"]["judge"] == 0.9
+
+
+class TestUnicodeWrite:
+    def test_non_ascii_characters_survive_as_literal_utf8(self, tmp_path, monkeypatch):
+        sig = _sig()
+        sig["headline"] = "Café capability — naïve résumé"
+        signals = [sig]
+        cases = [_case()]
+        signals_path, _ = _setup(tmp_path, monkeypatch, signals, cases)
+
+        monkeypatch.setattr(rj, "_judge_signal", lambda case, sig: 0.6)
+        rj.run()
+
+        raw = signals_path.read_text(encoding="utf-8")
+        assert "Café capability — naïve résumé" in raw
+        assert "\\u" not in raw
+
+
 class TestOrphanedCaseIdIsSkippedGracefully:
     def test_unknown_case_id_is_skipped_not_judged_and_not_crashed_on(
         self, tmp_path, monkeypatch, capsys

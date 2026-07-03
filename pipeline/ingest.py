@@ -128,8 +128,11 @@ def run(days: int, max_per_cat: int, dry_run: bool,
             source_cls = sources[source_name]
             instance = source_cls()
             print(f"[ingest] fetching from '{source_name}' ({source_cls.label}) ...")
+            # CLI-level --days/--max are defaults a source's own JSON config
+            # can still override; only fill gaps the config doesn't specify.
+            effective_cfg = {"days": days, "max_per_cat": max_per_cat, **source_cfg}
             try:
-                batch = instance.fetch(source_cfg)
+                batch = instance.fetch(effective_cfg)
                 print(f"[ingest] '{source_name}': {len(batch)} items returned")
                 candidates.extend(batch)
             except Exception as e:

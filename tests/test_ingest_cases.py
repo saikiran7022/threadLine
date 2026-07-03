@@ -88,6 +88,32 @@ class TestValidateRejects:
         err = ic._validate(rec, TAX, set())
         assert err is None
 
+    def test_null_title_does_not_raise_and_is_rejected(self):
+        """A JSON `"title": null` LLM response must not crash _validate() (or
+        propagate an AttributeError out of a later _is_dup() call) — it must
+        be coerced to a safe string and rejected as an empty title."""
+        rec = _base_rec(title=None)
+        err = ic._validate(rec, TAX, set())
+        assert err is not None
+        assert "title" in err.lower()
+        assert isinstance(rec["title"], str)
+        # Must be safe to pass to _is_dup() afterwards without raising.
+        assert ic._is_dup(rec["title"], ["Some Existing Title"]) is False
+
+    def test_empty_string_title_returns_error(self):
+        rec = _base_rec(title="   ")
+        err = ic._validate(rec, TAX, set())
+        assert err is not None
+        assert "title" in err.lower()
+
+    def test_non_string_title_coerced_and_rejected(self):
+        """Non-string, non-null types (e.g. a stray int/list) must also be
+        coerced to str rather than reaching _is_dup() with a bad type."""
+        rec = _base_rec(title=12345)
+        err = ic._validate(rec, TAX, set())
+        assert err is None
+        assert rec["title"] == "12345"
+
 
 # --------------------------------------------------------------------------- #
 # _validate — coercions in place
@@ -855,6 +881,55 @@ class TestRunMainLoopErrorHandling:
         assert ledger["bad_page"].startswith("rejected: validation error")
         assert ledger["good_page"] == "candidate"
 
+    def test_null_title_llm_response_rejected_not_aborted(self, tmp_path, monkeypatch):
+        """A record with `"title": null` from the LLM must be rejected by
+        _validate() and must NOT abort the run — subsequent pages must still
+        be processed (regression for the _is_dup(None, ...) AttributeError
+        that used to propagate out of the per-page loop uncaught)."""
+        _, candidates_f, ledger_f = self._patch_workspace(tmp_path, monkeypatch)
+
+        monkeypatch.setattr(ic, "discover", lambda max_pages, ledger: ["null_title_page", "good_page"])
+        monkeypatch.setattr(ic, "_page_text", lambda title: "Some sufficiently long page text. " * 30)
+
+        def fake_ask_role(role, prompt, max_tokens):
+            if role == "gate":
+                return "YES"
+            is_null_page = "null_title_page" in prompt
+            return json.dumps({
+                "id": "nulltitlecase" if is_null_page else "goodcase",
+                "title": None if is_null_page else "Good Case",
+                "era": "2000-2010",
+                "status": "stalled",
+                "score": 35,
+                "from": "Energy",
+                "unlocks": [],
+                "blurb": "Short blurb for stalled project here ok.",
+                "then": "It was developed for a decade in testing phase.",
+                "blocker": "The material was too brittle under load conditions.",
+                "blockerType": "Material limits",
+                "unlock": "",
+                "now": "",
+                "impact": [["10 GW", "cap"], ["$2B", "mkt"]],
+                "diff": [["eff", "30%", "—"], ["cost", "$1", "$2"]],
+                "confidence": 0.9,
+            })
+
+        monkeypatch.setattr(ic.llm, "ask_role", fake_ask_role)
+
+        result = ic.run(max_pages=10)
+
+        # The null-title page must be rejected, not crash the loop — good_page
+        # must still have been reached and kept.
+        assert len(result) == 1
+        assert result[0]["title"] == "Good Case"
+
+        ledger = json.loads(ledger_f.read_text())
+        assert ledger["null_title_page"].startswith("rejected:")
+        assert ledger["good_page"] == "candidate"
+
+        candidates = json.loads(candidates_f.read_text())
+        assert len(candidates) == 1
+
 
 # --------------------------------------------------------------------------- #
 # run() / run_from_seed() — malformed cases.json / case_candidates.json entry
@@ -1013,3 +1088,85 @@ class TestExistingTitlesToleratesMissingTitle:
         out = json.loads(candidates_f.read_text())
         assert len(out) == 1
         assert out[0]["title"] == "Helios fusion demonstrator unit one"
+
+    def test_run_from_seed_null_title_rejected_not_aborted(self, tmp_path, monkeypatch):
+        """A `"title": null` LLM response for one seed must be rejected
+        cleanly and must not abort processing of the other seeds (regression
+        for the uncaught _is_dup(None, ...) AttributeError inside _finalize())."""
+        data = tmp_path / "data"
+        data.mkdir()
+        cases_f = data / "cases.json"
+        candidates_f = data / "case_candidates.json"
+        ledger_f = data / "seen_case_pages.json"
+        cases_f.write_text("[]")
+        candidates_f.write_text("[]")
+        ledger_f.write_text("{}")
+
+        tax = {
+            "fields": ["Energy"],
+            "blocker_classes": {
+                "material.limits": {"label": "Material limits", "description": "..."},
+            },
+        }
+        (tmp_path / "taxonomy.json").write_text(json.dumps(tax))
+
+        seeds = [
+            {
+                "name": "Seed project 0",
+                "era": "2000-2010",
+                "field": "Energy",
+                "blocker_reason": "Material limits",
+                "why_stalled": "Brittle materials under load.",
+                "wikipedia_url": "https://example.invalid/wiki/0",
+                "notes": "",
+            },
+            {
+                "name": "Seed project 1",
+                "era": "2000-2010",
+                "field": "Energy",
+                "blocker_reason": "Material limits",
+                "why_stalled": "Brittle materials under load.",
+                "wikipedia_url": "https://example.invalid/wiki/1",
+                "notes": "",
+            },
+        ]
+        seed_path = data / "seeds.json"
+        seed_path.write_text(json.dumps(seeds))
+
+        monkeypatch.setattr(ic, "ROOT", tmp_path)
+        monkeypatch.setattr(ic, "CASES", cases_f)
+        monkeypatch.setattr(ic, "CANDIDATES", candidates_f)
+        monkeypatch.setattr(ic, "LEDGER", ledger_f)
+
+        def fake_ask_role(role, prompt, max_tokens):
+            is_seed0 = "Seed project 0" in prompt
+            return json.dumps({
+                "id": "seed0" if is_seed0 else "seed1",
+                "title": None if is_seed0 else "Second stalled program",
+                "era": "2000-2010",
+                "status": "stalled",
+                "score": 35,
+                "from": "Energy",
+                "unlocks": [],
+                "blurb": "Short blurb for stalled project here ok.",
+                "then": "It was developed for a decade in testing phase.",
+                "blocker": "The material was too brittle under load conditions.",
+                "blockerType": "Material limits",
+                "unlock": "",
+                "now": "",
+                "impact": [["10 GW", "cap"], ["$2B", "mkt"]],
+                "diff": [["eff", "30%", "—"], ["cost", "$1", "$2"]],
+                "confidence": 0.9,
+            })
+
+        monkeypatch.setattr(ic.llm, "ask_role", fake_ask_role)
+
+        # Must not raise — the null-title seed is rejected, not fatal.
+        result = ic.run_from_seed(str(seed_path), seed_workers=1)
+
+        assert len(result) == 1
+        assert result[0]["title"] == "Second stalled program"
+
+        ledger = json.loads(ledger_f.read_text())
+        assert ledger["Seed project 0"].startswith("rejected:")
+        assert ledger["Seed project 1"] == "candidate"
