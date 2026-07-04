@@ -1,0 +1,54 @@
+# Deploy the prebuilt static site (site/, per root vercel.json) to Vercel.
+#
+# Companion to deploy.yml (GitHub Pages): Pages is unavailable while this
+# repo is private on the current plan, so Vercel is the live hosting target.
+# Deploys to the existing project that already serves ThreadLine:
+#   https://fervent-ritchie-31ec12.vercel.app
+#
+# One-time setup (repo admin): create a token at https://vercel.com/account/tokens
+# and add it as the Actions secret VERCEL_TOKEN
+# (Settings -> Secrets and variables -> Actions -> New repository secret).
+
+name: Deploy to Vercel
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: vercel-deploy
+  cancel-in-progress: true
+
+env:
+  VERCEL_ORG_ID: team_XvhflgqNKbxNgrD1IX6k5D5o
+  VERCEL_PROJECT_ID: prj_K9j9lF71fVVPYBKhqEWoGoHYNDtd
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check VERCEL_TOKEN is configured
+        run: |
+          if [ -z "${{ secrets.VERCEL_TOKEN }}" ]; then
+            echo "::error::Missing VERCEL_TOKEN secret. Create a token at https://vercel.com/account/tokens and add it under Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Rebuild site bundles from data/
+        run: |
+          pip install -r requirements.txt
+          rm -f site/data-detail-*.js
+          python -m pipeline.build_site
+
+      - name: Deploy to Vercel (production)
+        run: npx vercel@latest deploy --prod --yes --token="${{ secrets.VERCEL_TOKEN }}"
