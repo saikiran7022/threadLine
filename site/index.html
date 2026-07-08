@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ThreadLine — pick up where science left off</title>
 <meta name="description" content="ThreadLine traces stalled experiments and correlates them with breakthroughs — same field or cross-field — that can remove the blocker today.">
+<meta name="theme-color" content="#0D1726" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3F7FC" media="(prefers-color-scheme: light)">
+<meta property="og:title" content="ThreadLine — pick up where science left off">
+<meta property="og:description" content="A revival &amp; correlation engine: stalled experiments matched with the breakthroughs — same field or cross-field — that can remove their blocker today.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="%230D1726"/><path d="M 10 44 C 24 16, 40 16, 54 44" fill="none" stroke="%23FFAE42" stroke-width="4" stroke-linecap="round"/><circle cx="10" cy="44" r="5" fill="%23C9B79C"/><circle cx="54" cy="44" r="5" fill="%2354D6BE"/></svg>'>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -188,6 +195,36 @@ section{max-width:1080px;margin:0 auto;padding:3rem 1.4rem}
 }
 #field-filter:focus{border-color:var(--modern)}
 #field-filter option{background:var(--panel)}
+#sort-filter{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:999px;color:var(--text);padding:.38rem 1rem;font-size:.85rem;outline:none;
+  font-family:'IBM Plex Sans';cursor:pointer;
+}
+#sort-filter:focus{border-color:var(--modern)}
+#sort-filter option{background:var(--panel)}
+.data-note{
+  font-family:'IBM Plex Mono';font-size:.7rem;letter-spacing:.08em;color:var(--muted);
+  margin:-.6rem 0 1rem;display:flex;align-items:center;gap:.5rem;min-height:1.2rem;
+}
+.data-note .dot{width:7px;height:7px;border-radius:50%;background:var(--modern);flex:none}
+.data-note.loading .dot{background:var(--signal);animation:blink 1s steps(1) infinite}
+.load-more-wrap{margin-top:1.2rem;text-align:center}
+.load-more{
+  font-family:'Chakra Petch';font-weight:600;font-size:.88rem;
+  background:transparent;color:var(--signal);border:1px solid var(--signal);border-radius:999px;
+  padding:.55rem 1.6rem;cursor:pointer;transition:all .18s;
+}
+.load-more:hover{background:var(--signal);color:#1a1206;transform:translateY(-1px)}
+.card:focus-visible,.sig:focus-visible,.mover:focus-visible{outline:2px solid var(--modern);outline-offset:2px}
+.chip:focus-visible,.bk:focus-visible,.case-link:focus-visible,.load-more:focus-visible{outline:2px solid var(--modern);outline-offset:2px}
+#back-top{
+  position:fixed;right:1.1rem;bottom:1.1rem;z-index:80;width:2.6rem;height:2.6rem;
+  border-radius:999px;border:1px solid var(--line);background:var(--nav-bg);color:var(--muted);
+  font-size:1.1rem;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s,border-color .2s,color .2s;
+  backdrop-filter:blur(8px);transform:translateY(8px);
+}
+#back-top.show{opacity:1;pointer-events:auto;transform:translateY(0)}
+#back-top:hover{border-color:var(--signal);color:var(--signal)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1rem}
 .card{
   background:var(--panel);border:1px solid var(--line);border-radius:14px;
@@ -457,12 +494,21 @@ footer .mono{color:var(--past)}
     <button class="chip" data-f="motion" title="In motion — blocker partially removed; active pilots or commercial programs underway">in motion</button>
     <button class="chip" data-f="watch" title="Watchlist — unlock exists in theory but economics or deployment are unproven">watchlist</button>
     <button class="chip" data-f="stalled" title="Stalled — no active push; blocker persists or revival attempt has not yet started">stalled</button>
-    <input id="search" type="search" placeholder="search cases, fields, blockers…">
-    <select id="field-filter" title="Filter by field">
+    <input id="search" type="search" placeholder="search cases, fields, blockers…" aria-label="Search cases">
+    <select id="field-filter" title="Filter by field" aria-label="Filter by field">
       <option value="">all fields</option>
     </select>
+    <select id="sort-filter" title="Sort cases" aria-label="Sort cases">
+      <option value="featured">featured first</option>
+      <option value="score">highest score</option>
+      <option value="title">title A–Z</option>
+    </select>
   </div>
+  <div class="data-note" id="data-note" aria-live="polite"><span class="dot"></span><span id="data-note-text"></span></div>
   <div class="cards" id="cards"></div>
+  <div class="load-more-wrap" id="load-more-wrap" hidden>
+    <button type="button" class="load-more" id="load-more"></button>
+  </div>
 </section>
 
 <!-- ============ MATCHER ============ -->
@@ -537,6 +583,7 @@ footer .mono{color:var(--past)}
 
 <div id="overlay"></div>
 <aside id="drawer" aria-label="Case detail"></aside>
+<button id="back-top" type="button" aria-label="Back to top" title="Back to top">↑</button>
 <div class="toast" id="toast">Thread opened — added to the review queue ✓</div>
 
 <footer>
@@ -741,6 +788,51 @@ function normalizeCase(c){
 }
 CASES = CASES.map(normalizeCase);
 
+/* ---- totals & lazy full-dataset loader -----------------------------------------
+   Schema v2 bundles are slim: data.js carries precomputed totals + bridge
+   aggregates + a highlight subset of cases; the full case array lives in
+   data-cases.js and is pulled in only when actually needed (search, filters,
+   "load all", deep links to non-highlight cases) or during idle prefetch.
+   Schema v1 bundles (full cases inline, no meta.totals) keep working: the
+   fallbacks below recompute everything from CASES. */
+const META = TL.meta || {};
+const fmt = n => Number(n || 0).toLocaleString("en-US");
+const TOTALS = META.totals || {
+  cases: CASES.length,
+  bridges: CASES.reduce((s,c)=>s+c.unlocks.length,0),
+  fields: FIELDS.length,
+  signals: (TL.signals||[]).length,
+  avg_score: CASES.length ? Math.round(CASES.reduce((s,c)=>s+(c.score||0),0)/CASES.length) : 0,
+  status: ["revived","motion","watch","stalled"].reduce((o,st)=>{o[st]=CASES.filter(c=>c.status===st).length;return o;},{})
+};
+
+let FULL_LOADED = !META.full_data || CASES.length >= TOTALS.cases;
+let _fullPromise = null;
+function loadFullCases(){
+  if (FULL_LOADED) return Promise.resolve(true);
+  if (_fullPromise) return _fullPromise;
+  setDataNote("loading");
+  _fullPromise = new Promise(resolve=>{
+    const s = document.createElement("script");
+    s.src = META.full_data;
+    s.async = true;
+    s.onload = ()=>{
+      const full = window.THREADLINE_CASES_FULL || [];
+      if (full.length) CASES = full.map(normalizeCase);
+      FULL_LOADED = true;
+      setDataNote("done");
+      resolve(true);
+    };
+    s.onerror = ()=>{
+      _fullPromise = null;
+      setDataNote("error");
+      resolve(false);
+    };
+    document.body.appendChild(s);
+  });
+  return _fullPromise;
+}
+
 const STATUS = {revived:{c:"#54D6BE",l:"revived",b:"b-revived"},motion:{c:"#FFAE42",l:"in motion",b:"b-motion"},watch:{c:"#C9B79C",l:"watchlist",b:"b-watch"},stalled:{c:"#8FA3BC",l:"stalled",b:"b-stalled"}};
 function caseStatusMeta(st){
   if (st && STATUS[st]) return STATUS[st];
@@ -848,6 +940,7 @@ async function loadFromAPI() {
     // Replace static arrays with live data
     CASES.length = 0; CASES.push(...casesResp.map(normalizeCase));
     SIGNALS.length = 0; SIGNALS.push(...signalsResp);
+    FULL_LOADED = true; // API data is authoritative — don't lazy-load the static bundle over it
     _apiCasesLoaded = true;
     _apiSignalsLoaded = true;
     console.log(`[ThreadLine] API loaded: ${CASES.length} cases, ${SIGNALS.length} signals`);
@@ -905,11 +998,11 @@ function renderSignalTrust(s){
 }
 
 /* ================= HERO COUNTS ================= */
-let bridgeCount = 0; CASES.forEach(c=>bridgeCount+=c.unlocks.length);
-document.getElementById("st-cases").textContent = CASES.length;
-document.getElementById("st-bridges").textContent = bridgeCount;
-document.getElementById("st-fields").textContent = FIELDS.length;
-document.getElementById("st-signals").textContent = SIGNALS.length;
+const bridgeCount = TOTALS.bridges;
+document.getElementById("st-cases").textContent = fmt(TOTALS.cases);
+document.getElementById("st-bridges").textContent = fmt(bridgeCount);
+document.getElementById("st-fields").textContent = fmt(TOTALS.fields);
+document.getElementById("st-signals").textContent = fmt(TOTALS.signals || SIGNALS.length);
 
 /* ================= SIGNALS FEED ================= */
 const FEED_PREVIEW = 6;
@@ -927,6 +1020,8 @@ function buildSignalRow(s){
   const row = document.createElement("div");
   row.className = "sig";
   row.onclick = ()=>openCase(cid);
+  row.setAttribute("role","button"); row.tabIndex = 0;
+  row.onkeydown = e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openCase(cid); } };
   const [m,d] = (s.date||"").split(" ");
   const delta = signalDelta(s);
   row.innerHTML = `
@@ -997,19 +1092,27 @@ if (!SIGNALS.length) {
   let gi=0;
   FIELDS.forEach(f=>{ if(!FIELD_GEO[f]){ FIELD_GEO[f]=[gi%2?22:-22, -160+gi*44]; gi++; } });
 
-  /* ---- aggregate cases into field-pair bridges ---- */
+  /* ---- field-pair bridges: prefer build-time aggregates (schema v2), else
+         recompute from whatever cases are loaded (schema v1 fallback) ---- */
   const pairs = {};
-  CASES.forEach(c=>{
-    const from=c.from; if(!from||!FIELD_GEO[from]) return;
-    (c.unlocks||[]).forEach(to=>{
-      if(!to||to===from||!FIELD_GEO[to]) return;
-      const k=from+" ||| "+to;
-      let p=pairs[k]||(pairs[k]={from,to,count:0,status:{revived:0,motion:0,watch:0,stalled:0},ids:[]});
-      p.count++;
-      if(p.status[c.status]!=null) p.status[c.status]++;
-      if(p.ids.length<600) p.ids.push(c.id);
+  if (Array.isArray(META.pairs) && META.pairs.length){
+    META.pairs.forEach(p=>{
+      if(!FIELD_GEO[p.from]||!FIELD_GEO[p.to]) return;
+      pairs[p.from+" ||| "+p.to] = {from:p.from,to:p.to,count:p.count,status:p.status||{},ids:(p.ids||[]).slice()};
     });
-  });
+  } else {
+    CASES.forEach(c=>{
+      const from=c.from; if(!from||!FIELD_GEO[from]) return;
+      (c.unlocks||[]).forEach(to=>{
+        if(!to||to===from||!FIELD_GEO[to]) return;
+        const k=from+" ||| "+to;
+        let p=pairs[k]||(pairs[k]={from,to,count:0,status:{revived:0,motion:0,watch:0,stalled:0},ids:[]});
+        p.count++;
+        if(p.status[c.status]!=null) p.status[c.status]++;
+        if(p.ids.length<600) p.ids.push(c.id);
+      });
+    });
+  }
   const pairList=Object.values(pairs);
   const maxCount=pairList.reduce((m,p)=>Math.max(m,p.count),1);
   function pairColor(p){
@@ -1209,8 +1312,25 @@ if (!SIGNALS.length) {
 
 /* ================= CARDS ================= */
 const cardsEl=document.getElementById("cards");
-const CARDS_LIMIT=50;
-let activeFilter="all", q="", activeField="";
+const PAGE_SIZE=24, PAGE_STEP=48;
+let activeFilter="all", q="", activeField="", sortMode="featured", visibleCount=PAGE_SIZE;
+
+/* dataset status note (aria-live) */
+const dataNote=document.getElementById("data-note");
+const dataNoteText=document.getElementById("data-note-text");
+let dataState = FULL_LOADED ? "done" : "idle";
+let _matchCount=null, _filtersActive=false;
+function renderNote(){
+  dataNote.classList.toggle("loading", dataState==="loading");
+  let txt;
+  if(dataState==="loading") txt=`Loading all ${fmt(TOTALS.cases)} cases…`;
+  else if(dataState==="error") txt=`Couldn't load the full dataset — showing ${fmt(CASES.length)} highlight cases. Use “Load all” to retry.`;
+  else if(dataState==="done") txt=`All ${fmt(TOTALS.cases)} cases loaded.`;
+  else txt=`Showing ${fmt(CASES.length)} highlight cases of ${fmt(TOTALS.cases)} — the rest load on demand.`;
+  if(_filtersActive && _matchCount!=null) txt=`${fmt(_matchCount)} matching · `+txt;
+  dataNoteText.textContent=txt;
+}
+function setDataNote(state){ dataState=state; renderNote(); }
 
 // Populate field dropdown from FIELDS constant
 const caseFieldSel=document.getElementById("field-filter");
@@ -1218,20 +1338,70 @@ FIELDS.forEach(f=>{
   const opt=document.createElement("option");
   opt.value=f; opt.textContent=f; caseFieldSel.appendChild(opt);
 });
-caseFieldSel.addEventListener("change",()=>{activeField=caseFieldSel.value;renderCards();});
+caseFieldSel.addEventListener("change",()=>{
+  activeField=caseFieldSel.value; visibleCount=PAGE_SIZE;
+  ensureFullFor(!!activeField); renderCards();
+});
+const sortSel=document.getElementById("sort-filter");
+sortSel.addEventListener("change",()=>{
+  sortMode=sortSel.value; visibleCount=PAGE_SIZE;
+  ensureFullFor(sortMode!=="featured"); renderCards();
+});
 
-function renderCards(){
-  const filtered=CASES.filter(c=>{
+/* Any non-default filter/sort/search means the user wants the whole corpus —
+   pull the full dataset in the background and re-render when it lands. */
+function ensureFullFor(active){
+  if(active && !FULL_LOADED) loadFullCases().then(ok=>{ if(ok) renderCards(); });
+}
+
+function filteredCases(){
+  const list=CASES.filter(c=>{
     const okF=activeFilter==="all"||c.status===activeFilter;
     const okField=!activeField||(c.from===activeField||c.unlocks.includes(activeField));
-    const hay=(c.title+c.from+c.unlocks.join()+c.blocker+c.blockerType+c.blurb).toLowerCase();
-    return okF&&okField&&hay.includes(q);
+    if(!okF||!okField) return false;
+    if(!q) return true;
+    const hay=(c.title+" "+c.from+" "+c.unlocks.join(" ")+" "+c.blocker+" "+c.blockerType+" "+c.blurb).toLowerCase();
+    return hay.includes(q);
   });
-  const shown=filtered.slice(0,CARDS_LIMIT);
+  if(sortMode==="score") list.sort((a,b)=>(b.score||0)-(a.score||0));
+  else if(sortMode==="title") list.sort((a,b)=>String(a.title).localeCompare(String(b.title)));
+  return list;
+}
+
+const loadMoreWrap=document.getElementById("load-more-wrap");
+const loadMoreBtn=document.getElementById("load-more");
+let _loadMoreMode="more";
+function updateLoadMore(filteredLen){
+  const remaining=filteredLen-visibleCount;
+  if(remaining>0){
+    _loadMoreMode="more";
+    loadMoreBtn.textContent=`Show ${fmt(Math.min(remaining,PAGE_STEP))} more · ${fmt(remaining)} remaining`;
+    loadMoreWrap.hidden=false;
+  } else if(!FULL_LOADED){
+    _loadMoreMode="full";
+    loadMoreBtn.textContent=`Load all ${fmt(TOTALS.cases)} cases`;
+    loadMoreWrap.hidden=false;
+  } else {
+    loadMoreWrap.hidden=true;
+  }
+}
+loadMoreBtn.addEventListener("click",()=>{
+  if(_loadMoreMode==="more"){ visibleCount+=PAGE_STEP; renderCards(); }
+  else loadFullCases().then(ok=>{ if(ok) renderCards(); });
+});
+
+function renderCards(){
+  const filtered=filteredCases();
+  _filtersActive=!!(q||activeField||activeFilter!=="all");
+  _matchCount=filtered.length;
+  renderNote();
+  const shown=filtered.slice(0,visibleCount);
   cardsEl.innerHTML="";
   shown.forEach(c=>{
     const d=document.createElement("div");
     d.className="card"; d.onclick=()=>openCase(c.id);
+    d.setAttribute("role","button"); d.tabIndex=0;
+    d.setAttribute("aria-label",`Open case: ${c.title}`);
     d.innerHTML=`
       <span class="badge ${caseStatusMeta(c.status).b}">${caseStatusMeta(c.status).l}</span>
       <div class="era">${c.era}</div>
@@ -1244,21 +1414,34 @@ function renderCards(){
       </div>`;
     cardsEl.appendChild(d);
   });
-  if(!shown.length) cardsEl.innerHTML='<p class="match-empty">No cases match. Try a different filter or search term.</p>';
-  else if(filtered.length>CARDS_LIMIT){
-    const note=document.createElement("p");
-    note.className="match-empty"; note.style.marginTop=".8rem";
-    note.textContent=`Showing ${CARDS_LIMIT} of ${filtered.length} — use search to narrow.`;
-    cardsEl.appendChild(note);
+  if(!shown.length){
+    cardsEl.innerHTML = FULL_LOADED
+      ? '<p class="match-empty">No cases match. Try a different filter or search term.</p>'
+      : '<p class="match-empty">No matches in the highlight set — loading the full dataset…</p>';
   }
+  updateLoadMore(filtered.length);
 }
+cardsEl.addEventListener("keydown",e=>{
+  if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("card")){
+    e.preventDefault(); e.target.click();
+  }
+});
 document.getElementById("filters").addEventListener("click",e=>{
   if(!e.target.dataset.f) return;
   document.querySelectorAll("#filters .chip").forEach(x=>x.classList.remove("on"));
   e.target.classList.add("on");
-  activeFilter=e.target.dataset.f; renderCards();
+  activeFilter=e.target.dataset.f; visibleCount=PAGE_SIZE;
+  ensureFullFor(activeFilter!=="all"); renderCards();
 });
-document.getElementById("search").addEventListener("input",e=>{q=e.target.value.toLowerCase();renderCards();});
+let _searchTimer=null;
+document.getElementById("search").addEventListener("input",e=>{
+  clearTimeout(_searchTimer);
+  _searchTimer=setTimeout(()=>{
+    q=e.target.value.toLowerCase().trim();
+    visibleCount=PAGE_SIZE;
+    ensureFullFor(!!q); renderCards();
+  },180);
+});
 renderCards();
 
 /* ================= DRAWER + deep links (#case=id) ================= */
@@ -1275,11 +1458,20 @@ function srcHost(url){
   try{ return new URL(url).hostname.replace(/^www\./,""); }
   catch(e){ return "source"; }
 }
+let _drawerLastFocus = null;
 function openCase(id, opts){
   opts = opts || {};
   const c=CASES.find(x=>x.id===id);
-  if(!c) return;
+  if(!c){
+    // Deep link to a case outside the highlight subset — fetch the full
+    // dataset once, then retry.
+    if(!FULL_LOADED && !opts._retried){
+      loadFullCases().then(ok=>{ if(ok) openCase(id, Object.assign({},opts,{_retried:true})); });
+    }
+    return;
+  }
   if(opts.fromHash && currentDrawerCase===id && drawer.classList.contains("show")) return;
+  _drawerLastFocus = document.activeElement;
   currentDrawerCase = id;
   const sm = caseStatusMeta(c.status);
   const sigRows = SIGNALS.filter(s=>signalCaseId(s)===id);
@@ -1318,6 +1510,8 @@ function openCase(id, opts){
     <div class="scorebar"><div class="lab"><span>blocker coverage × maturity × impact</span><span>${c.score}/100</span></div>
     <div class="track"><div class="fill" style="width:${c.score}%"></div></div></div>`;
   drawer.classList.add("show"); overlay.classList.add("show");
+  const closeBtn = drawer.querySelector(".close");
+  if(closeBtn) closeBtn.focus({preventScroll:true});
   if(!opts.fromHash){
     const h = "case=" + encodeURIComponent(id);
     if(location.hash.slice(1) !== h) location.hash = h;
@@ -1327,6 +1521,10 @@ function closeDrawerInternal(){
   drawer.classList.remove("show");
   overlay.classList.remove("show");
   currentDrawerCase = null;
+  if(_drawerLastFocus && typeof _drawerLastFocus.focus==="function" && document.contains(_drawerLastFocus)){
+    _drawerLastFocus.focus({preventScroll:true});
+  }
+  _drawerLastFocus = null;
 }
 function closeDrawer(){
   closeDrawerInternal();
@@ -1401,13 +1599,13 @@ document.getElementById("matcher").addEventListener("click",(e)=>{
 
 /* ================= LEDGER ================= */
 const ledStats = document.getElementById("ledger-stats");
-const avg = Math.round(CASES.reduce((s,c)=>s+c.score,0)/CASES.length);
+const avg = TOTALS.avg_score;
 const sigSum = SIGNALS.reduce((s,x)=>s+signalDelta(x),0);
 [
- [CASES.length+"","threads tracked"],
- [bridgeCount+"","bridges (same + cross field)"],
+ [fmt(TOTALS.cases),"threads tracked"],
+ [fmt(bridgeCount),"bridges (same + cross field)"],
  [avg+"/100","avg revival score"],
- ["+"+sigSum,"score points gained · 30 days"]
+ ["+"+fmt(sigSum),"score points gained · 30 days"]
 ].forEach(([v,l])=>{
   const d=document.createElement("div"); d.className="led";
   d.innerHTML=`<div class="v">${v}</div><div class="l">${l}</div>`;
@@ -1415,13 +1613,13 @@ const sigSum = SIGNALS.reduce((s,x)=>s+signalDelta(x),0);
 });
 const sb=document.getElementById("status-bars");
 ["revived","motion","watch","stalled"].forEach(st=>{
-  const n=CASES.filter(c=>c.status===st).length;
-  const pct=CASES.length ? Math.round(100*n/CASES.length) : 0;
+  const n=(TOTALS.status&&TOTALS.status[st])||0;
+  const pct=TOTALS.cases ? Math.round(100*n/TOTALS.cases) : 0;
   const row=document.createElement("div"); row.className="sbar";
   const sm = caseStatusMeta(st);
   row.innerHTML=`<div class="n">${sm.l}</div>
     <div class="tr"><div class="fl" style="width:${pct}%;background:${sm.c}"></div></div>
-    <div class="c" style="color:${sm.c}">${n}</div>`;
+    <div class="c" style="color:${sm.c}">${fmt(n)}</div>`;
   sb.appendChild(row);
 });
 const moversEl=document.getElementById("movers");
@@ -1431,6 +1629,8 @@ Object.entries(byCase).sort((a,b)=>b[1]-a[1]).slice(0,5).forEach(([id,d])=>{
   const c=CASES.find(x=>x.id===id);
   if(!c) return;
   const row=document.createElement("div"); row.className="mover"; row.onclick=()=>openCase(id);
+  row.setAttribute("role","button"); row.tabIndex=0;
+  row.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openCase(id); } };
   row.innerHTML=`<span class="mt">${c.title} <span class="mono" style="font-size:.66rem;color:var(--muted)">· ${c.from}</span></span><span class="md">+${d} pts</span>`;
   moversEl.appendChild(row);
 });
@@ -1464,10 +1664,35 @@ document.getElementById("thread-form").addEventListener("submit",e=>{
   setTimeout(()=>toast.classList.remove("show"),2600);
 });
 
+/* ================= BACK TO TOP ================= */
+const backTop=document.getElementById("back-top");
+let _btTick=false;
+window.addEventListener("scroll",()=>{
+  if(_btTick) return; _btTick=true;
+  requestAnimationFrame(()=>{
+    backTop.classList.toggle("show", window.scrollY>700);
+    _btTick=false;
+  });
+},{passive:true});
+backTop.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
+
 /* Open case from URL hash on first paint (e.g. shared link index.html#case=geo) */
 (function initCaseFromUrl(){
   const hid = parseCaseFromHash();
   if(hid) openCase(hid,{fromHash:true});
+})();
+
+/* Idle prefetch of the full dataset so search/filters feel instant later.
+   Skipped when the browser signals Save-Data. */
+(function idlePrefetch(){
+  if (FULL_LOADED) return;
+  const conn = navigator.connection || {};
+  if (conn.saveData) return;
+  const kick = ()=>{ if(!FULL_LOADED) loadFullCases().then(ok=>{ if(ok) renderCards(); }); };
+  window.addEventListener("load", ()=>{
+    if ("requestIdleCallback" in window) requestIdleCallback(kick,{timeout:8000});
+    else setTimeout(kick, 4000);
+  });
 })();
 </script>
 </body>
