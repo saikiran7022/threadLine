@@ -1,0 +1,5 @@
+# Only the static site is deployed; everything else is pipeline tooling.
+*
+!site
+!site/**
+!vercel.json
