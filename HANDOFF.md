@@ -64,8 +64,18 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
   load → search over 11k → pagination → drawer + hash deep link to a
   non-highlight case → Escape close; zero JS errors (CDN fetches blocked by
   sandbox proxy only). Tests: 134 passed, 2 known env-only codex failures.
-- **Deployed:** branch `claude/ui-app-improvements-mny6bx` → PR → main →
-  GitHub Pages workflow.
+- **Merged to main** (PR #8, c38682c) but **GitHub Pages deploy FAILS — repo
+  is private.** Every Pages run since 2026-06-17 fails at `configure-pages`
+  with "Get Pages site … Not Found" (repo visibility changed to private;
+  Pages needs a paid plan for private repos — the 07-03 `enablement: true`
+  attempt also failed). Owner chose **Vercel** as the deploy target instead.
+  `vercel.json` (static `site/` output) + `.vercelignore` are committed so a
+  Vercel repo import needs zero dashboard config. This sandbox cannot deploy
+  directly (network policy blocks `vercel.com`/`api.vercel.com`; no Vercel
+  token) — a prior session's deploy lives at project `fervent-ritchie-31ec12`
+  (Vercel team `saikiran7022s-projects`). **Human step:** import the repo at
+  vercel.com/new (or run `npx vercel deploy --prod` locally) to go live;
+  enabling the git integration makes future pushes to main auto-deploy.
 
 ## Current State (2026-06-16 — +1,001 everyday cross-domain unlock cases → 11,004)
 
