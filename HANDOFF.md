@@ -42,6 +42,31 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
   automatically — no human review required. Candidates below threshold remain in
   `data/case_candidates.json` for optional manual `make review`.
 
+## Current State (2026-07-08 — split data bundle + UI polish, redeployed)
+
+- **`site/data.js` 20.9 MB → 770 KB.** `pipeline/build_site.py` now emits a
+  slim bundle (meta with precomputed totals + 56 field-pair bridge aggregates,
+  fields, signals, caps, 503 highlight cases = signal-referenced ∪ per-bridge
+  top-8 ∪ top-250 by score) plus `site/data-cases.js` (all 11,004 cases,
+  `window.THREADLINE_CASES_FULL`, compact JSON). Schema v2; the frontend
+  falls back to computing everything from `CASES` for v1 bundles.
+- **Frontend lazy-loads the full dataset** on search/filter/sort/deep-link
+  miss or via idle prefetch after `window.load` (skipped under Save-Data).
+  Hero stats, ledger, status bars, and the globe all render from build-time
+  aggregates so first paint needs only the slim bundle.
+- **UI polish:** cards pagination ("Show N more" instead of a hard 50 cap),
+  sort control (featured/score/title), 180 ms debounced search with live
+  match counts (`aria-live` data note), keyboard access for cards/feed
+  rows/movers, drawer focus management (focus close on open, restore on
+  close), back-to-top button, favicon + OG/theme-color meta, locale number
+  formatting (11,004 not 11004).
+- **Verified with headless Chromium (Playwright):** slim render → idle full
+  load → search over 11k → pagination → drawer + hash deep link to a
+  non-highlight case → Escape close; zero JS errors (CDN fetches blocked by
+  sandbox proxy only). Tests: 134 passed, 2 known env-only codex failures.
+- **Deployed:** branch `claude/ui-app-improvements-mny6bx` → PR → main →
+  GitHub Pages workflow.
+
 ## Current State (2026-06-16 — +1,001 everyday cross-domain unlock cases → 11,004)
 
 - **Dataset 10,003 → 11,004 cases (+1,001).** New theme set: "everyday-life
@@ -412,6 +437,13 @@ is green and that Settings → Pages still points to "GitHub Actions".
 
 ## Session Log
 
+- 2026-07-08 (Claude Code remote): Split site data bundle — build_site.py v2
+  writes slim data.js (770 KB: totals/bridge aggregates/highlight cases) +
+  lazy data-cases.js (18.3 MB full corpus); frontend lazy-loads on
+  demand/idle. UI: pagination, sort, debounced search + match counts, a11y
+  (keyboard cards/feed, drawer focus), back-to-top, favicon/OG meta, locale
+  number formatting. Verified via Playwright headless Chromium; 134 tests
+  green (2 known env codex failures). Pushed + PR → main → Pages redeploy.
 - 2026-06-12 (Claude Code): CLI backend (`llm.py`), crash-safe extract resume,
   judge via llm.py in correlate. Two live runs, both hit session limits (26 then
   50 caps extracted). Designed ingest_cases.py (approved, unbuilt).
