@@ -34,13 +34,30 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
 - Long LLM loops must be crash-safe: flush queue/output to disk after every item,
   leave failed item at queue front, exit nonzero, rerun resumes (see `extract.py`).
 - Signals use object schema v1 (`pipeline/signals.py` `build_pipeline_signal`).
-- `make demo` runs `demo_reset` which **wipes `data/inbox.json` and
+- `make serve` previews the committed site safely. `make demo-reset` still
+  **wipes `data/inbox.json` and
   `data/extracted_capabilities.json`**. Do NOT run it while a live harvest is
   mid-flight — it destroys un-correlated work (this happened 2026-06-12).
 - `pipeline/auto_accept.py` auto-promotes candidates with `confidence ≥ threshold`
   (default 0.65) to `data/cases.json`. The `--auto` pipeline flag invokes this
   automatically — no human review required. Candidates below threshold remain in
   `data/case_candidates.json` for optional manual `make review`.
+
+## Current State (2026-12-19 — local problem board)
+
+- `make serve` → http://127.0.0.1:8080. `make demo` now aliases this
+  read-only preview. No WebGL, CDN, model, account or database required.
+- Seven sourced problems in `site/data/problem-briefs.json`. `make site`
+  embeds these and linked cases in the slim index. `site/catalog.js` handles
+  intent matching, mechanism-based analogies, grouping and source validation.
+  `site/app.js` owns rendering, navigation, notes, export and local drafts.
+- The archive retains all 11,004 records (10,999 normalized titles).
+  47 papers connect to 75 distinct case/paper pairs. Eight fixture signals
+  and 19 unsourced seed notes do not count as evidence. Existing scores are
+  historical estimates, not verified outcomes. No raw JSON was rewritten.
+- `make migrate` preserves both case schemas and distinct extractions without
+  multiplying seeds or capabilities on rerun. Optional API setup and the
+  Playwright regression workflow are in `README.md`.
 
 ## Current State (2026-07-08 — split data bundle + UI polish, redeployed)
 
@@ -400,6 +417,11 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
 
 ## Pending Tasks
 
+Current board: validate proposed experiments in their target settings before
+making outcome claims. More cross-field mechanisms should ship with source
+links and positive/negative query tests. Workspace data remains browser-local.
+No hosting changes were made. Older project notes below are historical.
+
 **Master plan: `docs/superpowers/plans/2026-06-12-threadline-completion.md`** —
 self-contained, ordered tasks with verification commands; work it top to bottom.
 
@@ -617,3 +639,4 @@ is green and that Settings → Pages still points to "GitHub Actions".
   (Claude/Codex/Cursor when a key/CLI is available) to lift precision on the
   looser local-model matches; consider same-field correlation too (this pass was
   cross-field only). Unpushed — commit then `git push`.
+- 2026-12-19 (Cursor): Integrated seven problem briefs, offline transfer search, private test notes and archive evidence navigation; fixed migration parity and demo safety. Verified Python, Node, desktop/mobile Chromium and local API. No deployment or PR.

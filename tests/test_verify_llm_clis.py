@@ -254,6 +254,7 @@ class TestVerifyLlmClis:
         assert "ok" in out
 
     def test_reports_count_of_checked_providers(self, monkeypatch, capsys):
+        monkeypatch.setattr("shutil.which", lambda name: f"/usr/bin/{name}")
         monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test")
         monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
         with patch("pipeline.verify_llm_clis._providers_in_use", return_value={"claude", "codex"}):
@@ -289,6 +290,7 @@ class TestVerifyLlmClis:
         assert "cursor agent login" in str(exc_info.value)
 
     def test_all_three_clis_pass(self, monkeypatch, capsys):
+        monkeypatch.setattr("shutil.which", lambda name: f"/usr/bin/{name}")
         monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test")
         monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
         with patch("pipeline.verify_llm_clis._providers_in_use",

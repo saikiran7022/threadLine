@@ -5,7 +5,9 @@
 
 ## What this repo is
 
-Python pipeline + single static `site/index.html` that maps **stalled “cases”** to **new paper capabilities** via shared `taxonomy.json` blocker classes. No database in v0.
+Local-first problem board with sourced cross-field experiments, a Python pipeline
+mapping stalled cases to paper capabilities via `taxonomy.json`, and an optional
+SQLite API. Edit authored briefs in `site/data/problem-briefs.json`, then rebuild.
 
 ## Commands
 
@@ -13,7 +15,8 @@ Python pipeline + single static `site/index.html` that maps **stalled “cases�
 |------|---------|
 | **Fully automated (no human)** | `make auto` or `python -m pipeline.run --auto --judge` |
 | **Auto + external APIs** | `make auto-full` or `python -m pipeline.run --auto --judge --case-sources` |
-| Offline demo | `make demo` or `python -m pipeline.run --dry-run` |
+| Read-only local preview | `make serve` (127.0.0.1:8080) |
+| Offline checks | `make test`; with server running, `python3 tests/browser.py` |
 | Rebuild JS only | `make site` or `python -m pipeline.build_site` |
 | Live + judge | `make live` or `python -m pipeline.run --judge` |
 | Chunked extract | `python -m pipeline.run --extract-limit 25` |

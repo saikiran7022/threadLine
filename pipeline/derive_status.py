@@ -42,6 +42,7 @@ import json
 import re
 from collections import Counter
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -116,15 +117,32 @@ def derive_status(score: float, signal_count: int) -> str:
     return "stalled"
 
 
+def evidence_counts(signals: list[dict]) -> Counter:
+    """One contribution per case and source, excluding seeds and fixtures."""
+    matches = set()
+    for signal in signals:
+        cid = signal.get("caseId") or signal.get("case_id")
+        if not cid or signal.get("provenance") == "seed":
+            continue
+        for source in signal.get("sources") or []:
+            sid = str(source.get("arxiv_id") or "")
+            url = urlsplit(source.get("url") or "")
+            if sid.startswith("fix.") or not url.hostname or url.scheme not in {"http", "https"}:
+                continue
+            if re.search(r"(^|\.)example\.(org|net|com)$", url.hostname):
+                continue
+            key = url.hostname + url.path.rstrip("/") + ("?" + url.query if url.query else "")
+            if url.hostname == "arxiv.org":
+                key = re.sub(r"v\d+$", "", url.path.rsplit("/", 1)[-1])
+            matches.add((cid, key))
+    return Counter(cid for cid, _ in matches)
+
+
 def run(dry_run: bool = False) -> dict:
     cases = json.loads(CASES.read_text())
     signals = json.loads(SIGNALS.read_text()) if SIGNALS.exists() else []
 
-    sig_by_case: Counter = Counter()
-    for s in signals:
-        cid = s.get("caseId") or s.get("case_id")
-        if cid:
-            sig_by_case[cid] += 1
+    sig_by_case = evidence_counts(signals)
 
     promoted = 0
     for case in cases:

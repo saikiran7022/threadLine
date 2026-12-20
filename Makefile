@@ -1,9 +1,10 @@
-.PHONY: install demo demo-reset site live live-small cases review auto auto-full week rejudge ingest cases-mine cases-github cases-seeds cases-sources reverse-caps reverse-signals sources eval migrate api switch help
+.PHONY: install demo demo-reset serve test site live live-small cases review auto auto-full week rejudge ingest cases-mine cases-github cases-seeds cases-sources reverse-caps reverse-signals sources eval migrate api switch help
 
 help:
 	@echo "make install          — pip install -r requirements.txt"
-	@echo "make demo             — offline pipeline + rebuild site/data.js"
-	@echo "make demo-reset       — clear fixture seen_ids so demo re-ingests"
+	@echo "make serve / demo     — local board at http://127.0.0.1:8080, no data changes"
+	@echo "make demo-reset       — destructive: clears live queues; use only in disposable copies"
+	@echo "make test             — Python and catalog tests (pytest, Node 18+)"
 	@echo "make site             — rebuild site/data.js from data/*.json only"
 	@echo "make live             — full live pipeline (needs network + LLM backend)"
 	@echo "make live-small       — live pipeline, extract at most 25 papers + judge"
@@ -33,8 +34,14 @@ install:
 demo-reset:
 	python3 -m pipeline.demo_reset
 
-demo: demo-reset
-	python3 -m pipeline.run --dry-run
+demo: serve
+
+serve:
+	python3 -m http.server 8080 --bind 127.0.0.1 --directory site
+
+test:
+	python3 -m pytest -q
+	node --test tests/catalog.test.js
 
 site:
 	python3 -m pipeline.build_site
@@ -115,7 +122,7 @@ migrate:
 	python3 -m pipeline.migrate
 
 api:
-	uvicorn api.main:app --reload --port 8000
+	python3 -m uvicorn api.main:app --reload --port 8000
 
 # Show available provider profiles and current active chains.
 # To actually switch: source scripts/switch.sh <profile>

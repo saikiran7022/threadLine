@@ -98,39 +98,49 @@ const Catalog = (() => {
 
   const stop = new Set(("a an and are as at be but can do does for from had has have how i if in is it its " +
     "me my need of on or our so that the their there this to too us we what when where which while who " +
-    "why will with would you your problem problems help want find make using use get keep can during over " +
-    "actually also should there after before on only please during").split(" "));
-  const word = text => text.toLowerCase().replace(/ies$/, "y").replace(/(?<!s)s$/, "");
-  const language = [
-    [/\b(who (was talking|spoke|said what)|tell .*voices apart|label (the )?voices|speaker identification|distinguish voices)\b/i, "speaker diarization"],
-    [/\b(silent|no (sound|speech)|nobody (talks|speaks)|no one (speaks|is talking)|quiet audio)\b/i, "silence"],
-    [/\b(invent\w*|made up|making up|fake words|imaginary)\b/i, "hallucination"],
-    [/\b(subtitles?|transcrib\w*)\b/i, "captions"],
-    [/\b(charging station|charge point|car won.t charge)\b/i, "ev charger"],
-    [/\b(air pollution|aqi|particulate)\b/i, "air quality"],
-    [/\b(sunlight|photovoltaics?|pv)\b/i, "solar"],
+    "why will with would you your problem problems help want find make using use get keep during over " +
+    "actually also should after before only please getting high stop said fast cost costs much too time " +
+    "line working work people one other each person need slow taking long way check still back").split(" "));
+  const word = text => text.toLowerCase().replace(/ies$/, "y").replace(/(?<![su])s$/, "");
+  // Domain plus intent, in any order. A transcript alone doesn't distinguish
+  // attribution from invented words. Expand into vocabulary, never record IDs.
+  const concepts = [
+    ["speaker diarization", /\b(speakers?|voices?|participants?|people|person|who (said|spoke|talked)|meeting|conversation|podcast|interview|talkers?)\b/,
+      /\b(whose|which|who|said|spoke|overlap\w*|apart|identify|separat\w*|label\w*|distinguish|attribut\w*|interrupt\w*|diari[sz]\w*|talking over)\b/],
+    ["captions silence hallucinations", /\b(transcri\w*|whisper|captions?|subtitles?|words?|speech recognition|audio)\b/,
+      /\b(silen\w*|quiet|pauses?|no one|nobody|nothing|invent\w*|made up|making up|fake|false|imaginary|noise|hallucinat\w*|dead air|no (audio|sound|speech)|phantom)\b/],
+    ["ev charger", /\b(ev|electric car|vehicle|charging station|charge point|car|ccs)\b/, /charg|uptime|payment/],
+    ["air quality", /\b(air|smoke|aqi|particulate|particle|pm2|pollution|humidity)\b/, /sensor|monitor|quality|pollution|readings|drift|aqi/],
+    ["solar panels", /\b(solar|sunlight|photovoltaics?|pv)\b/, /panel|power|output|soil|dust|dirt|clean|wash|degrad/],
+    ["visual odometry", /\b(flying|landing|camera|drone|robot|optical|visual)\b/, /featureless|textureless|track|no landmarks|blank|sand|flow|odometry/],
+    ["git status", /\b(git|monorepo|repository|repo|checkout)\b/, /checkout|status|sparse|folder|files|slow|latency/],
   ];
   function words(text) {
     return new Set((String(text).toLowerCase().match(/[\p{L}\d]+/gu) || [])
       .filter(term => term.length > 1 && !stop.has(term)).map(word));
   }
-  // Award a term once, in the strongest matching field. Do not show made-up
-  // confidence percentages: the visible reasons are the actual shared words.
+  // A strong contextual match outranks incidental vocabulary in the description.
   function rank(items, query) {
-    const aliases = language.filter(([pattern]) => pattern.test(query)).map(([, term]) => term);
-    const terms = [...words([query, ...aliases].join(" "))];
+    const q = query.toLowerCase();
+    const intent = concepts.filter(([, domain, symptom]) => domain.test(q) && symptom.test(q));
+    const terms = [...words(query)];
     if (!query.trim()) return byTitle(items);
-    if (!terms.length) return [];
     const results = [];
     for (const item of items) {
       const strong = words([item.title, ...(item.keywords || [])].join(" "));
       const weak = words([item.problem, item.affected, item.transfer?.mechanism].join(" "));
       const hits = terms.filter(term => strong.has(term) || weak.has(term));
-      const score = hits.reduce((total, term) => total + (strong.has(term) ? 4 : 1), 0);
-      if (score >= 4) results.push({ ...item, hits, rank: score });
+      const context = intent.find(([phrase]) => [...words(phrase)].every(term => strong.has(term)));
+      const distinctive = item.keywords?.some(key => identity(key) === identity(query)) ||
+        hits.some(term => strong.has(term) &&
+          /^(whisper|monorepo|purpleair|diarization|ingenuity|git|pm2|rdtool)$/.test(term));
+      const primary = hits.filter(term => strong.has(term)).length;
+      if (!context && !distinctive && primary < 2) continue;
+      const score = (context ? 20 : 0) + primary * 4 + hits.length;
+      results.push({ ...item, hits, rank:score });
     }
     const best = Math.max(0, ...results.map(r => r.rank));
-    return byTitle(results.filter(r => r.rank >= best / 2 && (terms.length <= 2 || r.rank > 4 || aliases.length))
+    return byTitle(results.filter(r => r.rank >= best / 2)
       .sort((a,b) => b.rank - a.rank));
   }
 
@@ -138,22 +148,22 @@ const Catalog = (() => {
   // isn't enough: require a concrete mechanism in the archived unlock too.
   const bridges = [
     ["Energy density", /batter(y|ies)|power pack|energy storage/, /heavy|weight|mass|flight time|endurance|range|runtime|last|density|lighter/,
-      /lithium.ion|li-ion|wh\/kg|silicon.anode|cell chemistry/i, "Energy stored per unit of mass",
+      /lithium.ion|li-ion|\bwh\/kg|silicon.anode|cell chemistry/i, "Energy stored per unit of mass",
       "Compare usable watt-hours at a fixed total mass under the same load. Include the packaging and check peak power; cell ratings alone can overstate system gains."],
-    ["Compute cost", /comput|simulation|processing|training|rendering|cpu|gpu/, /expensive|cost|slow|time|parallel|hours|latency|speed/,
+    ["Compute cost", /computation|compute\b|simulation|data processing|model training|rendering|cpu|gpu/, /expensive|cost|slow|time|parallel|hours|latency|speed/,
       /parallel|gpu|accelerator|cuda/i, "Parallel work instead of a serial bottleneck",
       "Replay one representative batch before and after parallelizing independent work. Include data transfer and check output agreement; a serial step can erase the gain."],
-    ["Material limits", /corros|rust|degrad|durab/, /metal|salt|pipe|coating|steel|alloy|marine|seawater/,
+    ["Material limits", /corros|\brust|degrad|durab/, /metal|salt|pipe|coating|steel|alloy|marine|seawater/,
       /corrosion|rust/i, "A surface or alloy that tolerates the environment",
       "Compare published degradation rates against the same exposure and temperature. Reject comparisons with different chemistry or maintenance requirements."],
     ["Sensing & observability", /buried|underground|pipeline|downhole|inaccessible|remote/, /leak|monitor|detect|sensor|fault|measure/,
       /distributed (fiber|fibre|acoustic)/i, "Indirect sensing along an inaccessible route",
       "Replay known events against a remote sensing trace. Count missed events and nuisance alerts, then check that site noise and sensor spacing are comparable."],
-    ["Forecasting & uncertainty", /weather|wind|storm|flood|rain|demand|outage/, /predict|forecast|uncertain|warning/,
-      /ensemble|probabilistic|uncertainty/i, "A range of forecasts instead of one prediction",
-      "Backtest an ensemble and a single estimate on a held-out season. Compare misses at equal false-alarm rates; rare events may not be represented."],
+    ["Forecasting & uncertainty", /weather|\bwind\b|storm|flood|\brain\b/, /predict|forecast|uncertain|warning/,
+      /weather prediction|weather model/i, "Using a model to anticipate changing conditions",
+      "Backtest the model and a simple persistence forecast on a held-out season. Compare misses at equal false-alarm rates; rare events may not be represented."],
     ["Material limits", /film|sheet|membrane|fabric|surface/, /thin|lightweight|deploy|fold|tear|weight/,
-      /film|laminate/i, "A thin deployable surface",
+      /ultrathin|laminated|reflective film/i, "A thin deployable surface",
       "Compare mass per square metre and usable area after repeated folding. Discard options that fail the required strength or service environment."],
     ["Drilling & extraction cost", /drill|rock|borehole|underground/, /expensive|slow|depth|cost|deep/,
       /drill|borehole/i, "Reducing the cost of reaching depth",
@@ -168,8 +178,10 @@ const Catalog = (() => {
     const results = [];
     for (const [blocker, trigger, constraint, mechanism, why, test] of bridges) {
       if (!trigger.test(q) || !constraint.test(q)) continue;
+      // Generated catalog summaries often repeat boilerplate category text
+      // under “unlock”. Never match against that as if it were an observation.
       const pool = cases.filter(c => c.blockerType === blocker && c.from !== target &&
-        (c.source_url || c.now) && c.unlocks.some(f => f !== c.from) && mechanism.test(c.unlock));
+        (c.source_url || (c.now && !c.source_page)) && c.unlocks.some(f => f !== c.from) && mechanism.test(c.unlock));
       pool.sort((a,b) => Number(!!b.source_url) - Number(!!a.source_url)
         || Number(!!b.now) - Number(!!a.now));
       for (const c of unique(pool, c => c.from).slice(0, 3)) results.push({ ...c, why, test });

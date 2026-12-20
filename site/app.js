@@ -24,16 +24,16 @@ const statusNames = { revived:"Revived", motion:"In motion", watch:"Watchlist", 
 const dialog = $("dialog");
 const data = window.THREADLINE_DATA;
 const first = ["phantom-captions","purpleair-drift","sand-tracking"];
+const priority = item => first.includes(item.id) ? first.indexOf(item.id) : first.length;
 const board = Catalog.byTitle(Catalog.unique(data.briefs, b => Catalog.identity(b.id)))
-  .sort((a,b) => (first.indexOf(a.id) < 0 ? first.length : first.indexOf(a.id))
-    - (first.indexOf(b.id) < 0 ? first.length : first.indexOf(b.id)));
+  .sort((a,b) => priority(a) - priority(b));
 const filters = $("#filters").elements;
 let cases = data.cases.map(Catalog.normalize);
 let byId = new Map(cases.map(c => [c.id,c]));
 let research = Catalog.research(data.signals);
 let full = !data.meta?.full_data;
 let pending, failed = false;
-let view, query = "", limit = 24, lastFocus;
+let view, query = "", targetField = "", limit = 24, lastFocus;
 
 // Keeping the slim index separate makes deep links and the main board usable
 // before the much larger archive arrives. A failed request can be retried.
@@ -172,7 +172,7 @@ function artwork(brief) {
   if (/solar|panel/.test(text)) return "energy";
   return "computing";
 }
-function card(b) {
+function card(b, saved = false) {
   const refs = Catalog.sources([...b.sources,b.transfer.source]);
   return `<div class="card">
     <img src="art/${artwork(b)}.webp" alt="">
@@ -181,8 +181,17 @@ function card(b) {
       <div class="kicker">${e(b.field)}</div>
       <h3><a href="${route("problem",b.id)}">${e(b.title)}</a></h3>
       <p class="borrow">${icon("link")} ${e(b.transfer.example)}</p>
+      ${saved && workspace.notes[route("problem", b.id)] ? `<p class="preview">${e(workspace.notes[route("problem", b.id)])}</p>` : ""}
       <div class="meta">${icon("book")}${refs.length} sources <span>View brief ${icon("arrow")}</span></div>
     </div></div>`;
+}
+function matchedBrief(b) {
+  return `<div class="panel match">
+    <div class="bar"><div class="kicker">${e(b.field)} ${icon("arrow")} ${e(b.transfer.field)}</div>
+      ${bookmark(route("problem",b.id))}</div>
+    <h2>${e(b.title)}</h2>${section(b.transfer.example,b.transfer.borrow)}
+    ${section("What could go wrong",b.transfer.limit)}
+    ${detailLink("problem",b.id,"Check the evidence and plan a test")}</div>`;
 }
 function renderBoard() {
   const field = $("#field").value;
@@ -194,9 +203,10 @@ function renderBoard() {
     html += `<p class="query">For “${e(query)}” · <button class="text" data-add>Save as my problem</button></p>`;
     if (!full) loadArchive();
   }
-  if (matches.length) html += `<div class="grid">${matches.map(card).join("")}</div>`;
+  if (query && matches.length) html += matches.map(matchedBrief).join("");
+  else if (matches.length) html += `<div class="grid">${matches.map(b => card(b)).join("")}</div>`;
   if (query) {
-    const ideas = full ? Catalog.analogies(cases,query,field) : [];
+    const ideas = full ? Catalog.analogies(cases,query,targetField || field) : [];
     if (!full) html += progress();
     else if (ideas.length) {
       html += `<h2>Analogies from the archive</h2><p>Shared constraints, not validated solutions. Check the assumptions against your system.</p>`;
@@ -213,13 +223,14 @@ function renderBoard() {
 }
 function find(queryText,field = "") {
   query = queryText.trim();
-  $("#field").value = field;
+  targetField = field;
+  $("#field").value = "";
   $("#query").value = query;
   renderBoard();
 }
 $("#match").onsubmit = ev => { ev.preventDefault(); find($("#query").value); };
 $("#query").oninput = ev => { if (!ev.target.value) find(""); };
-$("#field").onchange = renderBoard;
+$("#field").onchange = () => { targetField = ""; renderBoard(); };
 $("#reset").onclick = () => find("");
 $("#field").innerHTML = options("All fields",[...new Set(board.map(b => b.field))]);
 filters.from.innerHTML = options("Problem field",data.fields);
@@ -281,7 +292,7 @@ function renderSaved() {
   if (missing) loadArchive();
   $("#collection").innerHTML = [
     workspace.drafts.length ? `<h2>My problems</h2>${workspace.drafts.map(d => detailLink("draft",d.id,d.title)).join("")}` : "",
-    briefs.length ? `<h2>Saved briefs</h2><div class="grid">${briefs.map(card).join("")}</div>` : "",
+    briefs.length ? `<h2>Saved briefs</h2><div class="grid">${briefs.map(b => card(b,true)).join("")}</div>` : "",
     selected.length ? `<h2>Saved cases</h2>${Catalog.byTitle(records).map(caseRow).join("")}${missing ? progress() : ""}` : "",
   ].join("") || '<div class="empty">No saved work yet. Bookmark a <a href="#board">problem</a> or <button class="text" data-add>add your own</button>.</div>';
 }
@@ -323,6 +334,9 @@ function caseDetail(c) {
   const src = Catalog.source({ url:c.source_url });
   const inline = [c.unlock,c.then,c.now,c.blocker].some(text => text?.includes(`](${c.source_url})`));
   const capabilities = data.caps[c.blockerType] || [];
+  const otherIds = new Set(capabilities.flatMap(([, , ids]) => ids));
+  otherIds.delete(c.id);
+  const otherCases = Catalog.byTitle([...otherIds].map(id => byId.get(id)).filter(Boolean));
   return `${detailHead([c.from,c.era].filter(Boolean).join(" · "),c.title,key)}
     <small>${e(statusNames[c.status] || c.status)} · ${c.score == null ? "" : `${e(c.score)}/100 · `}Estimated status and score, not measured outcomes</small>
     ${section("Background",c.then || c.blurb)}
@@ -334,20 +348,28 @@ function caseDetail(c) {
       ${(c.diff || []).map(([name,then,now]) => `<p><b>${e(name)}</b>: ${e(then)} → ${e(now)}</p>`).join("")}
       ${(c.impact || []).map(([n,label]) => `<p><b>${e(n)}</b> · ${e(label)}</p>`).join("")}</details>` : ""}
     ${capabilities.length ? `<details><summary>Other approaches to this bottleneck</summary>
-      ${capabilities.map(([field,what,ids]) => `<p>${e(field)} · ${e(what)}</p>${Catalog.byTitle(ids.filter(id => id !== c.id).map(id => byId.get(id)).filter(Boolean)).map(caseLink).join("")}`).join("")}</details>` : ""}
+      ${capabilities.map(([field,what]) => `<p>${e(field)} · ${e(what)}</p>`).join("")}
+      ${otherCases.map(caseLink).join("")}</details>` : ""}
     ${papers.length ? `<h3>Machine-linked papers</h3><p>Possible connections only. A paper does not verify this case.</p>
       ${papers.map(p => detailLink("paper",p.key,p.title)).join("")}` : ""}
     ${notes.length ? `<details><summary>Unsourced seed notes · not evidence</summary>${notes.map(n => `<p>${e(n.headline)}</p>`).join("")}</details>` : ""}
     ${noteForm(key)}`;
 }
+function paperMatch(rows) {
+  const [row, ...others] = [...rows].sort((a,b) => (b.scores?.judge ?? 0) - (a.scores?.judge ?? 0));
+  const meta = [row.date,row.match_source,...(row.taxonomy?.intersection_labels || []),
+    row.scores?.judge != null ? `Model relevance ${row.scores.judge}` : "Not scored",
+    row.scores?.extraction_confidence != null ? `Extraction confidence ${row.scores.extraction_confidence}` : ""];
+  return `<p>${e(row.mechanism || row.rationale || row.headline)}</p>
+    <small>${e(meta.filter(Boolean).join(" · "))}</small>
+    ${others.length ? `<details><summary>Other extractions of this same paper</summary>
+      ${others.map(r => `<p>${e(r.headline)}</p>`).join("")}</details>` : ""}`;
+}
 function paperDetail(p) {
   return `<div class="kicker">${e(p.id)}</div><h2 id="detail-title">${e(p.title)}</h2>
     ${external(p,"Read original paper")}<p>Machine-generated associations, not findings of the paper. Scores estimate relevance, not success.</p>
     ${linkedCases(p).map(c => `<div class="lead">${caseLink(c)}
-      ${p.cases.get(c.id).map(row => `<p>${e(row.mechanism || row.rationale || row.headline)}</p>
-        <small>${e([row.date,row.match_source,...(row.taxonomy?.intersection_labels || []),
-          row.scores?.judge != null ? `Model relevance ${row.scores.judge}` : "Not scored",
-          row.scores?.extraction_confidence != null ? `Extraction confidence ${row.scores.extraction_confidence}` : ""].filter(Boolean).join(" · "))}</small>`).join("")}</div>`).join("")}`;
+      ${paperMatch(p.cases.get(c.id))}</div>`).join("")}`;
 }
 function draftForm(d) {
   return `<h2 id="detail-title">${d ? "Edit" : "Add"} a problem</h2><p>Keep your own research question and look for connections. This stays in your browser.</p>
@@ -425,8 +447,12 @@ function renderRoute() {
   if (detail) renderDetail();
   else if (dialog.open) {
     dialog.close();
-    if (lastFocus?.isConnected && !changed) lastFocus.focus({ preventScroll:true });
-    else $("#main").focus({ preventScroll:true });
+    // Browsers may focus the fragment target after popstate, even if it is
+    // not a control. Restore the opener after fragment navigation completes.
+    const opener = lastFocus?.isConnected && !changed ? lastFocus : $("#main");
+    requestAnimationFrame(() => {
+      if (!dialog.open) opener.focus({ preventScroll:true });
+    });
   }
 }
 const closeDetail = single => {
@@ -455,7 +481,11 @@ function toggleSave(button) {
 }
 function exportNotes() {
   const links = $$("article a.out").map(a => a.href);
-  const text = [$("article").innerText, ...links, "\nMy notes", $("article textarea").value].join("\n");
+  const notes = $("article textarea").value;
+  const form = $("article form");
+  form.hidden = true;
+  const text = [$("article").innerText, ...new Set(links), "\nMy notes", notes].join("\n");
+  form.hidden = false;
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([text], { type:"text/plain" }));
   a.download = "threadline-notes.txt";
@@ -491,7 +521,7 @@ document.addEventListener("click", async ev => {
   if ("find" in d) {
     const draft = workspace.drafts.find(row => row.id === d.find);
     navigate("#board");
-    find(draft.problem);
+    find(draft.problem,draft.field);
   }
   if ("delete" in d && confirm("Delete this private problem and its notes?")) {
     workspace.drafts = workspace.drafts.filter(row => row.id !== d.delete);
@@ -517,7 +547,7 @@ dialog.addEventListener("submit", ev => {
     workspace.drafts = [draft,...workspace.drafts.filter(d => d.id !== draft.id)];
     persist();
     navigate("#board",true);
-    find(draft.problem);
+    find(draft.problem,draft.field);
     notify("Problem saved in workspace");
   } else {
     const key = form.dataset.notes;

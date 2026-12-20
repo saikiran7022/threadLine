@@ -50,6 +50,7 @@ CREATE TABLE IF NOT EXISTS cases (
     impact          TEXT,          -- JSON array of [stat, caption]
     diff            TEXT,          -- JSON array of [aspect, then, now]
     source_url      TEXT DEFAULT '',
+    source_page     TEXT,
     confidence      REAL,
     created_at      TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
     updated_at      TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
@@ -184,6 +185,9 @@ def init_db(db_path: str | Path = DB_PATH) -> None:
     conn = get_conn(db_path)
     try:
         conn.executescript(_SCHEMA)
+        columns = {row["name"] for row in conn.execute("PRAGMA table_info(cases)")}
+        if "source_page" not in columns:
+            conn.execute("ALTER TABLE cases ADD COLUMN source_page TEXT")
         conn.commit()
     finally:
         conn.close()
@@ -203,10 +207,10 @@ def upsert_case(conn: sqlite3.Connection, rec: dict) -> None:
         """
         INSERT INTO cases (id, title, era, status, score, from_field, unlocks,
             blurb, then_text, blocker, blocker_type, unlock, now,
-            impact, diff, source_url, confidence, updated_at)
+            impact, diff, source_url, source_page, confidence, updated_at)
         VALUES (:id, :title, :era, :status, :score, :from_field, :unlocks,
             :blurb, :then_text, :blocker, :blocker_type, :unlock, :now,
-            :impact, :diff, :source_url, :confidence,
+            :impact, :diff, :source_url, :source_page, :confidence,
             strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
         ON CONFLICT(id) DO UPDATE SET
             title=excluded.title, era=excluded.era, status=excluded.status,
@@ -215,26 +219,28 @@ def upsert_case(conn: sqlite3.Connection, rec: dict) -> None:
             then_text=excluded.then_text, blocker=excluded.blocker,
             blocker_type=excluded.blocker_type, unlock=excluded.unlock,
             now=excluded.now, impact=excluded.impact, diff=excluded.diff,
-            source_url=excluded.source_url, confidence=excluded.confidence,
+            source_url=excluded.source_url, source_page=excluded.source_page,
+            confidence=excluded.confidence,
             updated_at=strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
         """,
         {
             "id": rec["id"],
             "title": rec.get("title", ""),
-            "era": rec.get("era", ""),
+            "era": rec.get("era") or rec.get("stalled", ""),
             "status": rec.get("status", "stalled"),
-            "score": rec.get("score"),
-            "from_field": rec.get("from"),
+            "score": rec.get("score") if rec.get("score") is not None else rec.get("impactScore"),
+            "from_field": rec.get("from") or rec.get("field"),
             "unlocks": _j(rec.get("unlocks", [])),
             "blurb": rec.get("blurb", ""),
             "then_text": rec.get("then", ""),
-            "blocker": rec.get("blocker", ""),
+            "blocker": rec.get("blocker") or rec.get("why_stalled", ""),
             "blocker_type": rec.get("blockerType", ""),
             "unlock": rec.get("unlock", ""),
             "now": rec.get("now", ""),
             "impact": _j(rec.get("impact", [])),
             "diff": _j(rec.get("diff", [])),
             "source_url": rec.get("source_url", ""),
+            "source_page": rec.get("source_page"),
             "confidence": rec.get("confidence"),
         },
     )
@@ -281,42 +287,30 @@ def insert_capability(conn: sqlite3.Connection, paper_id: str, cap: dict) -> int
 
 
 def upsert_signal(conn: sqlite3.Connection, sig: dict, paper_id: str | None = None) -> int:
-    """Insert a signal (no natural key — always insert fresh)."""
-    # Deduplicate by (case_id, paper_id) for pipeline signals to avoid re-inserts
-    if paper_id and sig.get("provenance") == "pipeline":
-        existing = conn.execute(
-            "SELECT id FROM signals WHERE case_id=? AND paper_id=?",
-            (sig.get("caseId"), paper_id),
-        ).fetchone()
-        if existing:
-            # Update scores on re-run
-            conn.execute(
-                """UPDATE signals SET judge_score=?, extraction_confidence=?,
-                   headline=?, delta=?, rationale=?, mechanism=?, match_source=?
-                   WHERE id=?""",
-                (
-                    sig.get("scores", {}).get("judge"),
-                    sig.get("scores", {}).get("extraction_confidence"),
-                    sig.get("headline", ""),
-                    sig.get("delta", 0),
-                    sig.get("rationale"),
-                    sig.get("mechanism"),
-                    sig.get("match_source"),
-                    existing["id"],
-                ),
-            )
-            return existing["id"]
-
+    """Keep distinct extractions per paper; reruns update even sourceless seeds."""
+    existing = conn.execute(
+        "SELECT id FROM signals WHERE case_id=? AND paper_id IS ? AND headline=?",
+        (sig.get("caseId"), paper_id, sig.get("headline", "")),
+    ).fetchone()
     cur = conn.execute(
         """
-        INSERT INTO signals (case_id, paper_id, headline, delta, date_label,
+        INSERT INTO signals (id, case_id, paper_id, headline, delta, date_label,
             channel, provenance, judge_score, extraction_confidence,
             rationale, mechanism, match_source, taxonomy_json, sources_json)
-        VALUES (:case_id, :paper_id, :headline, :delta, :date_label,
+        VALUES (:id, :case_id, :paper_id, :headline, :delta, :date_label,
             :channel, :provenance, :judge_score, :extraction_confidence,
             :rationale, :mechanism, :match_source, :taxonomy_json, :sources_json)
+        ON CONFLICT(id) DO UPDATE SET
+            delta=excluded.delta, date_label=excluded.date_label,
+            channel=excluded.channel, provenance=excluded.provenance,
+            judge_score=excluded.judge_score, extraction_confidence=excluded.extraction_confidence,
+            rationale=excluded.rationale, mechanism=excluded.mechanism,
+            match_source=excluded.match_source, taxonomy_json=excluded.taxonomy_json,
+            sources_json=excluded.sources_json
+        RETURNING id
         """,
         {
+            "id": existing["id"] if existing else None,
             "case_id": sig.get("caseId"),
             "paper_id": paper_id,
             "headline": sig.get("headline", ""),
@@ -333,7 +327,7 @@ def upsert_signal(conn: sqlite3.Connection, sig: dict, paper_id: str | None = No
             "sources_json": _j(sig.get("sources", [])),
         },
     )
-    return cur.lastrowid
+    return cur.fetchone()["id"]
 
 
 def start_run(conn: sqlite3.Connection, mode: str) -> int:

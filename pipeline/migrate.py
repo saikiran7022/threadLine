@@ -49,56 +49,28 @@ def run(db_path=DB_PATH) -> dict:
             stats["papers"] += len(inbox)
             print(f"[migrate] inbox papers: {len(inbox)}")
 
-        # ── processed capabilities (includes paper metadata) ───────────────
-        proc_path = DATA / "processed_capabilities.json"
-        if proc_path.exists():
-            processed = json.loads(proc_path.read_text())
-            seen_papers: set[str] = set()
-            for entry in processed:
-                # Each entry may have paper context embedded
-                paper_id = entry.get("arxiv_id") or entry.get("paper_id") or entry.get("id", "")
+        # Both the archive and the pending queue embed paper context.
+        for filename in ("processed_capabilities.json", "extracted_capabilities.json"):
+            path = DATA / filename
+            if not path.exists():
+                continue
+            for entry in json.loads(path.read_text()):
+                paper_id = (entry.get("source_id") or entry.get("arxiv_id")
+                            or entry.get("paper_id") or entry.get("id"))
                 if not paper_id:
                     continue
-                if paper_id not in seen_papers:
-                    paper_rec = {
-                        "id": paper_id,
-                        "title": entry.get("paper_title", entry.get("title", "")),
-                        "abstract": entry.get("abstract", entry.get("summary", "")),
-                        "source": entry.get("source", "arxiv"),
-                        "url": entry.get("url", entry.get("link", "")),
-                        "published": entry.get("published", ""),
-                    }
-                    upsert_paper(conn, paper_rec)
-                    seen_papers.add(paper_id)
-                    stats["papers"] += 1
-
-                cap = {
-                    "capability": entry.get("capability", entry.get("description", "")),
-                    "blocker_classes": entry.get("blocker_classes", []),
-                    "maturity": entry.get("maturity"),
-                    "confidence": entry.get("confidence"),
-                    "field": entry.get("field", ""),
-                }
-                insert_capability(conn, paper_id, cap)
-                stats["caps"] += 1
-            print(f"[migrate] capabilities: {stats['caps']} from {len(seen_papers)} papers")
-
-        # ── extracted capabilities (current queue) ─────────────────────────
-        ext_path = DATA / "extracted_capabilities.json"
-        if ext_path.exists():
-            extracted = json.loads(ext_path.read_text())
-            for entry in extracted:
-                paper_id = entry.get("arxiv_id") or entry.get("paper_id") or entry.get("id", "")
-                if paper_id:
-                    cap = {
-                        "capability": entry.get("capability", entry.get("description", "")),
-                        "blocker_classes": entry.get("blocker_classes", []),
-                        "maturity": entry.get("maturity"),
-                        "confidence": entry.get("confidence"),
-                        "field": entry.get("field", ""),
-                    }
-                    insert_capability(conn, paper_id, cap)
-            print(f"[migrate] extracted capabilities (queue): {len(extracted)}")
+                upsert_paper(conn, {
+                    **entry,
+                    "id": paper_id,
+                    "title": entry.get("source_title") or entry.get("paper_title") or entry.get("title", ""),
+                    "url": entry.get("source_url") or entry.get("url") or entry.get("link", ""),
+                })
+                existing = conn.execute(
+                    "SELECT id FROM capabilities WHERE paper_id=? AND description=?",
+                    (paper_id, entry.get("capability", entry.get("description", ""))),
+                ).fetchone()
+                if not existing:
+                    insert_capability(conn, paper_id, entry)
 
         # ── signals ────────────────────────────────────────────────────────
         signals_path = DATA / "signals.json"
@@ -132,6 +104,8 @@ def run(db_path=DB_PATH) -> dict:
                 stats["signals"] += 1
             print(f"[migrate] signals: {len(signals)}")
 
+        stats["papers"] = conn.execute("SELECT COUNT(*) FROM papers").fetchone()[0]
+        stats["caps"] = conn.execute("SELECT COUNT(*) FROM capabilities").fetchone()[0]
     print(f"[migrate] done: {stats}")
     return stats
 

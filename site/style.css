@@ -64,7 +64,7 @@ section { margin:46px auto 100px }
 #board { margin-top:30px }
 .hero {
   padding:clamp(33px,3.8vw,58px) 4.2%;
-  background:linear-gradient(90deg,#0e151e 0%,#0e151ef2 25%,#0e151e99 42%,transparent 59%),url(art/sail.webp) center 47% / cover #0e151e;
+  background:linear-gradient(90deg,#0e151e 0%,#0e151ef2 26%,#0e151e99 44%,transparent 59%),url(art/sail.webp) right center / 97% 100% no-repeat #0e151e;
   border-radius:19px;
   position:relative;
   color:white;
@@ -97,6 +97,10 @@ h2 { font-size:35px; letter-spacing:-1.05px }
 select { min-height:40px; padding-right:12px; max-width:100% }
 #field { min-width:122px }
 .query { margin:-5px 0 20px }
+.match { background:var(--paper) }
+.match .bar { margin:0 }
+.match .related { color:var(--rust) }
+.preview { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:14px }
 .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px }
 .card { background:var(--paper); border-radius:15px; border:1px solid var(--line); display:flex; flex-direction:column; position:relative; overflow:hidden; transition:box-shadow .24s,transform .24s }
 .card:hover { box-shadow:0 10px 28px #17213210; transform:translateY(-3px) }
@@ -168,7 +172,7 @@ article form button { justify-self:start }
   nav { gap:22px }
   .grid { gap:16px }
   .card .body { padding:17px }
-  .hero { background-position:42% center }
+  .hero { background-position:42% center; background-size:cover }
   #match { width:min(62%,540px) }
   .accent { padding:12px }
 }
@@ -187,13 +191,13 @@ article form button { justify-self:start }
   .brand img { width:30px; height:30px }
   .mast .actions { gap:2px }
   .primary { padding-inline:12px; font-size:13px; gap:4px }
-  nav { gap:10px; justify-content:space-between }
+  nav { gap:8px; padding-inline:3px; justify-content:space-between }
   nav a { font-size:13px }
   nav .i { display:none }
   #board { margin-top:16px }
   .hero {
-    background:linear-gradient(0deg,#0e151e 49%,transparent 75%),url(art/sail.webp) 86% 0 / auto 210px no-repeat #0e151e;
-    padding:176px 18px 22px;
+    background:linear-gradient(180deg,transparent 112px,#0e151e 210px),url(art/sail.webp) 86% 0 / auto 210px no-repeat #0e151e;
+    padding:184px 18px 22px;
     border-radius:15px;
   }
   .caption { top:12px; right:12px; bottom:auto; padding:4px 9px; font-size:11px }
@@ -201,7 +205,7 @@ article form button { justify-self:start }
   .hero p { font-size:14px; max-width:100%; margin:9px 0 16px }
   #match { width:100%; display:grid; grid-template-columns:20px minmax(0,1fr); gap:4px; padding:6px }
   #match > .i { margin-left:3px; width:17px }
-  #match input { font-size:16px; padding-left:4px }
+  #match input { font-size:16px; padding-left:4px; text-overflow:ellipsis }
   .accent { grid-column:1/-1 }
   .samples { flex-wrap:wrap; font-size:0; gap:6px; margin-top:10px }
   .samples button { flex:1; padding:4px; min-height:34px; font-size:11px; border-radius:9px }
