@@ -11,7 +11,17 @@ const Catalog = (() => {
       return true;
     });
   };
-  const byTitle = items => unique(items, item => identity(item.title));
+  // Only remove an acronym that repeats the initials immediately before it.
+  // Keep project codes, qualifiers and unrelated uppercase words intact.
+  function titleKey(title) {
+    title = String(title ?? "");
+    return identity(title.replace(/\b[A-Z]{2,8}\b/g, (token, offset) => {
+      const prior = title.slice(0,offset).match(/[\p{L}\p{N}]+/gu) || [];
+      const initials = prior.slice(-token.length).map(word => word[0]).join("").toUpperCase();
+      return initials === token ? "" : token;
+    }));
+  }
+  const byTitle = items => unique(items, item => item.titleKey || titleKey(item.title));
 
   function source(record) {
     try {
@@ -68,6 +78,7 @@ const Catalog = (() => {
   function normalize(row) {
     return {
       ...row,
+      titleKey: titleKey(row.title),
       from: row.from || row.field || "",
       blockerType: blockerAliases.get(row.blockerType) || row.blockerType || "",
       blocker: row.blocker || row.why_stalled || "",
@@ -77,7 +88,7 @@ const Catalog = (() => {
       status: row.status || "stalled",
     };
   }
-  function filterCases(cases, { q, from, to, status, blocker, sort }) {
+  function caseResults(cases, { q, from, to, status, blocker, sort }) {
     const terms = String(q || "").trim().toLowerCase().split(/\s+/).filter(Boolean);
     const matches = cases.filter(c => {
       if (from && c.from !== from || to && !c.unlocks.includes(to) ||
@@ -93,8 +104,9 @@ const Catalog = (() => {
       const rank = c => terms.filter(term => c.title.toLowerCase().includes(term)).length;
       matches.sort((a,b) => rank(b) - rank(a));
     }
-    return byTitle(matches);
+    return { items:byTitle(matches), total:matches.length };
   }
+  const filterCases = (cases, filters) => caseResults(cases,filters).items;
 
   const stop = new Set(("a an and are as at be but can do does for from had has have how i if in is it its " +
     "me my need of on or our so that the their there this to too us we what when where which while who " +
@@ -104,16 +116,20 @@ const Catalog = (() => {
   const word = text => text.toLowerCase().replace(/ies$/, "y").replace(/(?<![su])s$/, "");
   // Domain plus intent, in any order. A transcript alone doesn't distinguish
   // attribution from invented words. Expand into vocabulary, never record IDs.
+  const attribution = /\b(names|overlap\w*|apart|identify|separat\w*|label\w*|distinguish|attribut\w*|interrupt\w*|diari[sz]\w*|talking over|who is who)\b/;
   const concepts = [
-    ["speaker diarization", /\b(speakers?|voices?|participants?|people|person|who (said|spoke|talked)|meeting|conversation|podcast|interview|talkers?)\b/,
-      /\b(whose|which|who|said|spoke|overlap\w*|apart|identify|separat\w*|label\w*|distinguish|attribut\w*|interrupt\w*|diari[sz]\w*|talking over)\b/],
+    // A call or meeting without explicit speech needs more than "who"/"which".
+    ["speaker diarization", /\b(speakers?|voices?|speaking|talking|talked|said|spoke|talkers?)\b/,
+      /\b(whose|which|who|name|naming)\b/],
+    ["speaker diarization", /\b(speakers?|voices?|speaking|talking|meetings?|calls?|conversations?|podcasts?|interviews?|talkers?|transcripts?)\b/,
+      attribution],
     ["captions silence hallucinations", /\b(transcri\w*|whisper|captions?|subtitles?|words?|speech recognition|audio)\b/,
       /\b(silen\w*|quiet|pauses?|no one|nobody|nothing|invent\w*|made up|making up|fake|false|imaginary|noise|hallucinat\w*|dead air|no (audio|sound|speech)|phantom)\b/],
     ["ev charger", /\b(ev|electric car|vehicle|charging station|charge point|car|ccs)\b/, /charg|uptime|payment/],
     ["air quality", /\b(air|smoke|aqi|particulate|particle|pm2|pollution|humidity)\b/, /sensor|monitor|quality|pollution|readings|drift|aqi/],
     ["solar panels", /\b(solar|sunlight|photovoltaics?|pv)\b/, /panel|power|output|soil|dust|dirt|clean|wash|degrad/],
     ["visual odometry", /\b(flying|landing|camera|drone|robot|optical|visual)\b/, /featureless|textureless|track|no landmarks|blank|sand|flow|odometry/],
-    ["git status", /\b(git|monorepo|repository|repo|checkout)\b/, /checkout|status|sparse|folder|files|slow|latency/],
+    ["git status", /\b(git|monorepo|repository|repo|version control|source tree|sparse index)\b/, /checkout|status|sparse|folder|files|slow|latency/],
   ];
   function words(text) {
     return new Set((String(text).toLowerCase().match(/[\p{L}\d]+/gu) || [])
@@ -156,7 +172,7 @@ const Catalog = (() => {
     ["Material limits", /corros|\brust|degrad|durab/, /metal|salt|pipe|coating|steel|alloy|marine|seawater/,
       /corrosion|rust/i, "A surface or alloy that tolerates the environment",
       "Compare published degradation rates against the same exposure and temperature. Reject comparisons with different chemistry or maintenance requirements."],
-    ["Sensing & observability", /buried|underground|pipeline|downhole|inaccessible|remote/, /leak|monitor|detect|sensor|fault|measure/,
+    ["Sensing & observability", /\b(buried|underground|downhole|subsea|borehole|aquifer|reservoir|pipeline carrying (water|gas|oil)|(water|gas|oil|fuel|sewer|steam) (pipe|pipeline|main)s?)\b/, /leak|monitor|detect|sensor|fault|measure/,
       /distributed (fiber|fibre|acoustic)/i, "Indirect sensing along an inaccessible route",
       "Replay known events against a remote sensing trace. Count missed events and nuisance alerts, then check that site noise and sensor spacing are comparable."],
     ["Forecasting & uncertainty", /weather|\bwind\b|storm|flood|\brain\b/, /predict|forecast|uncertain|warning/,
@@ -188,6 +204,6 @@ const Catalog = (() => {
     }
     return byTitle(results);
   }
-  return { identity, unique, byTitle, source, sources, research, normalize, filterCases, rank, analogies };
+  return { identity, unique, byTitle, source, sources, research, normalize, caseResults, filterCases, rank, analogies };
 })();
 if (typeof module !== "undefined") module.exports = Catalog;

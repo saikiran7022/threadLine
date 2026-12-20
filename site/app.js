@@ -252,7 +252,7 @@ function renderRecords() {
   $$(".tabs a").forEach(a => a.classList.toggle("current",a.hash === "#" + view));
   const records = $("#records");
   const filter = Object.fromEntries(new FormData($("#filters")));
-  let items;
+  let items, total;
   if (papers) {
     const q = filter.q.toLowerCase().trim();
     items = research.papers.filter(p => [p.title,p.id,...linkedCases(p).map(c => c.title)]
@@ -263,7 +263,7 @@ function renderRecords() {
       records.innerHTML = progress();
       return;
     }
-    items = Catalog.filterCases(cases,filter);
+    ({items,total} = Catalog.caseResults(cases,filter));
   }
   const rows = items.slice(0,limit).map(item => {
     if (!papers) return caseRow(item);
@@ -271,7 +271,10 @@ function renderRecords() {
     return `<div class="record"><div><small>${e(item.id)} · ${n} linked ${n === 1 ? "case" : "cases"}</small>
       <h3><a href="${route("paper",item.key)}">${e(item.title)}</a></h3></div>${icon("arrow")}</div>`;
   }).join("");
-  records.innerHTML = `<p>${fmt(items.length)} ${papers ? "papers" : "distinct cases"}</p>${rows ||
+  const noun = papers ? "paper" : "distinct case";
+  const count = `${fmt(items.length)} ${noun}${items.length === 1 ? "" : "s"}` +
+    (total > items.length ? ` · ${fmt(total)} matching records` : "");
+  records.innerHTML = `<p>${count}</p>${rows ||
     '<div class="empty">No results. Try fewer terms or reset the filters.</div>'}
     ${limit < items.length ? '<button class="more" data-more>Show more</button>' : ""}`;
 }
@@ -333,10 +336,13 @@ function caseDetail(c) {
   const notes = [...(research.notes.get(c.id)?.values() || [])];
   const src = Catalog.source({ url:c.source_url });
   const inline = [c.unlock,c.then,c.now,c.blocker].some(text => text?.includes(`](${c.source_url})`));
+  const variants = cases.filter(other => other.titleKey === c.titleKey && other.id !== c.id);
+  const otherSources = Catalog.sources(variants.map(v => ({url:v.source_url})))
+    .filter(other => other.key !== src?.key);
   const capabilities = data.caps[c.blockerType] || [];
   const otherIds = new Set(capabilities.flatMap(([, , ids]) => ids));
   otherIds.delete(c.id);
-  const otherCases = Catalog.byTitle([...otherIds].map(id => byId.get(id)).filter(Boolean));
+  const otherCases = Catalog.byTitle([...otherIds].map(id => byId.get(id)).filter(other => other && other.titleKey !== c.titleKey));
   return `${detailHead([c.from,c.era].filter(Boolean).join(" · "),c.title,key)}
     <small>${e(statusNames[c.status] || c.status)} · ${c.score == null ? "" : `${e(c.score)}/100 · `}Estimated status and score, not measured outcomes</small>
     ${section("Background",c.then || c.blurb)}
@@ -344,6 +350,9 @@ function caseDetail(c) {
     ${section(`Potential contribution${c.unlocks.length ? " from "+c.unlocks.join(", ") : ""}`,c.unlock)}
     ${section("Reported outcome",c.now)}
     ${src ? inline ? "" : external(src,"Read case source") : "<small>No separate case source recorded. Treat this account as a research lead.</small>"}
+    ${variants.length ? `<details><summary>Other records grouped under this title</summary>
+      ${variants.map(caseLink).join("")}
+      ${otherSources.map(other => external(other,`Additional source: ${other.id}`)).join("<br>")}</details>` : ""}
     ${c.diff?.length || c.impact?.length ? `<details><summary>Reported comparisons and impact</summary>
       ${(c.diff || []).map(([name,then,now]) => `<p><b>${e(name)}</b>: ${e(then)} → ${e(now)}</p>`).join("")}
       ${(c.impact || []).map(([n,label]) => `<p><b>${e(n)}</b> · ${e(label)}</p>`).join("")}</details>` : ""}
@@ -495,7 +504,15 @@ function exportNotes() {
 document.addEventListener("click", async ev => {
   const action = ev.target.closest("button,a");
   if (!action || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
-  if (action.matches('a[href^="#"]') && action.hash !== "#main") {
+  if (action.matches(".skip")) {
+    ev.preventDefault();
+    const section = $("main section:not([hidden])");
+    section.tabIndex = -1;
+    section.focus();
+    section.scrollIntoView({ block:"start" });
+    return;
+  }
+  if (action.matches('a[href^="#"]')) {
     ev.preventDefault();
     if (action.hash === "#board") find("");
     navigate(action.hash);

@@ -10,6 +10,14 @@ BASE = "http://127.0.0.1:8080/"
 API = os.getenv("THREADLINE_TEST_API")
 
 
+def skip_to_content(page, section):
+    url = page.url
+    page.focus(".skip")
+    page.keyboard.press("Enter")
+    expect(page.locator(section)).to_be_focused()
+    expect(page).to_have_url(url)
+
+
 def board(page):
     page.goto(BASE)
     expect(page.locator(".card")).to_have_count(7)
@@ -18,6 +26,8 @@ def board(page):
         ("I have a recording of 12 people talking over each other. How can I tell who is who?", "Who said what"),
         ("How do I separate voices in a group conversation?", "Who said what"),
         ("Which of the twelve people said each line?", "Who said what"),
+        ("How do I keep track of who is talking in a Zoom call?", "Who said what"),
+        ("I have 12 people on a call and need names next to their lines", "Who said what"),
         ("My transcript includes words when no one is speaking", "Whisper adds captions"),
     ]:
         page.fill("#query", query)
@@ -26,6 +36,7 @@ def board(page):
         expect(page.locator(".match")).to_have_count(1)
     page.click("[data-example*='12']")
     page.click(".match a")
+    assert page.locator("#back").bounding_box()["height"] >= 44
     expect(page.locator("article")).to_contain_text("eight or more speakers")
     expect(page.locator("article")).to_contain_text("simultaneous voices")
     expect(page.locator("article a.out")).to_have_count(4)
@@ -41,6 +52,7 @@ def board(page):
     expect(page.locator("dialog")).not_to_be_visible()
     page.click("nav a[href='#saved']")
     expect(page.locator(".preview")).to_contain_text("Check interruptions")
+    skip_to_content(page, "#saved")
     page.click("header [data-add]")
     page.fill("#draft input", "Simulation costs")
     page.fill("#draft textarea[name=problem]", "My computer simulation costs too much")
@@ -50,9 +62,15 @@ def board(page):
     page.click("[data-example*='batteries']")
     expect(page.locator("#results")).to_contain_text("Electric Car")
     expect(page.locator("#results")).not_to_contain_text("Carbon Capture")
-    page.fill("#query", "I want to know why my cat won't sleep")
-    page.press("#query", "Enter")
-    expect(page.locator("#results")).to_contain_text("No defensible connection")
+    for query in [
+        "I want to know why my cat won't sleep",
+        "Which person owns this car?",
+        "Why is my online checkout so slow?",
+        "My data pipeline has a memory leak",
+    ]:
+        page.fill("#query", query)
+        page.press("#query", "Enter")
+        expect(page.locator("#results")).to_contain_text("No defensible connection")
     page.click("nav a[href='#saved']")
     page.reload()
     page.click("#collection a[href^='#draft=']")
@@ -64,12 +82,24 @@ def board(page):
 
 def archive(page):
     page.click("nav a[href='#cases']")
-    expect(page.locator("#records > p")).to_have_text("10,999 distinct cases")
+    expect(page.locator("#records > p")).to_have_text("10,987 distinct cases · 11,004 matching records")
+    skip_to_content(page, "#cases")
+    page.fill("#search", "energy storage")
+    expect(page.locator("#records > p")).to_have_text("254 distinct cases · 256 matching records")
+    page.fill("#search", "aquifer thermal energy storage early pilots")
+    expect(page.locator("#records > p")).to_have_text("1 distinct case · 2 matching records")
+    page.click(".record h3 a")
+    page.locator("summary", has_text="Other records").click()
+    expect(page.locator("article a[href*='copernicus.org']")).to_have_count(1)
+    expect(page.locator("article a[href*='wikipedia.org']")).to_have_count(1)
+    page.click("#back")
+    expect(page.locator("dialog")).not_to_be_visible()
+    page.fill("#search", "")
     page.select_option("select[name=from]", "Computing & AI")
     page.select_option("select[name=to]", "Manufacturing")
-    expect(page.locator("#records > p")).to_have_text("1,841 distinct cases")
+    expect(page.locator("#records > p")).to_have_text("1,838 distinct cases · 1,841 matching records")
     page.select_option("select[name=status]", "stalled")
-    expect(page.locator("#records > p")).to_have_text("982 distinct cases")
+    expect(page.locator("#records > p")).to_have_text("981 distinct cases · 982 matching records")
     page.click("[data-more]")
     expect(page.locator(".record")).to_have_count(48)
     link = page.locator(".record h3 a").first

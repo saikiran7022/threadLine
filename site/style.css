@@ -139,7 +139,8 @@ small { color:var(--sub); font-size:13px; font-weight:460 }
 dialog { color:var(--ink); background:var(--paper); padding:0; border:0; border-radius:19px; width:min(760px,94vw); max-height:90dvh; overscroll-behavior:contain; overflow-wrap:anywhere }
 dialog::backdrop { background:#080f1bb0; backdrop-filter:blur(4px) }
 .dialog-head { position:sticky; top:0; background:var(--paper); border-bottom:1px solid var(--line); z-index:2; padding:9px 24px; display:flex; align-items:center; justify-content:space-between }
-#back { color:var(--sub) }
+#back { color:var(--sub); min-height:44px; padding-inline:10px; margin-left:-10px }
+#close { width:44px; min-height:44px }
 article { padding:22px 5% 40px }
 article .bar { margin:0 0 12px }
 #detail-title { margin-bottom:16px; font-size:clamp(30px,3vw,43px) }

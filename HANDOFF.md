@@ -51,7 +51,9 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
   embeds these and linked cases in the slim index. `site/catalog.js` handles
   intent matching, mechanism-based analogies, grouping and source validation.
   `site/app.js` owns rendering, navigation, notes, export and local drafts.
-- The archive retains all 11,004 records (10,999 normalized titles).
+- The archive retains all 11,004 records (10,987 normalized titles).
+  Filters run before grouping. Formatting and repeated initials account for
+  17 pairs; case details preserve links to originals and distinct sources.
   47 papers connect to 75 distinct case/paper pairs. Eight fixture signals
   and 19 unsourced seed notes do not count as evidence. Existing scores are
   historical estimates, not verified outcomes. No raw JSON was rewritten.
@@ -420,6 +422,8 @@ Sonnet JSON) → `correlate` (optional Sonnet `--judge`) → `build_site`.
 Current board: validate proposed experiments in their target settings before
 making outcome claims. More cross-field mechanisms should ship with source
 links and positive/negative query tests. Workspace data remains browser-local.
+Keep matching conservative: review title collisions before expanding grouping
+beyond formatting and acronym variants. No known open items from board QA.
 No hosting changes were made. Older project notes below are historical.
 
 **Master plan: `docs/superpowers/plans/2026-06-12-threadline-completion.md`** —
@@ -640,3 +644,4 @@ is green and that Settings → Pages still points to "GitHub Actions".
   looser local-model matches; consider same-field correlation too (this pass was
   cross-field only). Unpushed — commit then `git push`.
 - 2026-12-19 (Cursor): Integrated seven problem briefs, offline transfer search, private test notes and archive evidence navigation; fixed migration parity and demo safety. Verified Python, Node, desktop/mobile Chromium and local API. No deployment or PR.
+- 2026-12-19 (Cursor): Grouped archive acronym variants with source links and raw counts, refined attribution and ambiguous searches, kept skip focus on the active view and enlarged mobile dialog controls. Added Node and browser regressions.

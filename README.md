@@ -44,8 +44,11 @@ case associations. Share `#problem=speaker-labels`, `#case=wave` or
   Rules are deliberately narrow; no match is not proof that no solution exists.
 - Archive records include generated summaries. Status and scores can be
   inferred, not measurements of success. The checked-in 11,004 raw cases
-  yield 10,999 normalized titles. Filters apply before deduplication. An old
-  case ID still opens its original record.
+  yield 10,987 distinct titles after grouping formatting variants and
+  acronyms that repeat the preceding words’ initials. Filters apply first:
+  Computing & AI → Manufacturing shows 1,838 cases from 1,841 records
+  (981 from 982 when stalled). Open **Other records grouped under this title**
+  to inspect the originals and their sources. Existing case links still work.
 - The 104 raw signals include 8 fixtures and 19 unsourced seed notes. Neither
   counts as evidence. The other 77 extractions group into 75 case–paper pairs
   across 47 papers. Multiple extractions of one paper are not independent

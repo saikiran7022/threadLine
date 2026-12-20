@@ -36,6 +36,11 @@ test("speaker attribution is distinct from invented words in silence", () => {
     "I have a recording of 12 people talking over each other. How can I tell who is who?",
     "How do I separate voices in a group conversation?",
     "Which of the twelve people said each line?",
+    "How do I keep track of who is talking in a Zoom call?",
+    "I have 12 people on a call and need names next to their lines",
+    "Can we put names on comments from an interview?",
+    "How do I identify participants in a transcript?",
+    "Who talked first in this recording?",
     "Can I label speakers in my Whisper transcript?",
   ]) assert.deepEqual(ids(q),["speaker-labels"],q);
   for (const q of [
@@ -44,6 +49,23 @@ test("speaker attribution is distinct from invented words in silence", () => {
     "Whisper makes up sentences when nobody speaks",
     "Subtitles show fake words over dead air",
   ]) assert.deepEqual(ids(q),["phantom-captions"],q);
+});
+
+test("ambiguous words need domain evidence in both search paths", () => {
+  for (const q of [
+    "Which person owns this car?",
+    "Why is my online checkout so slow?",
+    "My data pipeline has a memory leak",
+    "Which people work at this store?",
+    "Who do I call about a broken car?",
+    "Which Zoom call is next?",
+    "My shopping cart hangs at checkout",
+    "How to monitor errors in a deployment pipeline?",
+  ]) {
+    assert.deepEqual(ids(q),[],q);
+    assert.deepEqual(C.analogies(cases,q),[],q);
+  }
+  assert.ok(C.analogies(cases,"We need to detect leaks in a buried water pipeline").some(c => c.id === "ates"));
 });
 
 test("find relevant briefs, not incidental word overlaps", () => {
@@ -89,11 +111,30 @@ test("group identities without collapsing distinct HN discussions or losing evid
   assert.ok(!papers.some(p => /example\.org|fix\./.test(p.url)));
 });
 
-test("archive filters match the data and deduplicate after filtering", () => {
-  assert.equal(C.filterCases(cases,{}).length,10999);
+test("drop only verified initialisms, retaining location, dates and project codes", () => {
+  const titles = [
+    "Laser Powder Bed Fusion LPBF Nickel Superalloy",
+    "Laser Powder Bed Fusion Nickel Superalloy",
+    "Aquifer Thermal Energy Storage (early pilots)",
+    "Aquifer Thermal Energy Storage (ATES) Early Pilots",
+    "Aquifer Thermal Energy Storage (ATES) UK",
+    "Aquifer Thermal Energy Storage (ATES) 1999",
+    "Aquifer Thermal Energy Storage (TEST) Early Pilots",
+  ];
+  assert.equal(C.byTitle(titles.map(title => ({title}))).length,5);
+  const {items,total} = C.caseResults(cases,{q:"aquifer thermal energy storage early pilots"});
+  assert.equal(total,2);
+  assert.equal(items.length,1);
+  assert.equal(cases.filter(c => c.titleKey === items[0].titleKey && c.source_url).length,2);
+});
+
+test("archive filters retain raw counts and group after filtering", () => {
+  assert.equal(C.filterCases(cases,{}).length,10987);
   const filter = {from:"Computing & AI",to:"Manufacturing"};
-  assert.equal(C.filterCases(cases,filter).length,1841);
-  assert.equal(C.filterCases(cases,{...filter,status:"stalled"}).length,982);
+  const all = C.caseResults(cases,filter);
+  const stalled = C.caseResults(cases,{...filter,status:"stalled"});
+  assert.deepEqual([all.items.length,all.total],[1838,1841]);
+  assert.deepEqual([stalled.items.length,stalled.total],[981,982]);
   assert.equal(C.filterCases(cases,{q:"zwentendorf"})[0].id,"zwentendorf");
   assert.ok(!data.cases.some(c => c.id === "zwentendorf"));
 });
