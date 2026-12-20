@@ -1,0 +1,247 @@
+[
+  {
+    "id": "speaker-labels",
+    "title": "Who said what in my 12-person meeting?",
+    "field": "Computing & AI",
+    "problem": "A transcript can mark every change of speaker and still lose track of who came back after an interruption. The next time Speaker 3 talks, the transcript might call them Speaker 9.",
+    "affected": "Meeting note-takers assigning decisions to speakers and podcast editors collecting one guest’s remarks.",
+    "tried": "An Ask HN user got turn markers from whisper.cpp but needed reusable labels. Diarize, a CPU-only alternative, groups voice samples after estimating the number of speakers.",
+    "approach": "Test whether short, clean stretches of speech can anchor the same anonymous label across interruptions.",
+    "evidence": "In a March 2026 Show HN discussion, Diarize’s author reported zero exact speaker-count matches for recordings with eight or more speakers in a VoxConverse test.",
+    "limits": "That measures counting, not the fraction of words assigned incorrectly. The tested version assigned only one speaker per frame, so it could not represent simultaneous voices.",
+    "transfer": {
+      "field": "Transport",
+      "example": "Matching cars across traffic cameras",
+      "mechanism": "A car disappears between cameras. Liu and colleagues linked short tracks by appearance, ruling out matches that conflicted with travel direction or timing.",
+      "borrow": "Link clean speech fragments by voice similarity, but forbid a match between two voices heard simultaneously. Leave ambiguous returns unlabeled for review.",
+      "limit": "Speakers have no fixed route through a conversation. A single mixed audio track may not even reveal both voices during overlap.",
+      "source": {
+        "title": "Liu et al. · City-scale multi-camera vehicle tracking",
+        "url": "https://openaccess.thecvf.com/content/CVPR2021W/AICity/html/Liu_City-Scale_Multi-Camera_Vehicle_Tracking_Guided_by_Crossroad_Zones_CVPRW_2021_paper.html"
+      }
+    },
+    "experiment": "Hand-label a consented 12-person clip for scoring. Give both runs the true speaker count and the same audio segments from an overlap-aware detector. Toggle the no-match rule. Map labels once per run and count wrong labels after interruptions and unlabeled turns separately.",
+    "keywords": ["who said what in my 12-person meeting", "speaker diarization", "persistent speaker labels", "podcast transcription", "overlapping voices"],
+    "sources": [
+      {
+        "title": "Ask HN · Speaker labels for a 12-person recording",
+        "url": "https://news.ycombinator.com/item?id=45961986"
+      },
+      {
+        "title": "Ask HN · Separating podcast speakers in Whisper",
+        "url": "https://news.ycombinator.com/item?id=39536594"
+      },
+      {
+        "title": "Show HN · Diarize author’s test results and limits",
+        "url": "https://news.ycombinator.com/item?id=47233487"
+      }
+    ],
+    "caseIds": ["rct"]
+  },
+  {
+    "id": "charger-uptime",
+    "title": "The charger is online. Can a driver actually charge?",
+    "field": "Transport",
+    "problem": "A working network connection says nothing about whether the payment reader works, the cable reaches the car or power starts flowing.",
+    "affected": "EV drivers planning a stop and operators deciding which fast-charging ports need a service visit.",
+    "tried": "Rempel and colleagues checked 655 public CCS fast-charging ports at 182 Bay Area stations. Their field test required a car to charge for two minutes.",
+    "approach": "Test a per-port reliability measure based on completed charging starts alongside the operator’s uptime figure.",
+    "evidence": "The study classified 73.3% of ports as functional, 23.5% as nonfunctional and 3.2% as having cables too short for the test car. Operators reported 95–98% uptime.",
+    "limits": "The 2023 paper compared a regional field survey with time-based reports. These are different measures, not a current national failure rate or a test of full charging sessions.",
+    "transfer": {
+      "field": "Computing & AI",
+      "example": "Google’s black-box service monitoring",
+      "mechanism": "A server can answer a health check while checkout fails. Google tests what users can do from outside the service, then uses internal signals to diagnose failures.",
+      "borrow": "Pair each port’s status with a dated test of the full path from payment to power. Record the first failed step and show untested ports as unknown.",
+      "limit": "A probe car cannot represent every inlet location or payment method. A busy port also cannot be tested on demand.",
+      "source": {
+        "title": "Google SRE · Monitoring distributed systems",
+        "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+      }
+    },
+    "experiment": "With an operator, audit 20 ports twice using the same car and payment method. On visit two, compare live status alone with status plus the last test. Count failed starts each rule missed, usable ports it rejected and ports it could not rate.",
+    "keywords": ["EV charger uptime", "fast charger won't start", "CCS", "payment failure", "charging reliability"],
+    "sources": [
+      {
+        "title": "Rempel et al. · Reliability of public DC fast chargers",
+        "url": "https://www.osti.gov/pages/biblio/2327095"
+      }
+    ],
+    "caseIds": ["ev-charging-reliability-standards"]
+  },
+  {
+    "id": "sparse-checkout",
+    "title": "Which folders belong in a fast Git checkout?",
+    "field": "Computing & AI",
+    "problem": "Checking out one package keeps a huge repository small, until a change also needs a shared library or tests outside that folder. Checking out everything brings the wait back.",
+    "affected": "Developers working on one service inside a monorepo and teams maintaining local build tools.",
+    "tried": "Git’s sparse checkout selects directories. Its sparse index can represent an excluded directory with one entry instead of listing every file inside it.",
+    "approach": "Try suggesting a small set of companion directories for each package using past edits, with a hard cap on files checked out.",
+    "evidence": "In GitHub’s benchmark with over two million files and roughly 100,000 checked out, switching from a full to a sparse index cut git status from 1.3 seconds to under 200 milliseconds.",
+    "limits": "That result measures index size and speed for a fixed selection. It does not establish which files a task needs. Some external tools cannot read a sparse index.",
+    "transfer": {
+      "field": "Manufacturing",
+      "example": "Putting parts picked together near each other",
+      "mechanism": "Warehouse planners use order histories to identify parts workers tend to fetch on the same trip. The most popular part overall may be irrelevant to this particular job.",
+      "borrow": "Treat each small commit as a parts order. Rank folders by how often they change with the starting package, excluding mass reformats and bulk renames.",
+      "limit": "Files needed to compile a package may never change alongside it. Keep declared build dependencies even when they rarely appear in commits.",
+      "source": {
+        "title": "Johannes Kepler University Linz · Warehouse slotting case studies, chapter 3 (PDF)",
+        "url": "https://epub.jku.at/download/pdf/483120.pdf"
+      }
+    },
+    "experiment": "Learn folder pairs from 500 commits. For each of the next 100, reveal one changed package and predict the rest. At the same file budget, compare against adding the most popular folders. Count extra checkouts and time git status in both layouts.",
+    "keywords": ["git status slow", "monorepo", "sparse checkout", "sparse index", "missing dependencies"],
+    "sources": [
+      {
+        "title": "GitHub · Sparse index design and benchmark",
+        "url": "https://github.blog/open-source/git/make-your-monorepo-feel-small-with-gits-sparse-index/"
+      },
+      {
+        "title": "Git · Sparse checkout options and compatibility",
+        "url": "https://git-scm.com/docs/git-sparse-checkout"
+      }
+    ],
+    "caseIds": ["ver"]
+  },
+  {
+    "id": "purpleair-drift",
+    "title": "Is the air getting worse, or is the sensor drifting?",
+    "field": "Earth & Resources",
+    "problem": "A neighborhood particle sensor reads high for several days. A fixed correction can reduce the average bias, but it cannot tell a maintainer when this particular sensor has stopped agreeing with a reference.",
+    "affected": "Community air-monitoring groups deciding when to inspect low-cost PurpleAir sensors.",
+    "tried": "EPA researchers compared nearly 12,000 daily readings across 16 states with instruments at the same sites. They adjusted particle readings for relative humidity.",
+    "approach": "At sites with a reference monitor, test a maintenance alert based on a persistent gap between corrected and reference readings.",
+    "evidence": "Raw PurpleAir readings ran about 40% high in most study regions. The correction reduced root mean square error from 8 to 3 µg/m³ for daily PM2.5 averages.",
+    "limits": "The study tested a correction, not an alarm for failing sensors. Daily averages cannot validate minute-by-minute smoke warnings.",
+    "transfer": {
+      "field": "Manufacturing",
+      "example": "A factory control chart that remembers small errors",
+      "mechanism": "NIST’s exponentially weighted moving average gives recent measurements more weight. Several small deviations in one direction can trigger a check even if no single reading looks extreme.",
+      "borrow": "Chart the daily difference from the reference, not the pollution level. Give today’s difference 20% of the weight and yesterday’s running estimate 80%.",
+      "limit": "A change in particle composition can also shift the gap. An alert should prompt an inspection, not automatic deletion of readings.",
+      "source": {
+        "title": "NIST · Exponentially weighted control charts",
+        "url": "https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc324.htm"
+      }
+    },
+    "experiment": "Replay the EPA dataset in date order. Inject a gradual 5 µg/m³ offset over ten days into copies of held-out sensor records. At equal alert rates on untouched copies, compare days to detection against a single-day error threshold.",
+    "keywords": ["PurpleAir", "PM2.5", "air quality sensor drift", "smoke readings too high", "humidity correction"],
+    "sources": [
+      {
+        "title": "Barkjohn et al. · U.S. PurpleAir correction study",
+        "url": "https://amt.copernicus.org/articles/14/4617/2021/"
+      },
+      {
+        "title": "EPA · Paired sensor and reference measurements",
+        "url": "https://doi.org/10.23719/1522388"
+      }
+    ],
+    "caseIds": ["air-quality-monitoring-by-sensor-network"]
+  },
+  {
+    "id": "sand-tracking",
+    "title": "When should a drone stop trusting its camera over sand?",
+    "field": "Aerospace",
+    "problem": "A downward camera estimates sideways motion by following landmarks. On rippled sand, a patch in one frame can look just like its neighbor in the next.",
+    "affected": "Robotics teams estimating landing speed without GPS over terrain with few distinctive features.",
+    "tried": "Ingenuity tracked features on the Martian surface. After its final flight, NASA tested camera filters and navigation software on research drones over California desert terrain.",
+    "approach": "Test a warning that considers where reliable matches appear in the image as well as how many survive.",
+    "evidence": "On Flight 72, Ingenuity lost enough trackable features to compromise navigation about 20 seconds after takeoff. JPL identified poor velocity estimates and sideways motion at touchdown as the likely path to the damaging landing.",
+    "limits": "JPL could not rule out other scenarios. The desert tests do not establish that a particular warning would have prevented the accident.",
+    "transfer": {
+      "field": "Earth & Resources",
+      "example": "Aligning Landsat images with ground control points",
+      "mechanism": "USGS image registration needs landmarks that are recognizable and spread across the scene. Many matches on a single small island can still leave the rest of a map poorly aligned.",
+      "borrow": "Divide a frame into a grid and count cells with distinctive matches. Flag low coverage even when one textured patch supplies plenty of points.",
+      "limit": "A mapmaker can wait for another image. A descending vehicle needs a timely fallback, and a warning alone cannot supply velocity.",
+      "source": {
+        "title": "USGS · Selecting ground control points from GeoCover (PDF)",
+        "url": "https://landsat.usgs.gov/sites/default/files/documents/MMIO_GeoCover_Control_White_Paper.pdf"
+      }
+    },
+    "experiment": "Slide a phone camera a measured distance above trays of gravel, rippled sand and sand with one patch of stones. At equal false-alarm rates, compare a point-count warning with a 4×4 coverage check. Count missed displacement errors above 10%.",
+    "keywords": ["Ingenuity", "drone landing", "visual odometry", "featureless terrain", "optical flow over sand"],
+    "sources": [
+      {
+        "title": "NASA JPL · Ingenuity Flight 72 investigation",
+        "url": "https://www.jpl.nasa.gov/news/nasa-performs-first-aircraft-accident-investigation-on-another-world/"
+      },
+      {
+        "title": "NASA JPL · Follow-up drone tests in Death Valley",
+        "url": "https://www.jpl.nasa.gov/news/nasa-tests-drones-in-death-valley-preps-for-martian-sands-and-skies/"
+      }
+    ],
+    "caseIds": ["mars-helicopter-extended-mission-ingenui"]
+  },
+  {
+    "id": "solar-wash",
+    "title": "How much lost solar output would a wash recover?",
+    "field": "Energy",
+    "problem": "Dust and permanent wear can both look like a slow decline in output. Only one of them comes off with water.",
+    "affected": "Solar plant operators deciding whether the power recovered will pay for cleaning a whole array.",
+    "tried": "The Combined Degradation and Soiling algorithm separates daily output into dirt buildup, long-term decline, seasonal changes and noise.",
+    "approach": "Try a small, controlled wash before dispatching a crew across the site. Compare the recovered energy with the model’s prediction.",
+    "evidence": "At one Middle Eastern plant, Skomedal and colleagues estimated a 2.3% average loss from dirt, weighted by sunlight, and a separate mean decline of 0.48% per year.",
+    "limits": "Those are estimates from one plant, not measured savings from a cleaning campaign. The public RdTools tutorial adds simulated dirt to its example data.",
+    "transfer": {
+      "field": "Computing & AI",
+      "example": "Google’s canary software releases",
+      "mechanism": "Release engineers change a small group of servers and compare it with unchanged servers at the same time. A system-wide average can hide the effect of the change.",
+      "borrow": "Pair separately metered rows with similar tilt and shading. Clean one row in each pair and compare the change in the output gap before expanding the wash.",
+      "limit": "Unlike software, cleaning cannot be rolled back. Rain can clean the control row too, and a shared inverter can hide a row’s gain.",
+      "source": {
+        "title": "Google SRE Workbook · Canarying releases",
+        "url": "https://sre.google/workbook/canarying-releases/"
+      }
+    },
+    "experiment": "Randomly select one row to wash in each of three matched pairs. Compare energy per installed kilowatt over three dry days before and after. Estimate the value of the extra energy until the next expected rain and compare it with the wash quote.",
+    "keywords": ["solar panels losing power", "PV soiling", "dust or degradation", "solar cleaning costs", "RdTools"],
+    "sources": [
+      {
+        "title": "Skomedal et al. · Field study of soiling and degradation",
+        "url": "https://www.osti.gov/biblio/1782597"
+      },
+      {
+        "title": "RdTools · Reproducible degradation and soiling example",
+        "url": "https://rdtools.readthedocs.io/en/stable/examples/degradation_and_soiling_example.html"
+      }
+    ],
+    "caseIds": ["photovoltaic-module-soiling-loss-dusty"]
+  },
+  {
+    "id": "phantom-captions",
+    "title": "Whisper adds captions when nobody is talking",
+    "field": "Computing & AI",
+    "problem": "Room noise before or after a sentence can produce words nobody said. Cutting quiet audio too aggressively risks losing the speaker’s last word.",
+    "affected": "Captioning teams transcribing recordings with long pauses, background sounds or soft voices.",
+    "tried": "Researchers tested Whisper large-v3 with a silence setting, different decoding options and a separate voice activity detector that trims non-speech before transcription.",
+    "approach": "Test how far apart to set the thresholds for starting and ending speech on the target recordings.",
+    "evidence": "In a 2025 preprint, adding Silero VAD reduced detected hallucinations from 21.3% to 0.2% on clips with noise placed outside speech.",
+    "limits": "The researchers used augmented audio and detected repeated or previously catalogued phrases. The result is not a general error rate for real calls or a measurement of threshold tuning alone.",
+    "transfer": {
+      "field": "Manufacturing",
+      "example": "Keeping a noisy sensor from switching a motor on and off",
+      "mechanism": "A Texas Instruments comparator circuit switches at two different voltages. Small fluctuations near one threshold cannot repeatedly flip the output.",
+      "borrow": "Silero already supports this pattern. Require a strong speech signal to start a segment, then let a softer voice keep it open. Test the gap between those cutoffs.",
+      "limit": "The circuit only needs a stable switch. A speech gate can stay open on background noise or miss a quiet word before the first strong sound.",
+      "source": {
+        "title": "Texas Instruments · Comparator with hysteresis reference design (PDF)",
+        "url": "https://www.ti.com/lit/ug/tidu020a/tidu020a.pdf"
+      }
+    },
+    "experiment": "Record 20 short sentences with soft endings, then append silence and fan noise. Keep Whisper and timing settings fixed. Compare start/stop scores of 0.5/0.5, 0.5/0.35 and 0.5/0.2. Count invented words in the gaps and dropped final words.",
+    "keywords": ["Whisper hallucinations", "captions during silence", "phantom subtitles", "voice activity detection", "quiet speech"],
+    "sources": [
+      {
+        "title": "Barański et al. · Whisper and non-speech audio, table VII",
+        "url": "https://arxiv.org/html/2501.11378"
+      },
+      {
+        "title": "Silero VAD · Speech start and end thresholds in code",
+        "url": "https://raw.githubusercontent.com/snakers4/silero-vad/master/src/silero_vad/utils_vad.py"
+      }
+    ],
+    "caseIds": ["rct"]
+  }
+]

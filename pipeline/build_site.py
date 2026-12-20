@@ -13,7 +13,7 @@ the payload:
                         from this alone.
   site/data-cases.js  — the full cases array (window.THREADLINE_CASES_FULL),
                         lazy-loaded by the frontend on search/filter/deep-link
-                        or idle prefetch.
+                        or archive browsing.
 
 Old frontends that only know data.js keep working: cases in the slim bundle
 use the exact same schema as before.
@@ -125,10 +125,13 @@ def run() -> None:
     cases = json.loads((DATA / "cases.json").read_text())
     signals = json.loads((DATA / "signals.json").read_text())
     caps = json.loads((DATA / "capabilities.json").read_text())
+    briefs = json.loads((SITE / "data" / "problem-briefs.json").read_text(encoding="utf-8"))
 
     totals, pair_list = _aggregate(cases, fields)
     totals["signals"] = len(signals)
     keep = _highlight_ids(cases, signals, pair_list)
+    keep.update(cid for brief in briefs for cid in brief["caseIds"])
+    keep.update(cid for rows in caps.values() for _, _, ids in rows for cid in ids)
     slim_cases = [c for c in cases if c.get("id") in keep]
 
     payload = {
@@ -140,6 +143,7 @@ def run() -> None:
             "full_data": "data-cases.js",
         },
         "fields": fields,
+        "briefs": briefs,
         "cases": slim_cases,
         "signals": signals,
         "caps": caps,
